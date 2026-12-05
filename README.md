@@ -80,7 +80,7 @@ e sugli schermi molto definiti il 3D viene calcolato a risoluzione più bassa (`
   Tutti i valori (danni, tempi, preavviso, raggio del colpo, schivata, bottino) e i **nomi delle animazioni**
   sono campi esportati: per un modello nuovo si impostano nella sua scena, senza toccare gli script.
 - Morte e ritorno passano da un punto unico: il segnale `sconfitto` del giocatore e `Player.rinasci()`
-  (segnale `rinato`). Lì si agganceranno perdita degli oggetti e tumulo (vedi docs di design).
+  (segnale `rinato`). Lì si agganceranno perdita degli oggetti e tumulo (vedi `docs/design.md`, "Morte e oggetti sicuri").
 - Effetti riutilizzabili in `scripts/combattimento/combattimento.gd` (scritte che salgono, fermo immagine,
   zona rossa a terra con `assets/shaders/indicatore_attacco.gdshader`); bottino in `scenes/combattimento/bottino.tscn`.
 - `scenes/combattimento/comandi_combattimento.tscn` (istanziata in `scenes/main.tscn`): pulsanti di schivata e pozione
