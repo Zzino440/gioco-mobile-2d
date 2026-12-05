@@ -224,12 +224,12 @@ func _test_ricette() -> void:
 	check(not Crafting.craft(pozione, inv), "con un'erba sola non si crea più")
 	var pieno: Inventory = Inventory.new()
 	pieno.max_slots = 2
-	pieno.add_item_by_id(&"pelle_di_lupo", 3)
+	pieno.add_item_by_id(&"lingotto_di_ferro", 2)
 	pieno.add_item_by_id(&"chiave_della_cripta", 1)
-	var corazza: RecipeData = Crafting.get_recipe(&"corazza_di_pelle")
-	check(Crafting.craft(corazza, pieno), "le pelli consumate liberano lo slot per la corazza")
+	var elmo: RecipeData = Crafting.get_recipe(&"elmo_di_ferro")
+	check(Crafting.craft(elmo, pieno), "i lingotti consumati liberano lo slot per l'elmo")
 	var stretto: Inventory = Inventory.new()
 	stretto.max_slots = 2
-	stretto.add_item_by_id(&"pelle_di_lupo", 4)
+	stretto.add_item_by_id(&"lingotto_di_ferro", 4)
 	stretto.add_item_by_id(&"chiave_della_cripta", 1)
-	check(not Crafting.craft(corazza, stretto) and stretto.count(&"pelle_di_lupo") == 4, "zaino pieno: niente si consuma")
+	check(not Crafting.craft(elmo, stretto) and stretto.count(&"lingotto_di_ferro") == 4, "zaino pieno: niente si consuma")

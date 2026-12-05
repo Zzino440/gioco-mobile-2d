@@ -7,6 +7,6 @@ script = ExtResource("1_ricetta")
 id = &"accetta_di_ferro"
 result = &"accetta_di_ferro"
 result_amount = 1
-ingredients = {&"lingotto_di_ferro": 4, &"legno": 4, &"pietra": 6}
+ingredients = {&"lingotto_di_ferro": 3, &"legno": 4, &"pietra": 6}
 category = "Attrezzi"
 order = 2
