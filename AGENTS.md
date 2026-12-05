@@ -21,6 +21,26 @@ The owner speaks Italian: game text, code comments, commit messages and CHANGELO
   omitted. Never commit `.godot/`, signing keys (`*.keystore`, `*.jks`) or `export_credentials.cfg`.
 - Characters, world and assets are original: inspiration from the genre, no copies of existing games.
 
+## Performance and size budget (priority from day one)
+
+Target: 60 FPS on a mid-range phone with "Media" graphics, small download. Limits live in
+`tools/budget.json` and CI enforces them (warning above `avviso`, failure above `massimo`):
+web build total and `index.pck`, Android APK (arm64), draw calls and triangles of `scenes/main.tscn`
+per quality preset (`tests/misura_prestazioni.tscn`). Raise a limit only with the owner's OK, and say why in the CHANGELOG.
+
+- Repeated objects (trees, rocks, grass, props) go in `MultiMeshInstance3D` with `visibility_range_end`,
+  never one `MeshInstance3D` each. Decorations without collision: `cast_shadow = OFF`, so the
+  "densità" preset can thin them out. Particles: as few as possible, `CPUParticles3D` for the web.
+- Graphics presets are applied by `QualitaGrafica` (child of `Impostazioni`) to nodes as they enter the
+  tree: do not set `scaling_3d_scale`, shadow atlas, MSAA or glow from level scripts.
+- Textures: VRAM compressed (ETC2/ASTC; the web export ships mobile formats only), mipmaps,
+  max 1024 px (2048 only for a shared atlas), no Basis. Characters ≤ 25k triangles and ≤ 8 surfaces,
+  props ≤ 3k triangles. Prefer one material/atlas per model: every surface is a draw call (twice with shadows).
+  Keep mesh LODs on import (`generate_lods`): the presets raise `mesh_lod_threshold`.
+- No new lights with shadows besides the sun; omni lights without shadows, small range.
+- Audio: Ogg Vorbis, music streamed, mono for effects.
+- Before adding a heavy asset, check the size in the CI summary ("Budget") of your branch run.
+
 ## Test before saying "done"
 
 Every push runs `.github/workflows/build-web.yml`: Godot import, web export, then

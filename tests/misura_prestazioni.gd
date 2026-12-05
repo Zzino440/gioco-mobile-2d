@@ -5,6 +5,7 @@ extends Node
 ## Uso (serve una finestra, anche finta):
 ##   xvfb-run -a godot --rendering-method gl_compatibility --rendering-driver opengl3 \
 ##     --resolution 1280x720 res://tests/misura_prestazioni.tscn
+## Con `-- --foto=<cartella>` salva anche uno screenshot per preset (confronto a occhio).
 ## Esce con 1 se un valore supera il "massimo" del budget.
 
 const BUDGET: String = "res://tools/budget.json"
@@ -31,6 +32,7 @@ func _ready() -> void:
 		var triangoli: int = RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)
 		var oggetti: int = RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_OBJECTS_IN_FRAME)
 		print("[prestazioni] %s: %d draw call, %.1fk triangoli, %d oggetti" % [nome, draw, triangoli / 1000.0, oggetti])
+		_salva_foto(nome)
 		_controlla("draw_call", nome, float(draw), budget)
 		_controlla("triangoli_k", nome, triangoli / 1000.0, budget)
 	print("[prestazioni] budget superati: %d" % _superati)
@@ -44,6 +46,14 @@ func _controlla(voce: String, livello: String, valore: float, budget: Dictionary
 		print("::error::%s con grafica %s: %.1f, oltre il massimo di %s (tools/budget.json)" % [voce, livello, valore, limiti["massimo"]])
 	elif valore > float(limiti["avviso"]):
 		print("::warning::%s con grafica %s: %.1f, oltre la soglia di avviso di %s (tools/budget.json)" % [voce, livello, valore, limiti["avviso"]])
+
+
+func _salva_foto(nome: String) -> void:
+	for argomento: String in OS.get_cmdline_user_args():
+		if argomento.begins_with("--foto="):
+			var cartella: String = argomento.trim_prefix("--foto=")
+			DirAccess.make_dir_recursive_absolute(cartella)
+			get_viewport().get_texture().get_image().save_png(cartella.path_join("grafica-%s.png" % nome))
 
 
 func _aspetta(fotogrammi: int) -> void:
