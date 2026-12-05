@@ -27,7 +27,7 @@
 **Autore**: Lorenzo Belli con Claude Code
 
 ### Cosa è cambiato
-- Documentazione: `docs/design.md` descrive la struttura del mondo decisa da Lorenzo. Fuori alla Frostborn: accampamento e mappa del mondo con zone verdi (sicure, risorse base, aperte dall'inizio), arancioni, rosse e speciali (dungeon). Dentro ogni zona alla Gray Zone Warfare: rischio che cresce dai bordi al centro, stanze a chiave, più estrazioni col corno, mappa da scoprire, avamposti in futuro. Mappe piccole caricate separatamente anche per l'ottimizzazione. Roadmap aggiornata.
+- Documentazione: `docs/design.md` descrive la struttura del mondo decisa da Lorenzo. Fuori alla Frostborn: accampamento e mappa del mondo con zone verdi (sicure, risorse base, aperte dall'inizio), arancioni, rosse e speciali (dungeon). Dentro ogni zona alla Gray Zone Warfare: rischio che cresce dai bordi al centro, stanze a chiave, più estrazioni col corno, mappa da scoprire, avamposti in futuro. Mappa del mondo illustrata con viaggio istantaneo e senza energia, sotto-dungeon dentro le zone, architettura guidata dai dati. Mappe piccole caricate separatamente anche per l'ottimizzazione. Roadmap aggiornata.
 - Versione: PATCH perché cambia solo la documentazione.
 
 ### Test eseguiti

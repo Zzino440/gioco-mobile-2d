@@ -114,7 +114,9 @@ sessioni lunghe e peserebbe troppo su un telefono.
 
 ### La mappa del mondo (fuori)
 
-Dall'accampamento si apre una mappa a pergamena con zone separate, ciascuna con un colore di rischio:
+Dall'accampamento si apre una **mappa del mondo illustrata** (pergamena dipinta) dove si vedono i luoghi: boschi,
+laghi, rovine, montagne. Si tocca una zona e si parte: il viaggio è **istantaneo o dura pochi secondi**
+(una breve animazione sulla mappa), **senza energia né costi di viaggio**. Ogni zona ha un colore di rischio:
 
 | Colore | Cosa offre | Morte | Si sblocca |
 |---|---|---|---|
@@ -124,6 +126,7 @@ Dall'accampamento si apre una mappa a pergamena con zone separate, ciascuna con 
 | **Speciali** (dungeon, cripte, eventi) | Percorsi a stanze o piani, ricompense uniche, sfide ripetibili | Come la zona da cui si entra, o indicata sull'ingresso | Più avanti, con chiavi e incarichi |
 
 - All'inizio sono aperte **solo le verdi**: servono a imparare e a raccogliere le risorse base senza paura. Restano sempre utili, perché le risorse base servono fino alla fine.
+- **Ogni zona ha un suo perché**: un'identità (bioma, nemici tipici, atmosfera), una difficoltà e delle sfide proprie (es. il lago ghiacciato che si crepa, la gola battuta dal vento, la palude con la nebbia), oltre ai materiali che solo lì si trovano.
 - Ogni zona mostra sulla mappa il colore, il livello di equipaggiamento consigliato, i materiali che si trovano e i segreti trovati (es. 1/3).
 - Nei file dati ogni zona ha `rischio` (1 verde, 2 arancione, 3 rosso) e `morte_protetta` (`data/zone/*.json`, già usato da `Spedizione`).
 
@@ -140,11 +143,22 @@ priorità: si carica e si disegna solo la zona in cui si gioca.
 - **Incarichi che mandano in posti precisi** della zona ("apri il tumulo a nord"), segnati come area sulla mappa.
 - **Mappa da scoprire**: la mappa della zona parte coperta e si rivela camminando; segreti e tumuli restano segnati.
 - **Eventi casuali leggeri (0-1 per spedizione)**: mercante di passaggio, branco di lupi che caccia un cervo, tempesta di neve con un nemico raro. Mai punitivi.
+- **Sotto-dungeon**: dentro una zona normale può esserci un ingresso (grotta, cripta, miniera) che porta a una piccola area chiusa a parte, più pericolosa, con il suo bottino e a volte un boss. Si torna alla zona dalla stessa porta. I dungeon speciali della mappa del mondo usano lo stesso sistema, solo con l'ingresso sulla mappa.
 - **Boss o mini-boss** nel luogo più pericoloso, con un'arena riconoscibile e un premio garantito.
 - **In futuro, avamposti**: nelle zone grandi un piccolo campo sicuro da sbloccare, dove depositare il bottino e ripartire senza tornare all'accampamento.
 
 Le zone si ripetono senza annoiare perché i nemici e le risorse si ripopolano, alcuni punti di interesse
 cambiano contenuto e gli eventi variano; i segreti e i forzieri unici restano presi (già gestito dal flag `raccolto:` dei pickup).
+
+### Partire piccoli, ma scalabili
+
+Per ora: **una mappa del mondo con 2-3 zone e un sotto-dungeon**. L'architettura però deve reggere decine di zone
+senza riscrivere codice, quindi tutto è guidato dai dati:
+
+- **Zona** = un file in `data/zone/` (nome, colore/rischio, `morte_protetta`, scena da caricare, materiali, requisito di sblocco, segreti totali, posizione sulla mappa del mondo) + una scena in `scenes/levels/`.
+- **Collegamenti** = nella scena, nodi "porta" che indicano la zona o sotto-area di destinazione e il punto d'arrivo (ingressi dei dungeon, uscite verso l'accampamento). Un sotto-dungeon è una zona come le altre, con un campo che dice da quale zona si entra.
+- **Una zona alla volta in memoria**: si carica la scena della zona (o del sotto-dungeon) e si libera la precedente; lo stato che deve sopravvivere (zaino, corno, tumulo, flag) sta negli autoload (`Spedizione`, `GameState`).
+- Aggiungere una zona = un file dati + una scena, senza toccare il codice.
 
 ## Combattimento (linee guida per il thread dedicato)
 
@@ -219,8 +233,8 @@ Ogni passo è un thread e un rilascio su itch.io, provabile sul telefono.
 2. **Bottino, zaino ed estrazione** (sistemi in 0.7.0, schermate in corso): drop dai nemici e da contenitori con rarità, schermata zaino ed equipaggiamento con confronto statistiche (si appoggia a `Inventory` e `ItemData`), sacche sicure, uscita col corno, perdita dell'equipaggiamento alla morte con tumulo recuperabile e corredo base.
 3. **Accampamento, crafting e incarichi**: l'accampamento come scena hub con fucina e magazzino; 6-8 ricette, smontaggio, potenziamento +1/+3; 2 abitanti con incarichi e reputazione (usa già `DialogueManager` e i flag di `GameState`).
 4. **Prima zona completa (vertical slice)**: la valle diventa una zona verde vera, caricata a parte dall'accampamento, con 4 punti di interesse, 2 segreti, un mini-boss e il ritorno all'accampamento. Obiettivo: **15 minuti di gioco divertenti dall'inizio alla fine**, da far provare a 3-5 persone.
-5. **Mappa del mondo e prima zona arancione**: mappa a pergamena con zone colorate e sblocchi, la Gola di Frassino come zona arancione (rischio dai bordi al centro, stanza a chiave, 2-3 estrazioni), nuovo bioma e 2 nemici nuovi.
-6. **Dungeon e avamposti**: una prima cripta a stanze come zona speciale; avamposto sicuro nelle zone grandi.
+5. **Mappa del mondo e prima zona arancione**: mappa del mondo illustrata con viaggio istantaneo, zone colorate e sblocchi, zone e collegamenti guidati dai dati, la Gola di Frassino come zona arancione (rischio dai bordi al centro, stanza a chiave, 2-3 estrazioni), nuovo bioma e 2 nemici nuovi.
+6. **Dungeon e avamposti**: un sotto-dungeon con ingresso dentro una zona e una prima cripta speciale dalla mappa del mondo, con lo stesso sistema di collegamenti; avamposto sicuro nelle zone grandi.
 7. **Abilità e rune**: 2 abilità attive per lo stile ascia e scudo, alberello di passive, incastonare rune.
 8. **Rifinitura per il negozio**: tutorial in gioco, audio e musica, salvataggio su cloud, bilanciamento, poi storia e lore.
 
@@ -231,7 +245,7 @@ Ogni passo è un thread e un rilascio su itch.io, provabile sul telefono.
 3. **Giocatori**: singolo per ora, ma potrebbe diventare online. Il codice tiene separati stato della partita (`GameState`, `SaveManager`) e scene, così un salvataggio su server o una modalità online restano possibili.
 4. **Monetizzazione**: niente pay-to-win.
 5. **Base**: edifici fissi da migliorare; la costruzione libera si penserà più avanti.
-6. **Mondo**: struttura ibrida. Mappa del mondo alla Frostborn con zone verdi (sicure, risorse base, aperte dall'inizio), arancioni, rosse e speciali; dentro ogni zona esplorazione aperta alla Gray Zone con estrazioni multiple. Mappe piccole caricate separatamente, anche per l'ottimizzazione.
+6. **Mondo**: struttura ibrida. Mappa del mondo alla Frostborn con zone verdi (sicure, risorse base, aperte dall'inizio), arancioni, rosse e speciali; dentro ogni zona esplorazione aperta alla Gray Zone con estrazioni multiple. Mappe piccole caricate separatamente, anche per l'ottimizzazione. Mappa del mondo illustrata, viaggio istantaneo o di pochi secondi, niente energia (per ora); ogni zona con identità e sfide proprie; dungeon sia sulla mappa del mondo sia come sotto-dungeon dentro le zone. Partire piccoli, architettura scalabile e guidata dai dati.
 
 ## Domande ancora aperte
 
