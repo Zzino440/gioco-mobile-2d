@@ -46,6 +46,7 @@ var _tempo: float = 0.0
 var _fps_segnalati: bool = false
 var _materiali_neve: Dictionary = {}
 var _mesh_innevate: Dictionary = {}
+var _piazzole: Array[Rect2] = Accampamento.piazzole()
 
 
 func _enter_tree() -> void:
@@ -162,6 +163,10 @@ func _altezza_teorica(x: float, z: float) -> float:
 	var h: float = _rumore.get_noise_2d(x, z) * 1.1 + _rumore_fine.get_noise_2d(x, z) * 0.18
 	# Il campo di partenza è piatto.
 	h = lerpf(0.0, h, smoothstep(RAGGIO_CAMPO * 0.5, RAGGIO_CAMPO * 1.6, Vector2(x, z).length()))
+	# Dove sorgono le case dell'accampamento il suolo è piano.
+	for piazzola: Rect2 in _piazzole:
+		var fuori_piazzola: float = Vector2(maxf(absf(x - piazzola.get_center().x) - piazzola.size.x * 0.5, 0.0), maxf(absf(z - piazzola.get_center().y) - piazzola.size.y * 0.5, 0.0)).length()
+		h = lerpf(0.0, h, smoothstep(0.0, 4.0, fuori_piazzola))
 	# Conca del lago.
 	h = lerpf(h, -1.6, _profondita_lago(x, z))
 	# Fuori dalla valle il terreno sale e diventa montagna.
@@ -252,6 +257,21 @@ func _crea_lago() -> void:
 
 # ---------------------------------------------------------------- oggetti
 
+## Ostacolo rotondo per chi costruisce pezzi della valle da fuori (es. Accampamento).
+func aggiungi_ostacolo(posizione: Vector3, raggio: float) -> void:
+	_aggiungi_ostacolo(posizione, raggio)
+
+
+## Ostacolo a scatola (muri, steccati): `posa` è il centro, `dimensioni` i lati.
+func aggiungi_muro(posa: Transform3D, dimensioni: Vector3) -> void:
+	var forma: BoxShape3D = BoxShape3D.new()
+	forma.size = dimensioni
+	var collisione: CollisionShape3D = CollisionShape3D.new()
+	collisione.shape = forma
+	collisione.transform = posa.orthonormalized()
+	_ostacoli.add_child(collisione)
+
+
 func _aggiungi_ostacolo(posizione: Vector3, raggio: float) -> void:
 	var forma: CylinderShape3D = CylinderShape3D.new()
 	forma.radius = raggio
@@ -337,6 +357,13 @@ func _posa(x: float, z: float, scala: Vector3, giro: float, affonda: float = 0.0
 	return Transform3D(base, Vector3(x, altezza_in(Vector3(x, 0.0, z)) - affonda, z))
 
 
+func _su_piazzola(punto: Vector2, margine: float) -> bool:
+	for piazzola: Rect2 in _piazzole:
+		if piazzola.grow(margine).has_point(punto):
+			return true
+	return false
+
+
 func _troppo_vicino(punto: Vector2, altri: Array[Vector2], distanza: float) -> bool:
 	for altro: Vector2 in altri:
 		if punto.distance_squared_to(altro) < distanza * distanza:
@@ -372,7 +399,7 @@ func _spargi_natura() -> void:
 		var z: float = _casuale.randf_range(-limite, limite)
 		var bordo: float = distanza_dal_bordo(x, z)
 		var punto: Vector2 = Vector2(x, z)
-		if bordo > 30.0 or punto.length() < RAGGIO_CAMPO + 2.5:
+		if bordo > 30.0 or punto.length() < RAGGIO_CAMPO + 2.5 or _su_piazzola(punto, 1.5):
 			continue
 		if altezza_in(Vector3(x, 0.0, z)) < LIVELLO_ACQUA + 0.5:
 			continue
@@ -412,7 +439,7 @@ func _spargi_natura() -> void:
 		var z: float = _casuale.randf_range(-limite, limite)
 		var bordo: float = distanza_dal_bordo(x, z)
 		var punto: Vector2 = Vector2(x, z)
-		if bordo > 26.0 or punto.length() < RAGGIO_CAMPO + 2.5 or _casuale.randf() > (0.28 if bordo < -3.0 else 0.8):
+		if bordo > 26.0 or punto.length() < RAGGIO_CAMPO + 2.5 or _su_piazzola(punto, 2.0) or _casuale.randf() > (0.28 if bordo < -3.0 else 0.8):
 			continue
 		var scala: float = _casuale.randf_range(0.45, 1.3) if bordo < 2.0 else _casuale.randf_range(1.6, 3.4)
 		if _troppo_vicino(punto, occupati, 2.2 + scala * 1.6) or _troppo_vicino(punto, liberi, 4.5):
@@ -440,7 +467,7 @@ func _spargi_natura() -> void:
 		for tentativo: int in int(dati[1]):
 			var x: float = _casuale.randf_range(-META_VALLE.x - 4.0, META_VALLE.x + 4.0)
 			var z: float = _casuale.randf_range(-META_VALLE.y - 4.0, META_VALLE.y + 4.0)
-			if Vector2(x, z).distance_to(FUOCO) < 2.5 or altezza_in(Vector3(x, 0.0, z)) < LIVELLO_ACQUA + 0.35:
+			if Vector2(x, z).distance_to(FUOCO) < 2.5 or _su_piazzola(Vector2(x, z), -1.0) or altezza_in(Vector3(x, 0.0, z)) < LIVELLO_ACQUA + 0.35:
 				continue
 			# L'erba cresce a macchie, dove la neve è più rada.
 			if String(dati[0]).contains("Grass") and _rumore_fine.get_noise_2d(x * 0.5 + 40.0, z * 0.5) < 0.0:
@@ -451,34 +478,11 @@ func _spargi_natura() -> void:
 	print("[gioco] natura: %d alberi" % quanti_alberi)
 
 
-func _metti_oggetto(percorso: String, posizione: Vector2, scala: float, giro_gradi: float, raggio_ostacolo: float = 0.0, neve: float = 0.25) -> Node3D:
-	var oggetto: MeshInstance3D = MeshInstance3D.new()
-	oggetto.name = percorso.get_file().get_basename()
-	oggetto.mesh = _mesh_innevata(percorso, neve)
-	oggetto.transform = _posa(posizione.x, posizione.y, Vector3.ONE * scala, deg_to_rad(giro_gradi))
-	add_child(oggetto)
-	if raggio_ostacolo > 0.0:
-		_aggiungi_ostacolo(oggetto.position, raggio_ostacolo)
-	return oggetto
-
-
 func _crea_accampamento() -> void:
-	# Riparo con il telo, carro, scorte e armi attorno al fuoco. I modelli sono a grandezza naturale.
-	_metti_oggetto("oggetti/Stall_Empty.gltf", Vector2(-4.4, -4.8), 1.7, 40.0, 1.7, 0.3)
-	_metti_oggetto("oggetti/Stall_Cart_Empty.gltf", Vector2(-6.6, 0.6), 1.2, 115.0, 1.6, 0.3)
-	_metti_oggetto("oggetti/WeaponStand.gltf", Vector2(-0.4, -5.8), 1.1, 8.0, 0.8)
-	_metti_oggetto("oggetti/Banner_1.gltf", Vector2(-2.0, -6.6), 1.5, -20.0, 0.3, 0.0)
-	_metti_oggetto("oggetti/Barrel.gltf", Vector2(-5.9, -2.2), 1.1, 0.0, 0.5)
-	_metti_oggetto("oggetti/Barrel.gltf", Vector2(-6.5, -3.0), 1.1, 70.0, 0.5)
-	_metti_oggetto("oggetti/Crate_Wooden.gltf", Vector2(-5.5, -1.1), 1.0, 20.0, 0.6)
-	_metti_oggetto("oggetti/Bag.gltf", Vector2(-4.7, -0.5), 1.0, 60.0)
-	_metti_oggetto("oggetti/Bucket_Wooden_1.gltf", Vector2(-4.4, -1.6), 1.0, 0.0)
-	_metti_oggetto("oggetti/Anvil_Log.gltf", Vector2(1.6, -6.2), 1.0, -30.0, 0.5)
-	_metti_oggetto("oggetti/Bench.gltf", Vector2(FUOCO.x + 0.3, FUOCO.y - 2.3), 1.0, 5.0, 0.0, 0.2)
-	_metti_oggetto("oggetti/Stool.gltf", Vector2(FUOCO.x - 2.1, FUOCO.y + 0.4), 1.0, 0.0, 0.0, 0.1)
-	# Falò: braciere di pietre, fiamme e una luce calda che trema.
+	# Case, steccati e oggetti attorno al fuoco: tutti in una mesh sola (vedi Accampamento).
+	Accampamento.new(self).costruisci(self)
+	# Fiamme e una luce calda che trema sopra il braciere.
 	var fuoco: Vector2 = FUOCO
-	_metti_oggetto("oggetti/stone_fire_pit.gltf", fuoco, 1.0, 30.0, 0.9, 0.0)
 	var suolo: float = altezza_in(Vector3(fuoco.x, 0.0, fuoco.y))
 	var fiamme: CPUParticles3D = Effetti.fiamme()
 	fiamme.position = Vector3(fuoco.x, suolo + 0.3, fuoco.y)
