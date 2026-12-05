@@ -37,6 +37,7 @@
 ### Test eseguiti
 - Godot 4.7.2 in locale: `tests/test_combattimento.tscn` (52 controlli ok, nuovi: aggiramento di un ostacolo, rinuncia, allerta, accampamento sicuro, manichino, carica interrotta solo dai colpi forti, ricomparsa), `test_sistemi` 135, `test_spedizione` 222, `test_raccolta` 109, tutti ok.
 - `tests/misura_prestazioni.tscn`: nessun budget superato. Prove web su due telefoni (smoke, demo sistemi, demo raccolta) ok; screenshot controllati.
+
 ## [0.13.1] 2026-12-05 — Interfaccia più leggera da disegnare
 
 - Prestazioni: l'interfaccia di gioco passa da 115 a 37 draw call (con grafica Bassa ora pesava più della valle 3D). Minimappa e joystick non ricalcolano più decine di cerchi e archi a ogni fotogramma: fondo, anello, punti e freccia sono immagini disegnate una volta da `tools/genera_ui.py`, che il motore raggruppa. La minimappa si aggiorna 5 volte al secondo invece che a ogni fotogramma.
