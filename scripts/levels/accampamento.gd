@@ -12,11 +12,12 @@ const MODULO: float = 2.0
 const ALTEZZA_MURO: float = 3.0
 
 ## Case: centro (x, z), moduli lungo il lato lungo, giro in gradi (0 = colmo da nord a sud, porta a sud:
-## dall'alto si vedono entrambe le falde del tetto e la casa si legge meglio).
+## dall'alto si vedono entrambe le falde del tetto e la casa si legge meglio). Le case stanno a nord e a sud
+## del campo: verso est e ovest, dove sono i nemici, si esce in linea retta.
 ## Una casa è larga 2 moduli (4 m); il tetto del pacchetto esiste per lunghezze 2, 3 e 4 moduli.
 const CASE: Array[Dictionary] = [
 	{"centro": Vector2(-1.5, -11.2), "moduli": 4, "giro": 0.0},
-	{"centro": Vector2(-11.0, 1.5), "moduli": 2, "giro": 0.0},
+	{"centro": Vector2(-9.5, 7.8), "moduli": 2, "giro": 0.0},
 ]
 
 var _valle: Valle
@@ -141,7 +142,7 @@ func _oggetti() -> void:
 	_oggetto("oggetti/Stall_Empty.gltf", Vector2(-5.4, -4.2), 1.7, 40.0, 1.7, 0.3)
 	_oggetto("oggetti/Stall_Cart_Empty.gltf", Vector2(-6.6, 0.6), 1.2, 115.0, 1.6, 0.3)
 	_oggetto("oggetti/WeaponStand.gltf", Vector2(3.9, -6.6), 1.1, -20.0, 0.8)
-	_oggetto("oggetti/Banner_1.gltf", Vector2(-3.4, -6.3), 1.5, -20.0, 0.3, 0.0)
+	_oggetto("oggetti/Banner_1.gltf", Vector2(5.6, -4.6), 1.5, -20.0, 0.3, 0.0)
 	_oggetto("oggetti/Barrel.gltf", Vector2(-5.9, -2.2), 1.1, 0.0, 0.5)
 	_oggetto("oggetti/Barrel.gltf", Vector2(-6.5, -3.0), 1.1, 70.0, 0.5)
 	_oggetto("oggetti/Crate_Wooden.gltf", Vector2(-5.5, -1.1), 1.0, 20.0, 0.6)
@@ -153,20 +154,20 @@ func _oggetti() -> void:
 	_oggetto("oggetti/stone_fire_pit.gltf", fuoco, 1.0, 30.0, 0.9, 0.0)
 	# Davanti alla casa lunga (porta verso il falò): banco da lavoro, casse, torce e stendardo.
 	_oggetto("oggetti/Workbench.gltf", Vector2(2.2, -8.4), 1.0, -90.0, 0.9)
-	_oggetto("villaggio/Prop_Crate.gltf", Vector2(-4.4, -7.6), 0.9, 10.0, 0.5)
-	_oggetto("villaggio/Prop_Crate.gltf", Vector2(-4.8, -8.6), 0.8, 50.0, 0.5)
+	_oggetto("villaggio/Prop_Crate.gltf", Vector2(-4.3, -12.4), 0.9, 10.0, 0.5)
+	_oggetto("villaggio/Prop_Crate.gltf", Vector2(-4.4, -13.5), 0.8, 50.0, 0.5)
 	_oggetto("oggetti/Torch_Metal.gltf", Vector2(-1.9, -6.7), 1.0, 0.0, 0.2, 0.0)
 	_oggetto("oggetti/Torch_Metal.gltf", Vector2(0.7, -6.7), 1.0, 0.0, 0.2, 0.0)
-	_oggetto("oggetti/Banner_2.gltf", Vector2(-5.6, -6.9), 1.5, 10.0, 0.3, 0.0)
+	_oggetto("oggetti/Banner_2.gltf", Vector2(3.4, -9.6), 1.5, 10.0, 0.3, 0.0)
 	# Scorte a est del fuoco: tavolo, botti e carro.
-	_oggetto("oggetti/Table_Large.gltf", Vector2(6.6, 1.8), 1.0, 90.0, 0.9)
-	_oggetto("oggetti/Barrel.gltf", Vector2(7.7, 3.6), 1.0, 30.0, 0.5)
-	_oggetto("villaggio/Prop_Crate.gltf", Vector2(8.5, 2.7), 0.9, -10.0, 0.5)
+	_oggetto("oggetti/Table_Large.gltf", Vector2(4.8, 5.4), 1.0, 90.0, 0.9)
+	_oggetto("oggetti/Barrel.gltf", Vector2(6.1, 6.6), 1.0, 30.0, 0.5)
+	_oggetto("villaggio/Prop_Crate.gltf", Vector2(3.4, 6.5), 0.9, -10.0, 0.5)
 	_oggetto("villaggio/Prop_Wagon.gltf", Vector2(7.8, -1.8), 0.8, 60.0, 1.2, 0.35)
-	_oggetto("villaggio/Prop_Crate.gltf", Vector2(-8.4, 4.4), 1.0, 15.0, 0.6)
-	# Steccato a sud della casetta: un piccolo recinto per le scorte.
+	_oggetto("villaggio/Prop_Crate.gltf", Vector2(-14.0, 10.2), 1.0, 15.0, 0.6)
+	# Un tratto di steccato a ovest della casetta, staccato dai muri: non crea angoli in cui restare incastrati.
 	var steccato: Array[Vector3] = [
-		Vector3(-12.0, 4.6, 0.0), Vector3(-10.0, 4.8, -5.0), Vector3(-8.1, 5.6, -40.0), Vector3(-13.2, 3.4, 90.0),
+		Vector3(-14.8, 6.8, 95.0), Vector3(-15.0, 8.8, 85.0),
 	]
 	for i: int in steccato.size():
 		var pezzo: Vector3 = steccato[i]
@@ -222,13 +223,15 @@ func _rudere(percorso: String, posizione: Vector2, giro: float, inclinazione: fl
 
 
 ## Mette insieme gli strati: una superficie per materiale, in una MeshInstance3D sola.
+## Con i livelli di dettaglio (LOD), come i modelli importati: i preset Bassa e Media li usano per alleggerire.
 func _unisci(strati: Dictionary, nome: String) -> MeshInstance3D:
-	var mesh: ArrayMesh = ArrayMesh.new()
+	var unita: ImporterMesh = ImporterMesh.new()
 	for materiale: Material in strati:
 		var strato: SurfaceTool = strati[materiale]
-		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, strato.commit_to_arrays())
-		mesh.surface_set_material(mesh.get_surface_count() - 1, materiale)
+		unita.add_surface(Mesh.PRIMITIVE_TRIANGLES, strato.commit_to_arrays(), [], {}, materiale)
+	# Pochi millisecondi per tutto l'accampamento (circa 40 ms su PC, una volta sola all'avvio della zona).
+	unita.generate_lods(25.0, 60.0, [])
 	var nodo: MeshInstance3D = MeshInstance3D.new()
 	nodo.name = nome
-	nodo.mesh = mesh
+	nodo.mesh = unita.get_mesh()
 	return nodo

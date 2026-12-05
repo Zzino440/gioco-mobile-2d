@@ -41,7 +41,7 @@ const SENTIERI: Array[Array] = [
 	[Vector2(3.0, 0.0), Vector2(9.5, 2.8), Vector2(17.0, 5.0), Vector2(26.5, 7.0)],
 	[Vector2(0.5, 1.5), Vector2(-2.0, 7.0), Vector2(-5.0, 10.5), Vector2(-9.0, 12.0)],
 	[Vector2(-0.5, -2.0), Vector2(-0.5, -7.4)],
-	[Vector2(-7.0, -2.2), Vector2(-10.0, 1.0), Vector2(-10.0, 3.8)],
+	[Vector2(-1.5, 2.5), Vector2(-6.2, 5.0), Vector2(-6.6, 9.6), Vector2(-8.5, 10.6)],
 ]
 ## Spiazzo calpestato attorno al falò (x, z, raggio).
 const SPIAZZO: Vector3 = Vector3(-1.0, -2.5, 6.5)

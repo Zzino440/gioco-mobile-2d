@@ -34,7 +34,7 @@ scripts/components/        pezzi riutilizzabili: health.gd (punti vita), persona
                            modello_personaggio.gd (animazioni del modello 3D)
 scripts/levels/valle.gd    costruisce la valle: terreno, lago, alberi, rocce, accampamento, nevicata
 scripts/effetti/           sbuffi di neve, fiamme, nevicata
-assets/models/             modelli 3D (fonti e licenze in CREDITS.md): personaggi/, natura/, oggetti/
+assets/models/             modelli 3D (fonti e licenze in CREDITS.md): personaggi/, natura/, oggetti/, villaggio/ (pezzi delle case)
 assets/textures/terreno/   foto di neve e roccia per il suolo
 assets/shaders/            neve sugli oggetti, terreno, lago ghiacciato
 tools/                     prove automatiche della build web; preparazione dei modelli scaricati

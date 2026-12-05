@@ -11,8 +11,9 @@ Quando si aggiunge un asset, aggiungere una riga a questa tabella nello stesso c
 | Testa, occhi, capelli e barba dei personaggi | `assets/models/personaggi/` (montati in `guerriero.scn`, `draugr.scn`, `draugr_minore.scn`) | Universal Base Characters (Standard) | Quaternius | CC0 1.0 | <https://quaternius.com/packs/universalbasecharacters.html> |
 | Vestiti dei personaggi (esploratore e popolano) | come sopra | Modular Character Outfits - Fantasy (Standard) | Quaternius | CC0 1.0 | <https://quaternius.com/packs/modularcharacteroutfitsfantasy.html> |
 | Animazioni dei personaggi | `assets/models/personaggi/animazioni.res` | Universal Animation Library e Universal Animation Library 2 (Standard) | Quaternius | CC0 1.0 | <https://quaternius.com/packs/universalanimationlibrary.html>, <https://quaternius.com/packs/universalanimationlibrary2.html> |
-| Pini, alberi spogli, rocce, sassi, ciuffi d'erba | `assets/models/natura/` | Stylized Nature MegaKit (Standard) | Quaternius | CC0 1.0 | <https://quaternius.com/packs/stylizednaturemegakit.html> |
+| Pini, alberi spogli, rocce, sassi, ciuffi d'erba, cespugli (foglie ritinte di verde) | `assets/models/natura/` | Stylized Nature MegaKit (Standard) | Quaternius | CC0 1.0 | <https://quaternius.com/packs/stylizednaturemegakit.html> |
 | Spada, ascia, scudo e oggetti dell'accampamento | `assets/models/oggetti/` | Fantasy Props MegaKit (Standard) | Quaternius | CC0 1.0 | <https://quaternius.com/packs/fantasypropsmegakit.html> |
+| Case dell'accampamento (muri, porte, finestre, tetti, comignoli), steccati, carro, casse | `assets/models/villaggio/` | Medieval Village MegaKit (Standard) | Quaternius | CC0 1.0 | <https://quaternius.itch.io/medieval-village-megakit> |
 | Braciere di pietre del falò | `assets/models/oggetti/stone_fire_pit.*` | Stone Fire Pit | Poly Haven | CC0 1.0 | <https://polyhaven.com/a/stone_fire_pit> |
 
 ## Texture

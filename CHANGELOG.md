@@ -22,6 +22,44 @@
 
 ## Storia
 
+## [0.17.0] 2026-12-05 — Valle più bella: accampamento con case, sentieri, lago gelato, rovine
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- Accampamento (`scripts/levels/accampamento.gd`): una casa lunga a nord e una casetta a sud-ovest, fatte con i pezzi modulari del Medieval Village MegaKit (Quaternius, CC0): muri in pietra e intonaco, travi d'angolo, tetti innevati con il colmo da nord a sud (dall'alto si vedono le due falde), comignoli con un filo di fumo, finestre e porte con una luce calda finta (materiale non illuminato, nessuna luce vera). Attorno: banco da lavoro, torce, stendardi, carro, tavolo con scorte, uno steccato. Le case hanno muri veri per giocatore e nemici e il terreno sotto è piano.
+- Tutto l'accampamento sta in 2 mesh unite (una superficie per materiale, con i LOD generati all'avvio): una fa ombra (case, carri, steccati), l'altra no (oggetti bassi). Prima ogni oggetto era una mesh a sé.
+- Sentieri di neve battuta dal campo verso i forzieri e le zone dei nemici, e uno spiazzo calpestato attorno al falò, con la terra che affiora qua e là: una mappa 256x256 creata all'avvio e un solo campione in più nello shader del terreno.
+- Lago gelato rifatto: ghiaccio compatto lungo la riva che segue la forma del lago, crepe sottili, neve portata dal vento, lastre alla deriva col bordo bianco, riflesso del cielo sull'acqua.
+- Cespugli sempreverdi innevati (Stylized Nature MegaKit, foglie ritinte di verde da `tools/prepara_asset.py`), lontani dal campo.
+- Tre piccoli luoghi abbandonati, ognuno una mesh sua: rovine di pietra tra il sarcofago e lo scrigno runico, un campo saccheggiato vicino al forziere dello jarl, uno steccato rotto vicino al sacco a sud.
+- Spostati per fare spazio alle case: cespuglio di erbe "ErbeNord" da (-3, -11) a (-6, -13,5); tavolo e scorte a sud-est del falò; rastrelliera, incudine e stendardo fuori dalla porta della casa lunga.
+- `tools/prepara_asset.py <cartella> campo` copia solo i pezzi nuovi (Medieval Village, Fantasy Props, Stylized Nature).
+- Peso: circa +2,3 MB di modelli e texture nei sorgenti (texture a 512 px, compresse in VRAM).
+
+### Test eseguiti
+- Test headless: sistemi 157, combattimento 52, spedizione 223, spedizione valle 49, incarichi 60, raccolta 133, bilanciamento 93 controlli, 0 falliti.
+- Misure (`tests/misura_prestazioni.tscn`, 1280x720), main 0.16.1 → questa versione: Alta 242 → 235 draw call (259k → 280k triangoli), Media 131 → 131 (101k → 124k), Bassa 71 → 72 (46k → 66k), interfaccia 37 → 36. Nessun budget superato.
+- Bot playtest (180 s per stile), main 0.16.1:
+
+| Stile | Uccisioni | Tempo per uccisione | Colpi subiti | Danni al minuto (% vita) | Morti | Risorse al minuto | Primo crafting | Zona vista | Incastrato |
+|---|---|---|---|---|---|---|---|---|---|
+| attacco | 8 | 2.49 s | 4 | 16.7 | 0 | 2.7 | n/d | 86.0% | 29 |
+| schiva | 8 | 2.8 s | 0 | 0.0 | 0 | 3.0 | n/d | 96.0% | 28 |
+| raccoglitore | 6 | 4.08 s | 1 | 3.3 | 0 | 22.3 | 2.0 s (pozione_cura) | 85.0% | 33 |
+| esploratore | 7 | 8.77 s | 0 | 0.0 | 0 | 11.3 | 37.4 s (pozione_cura) | 79.0% | 29 |
+
+- Bot playtest, questa versione (tutte le soglie rispettate; una prima disposizione con le case sulla via dei nemici faceva incastrare i bot fino a 102 volte, corretta):
+
+| Stile | Uccisioni | Tempo per uccisione | Colpi subiti | Danni al minuto (% vita) | Morti | Risorse al minuto | Primo crafting | Zona vista | Incastrato |
+|---|---|---|---|---|---|---|---|---|---|
+| attacco | 8 | 2.5 s | 4 | 16.7 | 0 | 4.3 | 8.1 s (lingotto_di_ferro) | 85.0% | 41 |
+| schiva | 8 | 3.76 s | 0 | 0.0 | 0 | 4.3 | n/d | 93.0% | 29 |
+| raccoglitore | 7 | 3.16 s | 0 | 0.0 | 0 | 20.0 | 2.0 s (pozione_cura) | 90.0% | 23 |
+| esploratore | 10 | 2.77 s | 0 | 0.0 | 0 | 11.7 | 23.2 s (lingotto_di_ferro) | 97.0% | 25 |
+
+- Screenshot prima/dopo dall'alto (accampamento, lago, ovest) controllati a occhio.
+
 ## [0.16.1] 2026-12-05 — Prestazioni: niente scatti al primo incontro, ombre finte, fisica al ritmo dei fotogrammi
 
 **Autore**: Lorenzo Belli con Claude Code
