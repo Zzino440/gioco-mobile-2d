@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/inventory/item_data.gd" id="1_item"]
+
+[resource]
+script = ExtResource("1_item")
+id = &"ascia_runica"
+display_name = "Ascia runica"
+description = "Lama forgiata da Hjalda, con rune incise sul manico."
+category = 2
+max_stack = 1
+value = 120
+usable = false
+effect = &""
+effect_value = 0.0
