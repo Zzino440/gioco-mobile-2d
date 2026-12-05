@@ -10,7 +10,8 @@ extends Node
 ## - particelle numerose (nevicata): quantità;
 ## - finestra principale: scala della scena 3D e antialiasing;
 ## - risoluzione dinamica: se gli FPS restano sotto il limite scelto, la scena 3D si disegna più piccola
-##   (fino a SCALA_DINAMICA_MINIMA del preset) e torna su quando c'è margine. Tiene stabili i 30 FPS.
+##   (fino a SCALA_DINAMICA_MINIMA del preset, mai sotto SCALA_ASSOLUTA_MINIMA) e torna su quando c'è
+##   margine. Cambia di rado: ogni cambio di risoluzione costa un piccolo scatto.
 ## I valori originali dei nodi restano nei metadati "qualita_*", così si può cambiare preset in gioco.
 
 enum Livello { BASSA, MEDIA, ALTA }
@@ -44,12 +45,14 @@ const PRESET: Array[Dictionary] = [
 const PARTICELLE_MINIME: int = 60
 
 ## Risoluzione dinamica: la scala 3D del preset si moltiplica per scala_dinamica, tra questo minimo e 1.
-const SCALA_DINAMICA_MINIMA: float = 0.6
+const SCALA_DINAMICA_MINIMA: float = 0.8
 const PASSO_SCALA: float = 0.1
+## La scala finale della scena 3D (preset × dinamica) non scende mai sotto questa: più in basso è troppo sfocata.
+const SCALA_ASSOLUTA_MINIMA: float = 0.6
 ## Ogni quanti secondi si contano gli FPS per decidere.
-const FINESTRA_FPS: float = 1.5
+const FINESTRA_FPS: float = 3.0
 ## Sotto questa frazione del limite FPS si scende; sopra quest'altra si prova a risalire.
-const SOGLIA_DISCESA: float = 0.88
+const SOGLIA_DISCESA: float = 0.8
 const SOGLIA_SALITA: float = 0.97
 const OGNI_OMBRE: float = 0.3
 ## Macchia d'ombra sotto i personaggi: lato in metri, opacità al centro, altezza da terra.
@@ -70,7 +73,7 @@ var _fotogrammi_fps: int = 0
 var _attesa_scala: float = 3.0
 ## Pausa minima tra una salita e l'altra: raddoppia se dopo una salita si è dovuti riscendere,
 ## così non si oscilla tra due valori (ogni cambio di risoluzione costa un piccolo scatto).
-var _pausa_salita: float = 8.0
+var _pausa_salita: float = 20.0
 var _da_ultima_salita: float = 999.0
 
 
@@ -108,7 +111,8 @@ func _regola_scala(delta: float) -> void:
 	_fotogrammi_fps = 0
 	var obiettivo: float = float(Engine.max_fps) if Engine.max_fps > 0 else 60.0
 	var nuova: float = scala_dinamica
-	if fps < obiettivo * SOGLIA_DISCESA and scala_dinamica > SCALA_DINAMICA_MINIMA + 0.001:
+	var scala_attuale: float = get_tree().root.scaling_3d_scale
+	if fps < obiettivo * SOGLIA_DISCESA and scala_dinamica > SCALA_DINAMICA_MINIMA + 0.001 and scala_attuale > SCALA_ASSOLUTA_MINIMA + 0.001:
 		nuova = maxf(SCALA_DINAMICA_MINIMA, scala_dinamica - PASSO_SCALA)
 		if _da_ultima_salita < _pausa_salita:
 			_pausa_salita = minf(_pausa_salita * 2.0, 120.0)
@@ -162,7 +166,7 @@ func _aggiorna_ombre() -> void:
 func imposta(nuovo: int) -> void:
 	livello = clampi(nuovo, Livello.BASSA, Livello.ALTA)
 	scala_dinamica = 1.0
-	_pausa_salita = 8.0
+	_pausa_salita = 20.0
 	_aspetta_assestamento()
 	_applica_globali()
 	_applica_finestra()
@@ -184,7 +188,8 @@ func _applica_finestra() -> void:
 	var p: Dictionary = preset()
 	var altezza: float = float(finestra.size.y)
 	if altezza > 0.0:
-		finestra.scaling_3d_scale = clampf(float(p["altezza_3d"]) / altezza, 0.5, 1.0) * scala_dinamica
+		var base: float = clampf(float(p["altezza_3d"]) / altezza, SCALA_ASSOLUTA_MINIMA, 1.0)
+		finestra.scaling_3d_scale = maxf(base * scala_dinamica, SCALA_ASSOLUTA_MINIMA)
 	finestra.msaa_3d = int(p["msaa"]) as Viewport.MSAA
 	finestra.mesh_lod_threshold = float(p["lod"])
 

@@ -44,6 +44,11 @@ func imposta_qualita(livello: int) -> void:
 	qualita = clampi(livello, QualitaGrafica.Livello.BASSA, QualitaGrafica.Livello.ALTA)
 	_qualita_grafica.imposta(qualita)
 	print("[gioco] grafica %s" % nome_qualita())
+	# Il nuovo preset cambia gli shader di tutti i materiali (ombre, filtri): si preparano subito, dietro
+	# una schermata "Preparo la grafica…", invece di scattare a ogni oggetto per qualche secondo.
+	var scena: Node = get_tree().current_scene
+	if scena != null and get_viewport().get_camera_3d() != null:
+		RiscaldamentoShader.avvia(scena, true)
 	cambiate.emit()
 
 

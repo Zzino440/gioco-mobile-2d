@@ -22,7 +22,7 @@
 
 ## Storia
 
-## [0.15.1] 2026-12-05 — Prestazioni: ombre finte, fisica al ritmo dei fotogrammi
+## [0.15.2] 2026-12-05 — Prestazioni: niente scatti al primo incontro, ombre finte, fisica al ritmo dei fotogrammi
 
 **Autore**: Lorenzo Belli con Claude Code
 
@@ -30,6 +30,10 @@
 - Ombre finte: con Bassa e Media i personaggi hanno una macchia d'ombra sfumata a terra invece dell'ombra in tempo reale, che costava 5 draw call ciascuno. Con Bassa, che non ha ombre, i personaggi ora restano comunque "appoggiati" al terreno. Con Alta resta l'ombra vera (`QualitaGrafica`, chiave `ombre_finte`).
 - Fisica allo stesso ritmo del limite FPS: a 30 FPS fa un passo di fisica per fotogramma invece di due, quindi metà del lavoro di movimento, collisioni e IA. A 60 FPS resta a 60.
 - Animazioni rade da lontano: i personaggi a più di 40 m dalla telecamera aggiornano lo scheletro un fotogramma su tre (`ModelloPersonaggio`).
+- Niente più scatti al primo incontro: all'avvio della zona vengono preparati tutti i materiali della scena (circa 110 combinazioni di mesh e materiali), più il bottino, i sacchi e i forzieri che compaiono dopo. Si disegnano per 4 fotogrammi copie minuscole sotto il terreno, invisibili (`RiscaldamentoShader`). Con OpenGL ogni materiale nuovo si compilava la prima volta che entrava nell'inquadratura e bloccava quel fotogramma.
+- Cambio di grafica: i materiali del nuovo preset vengono preparati subito, dietro una schermata "Preparo la grafica…" di pochi fotogrammi, invece di andare a pochissimi FPS per qualche secondo.
+- Risoluzione dinamica più calma: la scena 3D non scende mai sotto il 60% (prima arrivava al 40% sui telefoni con schermo ad alta risoluzione). Scende solo sotto l'80% del limite FPS, misurato su 3 secondi, al massimo di due passi del 10%, e prova a risalire dopo almeno 20 secondi.
+- Contatore FPS: mostra anche il "picco", cioè il fotogramma più lento degli ultimi 3 secondi, per vedere gli scatti che la media nasconde.
 - Misura dell'interfaccia (`tests/misura_prestazioni.tscn`): conta il minimo sui tre preset invece del massimo, così un messaggio temporaneo visibile in un solo fotogramma non fa scattare il budget per sbaglio.
 - Misure a 1280x720 (scena 3D): Media da 157 a 133 draw call e da 133k a 101k triangoli; Bassa da 79 a 73; Alta da 248 a 244.
 
