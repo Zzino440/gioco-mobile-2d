@@ -3,9 +3,9 @@ extends Node
 ## Applica il preset di qualità grafica (bassa, media, alta) a tutto il gioco.
 ## Vive come figlio dell'autoload Impostazioni e lavora sui nodi man mano che entrano in scena,
 ## così i livelli non devono sapere niente dei preset:
-## - DirectionalLight3D: ombre accese/spente e distanza delle ombre;
+## - DirectionalLight3D: ombre accese/spente, una o due fasce di ombre;
 ## - nodi con visibility_range_end (alberi, rocce): distanza di disegno;
-## - Environment (WorldEnvironment): foschia allineata alla distanza di disegno, bagliore;
+## - Environment (WorldEnvironment): bagliore (la foschia resta com'è: copre già gli oggetti lontani);
 ## - MultiMeshInstance3D senza ombre (erba, sassi): densità, cioè quante copie disegnare;
 ## - particelle numerose (nevicata): quantità;
 ## - finestra principale: scala della scena 3D e antialiasing.
@@ -17,17 +17,19 @@ const NOMI: PackedStringArray = ["Bassa", "Media", "Alta"]
 
 ## Per ogni livello:
 ## ombre: ombre del sole; ombre_atlante: lato in pixel della mappa delle ombre; ombre_morbide: filtro
-## dei bordi (0 = netti); ombre_distanza: moltiplica la distanza fino a cui si disegnano le ombre;
+## dei bordi (0 = netti); ombre_divise: false =
+## una sola mappa delle ombre invece di 2 fasce (metà degli oggetti da ridisegnare per le ombre);
 ## distanza: moltiplica distanza di disegno e foschia; densita: frazione di erba e sassi disegnati;
 ## particelle: frazione delle particelle; altezza_3d: oltre questa altezza in pixel la scena 3D
-## viene disegnata più piccola e ingrandita; msaa: antialiasing; bagliore: glow dell'ambiente.
+## viene disegnata più piccola e ingrandita; lod: soglia dei livelli di dettaglio delle mesh (più alta =
+## modelli semplificati prima); msaa: antialiasing; bagliore: glow dell'ambiente.
 const PRESET: Array[Dictionary] = [
-	{"ombre": false, "ombre_atlante": 1024, "ombre_morbide": 0, "ombre_distanza": 0.6, "distanza": 0.65, "densita": 0.3,
-		"particelle": 0.5, "altezza_3d": 540.0, "msaa": Viewport.MSAA_DISABLED, "bagliore": false},
-	{"ombre": true, "ombre_atlante": 1024, "ombre_morbide": 0, "ombre_distanza": 0.6, "distanza": 0.85, "densita": 0.6,
-		"particelle": 0.75, "altezza_3d": 720.0, "msaa": Viewport.MSAA_DISABLED, "bagliore": false},
-	{"ombre": true, "ombre_atlante": 2048, "ombre_morbide": 1, "ombre_distanza": 1.0, "distanza": 1.0, "densita": 1.0,
-		"particelle": 1.0, "altezza_3d": 900.0, "msaa": Viewport.MSAA_2X, "bagliore": true},
+	{"ombre": false, "ombre_atlante": 1024, "ombre_morbide": 0, "ombre_divise": false, "distanza": 0.65, "densita": 0.3,
+		"particelle": 0.5, "altezza_3d": 540.0, "lod": 4.0, "msaa": Viewport.MSAA_DISABLED, "bagliore": false},
+	{"ombre": true, "ombre_atlante": 1024, "ombre_morbide": 0, "ombre_divise": false, "distanza": 0.85, "densita": 0.6,
+		"particelle": 0.75, "altezza_3d": 720.0, "lod": 2.0, "msaa": Viewport.MSAA_DISABLED, "bagliore": false},
+	{"ombre": true, "ombre_atlante": 2048, "ombre_morbide": 1, "ombre_divise": true, "distanza": 1.0, "densita": 1.0,
+		"particelle": 1.0, "altezza_3d": 900.0, "lod": 1.0, "msaa": Viewport.MSAA_2X, "bagliore": true},
 ]
 
 ## Sotto questa quantità le particelle (fiamme, scintille) non vengono ridotte: sono già poche.
@@ -66,6 +68,7 @@ func _applica_finestra() -> void:
 	if altezza > 0.0:
 		finestra.scaling_3d_scale = clampf(float(p["altezza_3d"]) / altezza, 0.5, 1.0)
 	finestra.msaa_3d = int(p["msaa"]) as Viewport.MSAA
+	finestra.mesh_lod_threshold = float(p["lod"])
 
 
 func _applica_ricorsivo(nodo: Node) -> void:
@@ -119,8 +122,9 @@ func _applica_sole(sole: DirectionalLight3D) -> void:
 	var p: Dictionary = preset()
 	var con_ombre: bool = bool(_originale(sole, &"shadow_enabled"))
 	sole.shadow_enabled = con_ombre and bool(p["ombre"])
-	# Ombre più vicine = più nitide e meno oggetti da disegnare nella mappa delle ombre.
-	sole.directional_shadow_max_distance = _originale(sole, &"directional_shadow_max_distance") * float(p["ombre_distanza"])
+	# La distanza delle ombre non si accorcia: si misura dalla telecamera, che è alta, e sparirebbe l'ombra del giocatore.
+	var modo: int = int(_originale(sole, &"directional_shadow_mode"))
+	sole.directional_shadow_mode = (modo if bool(p["ombre_divise"]) else DirectionalLight3D.SHADOW_ORTHOGONAL) as DirectionalLight3D.ShadowMode
 
 
 func _applica_ambiente(ambiente: Environment) -> void:
@@ -128,10 +132,6 @@ func _applica_ambiente(ambiente: Environment) -> void:
 		return
 	var p: Dictionary = preset()
 	ambiente.glow_enabled = bool(_originale(ambiente, &"glow_enabled")) and bool(p["bagliore"])
-	if ambiente.fog_enabled and ambiente.fog_mode == Environment.FOG_MODE_DEPTH:
-		# La foschia si chiude un po' prima della distanza di disegno: niente alberi che spuntano dal nulla.
-		ambiente.fog_depth_begin = _originale(ambiente, &"fog_depth_begin") * float(p["distanza"])
-		ambiente.fog_depth_end = _originale(ambiente, &"fog_depth_end") * float(p["distanza"])
 
 
 ## Valore della proprietà prima di qualsiasi preset (salvato la prima volta che lo si legge).
