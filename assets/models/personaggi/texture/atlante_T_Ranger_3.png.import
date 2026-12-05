@@ -2,9 +2,9 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://d0826jp01qsei"
-path.s3tc="res://.godot/imported/T_Ranger_3_BaseColor.png-04c47ae10003594b478aa97472301cfc.s3tc.ctex"
-path.etc2="res://.godot/imported/T_Ranger_3_BaseColor.png-04c47ae10003594b478aa97472301cfc.etc2.ctex"
+uid="uid://d2t0hl6h62oab"
+path.s3tc="res://.godot/imported/atlante_T_Ranger_3.png-c8f946ae855568a65f24b79adc391ea4.s3tc.ctex"
+path.etc2="res://.godot/imported/atlante_T_Ranger_3.png-c8f946ae855568a65f24b79adc391ea4.etc2.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
@@ -12,8 +12,8 @@ metadata={
 
 [deps]
 
-source_file="res://assets/models/personaggi/texture/T_Ranger_3_BaseColor.png"
-dest_files=["res://.godot/imported/T_Ranger_3_BaseColor.png-04c47ae10003594b478aa97472301cfc.s3tc.ctex", "res://.godot/imported/T_Ranger_3_BaseColor.png-04c47ae10003594b478aa97472301cfc.etc2.ctex"]
+source_file="res://assets/models/personaggi/texture/atlante_T_Ranger_3.png"
+dest_files=["res://.godot/imported/atlante_T_Ranger_3.png-c8f946ae855568a65f24b79adc391ea4.s3tc.ctex", "res://.godot/imported/atlante_T_Ranger_3.png-c8f946ae855568a65f24b79adc391ea4.etc2.ctex"]
 
 [params]
 
