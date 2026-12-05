@@ -18,6 +18,9 @@ const PIXEL_PER_METRO: float = 12.0
 const LATO_MASSIMO: int = 1536
 ## Oggetti più grandi di così (metri) sono il terreno (o il lago): ricevono l'ombra.
 const LATO_SUOLO: float = 40.0
+## Più basse di PIATTO_ALTEZZA e più larghe di PIATTO_LATO (metri): superfici piatte come il lago.
+const PIATTO_ALTEZZA: float = 0.3
+const PIATTO_LATO: float = 8.0
 const SHADER_FOTO: String = """
 shader_type spatial;
 render_mode cull_disabled, specular_disabled;
@@ -42,6 +45,7 @@ static func calcola(scena: Node, escludi: Callable, contenitore: Node) -> SubVie
 		return null
 	var suoli: Array[GeometryInstance3D] = []
 	var oggetti: Array[GeometryInstance3D] = []
+	var piatti: Array[GeometryInstance3D] = []
 	var area: AABB = AABB()
 	for nodo: Node in scena.find_children("*", "GeometryInstance3D", true, false):
 		var geometria: GeometryInstance3D = nodo as GeometryInstance3D
@@ -51,6 +55,10 @@ static func calcola(scena: Node, escludi: Callable, contenitore: Node) -> SubVie
 		if geometria is MeshInstance3D and ingombro.size.x > LATO_SUOLO and ingombro.size.z > LATO_SUOLO:
 			suoli.append(geometria)
 			area = ingombro if area.size == Vector3.ZERO else area.merge(ingombro)
+		elif geometria is MeshInstance3D and ingombro.size.y < PIATTO_ALTEZZA and maxf(ingombro.size.x, ingombro.size.z) > PIATTO_LATO:
+			# Superfici piatte e larghe (lago): nella foto stanno sopra il terreno, quindi l'ombra si legge alla loro
+			# altezza (il fondo del lago è più basso delle rive e risulterebbe tutto in ombra).
+			piatti.append(geometria)
 		elif geometria.get_meta(&"qualita_cast_shadow", geometria.cast_shadow) != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
 			oggetti.append(geometria)
 	if suoli.is_empty():
@@ -107,7 +115,7 @@ static func calcola(scena: Node, escludi: Callable, contenitore: Node) -> SubVie
 		_shader_foto.code = SHADER_FOTO
 	var materiale_foto: ShaderMaterial = ShaderMaterial.new()
 	materiale_foto.shader = _shader_foto
-	for suolo: GeometryInstance3D in suoli:
+	for suolo: GeometryInstance3D in suoli + piatti:
 		var copia_suolo: MeshInstance3D = MeshInstance3D.new()
 		copia_suolo.mesh = (suolo as MeshInstance3D).mesh
 		copia_suolo.material_override = materiale_foto
