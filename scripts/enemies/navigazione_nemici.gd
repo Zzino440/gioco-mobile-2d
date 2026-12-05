@@ -8,6 +8,10 @@ extends Node
 ## le forme di collisione dei corpi statici del layer "mondo".
 ## Sopra la mappa NavigationServer2D calcola i percorsi e fa lo scansarsi tra nemici (avoidance).
 ## Se nella scena non c'è questo nodo i nemici vanno dritti verso la meta come prima.
+##
+## Porta anche le regole dei nemici della zona (data/zone/<zona>.json):
+## "nemici": { "ricomparsa_secondi", "distanza_minima" } e "zona_sicura": { "centro": [x, z], "raggio" }.
+## La zona sicura (l'accampamento) è esclusa dalla mappa: i nemici non ci entrano e non ci inseguono.
 
 signal pronta
 
@@ -19,6 +23,9 @@ const CELLA: float = 0.1
 const LATI_CERCHIO: int = 10
 const PASSI_CONTORNO: int = 72
 
+## Id della zona (nome del file in data/zone) di cui questa scena fa parte.
+@export var zona: StringName = &""
+
 var _mappa: RID
 var _regione: RID
 var _pronta: bool = false
@@ -26,6 +33,7 @@ var _pronta: bool = false
 
 func _ready() -> void:
 	add_to_group(GRUPPO)
+	_leggi_zona()
 	_mappa = NavigationServer2D.map_create()
 	NavigationServer2D.map_set_cell_size(_mappa, CELLA)
 	NavigationServer2D.map_set_active(_mappa, true)
@@ -44,6 +52,34 @@ func _exit_tree() -> void:
 		NavigationServer2D.free_rid(_mappa)
 
 
+## Regole dei nemici della zona ("nemici" nel file della zona), o {} se mancano.
+var regole_nemici: Dictionary = {}
+## Zona sicura sul piano (x, z) e raggio; raggio 0 = nessuna.
+var centro_sicuro: Vector2 = Vector2.ZERO
+var raggio_sicuro: float = 0.0
+
+
+func _leggi_zona() -> void:
+	var dati: Dictionary = {}
+	var spedizione: Node = get_node_or_null(^"/root/Spedizione")
+	if spedizione != null and spedizione.has_method(&"dati_zona") and zona != &"":
+		dati = spedizione.call(&"dati_zona", zona)
+	var nemici: Variant = dati.get("nemici")
+	if nemici is Dictionary:
+		regole_nemici = nemici
+	var sicura: Variant = dati.get("zona_sicura")
+	if sicura is Dictionary:
+		var c: Variant = (sicura as Dictionary).get("centro", [0, 0])
+		if c is Array and (c as Array).size() >= 2:
+			centro_sicuro = Vector2(float(c[0]), float(c[1]))
+		raggio_sicuro = float((sicura as Dictionary).get("raggio", 0.0))
+
+
+## Vero se `punto` è dentro la zona sicura (con un margine in più).
+func in_zona_sicura(punto: Vector3, margine: float = 0.0) -> bool:
+	return raggio_sicuro > 0.0 and Vector2(punto.x, punto.z).distance_to(centro_sicuro) < raggio_sicuro + margine
+
+
 func is_pronta() -> bool:
 	return _pronta
 
@@ -57,6 +93,11 @@ func ricostruisci() -> void:
 	var inizio: int = Time.get_ticks_usec()
 	var sorgente: NavigationMeshSourceGeometryData2D = NavigationMeshSourceGeometryData2D.new()
 	sorgente.add_traversable_outline(_contorno_valle())
+	if raggio_sicuro > 0.0:
+		var cerchio: PackedVector2Array = PackedVector2Array()
+		for i: int in 24:
+			cerchio.append(centro_sicuro + Vector2.from_angle(TAU * i / 24.0) * raggio_sicuro)
+		sorgente.add_obstruction_outline(cerchio)
 	var ostacoli: int = 0
 	for corpo: Node in get_tree().root.find_children("*", "StaticBody3D", true, false):
 		var statico: StaticBody3D = corpo as StaticBody3D

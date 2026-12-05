@@ -119,7 +119,9 @@ func _test_attacco_nemico(g: Player, n: Enemy) -> void:
 	n._resistenza = 0.0
 	n._inizia_attacco()
 	n.take_damage(1, g.global_position)
-	check(n.stato == Enemy.Stato.COLPITO and not is_instance_valid(n._indicatore), "colpire il nemico mentre carica lo interrompe")
+	check(n.stato == Enemy.Stato.CARICA and is_instance_valid(n._indicatore), "un colpo normale non interrompe la carica")
+	n.take_damage(1, g.global_position, true)
+	check(n.stato == Enemy.Stato.COLPITO and not is_instance_valid(n._indicatore), "un colpo pesante o critico interrompe la carica")
 	check(n._resistenza > 0.0, "dopo uno stordimento il nemico resiste per un po'")
 	n.health.reset()
 
@@ -132,6 +134,7 @@ func _test_bottino(g: Player, n: Enemy) -> void:
 	g._appoggia()
 	n.global_position = g.global_position + Vector3(0, 0, -2.0)
 	n._appoggia()
+	n.health.reset()
 	n.take_damage(99, g.global_position)
 	check(not n.is_alive(), "il nemico è sconfitto")
 	await get_tree().process_frame
@@ -194,7 +197,7 @@ func _ostacolo_grande() -> CollisionShape3D:
 				continue
 			var r: float = (forma.shape as CylinderShape3D).radius
 			var p: Vector3 = forma.global_position
-			if r < 1.0 or r > 3.0 or Vector2(p.x, p.z).length() < 12.0 or absf(p.x) > 26.0 or absf(p.z) > 16.0:
+			if r < 1.0 or r > 3.0 or Vector2(p.x, p.z).distance_to(Vector2(1.5, -1.5)) < 14.0 + r + 4.0 or absf(p.x) > 26.0 or absf(p.z) > 16.0:
 				continue
 			if migliore == null or r > (migliore.shape as CylinderShape3D).radius:
 				migliore = forma
@@ -254,6 +257,51 @@ func _test_ia(g: Player, n: Enemy) -> void:
 	check(n.stato == Enemy.Stato.ALLERTA, "quando si accorge del giocatore il nemico si ferma un attimo in allerta")
 	n.calma(0.5)
 	await _attendi(0.6)
+	await _test_zona_sicura(g, n, nav)
+
+
+func _test_zona_sicura(g: Player, n: Enemy, nav: NavigazioneNemici) -> void:
+	print("Accampamento sicuro")
+	check(nav != null and nav.raggio_sicuro > 0.0, "la valle ha una zona sicura attorno all'accampamento (dati della zona)")
+	if nav == null:
+		return
+	var nemici_dentro: int = 0
+	for e: Node in get_tree().get_nodes_in_group(&"enemies"):
+		if nav.in_zona_sicura((e as Enemy)._spawn_position, 4.0):
+			nemici_dentro += 1
+	check(nemici_dentro == 0, "nessun nemico nasce dentro o vicino all'accampamento")
+	var c: Vector3 = Vector3(nav.centro_sicuro.x, 0, nav.centro_sicuro.y)
+	var fuori: Vector3 = c + Vector3(nav.raggio_sicuro + 2.0, 0, 0)
+	var strada: PackedVector2Array = nav.percorso(fuori, c)
+	check(strada.is_empty() or Vector2(strada[strada.size() - 1]).distance_to(nav.centro_sicuro) > nav.raggio_sicuro - 0.5, "i percorsi dei nemici non entrano nell'accampamento")
+	# Il giocatore appena dentro il limite: il nemico appena fuori non lo attacca e se ne va.
+	g.global_position = c + Vector3(nav.raggio_sicuro - 1.0, 0, 0)
+	g._appoggia()
+	g.health.reset()
+	g._invulnerabile = 0.0
+	n.health.reset()
+	n._calma = 0.0
+	n._spawn_position = c + Vector3(nav.raggio_sicuro + 6.0, 0, 0)
+	n.global_position = c + Vector3(nav.raggio_sicuro + 2.0, 0, 0)
+	n._appoggia()
+	n._cambia_stato(Enemy.Stato.VAGA)
+	await _attendi(0.6)
+	check(n.stato == Enemy.Stato.VAGA, "con il giocatore nell'accampamento il nemico non si accorge di lui")
+	n._cambia_stato(Enemy.Stato.INSEGUE)
+	await _attendi(0.3)
+	check(n.stato == Enemy.Stato.RITORNA, "chi insegue rinuncia appena il giocatore entra nell'accampamento")
+	await _attendi(1.5)
+	check(g.health.current == g.health.max_health, "nell'accampamento il giocatore non viene colpito")
+	# Il manichino d'allenamento si può colpire.
+	var manichino: Node3D = get_tree().get_first_node_in_group(&"bersagli") as Node3D
+	check(manichino != null and nav.in_zona_sicura(manichino.global_position), "nell'accampamento c'è un manichino d'allenamento")
+	if manichino != null:
+		g.global_position = manichino.global_position + Vector3(-1.5, 0, 0)
+		g._appoggia()
+		g._cooldown_left = 0.0
+		g.attack()
+		await _attendi(g.durata_attacco + 0.1)
+		check(g.direzione.dot(Vector3.RIGHT) > 0.9, "l'attacco si gira da solo verso il manichino")
 
 
 func _test_ricomparsa(g: Player, n: Enemy) -> void:

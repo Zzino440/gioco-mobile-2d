@@ -87,6 +87,7 @@ var _resistenza: float = 0.0
 var _calma: float = 0.0
 var _senza_bersaglio: float = 0.0
 var _indicatore: MeshInstance3D
+var _ultimo_colpo_forte: bool = false
 var _navigazione: NavigazioneNemici
 var _agente: RID
 var _percorso: PackedVector2Array = PackedVector2Array()
@@ -117,7 +118,6 @@ func _ready() -> void:
 	# Ognuno parte girato in modo diverso.
 	direzione = Vector3.BACK.rotated(Vector3.UP, randf() * TAU)
 	modello.rotation.y = atan2(direzione.x, direzione.z)
-	_leggi_regole_zona()
 	var spedizione: Node = get_node_or_null(^"/root/Spedizione")
 	if spedizione != null and spedizione.has_signal(&"partita"):
 		spedizione.connect(&"partita", func(_zona: StringName) -> void: ripopola())
@@ -132,23 +132,25 @@ func _exit_tree() -> void:
 
 func _collega_navigazione() -> void:
 	_navigazione = get_tree().get_first_node_in_group(NavigazioneNemici.GRUPPO) as NavigazioneNemici
+	_leggi_regole_zona()
 	if _navigazione != null:
 		_agente = _navigazione.crea_agente(0.55, chase_speed, _su_velocita_sicura)
 		NavigationServer2D.agent_set_position(_agente, Vector2(global_position.x, global_position.z))
 
 
-## Valori della zona corrente (data/zone/<zona>.json, chiave "nemici"), se ci sono.
+## Valori della zona (data/zone/<zona>.json, chiave "nemici"), dal nodo NavigazioneNemici della scena.
 func _leggi_regole_zona() -> void:
-	var spedizione: Node = get_node_or_null(^"/root/Spedizione")
-	if spedizione == null or not spedizione.has_method(&"dati_zona"):
+	if _navigazione == null:
 		return
-	var dati: Variant = spedizione.call(&"dati_zona", spedizione.get(&"zona"))
-	if not dati is Dictionary:
-		return
-	var nemici: Variant = (dati as Dictionary).get("nemici")
-	if nemici is Dictionary:
-		respawn_time = float((nemici as Dictionary).get("ricomparsa_secondi", respawn_time))
-		distanza_minima_ricomparsa = float((nemici as Dictionary).get("distanza_minima", distanza_minima_ricomparsa))
+	var nemici: Dictionary = _navigazione.regole_nemici
+	respawn_time = float(nemici.get("ricomparsa_secondi", respawn_time))
+	distanza_minima_ricomparsa = float(nemici.get("distanza_minima", distanza_minima_ricomparsa))
+
+
+## Il giocatore al sicuro nell'accampamento non si insegue. Non vale per i nemici che non ricompaiono
+## (le ondate del corno), che seguono le loro regole.
+func _al_sicuro(punto: Vector3, margine: float = 0.0) -> bool:
+	return ricompare and _navigazione != null and _navigazione.in_zona_sicura(punto, margine)
 
 
 func _physics_process(delta: float) -> void:
@@ -233,7 +235,7 @@ func _dorme(delta: float) -> bool:
 
 func _vaga(delta: float) -> void:
 	var giocatore: Node3D = _giocatore_vivo()
-	if _calma == 0.0 and giocatore != null and global_position.distance_to(giocatore.global_position) < chase_radius:
+	if _calma == 0.0 and giocatore != null and global_position.distance_to(giocatore.global_position) < chase_radius and not _al_sicuro(giocatore.global_position, 1.0):
 		allerta(true)
 		_muovi(Vector3.ZERO, delta)
 		return
@@ -283,8 +285,13 @@ func _insegui(delta: float) -> void:
 		return
 	var distanza: float = global_position.distance_to(giocatore.global_position)
 	# Perde il giocatore se scappa lontano o se il nemico si è allontanato troppo da casa.
-	_senza_bersaglio = _senza_bersaglio + delta if distanza > raggio_perdita else 0.0
-	if _senza_bersaglio > PAZIENZA or global_position.distance_to(_spawn_position) > raggio_guinzaglio:
+	# Nell'accampamento il giocatore è al sicuro: chi lo insegue si ferma al limite e dopo un attimo se ne va.
+	var lontano: bool = distanza > raggio_perdita
+	if _al_sicuro(giocatore.global_position, 0.5):
+		_senza_bersaglio = PAZIENZA + 1.0
+	else:
+		_senza_bersaglio = _senza_bersaglio + delta if lontano else 0.0
+	if _senza_bersaglio > PAZIENZA or _al_sicuro(global_position) or global_position.distance_to(_spawn_position) > raggio_guinzaglio:
 		_cambia_stato(Stato.RITORNA)
 		return
 	if distanza <= stop_distance + 0.25:
@@ -337,7 +344,7 @@ func _ritorna(delta: float) -> void:
 		return
 	# Mentre torna non si fa distrarre, a meno che il giocatore non gli arrivi addosso.
 	var giocatore: Node3D = _giocatore_vivo()
-	if _calma == 0.0 and _tempo_stato > 1.5 and giocatore != null and global_position.distance_to(giocatore.global_position) < stop_distance + 1.0:
+	if _calma == 0.0 and _tempo_stato > 1.5 and giocatore != null and global_position.distance_to(giocatore.global_position) < stop_distance + 1.0 and not _al_sicuro(giocatore.global_position, 0.5):
 		_cambia_stato(Stato.INSEGUE)
 		return
 	modello.riproduci(animazione_cammino if _calma > 0.0 else animazione_corsa, 0.2)
@@ -435,6 +442,7 @@ func take_damage(amount: int, from_position: Vector3, critico: bool = false) -> 
 		return
 	print("[gioco] %s colpito, vita %d/%d" % [name, maxi(health.current - amount, 0), health.max_health])
 	Effetti.sbuffo(get_parent(), centro(), Color(0.85, 0.95, 1.0), 16 if critico else 10, 5.0 if critico else 4.0)
+	_ultimo_colpo_forte = critico
 	super(amount, from_position, critico)
 
 
@@ -443,8 +451,9 @@ func _dopo_il_colpo(_amount: int, _from_position: Vector3) -> void:
 	if stato == Stato.VAGA:
 		_calma = 0.0
 		allerta(true)
-	# Subito dopo uno stordimento incassa senza fermarsi (e senza interrompere il colpo che carica).
-	if _resistenza > 0.0:
+	# Mentre carica, solo un colpo pesante o critico lo interrompe: picchiare a raffica non basta,
+	# bisogna schivare o colpire forte. Subito dopo uno stordimento incassa senza fermarsi.
+	if (stato == Stato.CARICA and not _ultimo_colpo_forte) or _resistenza > 0.0:
 		return
 	_togli_indicatore()
 	_resistenza = resistenza_dopo_stordimento

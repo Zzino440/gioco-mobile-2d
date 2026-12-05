@@ -97,6 +97,19 @@ perché nella repo ci sono solo i pezzi usati, alleggeriti da `tools/prepara_ass
   zona rossa a terra con `assets/shaders/indicatore_attacco.gdshader`); bottino in `scenes/combattimento/bottino.tscn`.
 - `scenes/combattimento/comandi_combattimento.tscn` (istanziata in `scenes/main.tscn`): pulsanti di schivata e pozione
   disegnati da codice, che si nascondono da soli se l'Hud ha già un pulsante con la stessa azione, e la schermata "Sei caduto".
+- **IA dei nemici** (`scripts/enemies/enemy.gd`): vagano attorno al loro posto, si accorgono del giocatore ("!"
+  e avvisano i compagni vicini), lo inseguono aggirando gli ostacoli e disponendosi attorno a lui, rinunciano e
+  tornano a casa recuperando vita se il giocatore scappa (`raggio_perdita`) o se si allontanano troppo (`raggio_guinzaglio`).
+  Lontani dal giocatore "dormono" (niente animazioni né IA).
+- **Mappa dei passaggi** (`scripts/enemies/navigazione_nemici.gd`, nodo `NavigazioneNemici` nella scena della zona):
+  mappa 2D costruita all'avvio dal contorno della valle e dalle collisioni dei corpi statici del layer `mondo`;
+  percorsi e scansarsi tra nemici con NavigationServer2D. Porta le regole della zona (`zona` esportata):
+  `"nemici": { "ricomparsa_secondi", "distanza_minima" }` e `"zona_sicura": { "centro": [x, z], "raggio" }` in `data/zone/*.json`.
+- **Ricomparsa**: un nemico sconfitto ricompare dopo `ricomparsa_secondi` (300 nella valle) insieme al suo gruppo
+  (nemici che partono entro 8 m), solo con il giocatore lontano e il punto fuori dall'inquadratura; a ogni nuova
+  spedizione (`Spedizione.partita`) la zona si ripopola. `ricompare = false` per i nemici che non devono tornare.
+- **Accampamento sicuro**: dentro la `zona_sicura` i nemici non entrano e non inseguono; c'è un manichino d'allenamento
+  (`scenes/combattimento/manichino.tscn`, gruppo `bersagli`, colpito dal giocatore come i nemici).
 - Test senza grafica: `godot --headless res://tests/test_combattimento.tscn` (gira anche nella CI).
 
 Comandi (`move_left`, `move_right`, `move_up`, `move_down`, `attack`, `dodge`, `use_potion`) e layer di collisione
