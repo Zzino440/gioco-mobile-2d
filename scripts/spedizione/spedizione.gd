@@ -156,7 +156,7 @@ func parti(id_zona: StringName) -> bool:
 	if fase != Fase.ACCAMPAMENTO or not esiste_zona(id_zona):
 		return false
 	zona = id_zona
-	contenitori_aperti.clear()
+	_riempi_contenitori_maturi()
 	bottino_spedizione.clear()
 	durata_spedizione = 0.0
 	conteggi["partenze"] = int(conteggi.get("partenze", 0)) + 1
@@ -256,7 +256,7 @@ func apri_contenitore(tipo: StringName, chiave: String = "", rischio: int = 0) -
 	if TabelleBottino.ha_rari(tipo, rischio):
 		sfortuna[nome_tipo] = 0 if esito["raro"] else int(sfortuna.get(nome_tipo, 0)) + 1
 	if chiave != "":
-		contenitori_aperti[chiave] = true
+		contenitori_aperti[chiave] = GameState.play_time
 	conteggi["contenitori"] = int(conteggi.get("contenitori", 0)) + 1
 	contenitore_aperto.emit(tipo, esito["oggetti"], esito["raro"])
 	print("[gioco] contenitore aperto: %s (%d tipi di oggetti)" % [tipo, (esito["oggetti"] as Array).size()])
@@ -287,6 +287,15 @@ func bottino_nemico(tabella: StringName) -> Array:
 
 func contenitore_gia_aperto(chiave: String) -> bool:
 	return contenitori_aperti.has(chiave)
+
+
+## Alla partenza tornano pieni solo i contenitori aperti da almeno `contenitori_secondi` di gioco (regole.json):
+## uscire e rientrare dall'accampamento non riempie subito i forzieri appena svuotati.
+func _riempi_contenitori_maturi() -> void:
+	var attesa: float = float(regola("contenitori_secondi", 300.0))
+	for chiave: String in contenitori_aperti.keys():
+		if GameState.play_time - float(contenitori_aperti[chiave]) >= attesa:
+			contenitori_aperti.erase(chiave)
 
 
 ## Rende ripetibili le estrazioni (test, o un domani il seme deciso dal server).
@@ -616,7 +625,7 @@ func get_save_data() -> Dictionary:
 		"bottino_spedizione": bottino_spedizione.duplicate(),
 		"durata_spedizione": durata_spedizione,
 		"conteggi": conteggi.duplicate(),
-		"contenitori_aperti": contenitori_aperti.keys(),
+		"contenitori_aperti": contenitori_aperti.duplicate(),
 		"sfortuna": sfortuna.duplicate(),
 	}
 
@@ -653,8 +662,14 @@ func load_save_data(data: Dictionary) -> void:
 	for chiave: String in contati:
 		conteggi[chiave] = int(contati[chiave])
 	contenitori_aperti.clear()
-	for chiave: Variant in data.get("contenitori_aperti", []):
-		contenitori_aperti[str(chiave)] = true
+	# Fino alla 0.14 era un elenco di chiavi; ora è chiave -> momento dell'apertura (GameState.play_time).
+	var aperti: Variant = data.get("contenitori_aperti", {})
+	if aperti is Dictionary:
+		for chiave: Variant in aperti:
+			contenitori_aperti[str(chiave)] = float(aperti[chiave])
+	elif aperti is Array:
+		for chiave: Variant in aperti:
+			contenitori_aperti[str(chiave)] = GameState.play_time
 	sfortuna.clear()
 	var sfortune: Dictionary = data.get("sfortuna", {})
 	for tipo: String in sfortune:
