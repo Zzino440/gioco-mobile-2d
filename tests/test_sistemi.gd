@@ -192,30 +192,13 @@ class _FakeSaveNode extends Node2D:
 
 
 func _test_equipaggiamento() -> void:
+	# Indossare e togliere li prova tests/test_spedizione.tscn: qui solo che i dati degli oggetti siano coerenti.
 	print("Equipaggiamento")
-	var inv: Inventory = Inventory.new()
-	inv.max_slots = 2
-	var eq: Equipment = Equipment.new()
-	inv.add_item_by_id(&"ascia_di_ferro")
-	inv.add_item_by_id(&"pozione_cura", 2)
-	check(not eq.equip_from(inv, 1), "una pozione non si indossa")
-	check(eq.equip_from(inv, 0) and eq.get_item(&"arma").id == &"ascia_di_ferro", "l'ascia va nello slot arma")
-	check(inv.count(&"ascia_di_ferro") == 0, "e lascia lo zaino")
-	check(eq.bonus(&"attacco") == 1, "bonus d'attacco dell'ascia")
-	inv.add_item_by_id(&"ascia_runica")
-	check(eq.equip_from(inv, 1) and eq.get_item(&"arma").id == &"ascia_runica", "l'ascia runica sostituisce quella di ferro")
-	check(inv.count(&"ascia_di_ferro") == 1, "la vecchia arma torna nello zaino")
-	inv.add_item_by_id(&"pozione_cura", 1)
-	check(inv.is_full() and not eq.unequip_to(inv, &"arma"), "con lo zaino pieno non si toglie niente")
-	var copia: Equipment = Equipment.new()
-	copia.load_save_data(eq.to_save_data())
-	check(copia.to_save_data() == eq.to_save_data(), "l'equipaggiamento si salva e si ricarica uguale")
-	copia.load_save_data({"arma": "oggetto_inesistente", "elmo": "ascia_runica", "zampe": "elmo_di_ferro"})
-	check(copia.items.is_empty(), "oggetti, slot o abbinamenti sbagliati nel salvataggio vengono saltati")
 	for id: StringName in ItemDatabase.all_ids():
 		var item: ItemData = ItemDatabase.get_item(id)
 		if item.is_equippable():
-			check(Equipment.SLOTS.has(item.equip_slot), "%s: slot '%s' valido" % [id, item.equip_slot])
+			check(Spedizione.SLOT_EQUIP.has(item.equip_slot), "%s: slot '%s' valido" % [id, item.equip_slot])
+			check(item.max_stack == 1, "%s: un pezzo da indossare non si impila" % id)
 
 
 func _test_ricette() -> void:

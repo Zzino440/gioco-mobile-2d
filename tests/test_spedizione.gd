@@ -1,0 +1,272 @@
+extends Node
+## Test automatici del ciclo della spedizione, senza grafica: partenza, corno, ritorno con deposito,
+## caduta con posti sicuri e sacco da recuperare, equipaggiamento, corredo base, salvataggio.
+## Uso: godot --headless --path . res://tests/test_spedizione.tscn
+## Esce con codice 0 se tutto va bene, 1 se qualche controllo fallisce.
+
+const TEST_SLOT: int = 2
+const ZONA_SICURA: StringName = &"valle_innevata"
+const ZONA_VERA: StringName = &"gola_di_frassino"
+
+var _failures: int = 0
+var _checks: int = 0
+var _segnali: Array[String] = []
+
+
+func _ready() -> void:
+	await get_tree().process_frame # gli autoload sono pronti
+	Spedizione.partita.connect(func(_z: StringName) -> void: _segnali.append("partita"))
+	Spedizione.corno_suonato.connect(func(_z: StringName) -> void: _segnali.append("corno"))
+	Spedizione.rientrata.connect(func(_r: Dictionary) -> void: _segnali.append("rientrata"))
+	Spedizione.caduta.connect(func(_e: Dictionary) -> void: _segnali.append("caduta"))
+	_test_zone_valide()
+	_test_partenza_e_ritorno()
+	_test_magazzino()
+	_test_equipaggiamento()
+	_test_posti_sicuri()
+	_test_caduta_e_sacco()
+	_test_caduta_protetta()
+	_test_salvataggio()
+	SaveManager.delete_save(TEST_SLOT)
+	GameState.new_game()
+	print("\n%d controlli, %d falliti" % [_checks, _failures])
+	get_tree().quit(1 if _failures > 0 else 0)
+
+
+func check(condition: bool, what: String) -> void:
+	_checks += 1
+	if condition:
+		print("  ok   ", what)
+	else:
+		_failures += 1
+		printerr("  FAIL ", what)
+
+
+func _ogg(id: StringName) -> ItemData:
+	return ItemDatabase.get_item(id)
+
+
+func _test_zone_valide() -> void:
+	print("Dati delle zone e regole")
+	var zone: PackedStringArray = ResourceLoader.list_directory(Spedizione.CARTELLA_ZONE)
+	check(zone.size() >= 2, "ci sono almeno due zone in data/zone")
+	for file: String in zone:
+		var id: StringName = StringName(file.get_basename())
+		var dati: Dictionary = Spedizione.dati_zona(id)
+		check(dati.has("nome") and int(dati.get("rischio", 0)) in [1, 2, 3], "zona %s: nome e rischio 1-3" % id)
+	check(Spedizione.morte_protetta(ZONA_SICURA), "la prima zona è protetta dalla perdita")
+	check(not Spedizione.morte_protetta(ZONA_VERA), "la seconda zona no")
+	check(not Spedizione.esiste_zona(&"zona_inventata"), "una zona senza file non esiste")
+	var regole: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(Spedizione.FILE_REGOLE))
+	for slot: String in regole.get("corredo_base", {}):
+		var pezzo: ItemData = _ogg(StringName(regole["corredo_base"][slot]))
+		check(pezzo != null and pezzo.equip_slot == StringName(slot), "corredo base: %s si indossa in '%s'" % [regole["corredo_base"][slot], slot])
+		check(pezzo != null and pezzo.value == 0, "corredo base: %s non vale niente (non si può sfruttare)" % regole["corredo_base"][slot])
+	for id: StringName in ItemDatabase.all_ids():
+		var oggetto: ItemData = _ogg(id)
+		check(oggetto.equip_slot == &"" or Spedizione.SLOT_EQUIP.has(oggetto.equip_slot), "%s: slot valido" % id)
+		check(oggetto.equip_slot == &"" or oggetto.max_stack == 1, "%s: i pezzi da indossare non si impilano" % id)
+
+
+func _test_partenza_e_ritorno() -> void:
+	print("Partenza, corno e ritorno")
+	GameState.new_game()
+	_segnali.clear()
+	check(Spedizione.fase == Spedizione.Fase.ACCAMPAMENTO, "si comincia all'accampamento")
+	check(Spedizione.pezzo_in(&"arma") == _ogg(&"ascia_del_viandante"), "corredo base indossato dall'inizio")
+	check(not Spedizione.suona_corno(), "all'accampamento il corno non serve")
+	check(not Spedizione.parti(&"zona_inventata"), "non si parte per una zona che non esiste")
+	GameState.inventory.add_item_by_id(&"pozione_cura", 2)
+	check(Spedizione.parti(ZONA_VERA) and Spedizione.in_spedizione(), "partenza")
+	check(not Spedizione.parti(ZONA_VERA), "non si parte due volte")
+	check(Spedizione.rischio_zona() == 2, "rischio della zona corrente")
+	GameState.inventory.add_item_by_id(&"ferro_grezzo", 5)
+	GameState.inventory.add_item_by_id(&"pelle_di_lupo", 2)
+	GameState.inventory.add_item_by_id(&"scudo_di_legno", 1)
+	check(Spedizione.bottino_spedizione.get("ferro_grezzo") == 5, "il bottino raccolto fuori viene contato")
+	check(not Spedizione.bottino_spedizione.has("pozione_cura"), "ciò che si è portato da casa non è bottino")
+	check(Spedizione.valore_a_rischio() > 0, "fuori dalle zone protette c'è un valore a rischio")
+	check(Spedizione.deposita(_ogg(&"ferro_grezzo"), 1) == 0, "in spedizione non si deposita")
+	check(Spedizione.completa_estrazione().is_empty(), "senza corno non si torna")
+	check(Spedizione.suona_corno() and Spedizione.fase == Spedizione.Fase.ESTRAZIONE, "corno suonato")
+	check(Spedizione.interrompi_estrazione() and Spedizione.fase == Spedizione.Fase.IN_SPEDIZIONE, "estrazione interrotta: si resta in spedizione")
+	Spedizione.suona_corno()
+	var riepilogo: Dictionary = Spedizione.completa_estrazione()
+	check(Spedizione.fase == Spedizione.Fase.ACCAMPAMENTO, "ritorno all'accampamento")
+	check((riepilogo.get("bottino", []) as Array).size() == 3, "riepilogo con i 3 tipi di oggetti trovati")
+	check(riepilogo.get("valore", 0) == 5 * _ogg(&"ferro_grezzo").value + 2 * _ogg(&"pelle_di_lupo").value + _ogg(&"scudo_di_legno").value, "valore del bottino")
+	check(Spedizione.magazzino.count(&"ferro_grezzo") == 5 and Spedizione.magazzino.count(&"pelle_di_lupo") == 2, "i materiali vanno in magazzino")
+	check(GameState.inventory.count(&"ferro_grezzo") == 0, "e lasciano lo zaino")
+	check(GameState.inventory.count(&"pozione_cura") == 2 and GameState.inventory.count(&"scudo_di_legno") == 1, "pozioni e pezzi restano nello zaino")
+	check(_segnali == ["partita", "corno", "corno", "rientrata"], "segnali nell'ordine giusto (%s)" % [_segnali])
+	check(Spedizione.conteggi["partenze"] == 1 and Spedizione.conteggi["rientri"] == 1, "conteggi aggiornati")
+
+
+func _test_magazzino() -> void:
+	print("Magazzino")
+	GameState.new_game()
+	var ferro: ItemData = _ogg(&"ferro_grezzo")
+	GameState.inventory.add_item(ferro, 8)
+	check(Spedizione.deposita(ferro, 5) == 5 and Spedizione.magazzino.count(&"ferro_grezzo") == 5, "depositare 5 su 8")
+	check(Spedizione.deposita(ferro, 10) == 3, "non si deposita più di quello che si ha")
+	check(Spedizione.preleva(ferro, 2) == 2 and GameState.inventory.count(&"ferro_grezzo") == 2, "prelevare 2")
+	check(Spedizione.possiede(&"ferro_grezzo") == 8, "possiede() conta zaino e magazzino")
+	GameState.inventory.max_slots = 1
+	check(Spedizione.preleva(_ogg(&"scudo_di_legno"), 1) == 0, "non si preleva ciò che non c'è")
+	Spedizione.magazzino.add_item(_ogg(&"scudo_di_legno"), 1)
+	check(Spedizione.preleva(_ogg(&"scudo_di_legno"), 1) == 0 and Spedizione.magazzino.count(&"scudo_di_legno") == 1, "zaino pieno: l'oggetto resta in magazzino")
+	GameState.inventory.max_slots = GameState.STARTING_SLOTS
+
+
+func _test_equipaggiamento() -> void:
+	print("Equipaggiamento")
+	GameState.new_game()
+	var runica: ItemData = _ogg(&"ascia_runica")
+	var scudo: ItemData = _ogg(&"scudo_di_legno")
+	check(not Spedizione.equipaggia(runica), "non si indossa ciò che non si ha")
+	check(not Spedizione.equipaggia(_ogg(&"ferro_grezzo")), "un materiale non si indossa")
+	GameState.inventory.add_item(runica, 1)
+	GameState.inventory.add_item(scudo, 1)
+	check(Spedizione.equipaggia(runica) and Spedizione.pezzo_in(&"arma") == runica, "indossare l'ascia runica")
+	check(Spedizione.possiede(&"ascia_del_viandante") == 0, "l'ascia del corredo base sparisce quando non serve")
+	check(Spedizione.equipaggia(scudo) and GameState.inventory.slots.is_empty(), "indossare lo scudo svuota lo zaino")
+	check(Spedizione.togli_equip(&"arma") and GameState.inventory.count(&"ascia_runica") == 1, "togliere l'arma la rimette nello zaino")
+	check(Spedizione.pezzo_in(&"arma") == null, "chi possiede un'arma non riceve il corredo base")
+	Spedizione.magazzino.add_item(scudo, 1)
+	check(Spedizione.equipaggia(scudo, Spedizione.magazzino) and Spedizione.magazzino.count(&"scudo_di_legno") == 1, "cambio dal magazzino: il vecchio pezzo ci torna")
+	Spedizione.parti(ZONA_VERA)
+	check(not Spedizione.equipaggia(scudo, Spedizione.magazzino), "in spedizione il magazzino è lontano")
+
+
+func _test_posti_sicuri() -> void:
+	print("Posti sicuri")
+	GameState.new_game()
+	var ferro: ItemData = _ogg(&"ferro_grezzo")
+	var pelle: ItemData = _ogg(&"pelle_di_lupo")
+	check(Spedizione.posti_sicuri() == 1 and Spedizione.posti_sicuri_liberi() == 1, "un posto sicuro dall'inizio")
+	GameState.inventory.add_item(ferro, 4)
+	GameState.inventory.add_item(pelle, 3)
+	check(Spedizione.metti_al_sicuro(ferro, 4) == 4 and Spedizione.posti_sicuri_liberi() == 0, "il ferro occupa il posto sicuro")
+	check(Spedizione.metti_al_sicuro(pelle, 3) == 0 and GameState.inventory.count(&"pelle_di_lupo") == 3, "non c'è un secondo posto")
+	check(not Spedizione.proteggi_equip(&"arma"), "né per proteggere l'arma")
+	check(Spedizione.togli_dal_sicuro(ferro, 4) == 4, "togliere dalla sacca")
+	check(Spedizione.proteggi_equip(&"arma") and Spedizione.posti_sicuri_liberi() == 0, "proteggere l'arma indossata occupa il posto")
+	check(Spedizione.metti_al_sicuro(ferro, 1) == 0, "posto occupato dall'arma: niente in sacca")
+	GameState.inventory.add_item_by_id(&"sacca_di_pelle", 1)
+	check(Spedizione.equipaggia(_ogg(&"sacca_di_pelle")) and Spedizione.posti_sicuri() == 2, "la sacca di pelle aggiunge un posto")
+	check(Spedizione.metti_al_sicuro(pelle, 3) == 3, "ora le pelli sono al sicuro")
+	check(not Spedizione.proteggi_equip(&"sacca"), "la sacca non ha bisogno di protezione")
+	check(Spedizione.togli_equip(&"sacca"), "togliere la sacca")
+	check(Spedizione.posti_sicuri() == 1 and Spedizione.equip_protetti == [&"arma"], "resta il posto di partenza, con l'arma")
+	check(Spedizione.sacca_sicura.slots.is_empty() and GameState.inventory.count(&"pelle_di_lupo") == 3, "le pelli tornano nello zaino")
+
+
+func _test_caduta_e_sacco() -> void:
+	print("Caduta e sacco")
+	GameState.new_game()
+	var runica: ItemData = _ogg(&"ascia_runica")
+	var scudo: ItemData = _ogg(&"scudo_di_legno")
+	GameState.inventory.add_item(runica, 1)
+	GameState.inventory.add_item(scudo, 1)
+	GameState.inventory.add_item_by_id(&"sacca_di_pelle", 1)
+	Spedizione.equipaggia(runica)
+	Spedizione.equipaggia(scudo)
+	Spedizione.equipaggia(_ogg(&"sacca_di_pelle"))
+	Spedizione.proteggi_equip(&"arma")
+	GameState.inventory.add_item_by_id(&"chiave_della_cripta", 1)
+	Spedizione.metti_al_sicuro(_ogg(&"chiave_della_cripta"), 1)
+	Spedizione.parti(ZONA_VERA)
+	GameState.inventory.add_item_by_id(&"ferro_grezzo", 6)
+	GameState.inventory.add_item_by_id(&"pozione_cura", 1)
+	_segnali.clear()
+	var esito: Dictionary = Spedizione.cadi(Vector3(4, 0, -7))
+	check(not esito["protetta"] and esito["sacco"], "caduta vera: nasce un sacco")
+	check(Spedizione.fase == Spedizione.Fase.ACCAMPAMENTO and _segnali == ["caduta"], "si torna all'accampamento")
+	check(GameState.inventory.slots.is_empty(), "lo zaino è perso")
+	check(Spedizione.pezzo_in(&"scudo") == null, "lo scudo indossato è perso")
+	check(Spedizione.pezzo_in(&"arma") == runica, "l'arma protetta resta")
+	check(Spedizione.pezzo_in(&"sacca") != null, "la sacca resta")
+	check(Spedizione.sacca_sicura.count(&"chiave_della_cripta") == 1, "il contenuto della sacca sicura resta")
+	check((esito["perso"] as Array).size() == 3 and (esito["salvato"] as Array).size() == 2, "esito: 3 tipi persi, 2 salvati")
+	check(Spedizione.ha_sacco(ZONA_VERA) and not Spedizione.ha_sacco(ZONA_SICURA), "il sacco è nella zona della caduta")
+	check(Spedizione.posizione_sacco() == Vector3(4, 0, -7), "nel punto della caduta")
+	check(Spedizione.recupera_sacco()["recuperati"].is_empty(), "dall'accampamento non si recupera")
+	# Seconda spedizione: si torna sul posto.
+	Spedizione.parti(ZONA_VERA)
+	var recupero: Dictionary = Spedizione.recupera_sacco()
+	check(GameState.inventory.count(&"ferro_grezzo") == 6 and GameState.inventory.count(&"pozione_cura") == 1, "il contenuto torna nello zaino")
+	check(Spedizione.pezzo_in(&"scudo") == scudo, "lo scudo torna addosso")
+	check((recupero["recuperati"] as Array).size() == 3 and recupero["rimasti"] == 0, "recuperato tutto")
+	check(Spedizione.sacco.is_empty(), "il sacco sparisce")
+	check(Spedizione.bottino_spedizione.is_empty(), "ciò che si recupera non conta come bottino nuovo")
+	# Cadere di nuovo senza posti sicuri: corredo base, e il sacco vecchio viene sostituito.
+	Spedizione.proteggi_equip(&"arma", false)
+	Spedizione.cadi(Vector3(1, 0, 1))
+	check(Spedizione.pezzo_in(&"arma") == _ogg(&"ascia_del_viandante"), "persa l'arma, la fucina dà il corredo base")
+	Spedizione.parti(ZONA_VERA)
+	GameState.inventory.add_item_by_id(&"pelle_di_lupo", 1)
+	Spedizione.cadi(Vector3(9, 0, 9))
+	check(Spedizione.posizione_sacco() == Vector3(9, 0, 9), "una nuova caduta sostituisce il sacco vecchio")
+	check(Spedizione.pezzo_in(&"arma") == _ogg(&"ascia_del_viandante"), "il corredo base non si perde cadendo")
+	check((Spedizione.sacco["oggetti"] as Array).size() == 1 and not (Spedizione.sacco["equip"] as Dictionary).has("arma"), "nel sacco nuovo solo la pelle: il corredo base non si perde né si accumula")
+	check(Spedizione.possiede(&"ascia_runica") == 0, "l'ascia runica del primo sacco è persa per sempre")
+	# Zaino pieno al recupero: il resto aspetta nel sacco.
+	Spedizione.parti(ZONA_VERA)
+	GameState.inventory.max_slots = 1
+	GameState.inventory.add_item_by_id(&"ferro_grezzo", 1)
+	check(Spedizione.recupera_sacco()["rimasti"] == 1 and Spedizione.ha_sacco(), "zaino pieno: la pelle resta nel sacco")
+	GameState.inventory.max_slots = GameState.STARTING_SLOTS
+	check(Spedizione.recupera_sacco()["rimasti"] == 0 and GameState.inventory.count(&"pelle_di_lupo") == 1, "fatto spazio, si riprende")
+
+
+func _test_caduta_protetta() -> void:
+	print("Caduta in zona protetta")
+	GameState.new_game()
+	Spedizione.parti(ZONA_SICURA)
+	GameState.inventory.add_item_by_id(&"ferro_grezzo", 3)
+	check(Spedizione.valore_a_rischio() == 0, "nessun valore a rischio")
+	var esito: Dictionary = Spedizione.cadi(Vector3.ZERO)
+	check(esito["protetta"] and not esito["sacco"] and Spedizione.sacco.is_empty(), "nessun sacco")
+	check(GameState.inventory.count(&"ferro_grezzo") == 3, "lo zaino resta")
+	check(Spedizione.fase == Spedizione.Fase.ACCAMPAMENTO, "si torna comunque all'accampamento")
+
+
+func _test_salvataggio() -> void:
+	print("Salvataggio")
+	GameState.new_game()
+	GameState.inventory.add_item_by_id(&"ascia_runica", 1)
+	GameState.inventory.add_item_by_id(&"sacca_di_pelle", 1)
+	Spedizione.equipaggia(_ogg(&"ascia_runica"))
+	Spedizione.equipaggia(_ogg(&"sacca_di_pelle"))
+	Spedizione.proteggi_equip(&"arma")
+	GameState.inventory.add_item_by_id(&"pozione_cura", 2)
+	Spedizione.metti_al_sicuro(_ogg(&"pozione_cura"), 2)
+	Spedizione.magazzino.add_item(_ogg(&"ferro_grezzo"), 40)
+	Spedizione.parti(ZONA_VERA)
+	GameState.inventory.add_item_by_id(&"pelle_di_lupo", 2)
+	Spedizione.cadi(Vector3(2, 1, 3))
+	Spedizione.parti(ZONA_VERA)
+	GameState.inventory.add_item_by_id(&"ferro_grezzo", 3)
+	Spedizione.suona_corno()
+	check(SaveManager.save_game(TEST_SLOT), "salvare a metà spedizione")
+	GameState.new_game()
+	check(Spedizione.magazzino.slots.is_empty() and Spedizione.sacco.is_empty(), "nuova partita: tutto azzerato")
+	check(SaveManager.load_game(TEST_SLOT), "caricare")
+	check(Spedizione.fase == Spedizione.Fase.IN_SPEDIZIONE and Spedizione.zona == ZONA_VERA, "si riprende in spedizione (il corno va risuonato)")
+	check(Spedizione.magazzino.count(&"ferro_grezzo") == 40, "magazzino")
+	check(Spedizione.pezzo_in(&"arma") == _ogg(&"ascia_runica") and Spedizione.equip_protetti == [&"arma"], "equipaggiamento e protezione")
+	check(Spedizione.posti_sicuri() == 2 and Spedizione.sacca_sicura.count(&"pozione_cura") == 2, "sacca sicura")
+	check(Spedizione.ha_sacco() and Spedizione.posizione_sacco() == Vector3(2, 1, 3), "sacco a terra")
+	check(Spedizione.bottino_spedizione.get("ferro_grezzo") == 3, "bottino della spedizione in corso")
+	check(Spedizione.conteggi["cadute"] == 1 and Spedizione.conteggi["partenze"] == 2, "conteggi")
+	# Un salvataggio di una versione precedente (senza il sistema) parte dallo stato iniziale.
+	var percorso: String = SaveManager.get_save_path(TEST_SLOT)
+	var dati: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(percorso))
+	dati["versione_formato"] = 1
+	(dati["sistemi"] as Dictionary).erase("spedizione")
+	var file: FileAccess = FileAccess.open(percorso, FileAccess.WRITE)
+	file.store_string(JSON.stringify(dati))
+	file.close()
+	check(SaveManager.load_game(TEST_SLOT), "caricare un salvataggio vecchio")
+	check(Spedizione.fase == Spedizione.Fase.ACCAMPAMENTO and Spedizione.magazzino.slots.is_empty(), "salvataggio vecchio: stato iniziale")
+	check(Spedizione.pezzo_in(&"arma") == _ogg(&"ascia_del_viandante"), "salvataggio vecchio: corredo base")

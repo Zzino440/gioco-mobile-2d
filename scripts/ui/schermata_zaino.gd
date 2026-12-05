@@ -33,6 +33,10 @@ const ICONE_CATEGORIE: Dictionary = {
 	"Armature": preload("res://assets/ui/icone/armatura.svg"),
 	"Materiali": preload("res://assets/ui/icone/lingotto.svg"),
 }
+const NOMI_SLOT: Dictionary = {
+	&"arma": "Arma", &"scudo": "Scudo", &"elmo": "Elmo", &"corazza": "Corazza",
+	&"stivali": "Stivali", &"amuleto": "Amuleto", &"sacca": "Sacca",
+}
 const COLORE_OK: Color = Color(0.62, 0.86, 0.5)
 const COLORE_MANCA: Color = Color(0.95, 0.42, 0.36)
 const COLORE_ORO: Color = Color(0.94, 0.8, 0.52)
@@ -76,10 +80,7 @@ func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	_costruisci()
 	GameState.inventory.changed.connect(_aggiorna)
-	if _spedizione() != null:
-		_spedizione().connect(&"equipaggiamento_cambiato", func(_slot: StringName) -> void: _aggiorna())
-	else:
-		GameState.equipment.changed.connect(_aggiorna)
+	Spedizione.equipaggiamento_cambiato.connect(func(_slot: StringName) -> void: _aggiorna())
 	get_viewport().size_changed.connect(_adatta)
 	hide()
 
@@ -144,33 +145,23 @@ func posizione_di(nome: String) -> Vector2:
 
 
 # ---------------------------------------------------------------- equipaggiamento
-# Se c'è l'autoload Spedizione (ciclo della spedizione) è lui a tenere i pezzi indossati,
-# con le sue regole; altrimenti si usa GameState.equipment.
-
-func _spedizione() -> Node:
-	return get_node_or_null(^"/root/Spedizione")
-
+# I pezzi indossati li tiene l'autoload Spedizione, con le sue regole (corredo base, posti sicuri...).
 
 func _pezzo(slot: StringName) -> ItemData:
-	var sp: Node = _spedizione()
-	return sp.call(&"pezzo_in", slot) as ItemData if sp != null else GameState.equipment.get_item(slot)
+	return Spedizione.pezzo_in(slot)
 
 
 func _equipaggia(indice: int) -> bool:
-	var sp: Node = _spedizione()
-	if sp != null:
-		return bool(sp.call(&"equipaggia", GameState.inventory.slots[indice]["item"]))
-	return GameState.equipment.equip_from(GameState.inventory, indice)
+	return Spedizione.equipaggia(GameState.inventory.slots[indice]["item"])
 
 
 func _togli(slot: StringName) -> bool:
-	var sp: Node = _spedizione()
-	return bool(sp.call(&"togli_equip", slot)) if sp != null else GameState.equipment.unequip_to(GameState.inventory, slot)
+	return Spedizione.togli_equip(slot)
 
 
 func _bonus(stat: StringName) -> int:
 	var totale: int = 0
-	for slot: StringName in Equipment.SLOTS:
+	for slot: StringName in Spedizione.SLOT_EQUIP:
 		var item: ItemData = _pezzo(slot)
 		if item != null:
 			totale += item.attack_bonus if stat == &"attacco" else item.defense_bonus
@@ -534,7 +525,7 @@ func _aggiorna_dettaglio() -> void:
 		if item == null:
 			_det_contenuto.visible = false
 			_det_vuoto.visible = true
-			_det_vuoto.text = "%s: niente.\nIndossa un oggetto dallo zaino." % Equipment.SLOT_NAMES[_equip_scelto]
+			_det_vuoto.text = "%s: niente.\nIndossa un oggetto dallo zaino." % NOMI_SLOT[_equip_scelto]
 			return
 	_det_contenuto.visible = item != null
 	_det_vuoto.visible = item == null
@@ -545,7 +536,7 @@ func _aggiorna_dettaglio() -> void:
 	_det_nome.text = item.display_name
 	var tipo: String = NOMI_CATEGORIE.get(item.category, "")
 	if item.is_equippable():
-		tipo = Equipment.SLOT_NAMES.get(item.equip_slot, tipo)
+		tipo = NOMI_SLOT.get(item.equip_slot, tipo)
 	_det_tipo.text = tipo + ("  ·  indossato" if indossato else ("  ·  x%d" % quante if quante > 1 else ""))
 	_det_testo.text = item.description
 	var righe: PackedStringArray = PackedStringArray()

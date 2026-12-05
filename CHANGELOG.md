@@ -22,7 +22,7 @@
 
 ## Storia
 
-## [0.7.0] 2026-12-05 — Interfaccia nordica: HUD, zaino con equipaggiamento e banco da lavoro
+## [0.8.0] 2026-12-05 — Interfaccia nordica: HUD, zaino con equipaggiamento e banco da lavoro
 
 **Autore**: Lorenzo Belli con Claude Code
 
@@ -33,12 +33,31 @@
 - Banco da lavoro: seconda scheda dello zaino, con ricette per categoria (Pozioni, Armi, Armature, Materiali), ingredienti con quello che manca in rosso e pulsante Crea. Le 7 ricette sono file in `data/recipes/`; all'accampamento c'è un punto "Forgia" che apre il banco.
 - Oggetti: 9 oggetti nuovi (bacche rosse, muschio e legno di betulla, lingotto di ferro, bende, ascia di ferro, scudo di betulla, corazza di pelle, elmo di ferro) e un'icona per ogni oggetto. "Nuova partita" dà un piccolo corredo di materiali per provare subito il banco.
 - Menu iniziale, pausa, opzioni e dialoghi rifatti con il nuovo tema (pulsante principale d'oro, titoli in Cinzel, ornamenti).
-- Codice: `Equipment` (ripiego finché l'autoload `Spedizione` non è su main: lo zaino usa quello se c'è), `RecipeData` e `Crafting`, campi `equip_slot`, `posti_sicuri`, `attack_bonus` e `defense_bonus` su `ItemData`; azioni `interagisci` (E) e `inventory` (I, Tab). Guida aggiornata in `docs/sistemi.md`.
-- Versione: MINOR perché aggiunge schermate e una meccanica (creazione degli oggetti). I salvataggi della 0.6 si caricano: l'equipaggiamento parte vuoto. Il pulsante di schivata e la pozione rapida del combattimento ora sono quelli dell'Hud nuovo.
+- Codice: lo zaino indossa e toglie i pezzi con l'autoload `Spedizione` (0.7.0); nuovi `RecipeData` e `Crafting`, campi `attack_bonus` e `defense_bonus` su `ItemData`; azioni `interagisci` (E) e `inventory` (I, Tab). Guida aggiornata in `docs/sistemi.md`.
+- Versione: MINOR perché aggiunge schermate e una meccanica (creazione degli oggetti). I salvataggi della 0.7 si caricano. Il pulsante di schivata e la pozione rapida del combattimento ora sono quelli dell'Hud nuovo.
 
 ### Test eseguiti
-- Godot 4.7.2 in locale: import, `tests/test_sistemi.tscn` (118 controlli, con equipaggiamento e ricette), export web, schermate guardate con il renderer Compatibility a 1280×720 e 1520×720.
+- Godot 4.7.2 in locale: import, `tests/test_sistemi.tscn` (con i nuovi controlli sulle ricette), `tests/test_combattimento.tscn`, `tests/test_spedizione.tscn`, export web, schermate guardate con il renderer Compatibility a 1280×720 e 1520×720.
 - `tools/smoke_test.mjs` esteso: oltre a opzioni, attacco, joystick e pausa apre lo zaino, sceglie un oggetto, va al banco e crea una pozione, su telefono allungato e 16:9. I pulsanti ora li comunica il gioco (`PuntiProva`), così la prova non dipende dalle posizioni scritte a mano.
+
+## [0.7.0] 2026-12-05 — Ciclo della spedizione: stato, magazzino, posti sicuri e caduta
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- Gameplay (sistemi, ancora senza schermate): nuovo autoload `Spedizione` con il cuore del ciclo di gioco. Tiene la fase (accampamento, in spedizione, corno suonato), la zona, lo zaino della spedizione a posti limitati, il magazzino dell'accampamento, l'equipaggiamento indossato e i posti sicuri.
+- Caduta: fuori dalle zone protette si perdono zaino e pezzi indossati, tranne la sacca sicura e i pezzi protetti. Tutto finisce in un sacco da recuperare tornando sul posto; una nuova caduta lo sostituisce. La valle innevata, prima zona, resta protetta.
+- Posti sicuri: uno dall'inizio, altri con le sacche indossate (nuova "Sacca di pelle"). Un posto protegge uno slot della sacca oppure un pezzo indossato.
+- Corredo base: chi resta senza arma riceve gratis l'"Ascia del viandante", che non vale niente e non si perde.
+- Ritorno: completata l'estrazione i materiali passano da soli in magazzino e si ottiene il riepilogo del bottino della spedizione.
+- Dati: zone in `data/zone/*.json` (rischio, protezione dalla perdita), regole in `data/spedizione/regole.json`. Gli oggetti hanno i nuovi campi `equip_slot` e `posti_sicuri`.
+- Salvataggi: il nuovo stato si salva con il resto (formato 2); i salvataggi precedenti si caricano e partono dallo stato iniziale della spedizione.
+- Documentazione: `docs/spedizione.md` con comandi e segnali per interfaccia e scene.
+- MINOR perché aggiunge una meccanica; nessun salvataggio si rompe.
+
+### Test eseguiti
+- `tests/test_spedizione.tscn` (116 controlli, in CI): partenza, corno, ritorno con deposito, magazzino, equipaggiamento, posti sicuri, caduta e recupero del sacco, zona protetta, salvataggio e salvataggio vecchio.
+- `tests/test_sistemi.tscn` e `tests/test_combattimento.tscn` ancora verdi; prova nel browser della CI.
 
 ## [0.6.0] 2026-12-05 — Combattimento vero: danni, schivata, caduta e bottino
 

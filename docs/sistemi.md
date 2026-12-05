@@ -11,12 +11,12 @@ Tre sistemi indipendenti dalle scene, pensati perché player, NPC e menu ci si a
 | Oggetti: `ItemData`, `Inventory`, `ItemDatabase`, `Pickup` | `scripts/systems/inventory/` |
 | Oggetto a terra da raccogliere (2D / 3D) | `scenes/systems/pickup.tscn`, `scenes/systems/pickup_3d.tscn` |
 | Definizioni degli oggetti (`.tres`) | `data/items/` |
-| Equipaggiamento (`Equipment`, in `GameState.equipment`) | `scripts/systems/inventory/equipment.gd` |
 | Ricette (`RecipeData`) e banco da lavoro (`Crafting`) | `scripts/systems/crafting/`, ricette in `data/recipes/` |
 | Schermata zaino + banco da lavoro | `scenes/ui/schermata_zaino.tscn` (dentro l'autoload `Interfaccia`) |
 | Dialoghi (`.json`) | `data/dialogues/` |
 | Demo | `scenes/demo/demo_sistemi.tscn` |
 | Test | `tests/test_sistemi.tscn`, `tools/demo_sistemi_test.mjs` |
+| Ciclo della spedizione (magazzino, equipaggiamento, caduta) | [`spedizione.md`](spedizione.md) |
 
 ## Provare la demo
 
@@ -52,20 +52,10 @@ In 3D si usa `scenes/systems/pickup_3d.tscn` (`Pickup3D`, Area3D): stessa logica
 
 ## Equipaggiamento
 
-Un oggetto si indossa se ha `equip_slot` (uno di `arma`, `scudo`, `elmo`, `corazza`, `stivali`, `amuleto`, `sacca`) e dà
-`attack_bonus` / `defense_bonus`. Indossare lo sposta dallo zaino allo slot; togliere lo rimette nello zaino.
-
-```gdscript
-GameState.equipment.equip_from(GameState.inventory, indice_slot_zaino)  # il vecchio oggetto torna nello zaino
-GameState.equipment.unequip_to(GameState.inventory, &"arma")            # false se lo zaino è pieno
-GameState.equipment.get_item(&"corazza")
-GameState.equipment.bonus(&"attacco")     # somma dei bonus indossati (anche &"difesa")
-GameState.equipment.changed.connect(_ricalcola_danno)
-```
-
-Si salva con il resto di `GameState` (chiave `equipaggiamento`); i salvataggi vecchi partono senza niente indosso.
-È la versione di ripiego: quando c'è l'autoload `Spedizione` (ciclo della spedizione) lo zaino usa
-`Spedizione.equipaggia()` / `togli_equip()` / `pezzo_in()` e questo `Equipment` resta vuoto.
+Lo tiene l'autoload `Spedizione` (vedi `docs/spedizione.md`): `Spedizione.equipaggia(oggetto)`, `togli_equip(slot)`,
+`pezzo_in(slot)`, segnale `equipaggiamento_cambiato`. Lo zaino usa questi comandi.
+Un oggetto si indossa se ha `equip_slot` (uno di `arma`, `scudo`, `elmo`, `corazza`, `stivali`, `amuleto`, `sacca`)
+e `max_stack = 1`; `attack_bonus` / `defense_bonus` sono i bonus mostrati nello zaino.
 
 ## Banco da lavoro (ricette)
 
