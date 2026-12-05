@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bpnpo41tur3if"
-path="res://.godot/imported/barra.png-73f7dfa5de1bdd5ebf1283bc345e57ff.ctex"
+uid="uid://ctpyb8j4fvfxp"
+path="res://.godot/imported/pillola_premuto.png-b28c7dba78ce2e3ea29d1038d0998231.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/cornici/barra.png"
-dest_files=["res://.godot/imported/barra.png-73f7dfa5de1bdd5ebf1283bc345e57ff.ctex"]
+source_file="res://assets/ui/cornici/pillola_premuto.png"
+dest_files=["res://.godot/imported/pillola_premuto.png-b28c7dba78ce2e3ea29d1038d0998231.ctex"]
 
 [params]
 

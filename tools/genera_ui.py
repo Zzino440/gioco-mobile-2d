@@ -4,7 +4,8 @@
 Grafica originale del progetto, disegnata da questo script: si può rigenerare e modificare
 liberamente (stessa licenza del gioco). Uso: python3 tools/genera_ui.py  (serve Pillow).
 
-Stile: ferro scuro e pietra fredda con filo d'oro antico e borchie a rombo, come un baule nordico.
+Stile delle schermate: ferro scuro e pietra fredda con filo d'oro antico e borchie a rombo, come un baule nordico.
+HUD sopra il gioco (dal 0.22): "nordico moderno", vetro scuro traslucido e filo d'oro sottile.
 Le immagini sono a 9 fette (StyleBoxTexture): gli angoli restano fissi, i lati si allungano.
 """
 from __future__ import annotations
@@ -175,74 +176,6 @@ def slot(nome: str, filo, bagliore: bool = False, lato: int = 96) -> None:
     img.save(os.path.join(CARTELLA, nome))
 
 
-def anello(nome: str, lato: int, spessore: int, fondo=(14, 20, 28, 230), rune: bool = True, premuto: bool = False,
-           buco: bool = False) -> None:
-    """Pulsante o cornice rotonda: anello di ferro con filo d'oro e tacche runiche."""
-    sc = 2
-    L = lato * sc
-    img = Image.new("RGBA", (L, L), (0, 0, 0, 0))
-    d = ImageDraw.Draw(img)
-    c = L / 2
-    r = L / 2 - 4 * sc
-    ombra = Image.new("RGBA", (L, L), (0, 0, 0, 0))
-    ImageDraw.Draw(ombra).ellipse([c - r, c - r + 4 * sc, c + r, c + r + 4 * sc], fill=(0, 0, 0, 150))
-    img.alpha_composite(ombra.filter(ImageFilter.GaussianBlur(4 * sc)))
-    d.ellipse([c - r, c - r, c + r, c + r], fill=FERRO_SCURO)
-    d.ellipse([c - r + 2 * sc, c - r + 2 * sc, c + r - 2 * sc, c + r - 2 * sc], fill=FERRO)
-    ri = r - spessore * sc
-    interno = Image.new("RGBA", (L, L), (0, 0, 0, 0))
-    di = ImageDraw.Draw(interno)
-    for k in range(int(ri), 0, -1):
-        t = k / ri
-        base = fondo
-        luce = 1.0 + (0.35 if not premuto else -0.1) * (1 - t)
-        col = (int(min(255, base[0] * luce)), int(min(255, base[1] * luce)), int(min(255, base[2] * luce)), base[3])
-        di.ellipse([c - k, c - k - (0 if premuto else 2 * sc * (1 - t)), c + k, c + k], fill=col)
-    img.alpha_composite(interno)
-    d.ellipse([c - ri, c - ri, c + ri, c + ri], outline=ORO_SCURO, width=3 * sc)
-    d.ellipse([c - ri, c - ri, c + ri, c + ri], outline=ORO, width=1 * sc)
-    d.ellipse([c - r + 1 * sc, c - r + 1 * sc, c + r - 1 * sc, c + r - 1 * sc], outline=FERRO_CHIARO, width=1 * sc)
-    if rune:
-        rm = (r + ri) / 2
-        for i in range(8):
-            a = i * math.tau / 8 - math.pi / 2
-            x = c + math.cos(a) * rm
-            y = c + math.sin(a) * rm
-            if i % 2 == 0:
-                borchia(d, x, y, spessore * sc * 0.28)
-            else:
-                # Tacca runica: due trattini incisi
-                dx, dy = math.cos(a), math.sin(a)
-                px, py = -dy, dx
-                for o in (-1, 1):
-                    d.line([(x + px * o * 3 * sc - dx * 3 * sc, y + py * o * 3 * sc - dy * 3 * sc),
-                            (x + px * o * 3 * sc + dx * 3 * sc, y + py * o * 3 * sc + dy * 3 * sc)],
-                           fill=ORO_SCURO, width=2 * sc)
-    if buco:
-        # Centro trasparente: sotto si vede la minimappa.
-        foro = Image.new("L", (L, L), 255)
-        ImageDraw.Draw(foro).ellipse([c - ri + 1.5 * sc, c - ri + 1.5 * sc, c + ri - 1.5 * sc, c + ri - 1.5 * sc], fill=0)
-        alfa = img.getchannel("A")
-        img.putalpha(Image.fromarray(numpy.minimum(numpy.array(alfa), numpy.array(foro))))
-    img = img.resize((lato, lato), Image.LANCZOS)
-    rumore(img, 5)
-    img.save(os.path.join(CARTELLA, nome))
-
-
-def barra(nome: str, w: int = 160, h: int = 40) -> None:
-    """Cornice delle barre di vita e vigore (il riempimento lo disegna Godot)."""
-    img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
-    d = ImageDraw.Draw(img)
-    rettangolo_arrotondato(d, [1, 1, w - 2, h - 2], 8, fill=FERRO_SCURO)
-    rettangolo_arrotondato(d, [3, 3, w - 4, h - 4], 7, outline=FERRO_CHIARO, width=2)
-    rettangolo_arrotondato(d, [6, 6, w - 7, h - 7], 4, fill=(0, 0, 0, 0), outline=ORO_SCURO, width=1)
-    # Interno trasparente: si vede il riempimento sotto
-    ImageDraw.Draw(img).rounded_rectangle([7, 7, w - 8, h - 8], 3, fill=(0, 0, 0, 0))
-    borchia(d, 6, h / 2, 5)
-    borchia(d, w - 7, h / 2, 5)
-    img.save(os.path.join(CARTELLA, nome))
-
-
 def scheda(nome: str, attiva: bool, w: int = 128, h: int = 80) -> None:
     img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
@@ -278,43 +211,6 @@ def separatore(nome: str, w: int = 256, h: int = 24) -> None:
 
 def _riduci(img: Image.Image, lato: int, nome: str) -> None:
     img.resize((lato, lato), Image.LANCZOS).save(os.path.join(CARTELLA, nome))
-
-
-def joystick(lato: int = 224) -> None:
-    """Anello del joystick e levetta: disegnati qui una volta, così il gioco li stampa come immagini
-    (due draw call) invece di ricalcolare cerchi e archi a ogni fotogramma."""
-    sc = 4
-    L = lato * sc
-    c = L / 2
-    img = Image.new("RGBA", (L, L), (0, 0, 0, 0))
-    d = ImageDraw.Draw(img)
-    r = (lato / 2 - 4) * sc  # raggio esterno dell'anello (radius + 16 nel gioco, con lato = 2 * (radius + 22))
-    d.ellipse([c - r, c - r, c + r, c + r], fill=(10, 15, 23, 115))
-    d.ellipse([c - r, c - r, c + r, c + r], outline=(20, 23, 28, 230), width=int(4.5 * sc))
-    d.ellipse([c - r + 2 * sc, c - r + 2 * sc, c + r - 2 * sc, c + r - 2 * sc], outline=(92, 102, 117, 230), width=int(2.5 * sc))
-    ro = r - 6 * sc
-    d.ellipse([c - ro, c - ro, c + ro, c + ro], outline=(199, 161, 97, 205), width=2 * sc)
-    for i in range(4):
-        a = i * math.tau / 4 - math.pi / 2
-        rombo(d, c + math.cos(a) * r, c + math.sin(a) * r, 7 * sc, (219, 179, 107, 255))
-    _riduci(img, lato, "joystick_anello.png")
-
-    lato_l = 96
-    L = lato_l * sc
-    c = L / 2
-    img = Image.new("RGBA", (L, L), (0, 0, 0, 0))
-    ombra = Image.new("RGBA", (L, L), (0, 0, 0, 0))
-    ImageDraw.Draw(ombra).ellipse([c - 40 * sc, c - 36 * sc, c + 40 * sc, c + 44 * sc], fill=(0, 0, 0, 90))
-    img.alpha_composite(ombra.filter(ImageFilter.GaussianBlur(2 * sc)))
-    d = ImageDraw.Draw(img)
-    d.ellipse([c - 40 * sc, c - 40 * sc, c + 40 * sc, c + 40 * sc], fill=(20, 23, 28, 242))
-    d.ellipse([c - 36 * sc, c - 36 * sc, c + 36 * sc, c + 36 * sc], fill=(107, 120, 138, 242))
-    luce = Image.new("RGBA", (L, L), (0, 0, 0, 0))
-    ImageDraw.Draw(luce).ellipse([c - 28 * sc, c - 30 * sc, c + 16 * sc, c + 14 * sc], fill=(158, 173, 191, 150))
-    img.alpha_composite(luce.filter(ImageFilter.GaussianBlur(3 * sc)))
-    d = ImageDraw.Draw(img)
-    d.ellipse([c - 30 * sc, c - 30 * sc, c + 30 * sc, c + 30 * sc], outline=(199, 161, 97, 230), width=2 * sc)
-    _riduci(img, lato_l, "joystick_leva.png")
 
 
 def minimappa(lato: int = 256) -> None:
@@ -356,6 +252,117 @@ def minimappa(lato: int = 256) -> None:
     _riduci(img, lf, "mappa_freccia.png")
 
 
+# ---------------------------------------------------------------- HUD "nordico moderno" (0.20)
+# Scelto da Lorenzo il 05/12: vetro scuro traslucido, filo d'oro sottile, niente borchie. I pannelli delle
+# schermate (zaino, banco, menu) restano ornati; questi sono solo gli elementi sopra il gioco.
+
+VETRO = (12, 16, 24, 168)
+VETRO_PREMUTO = (34, 30, 22, 200)
+
+
+def disco_moderno(nome: str, lato: int, filo: float, premuto: bool = False, buco: bool = False,
+                  fondo=VETRO, colore_filo=ORO) -> None:
+    """Pulsante rotondo: disco di vetro scuro con un filo d'oro sottile e un'ombra morbida."""
+    sc = 4
+    L = lato * sc
+    c = L / 2
+    r = L / 2 - 5 * sc
+    img = Image.new("RGBA", (L, L), (0, 0, 0, 0))
+    ombra = Image.new("RGBA", (L, L), (0, 0, 0, 0))
+    ImageDraw.Draw(ombra).ellipse([c - r, c - r + 2 * sc, c + r, c + r + 2 * sc], fill=(0, 0, 0, 90))
+    img.alpha_composite(ombra.filter(ImageFilter.GaussianBlur(3 * sc)))
+    d = ImageDraw.Draw(img)
+    d.ellipse([c - r, c - r, c + r, c + r], fill=VETRO_PREMUTO if premuto else fondo)
+    # Lieve luce in alto: il disco non sembra piatto come un adesivo.
+    luce = Image.new("RGBA", (L, L), (0, 0, 0, 0))
+    ImageDraw.Draw(luce).ellipse([c - r * 0.8, c - r * 0.95, c + r * 0.8, c + r * 0.15], fill=(255, 255, 255, 14))
+    img.alpha_composite(luce.filter(ImageFilter.GaussianBlur(6 * sc)))
+    d = ImageDraw.Draw(img)
+    filo_col = ORO_CHIARO if premuto else colore_filo
+    d.ellipse([c - r, c - r, c + r, c + r], outline=filo_col, width=int(filo * sc))
+    if buco:
+        foro = Image.new("L", (L, L), 255)
+        rf = r - filo * sc
+        ImageDraw.Draw(foro).ellipse([c - rf, c - rf, c + rf, c + rf], fill=0)
+        img.putalpha(Image.fromarray(numpy.minimum(numpy.array(img.getchannel("A")), numpy.array(foro))))
+    _riduci(img, lato, nome)
+
+
+def riquadro_moderno(nome: str, lato: int = 96, premuto: bool = False) -> None:
+    """Pulsante quadrato arrotondato (zaino, menu) nello stesso vetro dei dischi."""
+    sc = 4
+    L = lato * sc
+    m = 6 * sc
+    img = Image.new("RGBA", (L, L), (0, 0, 0, 0))
+    ombra = Image.new("RGBA", (L, L), (0, 0, 0, 0))
+    ImageDraw.Draw(ombra).rounded_rectangle([m, m + 2 * sc, L - m, L - m + 2 * sc], 22 * sc, fill=(0, 0, 0, 90))
+    img.alpha_composite(ombra.filter(ImageFilter.GaussianBlur(3 * sc)))
+    d = ImageDraw.Draw(img)
+    d.rounded_rectangle([m, m, L - m, L - m], 22 * sc, fill=VETRO_PREMUTO if premuto else VETRO,
+                        outline=ORO_CHIARO if premuto else (198, 160, 96, 150), width=2 * sc)
+    _riduci(img, lato, nome)
+
+
+def pillola(nome: str, w: int = 256, h: int = 72, premuto: bool = False) -> None:
+    """Pulsante contestuale a pillola ("Forgia", "Saccheggia"): oro pieno, si nota subito."""
+    sc = 4
+    W, H = w * sc, h * sc
+    m = 4 * sc
+    img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    ombra = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    ImageDraw.Draw(ombra).rounded_rectangle([m, m + 2 * sc, W - m, H - m + 2 * sc], (H - 2 * m) // 2, fill=(0, 0, 0, 110))
+    img.alpha_composite(ombra.filter(ImageFilter.GaussianBlur(3 * sc)))
+    corpo = sfumatura(W, H, (246, 214, 140, 255) if not premuto else (200, 160, 90, 255),
+                      (206, 160, 86, 255) if not premuto else (170, 128, 64, 255))
+    maschera = Image.new("L", (W, H), 0)
+    ImageDraw.Draw(maschera).rounded_rectangle([m, m, W - m, H - m], (H - 2 * m) // 2, fill=255)
+    img.paste(corpo, (0, 0), maschera)
+    # Cerchio scuro a sinistra per l'icona.
+    d = ImageDraw.Draw(img)
+    rc = (H - 2 * m) / 2 - 5 * sc
+    cx, cy = m + (H - 2 * m) / 2, H / 2
+    d.ellipse([cx - rc, cy - rc, cx + rc, cy + rc], fill=(14, 18, 26, 235))
+    img.resize((w, h), Image.LANCZOS).save(os.path.join(CARTELLA, nome))
+
+
+def joystick_moderno(lato: int = 224) -> None:
+    sc = 4
+    L = lato * sc
+    c = L / 2
+    img = Image.new("RGBA", (L, L), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    r = (lato / 2 - 4) * sc
+    d.ellipse([c - r, c - r, c + r, c + r], fill=(10, 14, 22, 70), outline=(255, 255, 255, 80), width=int(2.5 * sc))
+    ro = r - 10 * sc
+    d.ellipse([c - ro, c - ro, c + ro, c + ro], outline=(240, 214, 150, 60), width=int(1.5 * sc))
+    _riduci(img, lato, "joystick_anello.png")
+    lato_l = 96
+    L = lato_l * sc
+    c = L / 2
+    img = Image.new("RGBA", (L, L), (0, 0, 0, 0))
+    ombra = Image.new("RGBA", (L, L), (0, 0, 0, 0))
+    ImageDraw.Draw(ombra).ellipse([c - 38 * sc, c - 34 * sc, c + 38 * sc, c + 42 * sc], fill=(0, 0, 0, 80))
+    img.alpha_composite(ombra.filter(ImageFilter.GaussianBlur(3 * sc)))
+    d = ImageDraw.Draw(img)
+    d.ellipse([c - 38 * sc, c - 38 * sc, c + 38 * sc, c + 38 * sc], fill=(236, 240, 246, 120), outline=(255, 255, 255, 200), width=2 * sc)
+    _riduci(img, lato_l, "joystick_leva.png")
+
+
+def mappa_moderna(lato: int = 256) -> None:
+    sc = 4
+    L = lato * sc
+    c = L / 2
+    r = L / 2 * 0.9
+    img = Image.new("RGBA", (L, L), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.ellipse([c - r, c - r, c + r, c + r], fill=(14, 20, 30, 175))
+    linea = (240, 214, 150, 26)
+    for k in (1, 2):
+        rk = r * k / 3
+        d.ellipse([c - rk, c - rk, c + rk, c + rk], outline=linea, width=2 * sc)
+    _riduci(img, lato, "mappa_fondo.png")
+
+
 def main() -> None:
     os.makedirs(CARTELLA, exist_ok=True)
     pannello("pannello.png")
@@ -367,18 +374,24 @@ def main() -> None:
     pulsante("pulsante_oro_premuto.png", (96, 66, 30, 255), (150, 110, 56, 255), ORO_CHIARO, premuto=True)
     slot("slot.png", ORO_SCURO)
     slot("slot_scelto.png", ORO, bagliore=True)
-    anello("azione_grande.png", 200, 20, fondo=(60, 30, 26, 235))
-    anello("azione_grande_premuto.png", 200, 20, fondo=(40, 18, 16, 235), premuto=True)
-    anello("azione.png", 128, 14, fondo=(18, 26, 36, 230), rune=False)
-    anello("azione_premuto.png", 128, 14, fondo=(10, 14, 20, 230), rune=False, premuto=True)
-    anello("medaglione.png", 160, 16, fondo=(22, 32, 44, 240))
-    anello("mappa.png", 256, 18, fondo=(0, 0, 0, 0), buco=True)
-    barra("barra.png")
+    # HUD nordico moderno (vetro scuro e filo d'oro sottile).
+    disco_moderno("azione_grande.png", 200, 4)
+    disco_moderno("azione_grande_premuto.png", 200, 4, premuto=True)
+    disco_moderno("azione.png", 128, 2.5)
+    disco_moderno("azione_premuto.png", 128, 2.5, premuto=True)
+    disco_moderno("medaglione.png", 160, 4)
+    disco_moderno("mappa.png", 256, 3, buco=True)
+    riquadro_moderno("riquadro.png")
+    riquadro_moderno("riquadro_premuto.png", premuto=True)
+    pillola("pillola.png")
+    pillola("pillola_premuto.png", premuto=True)
+    # barra.png non serve più: BarraRisorsa disegna la barra con uno StyleBoxFlat.
     scheda("scheda.png", False)
     scheda("scheda_attiva.png", True)
     separatore("separatore.png")
-    joystick()
+    joystick_moderno()
     minimappa()
+    mappa_moderna()
 
 
 if __name__ == "__main__":

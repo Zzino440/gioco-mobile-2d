@@ -159,6 +159,7 @@ func _apri_schermata_zaino(scheda: SchermataZaino.Scheda) -> void:
 		return
 	get_tree().paused = true
 	hud.hide()
+	hud.zaino_visto()
 	zaino.apri(scheda)
 	Impostazioni.vibra(15)
 	pausa_cambiata.emit(true)
