@@ -58,6 +58,18 @@
 
   Chi preme solo attacco non muore più ma perde vita a ogni scontro; i nemici uccisi sono meno perché non tornano più uscendo e rientrando dal campo, e per lo stesso motivo tutti gli stili vedono più zona.
 
+## [0.15.1] 2026-12-05 — Android con OpenGL: più veloce sul telefono
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- Android: l'APK usa il renderer Compatibility (OpenGL ES 3), come la build web, invece di Vulkan ("Mobile"). Lorenzo ha provato i due APK sul suo Oppo Reno: con OpenGL tiene 30 FPS stabili e con grafica Alta arriva a 45-50 FPS, con Vulkan scendeva sotto i 30 con Media (`project.godot`, `rendering_method.mobile`).
+- AGENTS.md: la regola sul renderer dice che telefoni e web usano Compatibility.
+
+### Test eseguiti
+- APK di prova (branch `claude/prova-opengl-1796503727`, canale itch `prova-android`) confrontato da Lorenzo con quello Vulkan della 0.13.4.
+- Import e test headless in locale: verdi.
+
 ## [0.15.0] 2026-12-05 — Raccolta: materiali a terra e attrezzi al banco
 
 **Autore**: Lorenzo Belli con Claude Code
