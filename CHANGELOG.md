@@ -33,30 +33,30 @@
 - Lago gelato rifatto: ghiaccio compatto lungo la riva che segue la forma del lago, crepe sottili, neve portata dal vento, lastre alla deriva col bordo bianco, riflesso del cielo sull'acqua.
 - Cespugli sempreverdi innevati (Stylized Nature MegaKit, foglie ritinte di verde da `tools/prepara_asset.py`), lontani dal campo.
 - Tre piccoli luoghi abbandonati, ognuno una mesh sua: rovine di pietra tra il sarcofago e lo scrigno runico, un campo saccheggiato vicino al forziere dello jarl, uno steccato rotto vicino al sacco a sud.
-- Spostati per fare spazio alle case: cespuglio di erbe "ErbeNord" da (-3, -11) a (-6, -13,5); tavolo e scorte a sud-est del falò; rastrelliera, incudine e stendardo fuori dalla porta della casa lunga.
+- Spostati per fare spazio alle case: cespuglio di erbe "ErbeNord" da (-3, -11) a (-6, -13,5); tavolo e scorte dietro la casa lunga (davanti c'è la bacheca degli incarichi); rastrelliera, incudine e stendardo fuori dalla porta della casa lunga.
 - `tools/prepara_asset.py <cartella> campo` copia solo i pezzi nuovi (Medieval Village, Fantasy Props, Stylized Nature).
 - Peso: circa +2,3 MB di modelli e texture nei sorgenti (texture a 512 px, compresse in VRAM).
 
 ### Test eseguiti
-- Test headless: sistemi 157, combattimento 52, spedizione 223, spedizione valle 49, incarichi 60, raccolta 133, bilanciamento 93 controlli, 0 falliti.
-- Misure (`tests/misura_prestazioni.tscn`, 1280x720), main 0.16.1 → questa versione: Alta 242 → 235 draw call (259k → 280k triangoli), Media 131 → 131 (101k → 124k), Bassa 71 → 72 (46k → 66k), interfaccia 37 → 36. Nessun budget superato.
-- Bot playtest (180 s per stile), main 0.16.1:
+- Test headless: sistemi 157, combattimento 52, spedizione 223, spedizione valle 65, incarichi 60, raccolta 133, bilanciamento 93 controlli, 0 falliti.
+- Misure (`tests/misura_prestazioni.tscn`, 1280x720), main 0.17.0 → questa versione: Alta 227 → 219 draw call (264k → 289k triangoli), Media 129 → 129 (102k → 125k), Bassa 66 → 67 (47k → 67k), interfaccia 39 → 40. Nessun budget superato.
+- Bot playtest (180 s per stile), main 0.17.0:
 
 | Stile | Uccisioni | Tempo per uccisione | Colpi subiti | Danni al minuto (% vita) | Morti | Risorse al minuto | Primo crafting | Zona vista | Incastrato |
 |---|---|---|---|---|---|---|---|---|---|
-| attacco | 8 | 2.49 s | 4 | 16.7 | 0 | 2.7 | n/d | 86.0% | 29 |
-| schiva | 8 | 2.8 s | 0 | 0.0 | 0 | 3.0 | n/d | 96.0% | 28 |
-| raccoglitore | 6 | 4.08 s | 1 | 3.3 | 0 | 22.3 | 2.0 s (pozione_cura) | 85.0% | 33 |
-| esploratore | 7 | 8.77 s | 0 | 0.0 | 0 | 11.3 | 37.4 s (pozione_cura) | 79.0% | 29 |
+| attacco | 8 | 2.49 s | 4 | 16.7 | 0 | 2.0 | n/d | 86.0% | 29 |
+| schiva | 8 | 4.92 s | 0 | 0.0 | 0 | 5.7 | n/d | 93.0% | 28 |
+| raccoglitore | 8 | 4.66 s | 1 | 3.3 | 0 | 23.0 | 2.0 s (pozione_cura) | 90.0% | 33 |
+| esploratore | 11 | 4.73 s | 0 | 0.0 | 0 | 14.7 | 40.4 s (pozione_cura) | 81.0% | 31 |
 
 - Bot playtest, questa versione (tutte le soglie rispettate; una prima disposizione con le case sulla via dei nemici faceva incastrare i bot fino a 102 volte, corretta):
 
 | Stile | Uccisioni | Tempo per uccisione | Colpi subiti | Danni al minuto (% vita) | Morti | Risorse al minuto | Primo crafting | Zona vista | Incastrato |
 |---|---|---|---|---|---|---|---|---|---|
-| attacco | 8 | 2.5 s | 4 | 16.7 | 0 | 4.3 | 8.1 s (lingotto_di_ferro) | 85.0% | 41 |
-| schiva | 8 | 3.76 s | 0 | 0.0 | 0 | 4.3 | n/d | 93.0% | 29 |
-| raccoglitore | 7 | 3.16 s | 0 | 0.0 | 0 | 20.0 | 2.0 s (pozione_cura) | 90.0% | 23 |
-| esploratore | 10 | 2.77 s | 0 | 0.0 | 0 | 11.7 | 23.2 s (lingotto_di_ferro) | 97.0% | 25 |
+| attacco | 8 | 2.41 s | 5 | 20.0 | 0 | 5.0 | 8.1 s (pozione_cura) | 89.0% | 39 |
+| schiva | 8 | 3.85 s | 0 | 0.0 | 0 | 4.3 | n/d | 99.0% | 25 |
+| raccoglitore | 8 | 3.88 s | 1 | 3.3 | 0 | 19.7 | 9.1 s (pozione_cura) | 88.0% | 20 |
+| esploratore | 8 | 4.18 s | 1 | 5.0 | 0 | 10.0 | 46.6 s (lingotto_di_ferro) | 88.0% | 40 |
 
 - Screenshot prima/dopo dall'alto (accampamento, lago, ovest) controllati a occhio.
 

@@ -142,7 +142,7 @@ func _oggetti() -> void:
 	_oggetto("oggetti/Stall_Empty.gltf", Vector2(-5.4, -4.2), 1.7, 40.0, 1.7, 0.3)
 	_oggetto("oggetti/Stall_Cart_Empty.gltf", Vector2(-6.6, 0.6), 1.2, 115.0, 1.6, 0.3)
 	_oggetto("oggetti/WeaponStand.gltf", Vector2(3.9, -6.6), 1.1, -20.0, 0.8)
-	_oggetto("oggetti/Banner_1.gltf", Vector2(5.6, -4.6), 1.5, -20.0, 0.3, 0.0)
+	_oggetto("oggetti/Banner_1.gltf", Vector2(4.6, -0.6), 1.5, -20.0, 0.3, 0.0)
 	_oggetto("oggetti/Barrel.gltf", Vector2(-5.9, -2.2), 1.1, 0.0, 0.5)
 	_oggetto("oggetti/Barrel.gltf", Vector2(-6.5, -3.0), 1.1, 70.0, 0.5)
 	_oggetto("oggetti/Crate_Wooden.gltf", Vector2(-5.5, -1.1), 1.0, 20.0, 0.6)
@@ -159,10 +159,9 @@ func _oggetti() -> void:
 	_oggetto("oggetti/Torch_Metal.gltf", Vector2(-1.9, -6.7), 1.0, 0.0, 0.2, 0.0)
 	_oggetto("oggetti/Torch_Metal.gltf", Vector2(0.7, -6.7), 1.0, 0.0, 0.2, 0.0)
 	_oggetto("oggetti/Banner_2.gltf", Vector2(3.4, -9.6), 1.5, 10.0, 0.3, 0.0)
-	# Scorte a est del fuoco: tavolo, botti e carro.
-	_oggetto("oggetti/Table_Large.gltf", Vector2(4.8, 5.4), 1.0, 90.0, 0.9)
-	_oggetto("oggetti/Barrel.gltf", Vector2(6.1, 6.6), 1.0, 30.0, 0.5)
-	_oggetto("villaggio/Prop_Crate.gltf", Vector2(3.4, 6.5), 0.9, -10.0, 0.5)
+	# Scorte dietro la casa lunga, fuori dai passaggi: tavolo e botte. Più il carro tra il fuoco e il lago.
+	_oggetto("oggetti/Table_Large.gltf", Vector2(-1.5, -16.6), 1.0, 90.0, 0.9)
+	_oggetto("oggetti/Barrel.gltf", Vector2(0.6, -16.4), 1.0, 30.0, 0.5)
 	_oggetto("villaggio/Prop_Wagon.gltf", Vector2(7.8, -1.8), 0.8, 60.0, 1.2, 0.35)
 	_oggetto("villaggio/Prop_Crate.gltf", Vector2(-14.0, 10.2), 1.0, 15.0, 0.6)
 	# Un tratto di steccato a ovest della casetta, staccato dai muri: non crea angoli in cui restare incastrati.
