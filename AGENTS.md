@@ -58,7 +58,8 @@ do not build.
 | `template-web`: slim Godot, downloaded from the pre-release `template-web-<versions>-<hash>` | yes | yes | ~10 s; ~30 min once when `tools/template/` changes (then saved to a new pre-release) |
 | `web`: import, headless `tests/`, web export, size budget | yes | yes | ~1.5 min |
 | `misure`: draw-call and triangle budgets (`tests/misura_prestazioni.tscn`), parallel to `web` | yes | yes | ~1.5 min |
-| `android`: APK and its size budget; with `[prova-telefono]` also to itch channel `prova-android` | yes | yes | ~1 min |
+| `template-android`: slim Godot for Android (arm64, OpenGL only), from the pre-release `template-android-<versions>-<hash>` | yes | yes | ~10 s; ~40 min once when `tools/template_android/` changes |
+| `android`: APK (built on the slim template) and its size budget; with `[prova-telefono]` also to itch channel `prova-android` | yes | yes | ~1 min |
 | `browser`: Playwright tests, one job per test and per phone, parallel | on request | yes, not blocking | ~5 min |
 | `anteprime`: screenshots to the `anteprime` branch | with `browser` | yes | |
 | `riuso` + `pubblica-veloce`: if the merge has the same tree as the branch head, publish that branch run's build | | yes | ~1 min after merge |
