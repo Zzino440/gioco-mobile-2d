@@ -11,6 +11,9 @@ extends Node3D
 ## Traduce i nomi chiesti dal codice in quelli del modello, es. { "Idle": "Idle_Loop" }.
 ## Così gli script non cambiano quando si cambia modello: basta questa tabella nella scena.
 @export var alias: Dictionary = {}
+## Unisce i pezzi del modello (corpo, vestiti, capelli) in una mesh per materiale: molte meno draw call.
+## Va spento solo se un pezzo deve comparire o sparire durante il gioco (es. un elmo che si indossa).
+@export var unisci_pezzi: bool = true
 ## Velocità propria di un'animazione del modello (nome vero -> moltiplicatore), per adattarne la durata ai tempi del gioco.
 @export var ritmo: Dictionary = {}
 
@@ -35,8 +38,12 @@ func _ready() -> void:
 		var pezzo: Node3D = find_child(nome, true, false) as Node3D
 		if pezzo != null:
 			pezzo.visible = false
+	if unisci_pezzi and _scheletro != null:
+		var modello: Node = get_child(0) if get_child_count() > 0 else self
+		UnisciMesh.personaggio(self, _scheletro, "%s|%s" % [modello.scene_file_path, ",".join(nascondi)])
 	for parte: Node in find_children("*", "MeshInstance3D", true, false):
-		_parti.append(parte as MeshInstance3D)
+		if not parte.is_queued_for_deletion():
+			_parti.append(parte as MeshInstance3D)
 	_velo = StandardMaterial3D.new()
 	_velo.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	_velo.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA

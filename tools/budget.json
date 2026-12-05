@@ -15,30 +15,30 @@
   "scena": "res://scenes/main.tscn",
   "draw_call": {
     "alta": {
-      "avviso": 250,
-      "massimo": 400
+      "avviso": 320,
+      "massimo": 450
     },
     "media": {
-      "avviso": 180,
-      "massimo": 300
+      "avviso": 250,
+      "massimo": 380
     },
     "bassa": {
-      "avviso": 120,
-      "massimo": 200
+      "avviso": 160,
+      "massimo": 250
     }
   },
   "triangoli_k": {
     "alta": {
-      "avviso": 400,
-      "massimo": 700
+      "avviso": 300,
+      "massimo": 450
     },
     "media": {
-      "avviso": 300,
-      "massimo": 500
+      "avviso": 200,
+      "massimo": 320
     },
     "bassa": {
-      "avviso": 200,
-      "massimo": 350
+      "avviso": 80,
+      "massimo": 150
     }
   }
 }

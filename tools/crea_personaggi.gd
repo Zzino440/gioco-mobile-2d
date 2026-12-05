@@ -9,6 +9,8 @@ extends SceneTree
 ## con i materiali del gioco. Salva una scena in `assets/models/personaggi/<nome>.scn`.
 ## Dalle due Universal Animation Library prende le animazioni di `ANIMAZIONI` e le salva in `animazioni.res`:
 ## tutti i personaggi hanno lo stesso scheletro e le condividono.
+## Dopo, eseguire sempre `godot --headless -s tools/ottimizza_personaggi.gd`: unisce i pezzi in una mesh
+## per materiale con i livelli di dettaglio (budget di draw call e triangoli in AGENTS.md).
 
 const USCITA: String = "res://assets/models/personaggi/"
 const TEXTURE: String = "res://assets/models/personaggi/texture/"
