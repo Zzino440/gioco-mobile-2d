@@ -1,0 +1,21 @@
+{
+	"_nota": "Soglie di bilanciamento per stile: [minimo, massimo], null = nessun limite. La curva è in docs/bilanciamento.md.",
+	"attacco": {
+		"tempo_per_uccisione": [1.5, 6.0],
+		"danni_subiti_pct_al_minuto": [15, null]
+	},
+	"schiva": {
+		"tempo_per_uccisione": [1.5, 6.0],
+		"danni_subiti_pct_al_minuto": [null, 60],
+		"morti": [0, 0]
+	},
+	"raccoglitore": {
+		"risorse_al_minuto": [6, 30],
+		"tempo_primo_crafting": [null, 240],
+		"morti": [0, 0]
+	},
+	"esploratore": {
+		"esplorazione_pct": [60, null],
+		"morti": [0, 0]
+	}
+}

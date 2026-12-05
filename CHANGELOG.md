@@ -37,7 +37,43 @@
 ### Test eseguiti
 - Godot 4.7.2 in locale: `tests/test_combattimento.tscn` (52 controlli ok, nuovi: aggiramento di un ostacolo, rinuncia, allerta, accampamento sicuro, manichino, carica interrotta solo dai colpi forti, ricomparsa), `test_sistemi` 135, `test_spedizione` 222, `test_raccolta` 109, tutti ok.
 - `tests/misura_prestazioni.tscn`: nessun budget superato. Prove web su due telefoni (smoke, demo sistemi, demo raccolta) ok; screenshot controllati.
+- Bot playtest (180 s per stile), prima (main 0.13.5) e dopo:
+  attacco 53 uccisioni a 0,92 s, 3 colpi subiti → 34 a 4,53 s, 25 colpi subiti e 5 morti (premere a raffica non interrompe più la carica);
+  schiva 38 a 1,54 s → 16 a 3,02 s; raccoglitore 47,3 → 88,7 risorse al minuto (nessun nemico lo raggiunge al campo);
+  esploratore zona vista 63% → 86%. Fuori soglia: raccoglitore risorse al minuto (era già fuori su main); i numeri li sistema il bilanciamento.
+- Bot playtest: l'esploratore salta una tappa dopo 8 s se non la raggiunge (restava incastrato tra le bancarelle del campo; su main lo "liberavano" i nemici che entravano nell'accampamento).
 
+
+## [0.13.5] 2026-12-05 — Bot playtest: un bot gioca la valle e misura il bilanciamento
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+Strumenti (nessun file di gioco toccato, PATCH):
+- `tools/bot_playtest/`: un bot gioca la prima zona con gli stessi comandi del giocatore, in quattro stili
+  (`attacco` preme solo attacco, `schiva` rotola via dalle zone rosse e beve pozioni, `raccoglitore` abbatte i nodi,
+  `esploratore` attraversa la zona e apre quello che trova). Fruga il bottino a terra con "Prendi tutto" e chiude le
+  schermate che aprono una pausa. Simula 12 minuti di gioco in circa 40 secondi.
+- Report in Markdown e JSON: uccisioni, tempo per uccisione, colpi e danni subiti, morti, risorse al minuto,
+  tempo per avere i materiali della prima ricetta, parte di zona vista, volte in cui resta incastrato.
+- Soglie di bilanciamento in `tools/bot_playtest/soglie.json`. Per ora sono avvisi: diventano bloccanti quando il
+  bilanciamento centralizzato sarà su main.
+- CI: workflow `Bot playtest` a ogni push che tocca `scripts/`, `scenes/` o `data/`, avviabile anche a mano.
+- `AGENTS.md`: chi tocca gameplay o bilanciamento esegue il bot prima e dopo e riporta le due tabelle.
+
+### Test eseguiti
+- Bot sulla 0.13.0, 180 secondi per stile, stesso risultato in locale a ogni esecuzione con lo stesso seme:
+
+| Stile | Uccisioni | Tempo per uccisione | Colpi subiti | Danni al minuto (% vita) | Morti | Risorse al minuto | Primo crafting | Zona vista |
+|---|---|---|---|---|---|---|---|---|
+| attacco | 55 | 0,79 s | 1 | 6,7 | 0 | 25,0 | 30 s | 34% |
+| schiva | 32 | 2,0 s | 2 | 13,3 | 0 | 19,3 | 48 s | 25% |
+| raccoglitore | 36 | 1,82 s | 1 | 6,7 | 0 | 52,7 | 10 s | 44% |
+| esploratore | 32 | 1,64 s | 3 | 20,0 | 0 | 18,0 | 31 s | 67% |
+
+- Fuori soglia, come atteso prima del bilanciamento: chi preme solo attacco uccide in meno di un secondo e non
+  subisce quasi niente; il raccoglitore incassa troppe risorse al minuto.
+- Test headless del gioco invariati e verdi in CI.
 ## [0.13.4] 2026-12-05 — Prestazioni: 30 FPS stabili sul telefono
 
 **Autore**: Lorenzo Belli con Claude Code
