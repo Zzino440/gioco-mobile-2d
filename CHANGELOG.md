@@ -30,6 +30,7 @@
 - Ombre finte: con Bassa e Media i personaggi hanno una macchia d'ombra sfumata a terra invece dell'ombra in tempo reale, che costava 5 draw call ciascuno. Con Bassa, che non ha ombre, i personaggi ora restano comunque "appoggiati" al terreno. Con Alta resta l'ombra vera (`QualitaGrafica`, chiave `ombre_finte`).
 - Fisica allo stesso ritmo del limite FPS: a 30 FPS fa un passo di fisica per fotogramma invece di due, quindi metà del lavoro di movimento, collisioni e IA. A 60 FPS resta a 60.
 - Animazioni rade da lontano: i personaggi a più di 40 m dalla telecamera aggiornano lo scheletro un fotogramma su tre (`ModelloPersonaggio`).
+- Misura dell'interfaccia (`tests/misura_prestazioni.tscn`): conta il minimo sui tre preset invece del massimo, così un messaggio temporaneo visibile in un solo fotogramma non fa scattare il budget per sbaglio.
 - Misure a 1280x720 (scena 3D): Media da 157 a 133 draw call e da 133k a 101k triangoli; Bassa da 79 a 73; Alta da 248 a 244.
 
 ### Test eseguiti
