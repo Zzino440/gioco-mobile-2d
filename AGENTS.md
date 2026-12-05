@@ -41,6 +41,11 @@ per quality preset, and draw calls of the UI (HUD + menus) (`tests/misura_presta
 - UI: every distinct texture, stylebox, font outline or shadow can break batching; reuse the theme and
   icon atlas, hide what is not on screen (`visible = false`, not alpha 0).
 - No new lights with shadows besides the sun; omni lights without shadows, small range.
+- "Bassa" and "Media" have no real-time shadows: the shadows of everything that does not move are computed once
+  per zone (`OmbreStatiche`) and the ground shader darkens itself with the global `ombre_statiche` texture
+  (area in `ombre_statiche_area`, all zero = off). A new ground shader must sample it the same way
+  (`assets/shaders/terreno_neve.gdshader`). Characters use the blob shadow. Static objects that disappear or are
+  hidden (felled tree) trigger a recompute; do not hide and show big static objects every frame.
 - Audio: Ogg Vorbis, music streamed, mono for effects.
 - Before adding a heavy asset, check the size in the CI summary ("Budget") of your branch run.
 
