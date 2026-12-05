@@ -43,6 +43,21 @@
 - Screenshot locali della demo (xvfb, renderer Compatibility): pino colpito, critico, abbattuto, legno raccolto.
 - CI: nuovo `tools/demo_raccolta_test.mjs` (abbatte il pino con il pulsante d'attacco su due telefoni simulati).
 
+## [0.9.1] 2026-12-05 — Personaggi più leggeri da disegnare
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- Prestazioni: ogni personaggio è ora una sola mesh con 5 superfici (vestiti, mani, testa, capelli, occhi) invece di 14-18 pezzi separati. Su telefono ogni pezzo era una chiamata di disegno, due con le ombre: con il giocatore e otto nemici le chiamate per i personaggi scendono a meno della metà.
+- Versioni alleggerite automatiche (LOD) dei personaggi per quando sono piccoli sullo schermo.
+- `tools/crea_personaggi.gd`: unisce i pezzi su un'unica pelle condivisa (`mesh/pelle.res`), riportando testa e capelli sulla posa di riposo dei vestiti. L'aspetto non cambia.
+- PATCH perché non cambia niente nel gioco, solo quanto costa disegnarlo.
+
+### Test eseguiti
+- Godot 4.7.2 in locale: personaggi guardati in posa di attacco, corsa e da vicino con il renderer Compatibility: nessuna deformazione rispetto a prima.
+- `tests/test_sistemi.tscn`, `tests/test_combattimento.tscn`, `tests/test_spedizione.tscn` verdi; prova nel browser della CI.
+- Non verificato: il guadagno in fotogrammi al secondo su un telefono vero.
+
 ## [0.9.0] 2026-12-05 — Personaggi e ambiente realistici
 
 **Autore**: Lorenzo Belli con Claude Code

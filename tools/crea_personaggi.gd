@@ -197,17 +197,45 @@ func _crea_personaggio(nome: String, dati: Dictionary) -> void:
 			parte.get_parent().remove_child(parte)
 			scheletro.add_child(parte)
 		scena.free()
-	var triangoli: int = 0
+	# Tutti i pezzi diventano una sola mesh con una superficie per materiale: su telefono ogni superficie
+	# è una chiamata di disegno (due con le ombre), e un personaggio a pezzi ne costava quasi venti.
+	var gruppi: Dictionary = {}
+	var pose: Dictionary = {}
 	for parte: Node in scheletro.find_children("*", "MeshInstance3D", true, false):
 		var pezzo: MeshInstance3D = parte as MeshInstance3D
-		pezzo.owner = radice
-		pezzo.skeleton = NodePath("..")
-		var mesh: ArrayMesh = _sistema_mesh(pezzo, scheletro, materiali)
-		var percorso_mesh: String = "%smesh/%s_%s.res" % [USCITA, nome, String(pezzo.name).to_snake_case()]
-		ResourceSaver.save(mesh, percorso_mesh, ResourceSaver.FLAG_COMPRESS)
-		pezzo.mesh = load(percorso_mesh) as ArrayMesh
-		for superficie: int in mesh.get_surface_count():
-			triangoli += mesh.surface_get_array_index_len(superficie) / 3
+		if not pezzo.transform.is_equal_approx(Transform3D.IDENTITY):
+			push_warning("%s: il pezzo %s non è nell'origine" % [nome, pezzo.name])
+		_raccogli_pezzo(pezzo, scheletro, gruppi, pose)
+		pezzo.get_parent().remove_child(pezzo)
+		pezzo.free()
+	var pelle: Skin = Skin.new()
+	for osso: int in scheletro.get_bone_count():
+		var posa_osso: Transform3D = pose[osso] if pose.has(osso) else scheletro.get_bone_global_rest(osso).affine_inverse()
+		pelle.add_bind(osso, posa_osso)
+	var costruttore: ImporterMesh = ImporterMesh.new()
+	for quale: String in ["vestito", "mani", "testa", "capelli", "occhi"]:
+		if not gruppi.has(quale):
+			continue
+		costruttore.add_surface(Mesh.PRIMITIVE_TRIANGLES, _unisci(gruppi[quale]), [], {}, materiali[quale], quale)
+	# Versioni alleggerite per quando il personaggio è piccolo sullo schermo (le sceglie Godot da solo).
+	costruttore.generate_lods(25.0, 60.0, [])
+	var mesh: ArrayMesh = costruttore.get_mesh()
+	var triangoli: int = 0
+	for superficie: int in mesh.get_surface_count():
+		triangoli += mesh.surface_get_array_index_len(superficie) / 3
+	var percorso_mesh: String = "%smesh/%s.res" % [USCITA, nome]
+	ResourceSaver.save(mesh, percorso_mesh, ResourceSaver.FLAG_COMPRESS)
+	var percorso_pelle: String = "%smesh/pelle.res" % USCITA
+	if not ResourceLoader.exists(percorso_pelle):
+		ResourceSaver.save(pelle, percorso_pelle, ResourceSaver.FLAG_COMPRESS)
+	var corpo: MeshInstance3D = MeshInstance3D.new()
+	corpo.name = "Corpo"
+	scheletro.add_child(corpo)
+	corpo.owner = radice
+	corpo.skeleton = NodePath("..")
+	corpo.mesh = load(percorso_mesh) as ArrayMesh
+	corpo.skin = load(percorso_pelle) as Skin
+	var superfici: int = mesh.get_surface_count()
 	vestito.free()
 	# Armi in mano.
 	for lato: Array in [["destra", "hand_r", "ManoDestra"], ["sinistra", "hand_l", "ManoSinistra"]]:
@@ -235,14 +263,31 @@ func _crea_personaggio(nome: String, dati: Dictionary) -> void:
 	var scena_finale: PackedScene = PackedScene.new()
 	scena_finale.pack(radice)
 	ResourceSaver.save(scena_finale, "%s%s.scn" % [USCITA, nome], ResourceSaver.FLAG_COMPRESS)
-	print("%s: %d triangoli" % [nome, triangoli])
+	print("%s: %d triangoli, %d superfici" % [nome, triangoli, superfici])
 	radice.free()
 
 
-## Ricostruisce la mesh di un pezzo con i materiali del gioco; del corpo base tiene solo testa e collo.
-func _sistema_mesh(pezzo: MeshInstance3D, scheletro: Skeleton3D, materiali: Dictionary) -> ArrayMesh:
+## Aggiunge a `gruppi` le superfici di un pezzo, divise per materiale del gioco; del corpo base tiene solo
+## testa e collo. Le ossa sono rinumerate con gli indici dello scheletro (ogni pezzo aveva la sua pelle) e
+## portate a 4 pesi per vertice. In `pose` finisce la posa di legame di ogni osso incontrato.
+func _raccogli_pezzo(pezzo: MeshInstance3D, scheletro: Skeleton3D, gruppi: Dictionary, pose: Dictionary) -> void:
 	var vecchia: Mesh = pezzo.mesh
-	var nuova: ArrayMesh = ArrayMesh.new()
+	var pelle: Skin = pezzo.skin
+	var osso_di: PackedInt32Array = PackedInt32Array()
+	var correzioni: Array[Transform3D] = []
+	var da_correggere: bool = false
+	for legame: int in pelle.get_bind_count():
+		var nome_osso: String = String(pelle.get_bind_name(legame))
+		var osso: int = scheletro.find_bone(nome_osso) if nome_osso != "" else pelle.get_bind_bone(legame)
+		osso_di.append(osso)
+		if not pose.has(osso):
+			pose[osso] = pelle.get_bind_pose(legame)
+		# Testa e capelli sono legati a una posa di riposo un po' diversa da quella dei vestiti:
+		# la correzione li riporta sulla posa comune, così tutti i pezzi possono usare la stessa pelle.
+		var correzione: Transform3D = (pose[osso] as Transform3D).affine_inverse() * pelle.get_bind_pose(legame)
+		correzioni.append(correzione)
+		if not correzione.is_equal_approx(Transform3D.IDENTITY):
+			da_correggere = true
 	for superficie: int in vecchia.get_surface_count():
 		var nome_materiale: String = vecchia.surface_get_material(superficie).resource_name
 		var dati: Array = vecchia.surface_get_arrays(superficie)
@@ -251,22 +296,107 @@ func _sistema_mesh(pezzo: MeshInstance3D, scheletro: Skeleton3D, materiali: Dict
 			quale = "mani"
 		elif nome_materiale.contains("Superhero"):
 			quale = "testa"
-			dati = _solo_testa(dati, pezzo.skin, scheletro)
+			dati = _solo_testa(dati, pelle, scheletro)
 		elif nome_materiale.contains("Hair"):
 			quale = "capelli"
 		elif nome_materiale.contains("Eye"):
 			quale = "occhi"
-		# Colori dei vertici e secondi UV servono solo agli shader del pacchetto: via.
-		dati[Mesh.ARRAY_COLOR] = null
-		dati[Mesh.ARRAY_TEX_UV2] = null
-		for canale: int in range(Mesh.ARRAY_CUSTOM0, Mesh.ARRAY_CUSTOM3 + 1):
-			dati[canale] = null
-		var formato: int = 0
-		if (dati[Mesh.ARRAY_BONES] as PackedInt32Array).size() > (dati[Mesh.ARRAY_VERTEX] as PackedVector3Array).size() * 4:
-			formato = Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS
-		nuova.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, dati, [], {}, formato)
-		nuova.surface_set_material(nuova.get_surface_count() - 1, materiali[quale])
-	return nuova
+		var vertici: int = (dati[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
+		var ossa: PackedInt32Array = dati[Mesh.ARRAY_BONES]
+		var pesi: PackedFloat32Array = dati[Mesh.ARRAY_WEIGHTS]
+		var per_vertice: int = ossa.size() / vertici
+		if da_correggere:
+			var punti: PackedVector3Array = dati[Mesh.ARRAY_VERTEX]
+			var normali: PackedVector3Array = dati[Mesh.ARRAY_NORMAL]
+			var ha_tangenti: bool = dati[Mesh.ARRAY_TANGENT] != null
+			var tangenti: PackedFloat32Array = dati[Mesh.ARRAY_TANGENT] if ha_tangenti else PackedFloat32Array()
+			for v: int in vertici:
+				var punto: Vector3 = Vector3.ZERO
+				var normale: Vector3 = Vector3.ZERO
+				var tangente: Vector3 = Vector3.ZERO
+				var totale: float = 0.0
+				for k: int in per_vertice:
+					var peso: float = pesi[v * per_vertice + k]
+					if peso <= 0.0:
+						continue
+					var correzione: Transform3D = correzioni[ossa[v * per_vertice + k]]
+					punto += peso * (correzione * punti[v])
+					normale += peso * (correzione.basis * normali[v])
+					if ha_tangenti:
+						tangente += peso * (correzione.basis * Vector3(tangenti[v * 4], tangenti[v * 4 + 1], tangenti[v * 4 + 2]))
+					totale += peso
+				if totale <= 0.0:
+					continue
+				punti[v] = punto / totale
+				normali[v] = normale.normalized()
+				if ha_tangenti:
+					tangente = tangente.normalized()
+					tangenti[v * 4] = tangente.x
+					tangenti[v * 4 + 1] = tangente.y
+					tangenti[v * 4 + 2] = tangente.z
+			dati[Mesh.ARRAY_VERTEX] = punti
+			dati[Mesh.ARRAY_NORMAL] = normali
+			if ha_tangenti:
+				dati[Mesh.ARRAY_TANGENT] = tangenti
+		var nuove_ossa: PackedInt32Array = PackedInt32Array()
+		var nuovi_pesi: PackedFloat32Array = PackedFloat32Array()
+		nuove_ossa.resize(vertici * 4)
+		nuovi_pesi.resize(vertici * 4)
+		for v: int in vertici:
+			# I 4 pesi più grandi, riportati a somma 1.
+			var coppie: Array = []
+			for k: int in per_vertice:
+				coppie.append([pesi[v * per_vertice + k], osso_di[ossa[v * per_vertice + k]]])
+			coppie.sort_custom(func(a: Array, b: Array) -> bool: return a[0] > b[0])
+			var somma: float = 0.0
+			for k: int in 4:
+				somma += float(coppie[k][0])
+			for k: int in 4:
+				var peso: float = float(coppie[k][0]) / somma if somma > 0.0 else 0.0
+				nuovi_pesi[v * 4 + k] = peso
+				nuove_ossa[v * 4 + k] = int(coppie[k][1]) if peso > 0.0 else 0
+		dati[Mesh.ARRAY_BONES] = nuove_ossa
+		dati[Mesh.ARRAY_WEIGHTS] = nuovi_pesi
+		if not gruppi.has(quale):
+			gruppi[quale] = []
+		(gruppi[quale] as Array).append(dati)
+
+
+## Unisce più superfici in una sola. Colori dei vertici e secondi UV servono solo agli shader del
+## pacchetto e non vengono copiati.
+func _unisci(pezzi: Array) -> Array:
+	var vertici: PackedVector3Array = PackedVector3Array()
+	var normali: PackedVector3Array = PackedVector3Array()
+	var tangenti: PackedFloat32Array = PackedFloat32Array()
+	var uv: PackedVector2Array = PackedVector2Array()
+	var ossa: PackedInt32Array = PackedInt32Array()
+	var pesi: PackedFloat32Array = PackedFloat32Array()
+	var indici: PackedInt32Array = PackedInt32Array()
+	for dati: Array in pezzi:
+		var base: int = vertici.size()
+		var quanti: int = (dati[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
+		vertici.append_array(dati[Mesh.ARRAY_VERTEX])
+		normali.append_array(dati[Mesh.ARRAY_NORMAL])
+		uv.append_array(dati[Mesh.ARRAY_TEX_UV])
+		if dati[Mesh.ARRAY_TANGENT] != null:
+			tangenti.append_array(dati[Mesh.ARRAY_TANGENT])
+		else:
+			for v: int in quanti:
+				tangenti.append_array(PackedFloat32Array([1.0, 0.0, 0.0, 1.0]))
+		ossa.append_array(dati[Mesh.ARRAY_BONES])
+		pesi.append_array(dati[Mesh.ARRAY_WEIGHTS])
+		for indice: int in dati[Mesh.ARRAY_INDEX] as PackedInt32Array:
+			indici.append(base + indice)
+	var esito: Array = []
+	esito.resize(Mesh.ARRAY_MAX)
+	esito[Mesh.ARRAY_VERTEX] = vertici
+	esito[Mesh.ARRAY_NORMAL] = normali
+	esito[Mesh.ARRAY_TANGENT] = tangenti
+	esito[Mesh.ARRAY_TEX_UV] = uv
+	esito[Mesh.ARRAY_BONES] = ossa
+	esito[Mesh.ARRAY_WEIGHTS] = pesi
+	esito[Mesh.ARRAY_INDEX] = indici
+	return esito
 
 
 func _solo_testa(dati: Array, pelle: Skin, scheletro: Skeleton3D) -> Array:
