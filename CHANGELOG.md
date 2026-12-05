@@ -22,6 +22,24 @@
 
 ## Storia
 
+## [0.5.0] 2026-12-05 — Il gioco diventa 3D: valle innevata con telecamera dall'alto
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- Grafica: il prototipo 2D a riquadri è sostituito da una valle innevata in 3D stilizzato, con telecamera inclinata che segue il personaggio, sole basso con ombre, nevicata, foschia in lontananza, lago in parte ghiacciato, montagne tutto attorno e un accampamento con falò.
+- Personaggi: protagonista con ascia e scudo animato (attesa, corsa, tre attacchi, colpo subito, caduta); nemici draugr e draugr minore che vagano, inseguono, menano un colpo, arretrano quando colpiti, crollano e si rialzano dalla neve.
+- Gameplay: stessi comandi (joystick e pulsante d'attacco). Il colpo arriva a metà del gesto, fa tremare la telecamera e vibrare il telefono; alberi, rocce, oggetti e lago bloccano il passaggio; un albero davanti al personaggio diventa trasparente in quel punto.
+- Codice: base comune `Personaggio` (vita, contraccolpo, `take_damage`) e stati per giocatore e nemici, pronti per danni, schivata, morte e ritorno in vita. Il giocatore è nel gruppo `salvabile` (posizione e vita) e accetta le pozioni dello zaino.
+- Asset: modelli 3D CC0 di Kay Lousberg (KayKit); fonti e licenze in `CREDITS.md`. Rimossa la grafica segnaposto 2D e il suo generatore.
+- Prestazioni: oggetti dell'ambiente disegnati a gruppi, 3D a risoluzione ridotta sugli schermi molto definiti, antialiasing 2x.
+- Versione: MINOR e non MAJOR perché siamo ancora in 0.x; i salvataggi della 0.4 si caricano (la posizione del giocatore prima non veniva salvata).
+
+### Test eseguiti
+- Godot 4.7.2 in locale: import, `tests/test_sistemi.tscn`, export web; scena provata con il renderer Compatibility (quello del browser).
+- `tools/smoke_test.mjs` su telefono allungato e 16:9: nessun errore, nemico colpito e sconfitto, il personaggio si sposta con il joystick (nuovo controllo); screenshot controllati.
+- `tools/demo_sistemi_test.mjs`: demo dei sistemi ancora verde.
+
 ## [0.4.2] 2026-12-05 — Il job di rilascio non si blocca sulle versioni vecchie
 
 **Autore**: Lorenzo Belli con Claude Code

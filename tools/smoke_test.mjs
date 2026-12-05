@@ -2,10 +2,11 @@
 // Uso: node tools/smoke_test.mjs <cartella_build_web> <cartella_screenshot>
 // Avvia un piccolo server locale, apre il gioco e su ogni telefono simulato:
 //  1. screenshot della schermata iniziale, poi apre e chiude le opzioni (screenshot) ed entra in partita;
-//  3. preme più volte il pulsante d'attacco vicino al nemico e fa uno screenshot;
-//  4. trascina il joystick virtuale (il personaggio deve spostarsi) e fa uno screenshot;
+//  3. nella valle 3D preme più volte il pulsante d'attacco vicino al nemico e fa uno screenshot;
+//  4. trascina il joystick virtuale (il personaggio deve spostarsi davvero) e fa uno screenshot;
 //  5. apre il menu di pausa e fa uno screenshot.
-// Fallisce se ci sono errori nella console o se nessun nemico viene colpito.
+// Fallisce se ci sono errori nella console, se nessun nemico viene colpito o se il personaggio non si sposta.
+// Il browser di prova disegna il 3D senza scheda grafica, quindi è lento: le attese sono generose.
 import { chromium } from "playwright";
 import http from "node:http";
 import fs from "node:fs";
@@ -26,9 +27,11 @@ const server = http.createServer((req, res) => {
 }).listen(8060);
 
 // Telefoni di prova: uno molto allungato (come il tuo) e uno classico 16:9.
+// La densità dei pixel è più bassa di quella vera: il 3D qui è disegnato dal processore e a piena
+// definizione il browser di prova non riesce nemmeno a fare gli screenshot.
 const phones = [
-	{ name: "telefono-allungato", width: 920, height: 412, scale: 2.625 },
-	{ name: "telefono-16-9", width: 640, height: 360, scale: 3 },
+	{ name: "telefono-allungato", width: 920, height: 412, scale: 1.5 },
+	{ name: "telefono-16-9", width: 640, height: 360, scale: 2 },
 ];
 
 // Dimensioni di base del gioco (project.godot) e distanza dei comandi dai bordi (scripts/ui/hud.gd).
@@ -62,15 +65,19 @@ async function release(cdp) {
 const browser = await chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
 const errors = [];
 const hits = {};
+const moved = {};
 for (const p of phones) {
 	const ctx = await browser.newContext({ viewport: { width: p.width, height: p.height }, deviceScaleFactor: p.scale, hasTouch: true, isMobile: true });
 	const page = await ctx.newPage();
+	page.setDefaultTimeout(120000);
 	hits[p.name] = 0;
+	moved[p.name] = false;
 	page.on("console", (m) => {
 		if (m.type() === "error") errors.push(`[${p.name}] ${m.text()}`);
 		if (m.text().includes("[gioco]")) {
 			console.log(`[${p.name}] ${m.text()}`);
 			if (m.text().includes("colpito")) hits[p.name]++;
+			if (m.text().includes("si è mosso")) moved[p.name] = true;
 		}
 	});
 	page.on("pageerror", (e) => errors.push(`[${p.name}] ${e.message}`));
@@ -89,7 +96,7 @@ for (const p of phones) {
 	await page.screenshot({ path: `${outDir}/${p.name}-2-opzioni.png` });
 	await tocca(larghezza / 2, altezza / 2 + 170); // Indietro
 	await tocca(larghezza / 2, pulsanteIniziale(0));
-	await page.waitForTimeout(1500); // caricamento della partita
+	await page.waitForTimeout(4000); // caricamento della valle 3D
 
 	const hud = hudPoints(p);
 	// Un nemico parte accanto al giocatore e lo raggiunge subito: si attacca prima di muoversi.
@@ -104,7 +111,7 @@ for (const p of phones) {
 
 	// Joystick verso destra e in basso: il personaggio deve spostarsi e la telecamera seguirlo.
 	const cdp = await ctx.newCDPSession(page);
-	await dragAndHold(cdp, hud.joystick, 80 * hud.s, 40 * hud.s, 900);
+	await dragAndHold(cdp, hud.joystick, 80 * hud.s, 40 * hud.s, 3500);
 	await page.screenshot({ path: `${outDir}/${p.name}-4-joystick.png` });
 	await release(cdp);
 	await page.waitForTimeout(300);
@@ -117,6 +124,9 @@ server.close();
 
 for (const [name, n] of Object.entries(hits)) {
 	if (n === 0) errors.push(`[${name}] nessun nemico colpito con il pulsante d'attacco`);
+}
+for (const [name, ok] of Object.entries(moved)) {
+	if (!ok) errors.push(`[${name}] il personaggio non si è spostato con il joystick`);
 }
 fs.writeFileSync(`${outDir}/errori.txt`, errors.join("\n") || "nessun errore\n");
 console.log(errors.length ? errors.join("\n") : "Nessun errore: joystick e attacco funzionano su tutti i telefoni.");

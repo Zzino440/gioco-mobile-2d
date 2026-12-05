@@ -23,7 +23,7 @@ theme_override_colors/font_outline_color = Color(0.08, 0.1, 0.14, 1)
 theme_override_constants/outline_size = 8
 theme_override_font_sizes/font_size = 30
 text = "Muoviti con il joystick a sinistra
-attacca con la spada a destra"
+attacca con il pulsante a destra"
 horizontal_alignment = 1
 
 [node name="TouchJoystick" type="Node2D" parent="."]

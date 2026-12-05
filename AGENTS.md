@@ -1,13 +1,17 @@
 # Gioco Mobile 2D — agent rules
 
-2D RPG for Android and iOS (top-down, Nordic fantasy), made with **Godot 4.7 + GDScript**.
+Stylized 3D RPG for Android and iOS (top-down camera, Nordic fantasy), made with **Godot 4.7 + GDScript**.
+(The repo name still says "2D": the game moved to 3D in 0.5.0.)
 Landscape only, 1280×720 (sensor landscape on Android/iOS), stretch `canvas_items`/`expand`: the visible
 area is wider on long phones, so lay out from `get_viewport_rect()`, never from fixed 1280 px.
 The owner speaks Italian: game text, code comments, commit messages and CHANGELOG in Italian.
 
 ## Conventions
 
-- Scenes in `scenes/`, scripts in `scripts/`, art and audio in `assets/`.
+- Scenes in `scenes/`, scripts in `scripts/`, art and audio in `assets/` (3D models in `assets/models/`).
+- Third-party assets: commercial-friendly licenses only (CC0 preferred); list source and license in `CREDITS.md` in the same commit.
+- 3D: "Mobile" renderer on phones, but the web build runs on "Compatibility" (WebGL2): use only features both support
+  (no volumetric fog, SDFGI, SSAO). Characters stay on the ground via the `terreno` group node (`altezza_in()`), not gravity.
 - Files `snake_case` (`player.gd`, `main_menu.tscn`); nodes and classes `PascalCase`.
 - GDScript with static types (`var speed: float`, `-> void`), tab indentation.
 - Input: handle touch (`InputEventScreenTouch` / `InputEventScreenDrag`); mouse already emulates it.

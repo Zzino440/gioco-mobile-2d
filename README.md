@@ -1,6 +1,6 @@
 # Gioco Mobile 2D
 
-Gioco 2D per Android e iOS, sviluppato con **Godot 4.7** e **GDScript**.
+Gioco di ruolo nordico in 3D con vista dall'alto per Android e iOS, sviluppato con **Godot 4.7** e **GDScript**.
 Il nome è provvisorio: si cambia in `project.godot` (`config/name`) quando avremo quello definitivo.
 
 ## Perché Godot
@@ -23,38 +23,52 @@ Il nome è provvisorio: si cambia in `project.godot` (`config/name`) quando avre
 ## Struttura
 
 ```
-project.godot              configurazione (risoluzione, orientamento, comandi, layer di collisione)
-scenes/main.tscn           scena di avvio: livello + comandi a schermo
-scenes/levels/             livelli (mappa a tile + giocatore + nemici)
-scenes/player/             giocatore
-scenes/enemies/            nemici
-scenes/ui/                 interfaccia (joystick, pulsante d'attacco)
+project.godot              configurazione (risoluzione, orientamento, comandi, layer di collisione, qualità grafica)
+scenes/main.tscn           scena di gioco: livello + comandi a schermo
+scenes/levels/             livelli (snowy_valley.tscn: luce, atmosfera, giocatore e nemici)
+scenes/player/             giocatore (modello, collisione, vita, telecamera)
+scenes/enemies/            nemici (draugr, draugr minore)
+scenes/ui/                 interfaccia (joystick, pulsante d'attacco, menu)
 scripts/                   script GDScript, divisi come le scene
-scripts/components/        pezzi riutilizzabili (es. health.gd per i punti vita)
-assets/tiles/              grafica della mappa e TileSet
-assets/sprites/            personaggi e pulsanti
-tools/                     prova automatica e generatore della grafica segnaposto
+scripts/components/        pezzi riutilizzabili: health.gd (punti vita), personaggio.gd (base di giocatore e nemici),
+                           modello_personaggio.gd (animazioni del modello 3D)
+scripts/levels/valle.gd    costruisce la valle: terreno, lago, alberi, rocce, montagne, accampamento, nevicata
+scripts/effetti/           sbuffi di neve, fiamme, nevicata
+assets/models/             modelli 3D (fonti e licenze in CREDITS.md)
+assets/shaders/            neve sugli oggetti, lago ghiacciato
+tools/                     prove automatiche della build web
 ```
 
 Impostazioni: solo orizzontale (landscape, il telefono si può girare da entrambi i lati), 1280×720 con adattamento
-a schermi diversi, renderer "Mobile".
+a schermi diversi, renderer "Mobile" (nel browser Godot usa da solo il renderer "Compatibility").
 
 ### Prototipo attuale
+- **Mondo**: valle innevata in 3D con telecamera dall'alto che segue il personaggio; sole basso con ombre lunghe,
+  nevicata, foschia in lontananza, lago in parte ghiacciato, accampamento con falò.
 - **Movimento**: joystick virtuale "flottante" nella metà sinistra dello schermo (su PC anche WASD o frecce).
-- **Attacco**: pulsante con la spada in basso a destra (su PC Spazio o J). Il colpo si gira da solo verso il nemico vicino.
-- **Mappa**: valle innevata 36×30 tile da 64 px; abeti, rocce e acqua bloccano il passaggio, i cespugli no.
-- **Nemici**: predoni del gelo che vagano, inseguono il giocatore e ricompaiono 4 secondi dopo essere stati sconfitti.
+- **Attacco**: pulsante in basso a destra (su PC Spazio o J). Il colpo si gira da solo verso il nemico vicino
+  e arriva a metà del gesto; tre fendenti diversi si alternano.
+- **Ostacoli**: alberi, rocce, oggetti dell'accampamento e lago bloccano il passaggio; i bordi della valle sono chiusi dalle montagne.
+  Se un albero copre il personaggio, diventa trasparente in quel punto.
+- **Nemici**: draugr che vagano, inseguono il giocatore, gli si fermano davanti e menano un colpo (per ora senza danno);
+  colpiti arretrano, sconfitti crollano e si rialzano dalla neve dopo qualche secondo.
 
-### Grafica segnaposto
-Tutta la grafica attuale è generata da `tools/genera_segnaposto.gd`, così è coerente e facile da sostituire.
-La mappa si disegna come testo nello stesso file (legenda in cima). Per rigenerare:
-```bash
-godot --headless --script res://tools/genera_segnaposto.gd -- immagini
-godot --headless --import
-godot --headless --script res://tools/genera_segnaposto.gd -- risorse
-```
-Quando arriveranno gli asset definitivi basterà sostituire i PNG e ridisegnare la mappa nell'editor
-(il generatore sovrascrive `scenes/levels/snowy_valley.tscn`, quindi da quel momento non va più usato).
+### Come è fatta la valle
+Il paesaggio non è disegnato a mano: `scripts/levels/valle.gd` lo costruisce all'avvio, sempre uguale (stesso seme).
+In cima al file ci sono le misure da cambiare: grandezza della valle (`META_VALLE`), posizione del lago (`LAGHI`),
+del falò (`FUOCO`), seme (`SEME`). Giocatore e nemici invece sono nodi normali in `scenes/levels/snowy_valley.tscn`:
+si spostano e si aggiungono dall'editor (conta solo la posizione x/z, l'altezza la prende dal terreno).
+Luce del sole, colore del cielo e foschia sono nei nodi `Sole` e `Atmosfera` della stessa scena.
+
+Per le prestazioni: alberi e rocce sono disegnati a gruppi (`MultiMesh`), il terreno non proietta ombre,
+e sugli schermi molto definiti il 3D viene calcolato a risoluzione più bassa (`ALTEZZA_3D_MASSIMA`).
+
+### Aggiungere il combattimento
+`scripts/components/personaggio.gd` è la base comune: chi colpisce chiama `take_damage(danno, da_dove)`,
+che toglie vita, spinge indietro e fa lampeggiare il modello. Il giocatore (`player.gd`) e i nemici (`enemy.gd`)
+funzionano a stati (`Stato`): una schivata o una parata sono un nuovo stato con la sua animazione
+(elenco in `CREDITS.md`). I nemici hanno già `attack_damage` (ora 0): mettendo un numero iniziano a ferire.
+La caduta del giocatore c'è (`_alla_sconfitta()`), mancano ritorno in vita e schermata.
 
 Comandi (`move_left`, `move_right`, `move_up`, `move_down`, `attack`) e layer di collisione
 (`mondo`, `giocatore`, `nemici`) sono definiti in `project.godot`.
@@ -69,7 +83,7 @@ Comandi (`move_left`, `move_right`, `move_up`, `move_down`, `attack`) e layer di
   Compare da solo in ogni scena di gioco e si nasconde nelle scene del gruppo `schermata_menu`.
   La barra si collega da sola al componente `Health` del nodo nel gruppo `player`;
   in alternativa si può chiamare `Interfaccia.imposta_salute(vita_attuale, vita_massima)`.
-- "Continua" si attiva se esiste un autoload `Salvataggio` con `esiste_salvataggio() -> bool`;
+- "Continua" si attiva se esiste un autoload `SaveManager` con `esiste_salvataggio() -> bool`;
   se ha anche `nuova_partita()` e `carica_partita()`, la schermata iniziale li chiama prima di entrare in gioco.
 - Tasto Indietro di Android ed Esc su PC: chiudono le opzioni, mettono o tolgono la pausa. Uscendo dall'app il gioco va in pausa.
 - Tema invernale segnaposto in `assets/ui/tema_invernale.tres`, da sostituire con la grafica definitiva.
