@@ -36,6 +36,21 @@
 - Godot 4.7.2 in locale: import, `tests/test_sistemi.tscn` (con i nuovi controlli sulle ricette), `tests/test_combattimento.tscn`, `tests/test_spedizione.tscn`, export web, schermate guardate con il renderer Compatibility a 1280×720 e 1520×720.
 - `tools/smoke_test.mjs` esteso: oltre a opzioni, attacco, joystick e pausa apre lo zaino, sceglie un oggetto, va al banco e crea una pozione, su telefono allungato e 16:9. I pulsanti ora li comunica il gioco (`PuntiProva`), così la prova non dipende dalle posizioni scritte a mano.
 
+## [0.9.1] 2026-12-05 — Personaggi più leggeri da disegnare
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- Prestazioni: ogni personaggio è ora una sola mesh con 5 superfici (vestiti, mani, testa, capelli, occhi) invece di 14-18 pezzi separati. Su telefono ogni pezzo era una chiamata di disegno, due con le ombre: con il giocatore e otto nemici le chiamate per i personaggi scendono a meno della metà.
+- Versioni alleggerite automatiche (LOD) dei personaggi per quando sono piccoli sullo schermo.
+- `tools/crea_personaggi.gd`: unisce i pezzi su un'unica pelle condivisa (`mesh/pelle.res`), riportando testa e capelli sulla posa di riposo dei vestiti. L'aspetto non cambia.
+- PATCH perché non cambia niente nel gioco, solo quanto costa disegnarlo.
+
+### Test eseguiti
+- Godot 4.7.2 in locale: personaggi guardati in posa di attacco, corsa e da vicino con il renderer Compatibility: nessuna deformazione rispetto a prima.
+- `tests/test_sistemi.tscn`, `tests/test_combattimento.tscn`, `tests/test_spedizione.tscn` verdi; prova nel browser della CI.
+- Non verificato: il guadagno in fotogrammi al secondo su un telefono vero.
+
 ## [0.9.0] 2026-12-05 — Personaggi e ambiente realistici
 - Grafica: via i modelli cartoon a testa grossa. Il protagonista è un guerriero nordico con proporzioni reali (cuoio, spallaccio, capelli lunghi e barba, spada e scudo); i nemici sono draugr dalla pelle livida e dagli occhi accesi, uno con ascia e scudo e uno incappucciato più svelto. Modelli Quaternius (CC0): Universal Base Characters + Modular Character Outfits - Fantasy.
 - Animazioni: 36 animazioni condivise da tutti i personaggi (Universal Animation Library 1 e 2): corsa, tre fendenti, colpo subito, caduta, camminata da non morto, rialzarsi dalla neve, più schivata, parata e uso oggetti pronte per il combattimento.
