@@ -59,7 +59,6 @@ shape = SubResource("CapsuleShape3D_corpo")
 
 [node name="Health" type="Node" parent="."]
 script = ExtResource("4_health")
-max_health = 5
 
 [node name="Telecamera" type="Camera3D" parent="."]
 current = true

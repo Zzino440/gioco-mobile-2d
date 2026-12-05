@@ -20,3 +20,5 @@ smontaggio = {
 "ferro_grezzo": 1,
 "legno": 3
 }
+attack_bonus = 0
+defense_bonus = 8

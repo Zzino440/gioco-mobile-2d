@@ -110,7 +110,7 @@ func _test_attacco_nemico(g: Player, n: Enemy) -> void:
 	await _attendi(n.preavviso * 0.5)
 	check(g.health.current == vita, "durante il preavviso il giocatore non perde vita")
 	await _attendi(n.preavviso * 0.5 + 0.15)
-	check(g.health.current == vita - 1, "se resta nella zona rossa viene colpito")
+	check(g.health.current == vita - n.attack_damage, "se resta nella zona rossa perde il danno del nemico")
 	check(not is_instance_valid(n._indicatore), "la zona rossa sparisce dopo il colpo")
 	# Secondo colpo: il giocatore esce dalla zona prima dell'impatto.
 	await _attendi(g.invulnerabilita_dopo_colpo + 0.1)
@@ -187,7 +187,7 @@ func _test_caduta(g: Player, main: Node) -> void:
 	var zaino: int = GameState.inventory.count(&"ferro_grezzo")
 	while g.is_alive():
 		g._invulnerabile = 0.0
-		g.take_damage(1, g.global_position + Vector3.FORWARD)
+		g.take_damage(25, g.global_position + Vector3.FORWARD)
 	check(g.is_morto(), "a vita zero il giocatore cade")
 	var comandi: Node = main.get_node(^"ComandiCombattimento")
 	var schermata: Control = comandi.get_node(^"SchermataCaduta") as Control
