@@ -24,6 +24,8 @@
 
 ## [0.9.0] 2026-12-05 — La spedizione nella valle: contenitori, corno e sacco
 
+## [0.8.1] 2026-12-05 — Design: struttura del mondo ibrida
+
 **Autore**: Lorenzo Belli con Claude Code
 
 ### Cosa è cambiato
@@ -40,6 +42,12 @@
 - `tests/test_spedizione_valle.tscn` (36 controlli, in CI) nella valle vera: partenza, contenitore, corno con ondata e interruzione, ritorno a piedi, caduta in zona protetta e non, sacco da riprendere.
 - `tools/demo_spedizione_test.mjs` (in CI) su due telefoni simulati: apre un sacco, suona il corno, resiste e torna; cinque screenshot per telefono.
 - `tests/test_spedizione.tscn`, `test_sistemi` e `test_combattimento` verdi; prova nel browser della CI.
+
+- Documentazione: `docs/design.md` descrive la struttura del mondo decisa da Lorenzo. Fuori alla Frostborn: accampamento e mappa del mondo con zone verdi (sicure, risorse base, aperte dall'inizio), arancioni, rosse e speciali (dungeon). Dentro ogni zona alla Gray Zone Warfare: rischio che cresce dai bordi al centro, stanze a chiave, più estrazioni col corno, mappa da scoprire, avamposti in futuro. Mappa del mondo illustrata con viaggio istantaneo e senza energia, sotto-dungeon dentro le zone, architettura guidata dai dati. Mappe piccole caricate separatamente anche per l'ottimizzazione. Roadmap aggiornata.
+- Versione: PATCH perché cambia solo la documentazione.
+
+### Test eseguiti
+- Build web e prova automatica su due telefoni in CI (nessuna modifica al gioco); screenshot controllati.
 
 ## [0.8.0] 2026-12-05 — Bottino dei contenitori e smontaggio
 
