@@ -16,5 +16,5 @@ usable = false
 effect = &""
 effect_value = 0.0
 equip_slot = &"arma"
-attack_bonus = 1
+attack_bonus = 10
 defense_bonus = 0

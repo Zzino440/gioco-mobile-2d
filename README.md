@@ -107,9 +107,12 @@ perché nella repo ci sono solo i pezzi usati, alleggeriti da `tools/prepara_ass
   `"nemici": { "ricomparsa_secondi", "distanza_minima" }` e `"zona_sicura": { "centro": [x, z], "raggio" }` in `data/zone/*.json`.
 - **Ricomparsa**: un nemico sconfitto ricompare dopo `ricomparsa_secondi` (300 nella valle) insieme al suo gruppo
   (nemici che partono entro 8 m), solo con il giocatore lontano e il punto fuori dall'inquadratura; a ogni nuova
-  spedizione (`Spedizione.partita`) la zona si ripopola. `ricompare = false` per i nemici che non devono tornare.
+  spedizione (`Spedizione.partita`) tornano subito solo i nemici caduti da almeno `attesa_ripopolamento` secondi (120),
+  così uscire e rientrare dal campo non ripopola la zona. `ricompare = false` per i nemici che non devono tornare.
 - **Accampamento sicuro**: dentro la `zona_sicura` i nemici non entrano e non inseguono; c'è un manichino d'allenamento
   (`scenes/combattimento/manichino.tscn`, gruppo `bersagli`, colpito dal giocatore come i nemici).
+- **Numeri**: vita, danni, tempi e velocità di giocatore e nemici stanno in `data/bilanciamento/personaggi.json` e si
+  applicano in `_ready()` (`Bilanciamento.applica`); nelle scene non vanno più scritti. Curva e regole in `docs/bilanciamento.md`.
 - Test senza grafica: `godot --headless res://tests/test_combattimento.tscn` (gira anche nella CI).
 
 Comandi (`move_left`, `move_right`, `move_up`, `move_down`, `attack`, `dodge`, `use_potion`) e layer di collisione

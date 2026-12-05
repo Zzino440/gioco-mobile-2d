@@ -1,0 +1,87 @@
+# Bilanciamento
+
+Come sono scelti i numeri del gioco, dove stanno e come si controllano. Chi cambia un numero parte da qui.
+Il ciclo da servire: esplorare, raccogliere, combattere, fare bottino, creare, diventare più forti, con poco grind.
+
+## Dove stanno i numeri
+
+| Cosa | File |
+|---|---|
+| Vita, danni, tempi e velocità di giocatore e nemici, moltiplicatori per rischio, formula della difesa | `data/bilanciamento/personaggi.json` |
+| Attacco e difesa degli oggetti (`attack_bonus`, `defense_bonus`), cure (`effect_value`) | `data/items/*.tres` |
+| Bottino di nemici e contenitori | `data/bottino/nemici.json`, `data/bottino/contenitori.json` |
+| Colpi, rese e ricrescita delle risorse | `data/raccolta/nodi.json` |
+| Prezzi delle ricette | `data/recipes/*.tres` |
+| Ricomparsa dei nemici e zona sicura, per zona | `data/zone/*.json` |
+| Tempo di riempimento dei contenitori, corredo base | `data/spedizione/regole.json` |
+| Soglie del bot che gioca da solo | `tools/bot_playtest/soglie.json` |
+
+`player.gd` ed `enemy.gd` non hanno più numeri di combattimento nelle scene: in `_ready()` chiamano
+`Bilanciamento.applica()` (`scripts/systems/bilanciamento.gd`), che copia i valori del file nei campi con lo
+stesso nome (`"vita"` va nel componente `Health`). Il tipo di un nemico è `Enemy.tipo()`: la sua
+`tabella_bottino`, oppure il nome del file della scena. **Un nemico nuovo ha bisogno della sua voce in
+`personaggi.json`**, altrimenti il test fallisce.
+
+## Le regole della curva
+
+Decise con Lorenzo il 05/12/2026. `tests/test_bilanciamento.tscn` le controlla su tutti i dati e blocca la build
+se un numero esce dalla curva.
+
+1. **Un nemico comune cade in 3-5 colpi** con l'arma adatta alla zona (viandante nella verde, ferro
+   nell'arancione, runica nella rossa). A mani nude ne servono al massimo il doppio.
+2. **Il giocatore regge 6-7 errori nella valle** contro il nemico più forte, 4-7 nelle zone arancioni, 3-5 nelle
+   rosse (colpi presi senza armatura).
+3. **Solo il colpo pesante (il terzo della serie) o un critico interrompono un nemico che carica.** Premere
+   attacco a raffica non basta: la zona rossa a terra va schivata.
+4. **Si può sempre schivare e sempre scappare**: preavviso di almeno mezzo secondo e più lungo di una schivata,
+   nemici più lenti del giocatore.
+5. **L'armatura aiuta ma non rende immuni**: con tutti i pezzi migliori si toglie al massimo metà del danno.
+6. **Una cura rende tra il 5% e il 50% della vita.**
+7. **Niente si ripopola uscendo e rientrando dal campo**: nemici, contenitori e risorse tornano col tempo.
+
+## I numeri di oggi
+
+Scala: il giocatore ha 100 punti vita, così le percentuali si leggono a occhio e c'è spazio per bonus piccoli.
+
+| | Vita | Danno | Preavviso | Note |
+|---|---|---|---|---|
+| Giocatore, corredo base | 100 | 10 / 10 / 20 | | 4 a mani nude; critico 12%, danno doppio |
+| Draugr minore | 30 | 10 | 0,6 s | Veloce: cade con una serie da tre |
+| Draugr | 50 | 15 | 0,7 s | Serie da tre più un colpo |
+
+Per rischio della zona (`"rischio"` nel file): arancione vita ×1,6 e danno ×1,5; rossa vita ×2,4 e danno ×2.
+
+| Arma | Attacco totale | Come si ottiene |
+|---|---|---|
+| Ascia del viandante | 10 | Corredo base |
+| Ascia di ferro | 14 | Banco da lavoro |
+| Ascia runica | 20 | Forzieri rari |
+
+Difesa: `danno subito = danno × 100 / (100 + difesa)`, mai meno di 1. Scudo di legno 8, scudo di betulla 10, elmo di
+ferro 10, corazza di pelle 15: con betulla, elmo e corazza (35) si subisce il 26% in meno.
+
+Tempi che chiudono i trucchi: un nemico caduto torna alla partenza successiva solo dopo 120 s
+(`attesa_ripopolamento`), altrimenti con la ricomparsa normale della zona (300 s); un contenitore aperto si riempie
+alla prima partenza dopo 300 s di gioco (`contenitori_secondi`).
+
+## Come si prova
+
+- `godot --headless res://tests/test_bilanciamento.tscn`: le regole qui sopra, in un secondo.
+- Bot playtest (`tools/bot_playtest/`, istruzioni in `AGENTS.md`): quattro stili giocano la valle e misurano tempo
+  per uccisione, danni subiti, morti, risorse al minuto, primo oggetto creabile, zona vista. Le soglie di
+  `soglie.json` seguono questa curva: chi preme solo attacco deve subire danni, chi schiva non deve morire.
+- Ogni modifica a combattimento, nemici, bottino, raccolta, ricette o numeri in `data/` riporta la tabella del bot
+  prima e dopo nella PR e nel CHANGELOG.
+
+## Cambiare un numero
+
+1. Cambiarlo nel file della tabella "Dove stanno i numeri", mai nelle scene o negli script.
+2. Lanciare `test_bilanciamento` e il bot. Se una regola o una soglia salta, o il numero è sbagliato o va cambiata
+   la regola: in quel caso aggiornare test, soglie e questo documento nello stesso commit, spiegando perché.
+3. Una regola della curva si cambia solo con l'accordo di Lorenzo.
+
+## Ancora da fare
+
+- Ricette e prezzi rispetto a quanto rende una spedizione nella valle (dopo gli attrezzi del thread raccolta).
+- Osso di draugr e pelle di lupo: dare un uso al primo e una fonte alla seconda.
+- Quarta arma (acciaio stellare) per le zone rosse, e nemici diversi dai draugr.
