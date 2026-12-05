@@ -293,6 +293,7 @@ func _crea_lago() -> void:
 	piano.size = area.size
 	var materiale: ShaderMaterial = ShaderMaterial.new()
 	materiale.shader = SHADER_LAGO
+	materiale.set_shader_parameter(&"laghi", PackedVector3Array(LAGHI))
 	piano.material = materiale
 	var acqua: MeshInstance3D = MeshInstance3D.new()
 	acqua.name = "Lago"
