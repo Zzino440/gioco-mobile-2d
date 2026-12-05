@@ -36,12 +36,13 @@
   - Mentre zaino, bottino o pausa sono aperti gli avvisi sono nascosti e non scadono: si vedono quando torni a giocare.
 - Schermata del bottino più chiara: fondo più scuro (le scritte del mondo non si leggono più dietro), nomi più grandi (20 px), rarità scritta sotto il nome ("Raro", "Epico"…) oltre al colore, riga "Zaino 5 / 24 · tocca un oggetto per prenderlo". Nuovo `ItemData.nome_rarita()`.
 - Zaino: scegliendo un'arma o un'armatura compare il confronto con quella indossata nello stesso posto ("Rispetto a Ascia del viandante: Attacco +10", verde se migliora, rosso se peggiora; "Posto libero" se lì non hai niente). Il nome degli oggetti rari prende il colore della rarità e la rarità è scritta accanto al tipo.
+- Opzioni: vibrazione, grafica, limite e contatore FPS diventano interruttori a segmenti ("Bassa | Media | Alta", "Sì | No"): tutte le scelte sono visibili e quella attiva è d'oro. Prima un pulsante d'oro uguale per tutte non diceva se l'opzione era accesa.
 - Nuovo test headless `tests/test_interfaccia.tscn`, anche in CI.
 
 ### Test eseguiti
 - Test headless (8 scene, compresa la nuova): verdi.
 - `tests/misura_prestazioni.tscn` (xvfb): budget superati 0, interfaccia 39 draw call come prima (gli avvisi non costano niente quando non ci sono).
-- Screenshot locali della valle (xvfb, OpenGL): barca, ricetta pronta e tre notifiche; schermata del bottino con oggetti rari; zaino con il confronto dell'ascia runica.
+- Screenshot locali della valle (xvfb, OpenGL): barca, ricetta pronta e tre notifiche; schermata del bottino con oggetti rari; zaino con il confronto dell'ascia runica; opzioni a segmenti.
 
 ## [0.16.3] 2026-12-05 — Meno picchi entrando in gioco e cambiando grafica
 
