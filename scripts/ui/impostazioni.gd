@@ -103,7 +103,7 @@ func salva() -> void:
 	file.set_value("audio", "volume_effetti", volume_effetti)
 	file.set_value("controlli", "vibrazione", vibrazione)
 	file.set_value("grafica", "qualita", qualita)
-	# Chiave nuova dalla 0.13.3: il vecchio "limite_fps" (60 per tutti) non conta più, così i telefoni ripartono da 30.
+	# Chiave nuova dalla 0.13.4: il vecchio "limite_fps" (60 per tutti) non conta più, così i telefoni ripartono da 30.
 	file.set_value("grafica", "fps", limite_fps)
 	file.set_value("grafica", "mostra_fps", mostra_fps)
 	var errore: Error = file.save(PERCORSO)
