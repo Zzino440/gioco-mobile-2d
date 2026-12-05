@@ -45,21 +45,26 @@ per quality preset, and draw calls of the UI (HUD + menus) (`tests/misura_presta
 
 ## Test before saying "done"
 
-`.github/workflows/build-web.yml` decides what runs where (a newer push on the same branch cancels the
-older run, except on `main`; pushes that touch only `docs/` or `*.md` do not build):
+**Actions minutes are limited: the CI does not run on every push.** `.github/workflows/build-web.yml` runs only
+on pull requests that are not drafts, on `main` and by hand. Open your PR as a **draft** while you work (pushes
+to a draft run nothing), test locally in the container (headless tests, export, browser tests when needed),
+group your changes into few pushes, and mark the PR ready for review when it is done: that run is the one that
+counts. A newer push to the same PR cancels the older run (never on `main`); changes to only `docs/` or `*.md`
+do not build.
 
-| Job | Every push | `main` | Time |
+| Job | Ready PR | `main` | Time |
 |---|---|---|---|
 | `template-web`: slim Godot, downloaded from the pre-release `template-web-<versions>-<hash>` | yes | yes | ~10 s; ~30 min once when `tools/template/` changes (then saved to a new pre-release) |
-| `web`: import, headless `tests/`, web export, size and draw-call budgets | yes | yes | ~2.5 min |
+| `web`: import, headless `tests/`, web export, size budget | yes | yes | ~1.5 min |
+| `misure`: draw-call and triangle budgets (`tests/misura_prestazioni.tscn`), parallel to `web` | yes | yes | ~1.5 min |
 | `android`: APK and its size budget; with `[prova-telefono]` also to itch channel `prova-android` | yes | yes | ~1 min |
 | `browser`: Playwright tests, one job per test and per phone, parallel | on request | yes, not blocking | ~5 min |
 | `anteprime`: screenshots to the `anteprime` branch | with `browser` | yes | |
 | `riuso` + `pubblica-veloce`: if the merge has the same tree as the branch head, publish that branch run's build | | yes | ~1 min after merge |
-| `pubblica`: otherwise publish main's own build (web `html5`, APK `android`) after `web` and `android` | | yes | |
+| `pubblica`: otherwise publish main's own build (web `html5`, APK `android`) after `web`, `misure` and `android` | | yes | |
 
 So **merge a branch that is up to date with `main`** (merge `main` into it first, wait for green): then
-`main` publishes the already tested build within a minute. Required before merging: green `web` and `android`
+`main` publishes the already tested build within a minute. Required before merging: green `web`, `misure` and `android`
 (headless tests, size and draw-call budgets). The browser tests on `main` run after publishing; if they fail,
 fix it with a new PR right away.
 
@@ -71,9 +76,9 @@ The web build has no preview channel (itch embeds only one HTML5 build per page)
 The browser tests are slow (the CI browser draws 3D at 1-3 FPS) so on branches they run only on request:
 put `[prova-browser]` in the commit message, or start the workflow by hand
 (`gh api -X POST repos/zzino440/gioco-mobile-2d/actions/workflows/build-web.yml/dispatches -f ref=<branch> -F inputs[prova_browser]=true`,
-or Actions > Anteprima web > Run workflow). The bot playtest (`bot-playtest.yml`) runs on its own.
+or Actions > Anteprima web > Run workflow). Prefer running them locally: the container costs no Actions minutes. The bot playtest (`bot-playtest.yml`) runs on its own.
 
-A change is done only when the branch run is green. If it touches anything visible or interactive
+A change is done only when the run of the ready PR is green. If it touches anything visible or interactive
 (scenes, UI, player, enemies, levels, effects, graphics presets), run the browser tests before merging,
 either in CI as above or locally (Godot and Playwright work in the container: export the web build, then
 `node tools/smoke_test.mjs build/web screenshots`; `TELEFONI=telefono-16-9` tests one phone only), and look

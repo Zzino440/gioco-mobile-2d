@@ -1,7 +1,8 @@
 name: Anteprima web
 
-# Cosa gira dove (dettagli in AGENTS.md, "Test before saying done"):
-# - ogni push: template-web (da una release della repo), web (import, test headless, export, budget di peso e draw call),
+# Cosa gira dove (dettagli in AGENTS.md, "Test before saying done"). Per risparmiare minuti di Actions la CI
+# NON gira a ogni push: solo sulle PR pronte (non in bozza), su main e a mano.
+# - ogni run: template-web (da una release della repo), web (import, test headless, export, budget di peso e draw call),
 #   android (APK e budget);
 # - branch con "[prova-telefono]" nel commit (o a mano): l'APK va su itch.io nel canale "prova-android";
 # - prove nel browser (Playwright, lente: il 3D gira a 1-3 FPS senza scheda grafica), in job paralleli:
@@ -10,7 +11,14 @@ name: Anteprima web
 #   già provato, main pubblica subito la build del branch (job pubblica-veloce) e le prove nel browser non la bloccano.
 on:
   push:
+    branches: [main]
     # Solo documentazione: niente build.
+    paths-ignore:
+      - "docs/**"
+      - "**.md"
+  pull_request:
+    # Le PR in bozza non lanciano la CI: si aprono in bozza e si segnano pronte quando il lavoro è provato.
+    types: [opened, synchronize, reopened, ready_for_review]
     paths-ignore:
       - "docs/**"
       - "**.md"
@@ -36,7 +44,34 @@ env:
   EM_VERSION: 4.0.11
 
 jobs:
+  decidi:
+    # Salta le PR in bozza e legge le richieste nel messaggio dell'ultimo commit ([prova-browser], [prova-telefono]).
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
+    runs-on: ubuntu-latest
+    outputs:
+      prova_browser: ${{ steps.decidi.outputs.prova_browser }}
+      prova_telefono: ${{ steps.decidi.outputs.prova_telefono }}
+      sha: ${{ steps.decidi.outputs.sha }}
+      ramo: ${{ steps.decidi.outputs.ramo }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+      RAMO: ${{ github.head_ref || github.ref_name }}
+      BROWSER_A_MANO: ${{ inputs.prova_browser }}
+      TELEFONO_A_MANO: ${{ inputs.prova_telefono }}
+    steps:
+      - name: Decidi cosa provare
+        id: decidi
+        run: |
+          messaggio=$(gh api "repos/$GITHUB_REPOSITORY/commits/$SHA" --jq .commit.message)
+          browser=false; telefono=false
+          if [ "$GITHUB_REF" = "refs/heads/main" ] || [ "$BROWSER_A_MANO" = "true" ] || [[ "$messaggio" == *"[prova-browser]"* ]]; then browser=true; fi
+          if [ "$GITHUB_REF" != "refs/heads/main" ] && { [ "$TELEFONO_A_MANO" = "true" ] || [[ "$messaggio" == *"[prova-telefono]"* ]]; }; then telefono=true; fi
+          { echo "prova_browser=$browser"; echo "prova_telefono=$telefono"; echo "sha=$SHA"; echo "ramo=${RAMO//\//-}"; } >> "$GITHUB_OUTPUT"
+          echo "Commit ${SHA::7} ($RAMO): prove nel browser $browser, APK di prova $telefono" >> "$GITHUB_STEP_SUMMARY"
+
   template-web:
+    needs: decidi
     # Niente concurrency qui: una compilazione interrotta non salverebbe mai il template.
     # Godot alleggerito per il web: si compila dai sorgenti con le opzioni di tools/template/custom.py (~30 min).
     # Compilato una volta, va come file nella pre-release "template-web-<versioni>-<hash di tools/template>"
@@ -104,45 +139,25 @@ jobs:
   web:
     needs: template-web
     runs-on: ubuntu-latest
-    # Un push nuovo sullo stesso branch cancella la run superata (su main mai: lì si pubblica).
+    # Un push nuovo sulla stessa PR cancella la run superata (su main mai: lì si pubblica).
     concurrency:
       group: web-${{ github.ref }}
       cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
-    outputs:
-      prova_browser: ${{ steps.decidi.outputs.prova_browser }}
     steps:
       - uses: actions/checkout@v4
-
-      - name: Decidi se fare le prove nel browser
-        id: decidi
-        env:
-          MESSAGGIO: ${{ github.event.head_commit.message }}
-          A_MANO: ${{ inputs.prova_browser }}
-        run: |
-          if [ "$GITHUB_REF" = "refs/heads/main" ] || [ "$A_MANO" = "true" ] || [[ "$MESSAGGIO" == *"[prova-browser]"* ]]; then
-            echo "prova_browser=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "prova_browser=false" >> "$GITHUB_OUTPUT"
-            echo "Prove nel browser saltate (si fanno su main, a mano o con [prova-browser] nel commit)." >> "$GITHUB_STEP_SUMMARY"
-          fi
 
       - uses: actions/download-artifact@v4
         with:
           name: template-web
           path: /tmp/template
 
-      - name: Installa Godot e i modelli di esportazione
+      # Solo l'editor: l'export web usa il template alleggerito, i modelli ufficiali (1 GB) non servono.
+      - name: Installa Godot
         run: |
-          base="https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable"
-          wget -q "$base/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
-          wget -q "$base/Godot_v${GODOT_VERSION}-stable_export_templates.tpz"
+          wget -q "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
           unzip -q "Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
           sudo mv "Godot_v${GODOT_VERSION}-stable_linux.x86_64" /usr/local/bin/godot
-          tpl_dir="$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.stable"
-          mkdir -p "$tpl_dir" /tmp/tpl
-          unzip -q "Godot_v${GODOT_VERSION}-stable_export_templates.tpz" -d /tmp/tpl
-          mv /tmp/tpl/templates/* "$tpl_dir/"
-          rm -f Godot_v*.zip Godot_v*.tpz
+          rm -f Godot_v*.zip
 
       - name: Cache dell'import di Godot
         uses: actions/cache@v4
@@ -188,6 +203,38 @@ jobs:
           tools/controlla_peso.sh web_totale_mb build/web/*
           tools/controlla_peso.sh web_pck_mb build/web/index.pck
 
+      - uses: actions/upload-artifact@v4
+        with:
+          name: anteprima-web
+          path: build/web
+
+  misure:
+    # Budget di draw call e triangoli (tests/misura_prestazioni.tscn), in parallelo al job web.
+    needs: decidi
+    runs-on: ubuntu-latest
+    concurrency:
+      group: misure-${{ github.ref }}
+      cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Installa Godot
+        run: |
+          wget -q "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+          unzip -q "Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+          sudo mv "Godot_v${GODOT_VERSION}-stable_linux.x86_64" /usr/local/bin/godot
+          rm -f Godot_v*.zip
+
+      - name: Cache dell'import di Godot
+        uses: actions/cache@v4
+        with:
+          path: .godot
+          key: godot-import-${{ env.GODOT_VERSION }}-${{ hashFiles('assets/**', 'project.godot') }}
+          restore-keys: godot-import-${{ env.GODOT_VERSION }}-
+
+      - name: Importa il progetto
+        run: godot --headless --import
+
       - name: Budget di draw call e triangoli della scena di gioco
         run: |
           command -v xvfb-run >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri; }
@@ -196,15 +243,10 @@ jobs:
           grep -q "budget superati: 0" /tmp/misura.log
           grep "^\[prestazioni\] [a-z]*:" /tmp/misura.log | sed 's/^\[prestazioni\] /- grafica /' >> "$GITHUB_STEP_SUMMARY"
 
-      - uses: actions/upload-artifact@v4
-        with:
-          name: anteprima-web
-          path: build/web
-
   browser:
     # Prove nel browser con schermo da telefono: un job per prova (e per telefono nello smoke test), in parallelo.
-    needs: web
-    if: needs.web.outputs.prova_browser == 'true'
+    needs: [decidi, web]
+    if: needs.decidi.outputs.prova_browser == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 25
     concurrency:
@@ -265,7 +307,7 @@ jobs:
 
   anteprime:
     # Riunisce gli screenshot di tutte le prove nel branch "anteprime" (anche se una prova fallisce).
-    needs: browser
+    needs: [decidi, browser]
     if: always() && needs.browser.result != 'skipped' && needs.browser.result != 'cancelled'
     runs-on: ubuntu-latest
     steps:
@@ -276,14 +318,17 @@ jobs:
           merge-multiple: true
 
       - name: Salva gli screenshot nel branch "anteprime"
+        env:
+          SHA: ${{ needs.decidi.outputs.sha }}
+          RAMO: ${{ needs.decidi.outputs.ramo }}
         run: |
           [ -n "$(ls screenshots/*.png 2>/dev/null)" ] || { echo "Nessuno screenshot"; exit 0; }
           cd screenshots
           git init -q -b anteprime
           git config user.name "github-actions"
           git config user.email "github-actions@users.noreply.github.com"
-          echo "Screenshot della build ${GITHUB_SHA::7} (${GITHUB_REF_NAME})" > README.md
-          git add -A && git commit -q -m "Screenshot ${GITHUB_SHA::7}"
+          echo "Screenshot della build ${SHA::7} (${RAMO})" > README.md
+          git add -A && git commit -q -m "Screenshot ${SHA::7}"
           git push -q -f "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" anteprime
 
   android:
@@ -291,6 +336,7 @@ jobs:
     # Su main è firmato con una chiave di anteprima tenuta in cache (sempre la stessa, così l'APK nuovo
     # si installa sopra il vecchio senza perdere i salvataggi); sugli altri branch con una chiave usa e getta.
     # Non va sul Play Store: lì servirà la chiave vera.
+    needs: decidi
     runs-on: ubuntu-latest
     concurrency:
       group: android-${{ github.ref }}
@@ -361,16 +407,16 @@ jobs:
           path: build/android/gioco.apk
 
       - name: APK di prova su itch.io (canale prova-android)
-        if: >-
-          github.ref != 'refs/heads/main' &&
-          (inputs.prova_telefono || contains(github.event.head_commit.message, '[prova-telefono]'))
+        if: needs.decidi.outputs.prova_telefono == 'true'
         env:
           BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
+          SHA: ${{ needs.decidi.outputs.sha }}
+          RAMO: ${{ needs.decidi.outputs.ramo }}
         run: |
           [ -n "$BUTLER_API_KEY" ] || { echo "::warning::Secret BUTLER_API_KEY mancante"; exit 0; }
           curl -sSL -o butler.zip https://broth.itch.zone/butler/linux-amd64/LATEST/archive/default
           unzip -q butler.zip -d /tmp/butler && chmod +x /tmp/butler/butler
-          versione="$(sed -n 's/^config\/version="\(.*\)"/\1/p' project.godot)-prova+${GITHUB_REF_NAME//\//-}.${GITHUB_SHA::7}"
+          versione="$(sed -n 's/^config\/version="\(.*\)"/\1/p' project.godot)-prova+${RAMO}.${SHA::7}"
           /tmp/butler/butler push build/android/gioco.apk zzino440/gioco-mobile-2d:prova-android --userversion "$versione"
           echo "APK di prova pubblicato: $versione (https://zzino440.itch.io/gioco-mobile-2d)" >> "$GITHUB_STEP_SUMMARY"
 
@@ -446,7 +492,7 @@ jobs:
   pubblica:
     # Solo su main, quando non c'è una build del branch da riusare: dopo export, test headless e APK riusciti
     # carica su itch.io la build web (canale html5) e l'APK (canale android). Le prove nel browser non la bloccano.
-    needs: [riuso, web, android]
+    needs: [riuso, web, misure, android]
     if: github.ref == 'refs/heads/main' && needs.riuso.outputs.run_id == ''
     runs-on: ubuntu-latest
     env:
@@ -483,7 +529,7 @@ jobs:
   rilascio:
     # Dopo una build riuscita su main: crea tag e Release per ogni versione del
     # CHANGELOG che non ne ha ancora una, poi cancella i branch già uniti in main.
-    needs: [web, browser, android]
+    needs: [web, misure, browser, android]
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     env:

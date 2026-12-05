@@ -37,11 +37,17 @@ Build e prove (`.github/workflows/build-web.yml`):
 - Godot alleggerito per il web: dopo la prima compilazione va in una pre-release della repo
   (`template-web-<versioni>-<hash>`) e tutti i branch e main lo scaricano da lì invece di ricompilarlo.
 - La prova della spedizione nel browser gira un telefono per job (era la più lunga: da 6 a circa 3 minuti).
+- Per consumare meno minuti di Actions la CI non gira più a ogni push: solo sulle PR non in bozza, su main e a mano.
+  La misura di draw call e triangoli ha un job suo, in parallelo all'export web, che non scarica più i modelli
+  ufficiali di Godot (1 GB): il controllo di una PR dura circa 2 minuti.
 
-AGENTS.md: tabella aggiornata, merge di branch allineati a main, come chiedere l'APK di prova.
+AGENTS.md: tabella aggiornata, PR in bozza mentre si lavora e prove in locale, merge di branch allineati a main,
+come chiedere l'APK di prova.
 
 ### Test eseguiti
-- Run del branch con `[prova-browser]` e `[prova-telefono]`: vedi la PR.
+- Run del branch con `[prova-browser]` e `[prova-telefono]`: tutti i job verdi in 8 minuti (19:45-19:53), spedizione
+  divisa in due job da 3 minuti, APK pubblicato nel canale `prova-android`.
+- Run della PR con i nuovi trigger: vedi la PR.
 
 ## [0.13.2] 2026-12-05 — CI più veloce e APK da installare sul telefono
 
