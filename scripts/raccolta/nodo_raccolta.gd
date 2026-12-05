@@ -403,6 +403,9 @@ func _forma_semplice(forma: String) -> void:
 		_mesh_unite[chiave] = _unisci(parti, materiale)
 	var istanza: MeshInstance3D = MeshInstance3D.new()
 	istanza.mesh = _mesh_unite[chiave]
+	if forma == "cespuglio":
+		# Alto mezzo metro: senza ombra. La varietà la dà la rotazione di _rimetti().
+		istanza.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_modello.add_child(istanza)
 
 
