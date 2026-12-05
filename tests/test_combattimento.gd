@@ -123,6 +123,8 @@ func _test_attacco_nemico(g: Player, n: Enemy) -> void:
 
 func _test_bottino(g: Player, n: Enemy) -> void:
 	print("Bottino")
+	# Senza tabella in data/bottino/nemici.json valgono gli elenchi del nemico (qui: un ferro sicuro).
+	n.tabella_bottino = &"nessuna_tabella"
 	n.probabilita_bottino = PackedFloat32Array([1.0, 0.0])
 	var prima: int = GameState.inventory.count(&"ferro_grezzo")
 	g.global_position = Vector3(-8, 0, 8)

@@ -94,6 +94,19 @@ Spedizione.smonta(oggetto, 1)                               # nei materiali di I
 `apri_contenitore()` non mette niente nello zaino: chi lo chiama fa uscire gli oggetti nel mondo (scena `Bottino`).
 `TabelleBottino.estrai(tipo, rischio, rng, sfortuna)` è una funzione pura: stesso seme, stesso bottino.
 
+### Aspetto, chiavi e nemici
+
+- Ogni tipo di contenitore ha un `"aspetto"`: `dimensioni` [x, y, z], `colore_corpo`, `colore_coperchio`,
+  `colore_luce`, `altezza_luce` e `ricerca` (secondi in cui si fruga prima che esca il contenuto).
+  `ContenitoreBottino` lo applica al modello segnaposto (figli `Modello/Corpo` e `Modello/Coperchio/Asse`);
+  con un modello vero restano luce e tempi. `TabelleBottino.aspetto(tipo)` lo dà anche all'interfaccia.
+- `"chiave": "<id oggetto>"` chiude il contenitore: `Spedizione.chiave_mancante(tipo)` ritorna l'oggetto
+  che manca (zaino o sacca sicura) o null; la chiave non si consuma. Il pulsante mostra "Serve: <nome>".
+- `data/bottino/nemici.json` ha una tabella per nemico, col nome del file della scena (`draugr.tscn` →
+  `draugr`) o quello scritto in `Enemy.tabella_bottino`. Una voce con `"oggetto": ""` vuol dire "niente".
+  `Spedizione.bottino_nemico(tabella)` fa l'estrazione; `Enemy.lascia_bottino = false` la spegne.
+- Il `Bottino` a terra prende colore, altezza del fascio e forza della vibrazione da `ItemData.rarita`.
+
 ## Segnali
 
 | Segnale | Quando |

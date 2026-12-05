@@ -64,6 +64,7 @@ func _test_partenza_e_contenitore(g: Player, zona: SpedizioneZona) -> void:
 	vicino.interagisci(g)
 	await _attendi(0.1)
 	check(get_tree().get_nodes_in_group(Interagibile.GRUPPO).find(sacco) == -1, "aperto, il sacco non è più interagibile")
+	await _attendi(0.6) # il tempo di frugare
 	var bottini: int = 0
 	for nodo: Node in zona.get_children():
 		if nodo is Bottino:
@@ -79,6 +80,22 @@ func _test_partenza_e_contenitore(g: Player, zona: SpedizioneZona) -> void:
 		if nodo is Bottino:
 			ancora += 1
 	check(ancora == 0, "un contenitore aperto non dà altro")
+	# Contenitori diversi si riconoscono, e lo scrigno runico vuole la chiave.
+	var scrigno: ContenitoreBottino = zona.get_node("ScrignoRunico") as ContenitoreBottino
+	var cassa: ContenitoreBottino = zona.get_node("CassaNord") as ContenitoreBottino
+	var corpo_scrigno: BoxMesh = (scrigno.get_node("Modello/Corpo") as MeshInstance3D).mesh as BoxMesh
+	var corpo_cassa: BoxMesh = (cassa.get_node("Modello/Corpo") as MeshInstance3D).mesh as BoxMesh
+	check(corpo_scrigno.size != corpo_cassa.size and (corpo_scrigno.material as StandardMaterial3D).albedo_color != (corpo_cassa.material as StandardMaterial3D).albedo_color, "cassa e scrigno hanno forma e colore diversi")
+	check((scrigno.get_node("Bagliore") as Node3D).scale.y > (cassa.get_node("Bagliore") as Node3D).scale.y, "lo scrigno ha una luce più alta della cassa")
+	GameState.inventory.remove_item_by_id(&"chiave_della_cripta", GameState.inventory.count(&"chiave_della_cripta"))
+	check(scrigno.testo_interazione.begins_with("Serve:"), "senza chiave lo scrigno dice cosa serve")
+	scrigno.interagisci(g)
+	check(not Spedizione.contenitore_gia_aperto(str(scrigno.get_path())), "senza chiave lo scrigno resta chiuso")
+	GameState.inventory.add_item(ItemDatabase.get_item(&"chiave_della_cripta"), 1)
+	check(scrigno.testo_interazione == "Apri", "con la chiave nello zaino si può aprire")
+	scrigno.interagisci(g)
+	check(Spedizione.contenitore_gia_aperto(str(scrigno.get_path())) and GameState.inventory.count(&"chiave_della_cripta") == 1, "lo scrigno si apre e la chiave non si consuma")
+	await _attendi(1.2)
 
 
 func _test_corno(g: Player, zona: SpedizioneZona) -> void:

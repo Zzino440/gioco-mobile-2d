@@ -22,6 +22,29 @@
 
 ## Storia
 
+## [0.12.0] 2026-12-05 — Bottino che dà soddisfazione e forzieri diversi
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- Gameplay: i nemici sconfitti lasciano oggetti dalle loro tabelle (`data/bottino/nemici.json`, una per
+  nemico, col rischio della zona e la protezione dalla sfortuna): non sempre, ma spesso, e ogni tanto
+  qualcosa di raro. I nemici richiamati dal corno continuano a non lasciare niente.
+- Gameplay: sette tipi di contenitore, ognuno con forma, colori e luce suoi (`aspetto` in
+  `data/bottino/contenitori.json`): cassa di legno, sacco del viandante, forziere dello jarl, sarcofago,
+  altare runico, scrigno runico (vuole la chiave della cripta, che non si consuma e si trova nei
+  sarcofagi) e forziere del boss. Più il contenitore vale, più la luce è alta.
+- Gameplay: aprendo un contenitore si fruga un attimo (il coperchio sobbalza, di più nei contenitori
+  importanti), poi gli oggetti escono uno alla volta. Senza chiave il pulsante dice cosa serve.
+- Grafica: il bottino a terra ha il colore della rarità (bianco, blu, viola, oro), con fascio più alto,
+  scintille e vibrazione più forte per gli oggetti rari; anche la scritta alla raccolta ha quel colore.
+- Mondo: nella valle due casse di legno e uno scrigno runico accanto al sarcofago.
+
+### Test eseguiti
+- `tests/test_spedizione.tscn` (189 controlli), `test_spedizione_valle.tscn` (42), `test_combattimento.tscn`
+  (31), `test_incarichi.tscn` (60), `test_sistemi.tscn` (50): tutti verdi in locale.
+- Immagine di prova con i sette contenitori e tre rarità di bottino affiancati, guardata a mano.
+
 ## [0.11.0] 2026-12-05 — Incarichi degli abitanti e reputazione
 
 **Autore**: Lorenzo Belli con Claude Code

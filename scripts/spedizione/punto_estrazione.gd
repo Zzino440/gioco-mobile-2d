@@ -86,7 +86,7 @@ func _chiama_ondata() -> void:
 		# Inseguono da lontano, non ricompaiono e non lasciano bottino: il premio è tornare a casa.
 		nemico.set(&"chase_radius", distanza_ondata * 4.0)
 		nemico.set(&"respawn_time", 100000.0)
-		nemico.set(&"bottino", PackedStringArray())
+		nemico.set(&"lascia_bottino", false)
 		nemico.position = get_parent().to_local(punto) if get_parent() is Node3D else punto
 		get_parent().add_child(nemico)
 		_ondata.append(nemico)

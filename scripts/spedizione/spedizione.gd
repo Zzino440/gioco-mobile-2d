@@ -247,7 +247,7 @@ func valore_a_rischio() -> int:
 ## `chiave` distingue i contenitori della zona: lo stesso non si apre due volte nella stessa spedizione.
 ## Il rischio è quello della zona, a meno di indicarne uno (un luogo più pericoloso della zona attorno).
 func apri_contenitore(tipo: StringName, chiave: String = "", rischio: int = 0) -> Array:
-	if not TabelleBottino.esiste(tipo) or (chiave != "" and contenitori_aperti.has(chiave)):
+	if not TabelleBottino.esiste(tipo) or (chiave != "" and contenitori_aperti.has(chiave)) or chiave_mancante(tipo) != null:
 		return []
 	if rischio <= 0:
 		rischio = rischio_zona()
@@ -260,6 +260,28 @@ func apri_contenitore(tipo: StringName, chiave: String = "", rischio: int = 0) -
 	conteggi["contenitori"] = int(conteggi.get("contenitori", 0)) + 1
 	contenitore_aperto.emit(tipo, esito["oggetti"], esito["raro"])
 	print("[gioco] contenitore aperto: %s (%d tipi di oggetti)" % [tipo, (esito["oggetti"] as Array).size()])
+	return esito["oggetti"]
+
+
+## La chiave che serve per quel tipo di contenitore e che non si ha con sé (zaino o sacca sicura), o null.
+## Le chiavi non si consumano.
+func chiave_mancante(tipo: StringName) -> ItemData:
+	var id: StringName = TabelleBottino.chiave(tipo)
+	if id == &"" or zaino.has_item(id) or sacca_sicura.has_item(id):
+		return null
+	return _oggetto(id)
+
+
+## Bottino lasciato da un nemico sconfitto, dalla tabella col suo nome in data/bottino/nemici.json.
+## Ritorna [[id, quantità]...] (anche vuoto: non tutti i nemici lasciano qualcosa).
+func bottino_nemico(tabella: StringName) -> Array:
+	if not TabelleBottino.esiste(tabella):
+		return []
+	var rischio: int = rischio_zona() if zona != &"" else 1
+	var nome_tabella: String = String(tabella)
+	var esito: Dictionary = TabelleBottino.estrai(tabella, rischio, _rng, int(sfortuna.get(nome_tabella, 0)))
+	if TabelleBottino.ha_rari(tabella, rischio):
+		sfortuna[nome_tabella] = 0 if esito["raro"] else int(sfortuna.get(nome_tabella, 0)) + 1
 	return esito["oggetti"]
 
 

@@ -1,18 +1,19 @@
 class_name TabelleBottino
 extends RefCounted
-## Tabelle di bottino dei contenitori, lette da data/bottino/contenitori.json.
+## Tabelle di bottino, lette da data/bottino/: contenitori.json (contenitori) e nemici.json (nemici sconfitti).
 ##
 ## Ogni tipo di contenitore dice cosa c'è dentro:
 ## - "garantiti": oggetti che escono sempre (nessuna apertura è a mani vuote);
 ## - "tiri": [minimo, massimo] estrazioni a caso tra le "voci", in base al "peso";
 ## - una voce "raro" pesa di più nelle zone rischiose e dopo aperture sfortunate;
-##   "rischio_min" la tiene fuori dalle zone troppo tranquille;
+##   "rischio_min" la tiene fuori dalle zone troppo tranquille; una voce con "oggetto" vuoto non dà niente;
 ## - "raro_garantito_dopo": dopo tante aperture senza niente di raro, il raro è sicuro.
 ##
 ## estrai() è una funzione pura: stessa tabella, stesso rischio, stesso generatore e stessa sfortuna
 ## danno lo stesso risultato. Così il risultato si può provare nei test e, un domani, calcolare su un server.
 
 const FILE: String = "res://data/bottino/contenitori.json"
+const FILE_NEMICI: String = "res://data/bottino/nemici.json"
 ## Quanto pesa in più una voce rara per ogni livello di rischio oltre il primo, e per ogni apertura sfortunata.
 const BONUS_RARO_PER_RISCHIO: float = 0.6
 const BONUS_RARO_PER_SFORTUNA: float = 0.35
@@ -24,11 +25,13 @@ static var _lette: bool = false
 static func tutte() -> Dictionary:
 	if not _lette:
 		_lette = true
-		var letto: Variant = JSON.parse_string(FileAccess.get_file_as_string(FILE))
-		if letto is Dictionary:
-			_tabelle = letto
-		else:
-			push_error("TabelleBottino: %s manca o non è un JSON valido" % FILE)
+		_tabelle = {}
+		for file: String in [FILE, FILE_NEMICI]:
+			var letto: Variant = JSON.parse_string(FileAccess.get_file_as_string(file))
+			if letto is Dictionary:
+				_tabelle.merge(letto)
+			else:
+				push_error("TabelleBottino: %s manca o non è un JSON valido" % file)
 	return _tabelle
 
 
@@ -38,6 +41,16 @@ static func esiste(tipo: StringName) -> bool:
 
 static func tabella(tipo: StringName) -> Dictionary:
 	return tutte().get(String(tipo), {})
+
+
+## Aspetto del contenitore (dimensioni e colori), per riconoscerlo a colpo d'occhio. {} se non indicato.
+static func aspetto(tipo: StringName) -> Dictionary:
+	return tabella(tipo).get("aspetto", {})
+
+
+## Oggetto che serve per aprire il contenitore (non si consuma), o &"" se è aperto a tutti.
+static func chiave(tipo: StringName) -> StringName:
+	return StringName(str(tabella(tipo).get("chiave", "")))
 
 
 static func nome(tipo: StringName) -> String:
@@ -105,6 +118,8 @@ static func _peso(voce: Dictionary, moltiplicatore_raro: float) -> float:
 
 static func _aggiungi(quantita: Dictionary, ordine: Array[String], voce: Dictionary, rng: RandomNumberGenerator) -> void:
 	var id: String = str(voce.get("oggetto", ""))
+	if id == "":
+		return # voce "niente"
 	var quanti: Array = voce.get("quantita", [1, 1])
 	if not quantita.has(id):
 		ordine.append(id)

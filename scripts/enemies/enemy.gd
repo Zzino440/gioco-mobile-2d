@@ -29,7 +29,12 @@ enum Stato { VAGA, INSEGUE, CARICA, ATTACCA, COLPITO, MORTO, RINASCE }
 ## così non si può bloccarlo all'infinito e prima o poi attacca.
 @export var resistenza_dopo_stordimento: float = 1.4
 @export_group("Bottino")
-## Oggetti che può lasciare cadere (id dei file in data/items) e probabilità di ciascuno (0..1).
+## Tabella di data/bottino/nemici.json. Vuoto = quella col nome della scena (draugr.tscn -> "draugr").
+@export var tabella_bottino: StringName
+## Se false il nemico non lascia niente (es. i nemici richiamati dal corno).
+@export var lascia_bottino: bool = true
+## Usati solo se non esiste una tabella per questo nemico: oggetti che può lasciare cadere
+## (id dei file in data/items) e probabilità di ciascuno (0..1).
 @export var bottino: PackedStringArray = PackedStringArray(["ferro_grezzo", "pozione_cura"])
 @export var probabilita_bottino: PackedFloat32Array = PackedFloat32Array([0.7, 0.3])
 @export_group("Aspetto")
@@ -234,14 +239,29 @@ func _alla_sconfitta() -> void:
 
 ## Fa cadere a terra gli oggetti vinti: schizzano fuori dal corpo e si raccolgono passandoci vicino.
 func _lascia_bottino() -> void:
+	if not lascia_bottino:
+		return
+	# Se c'è una tabella per questo nemico (data/bottino/nemici.json) decide lei, con il rischio della zona.
+	var tabella: StringName = tabella_bottino if tabella_bottino != &"" else StringName(scene_file_path.get_file().get_basename())
+	if TabelleBottino.esiste(tabella):
+		for voce: Array in Spedizione.bottino_nemico(tabella):
+			_fai_cadere(ItemDatabase.get_item(StringName(voce[0])), int(voce[1]))
+		return
 	for i: int in bottino.size():
 		var probabilita: float = probabilita_bottino[i] if i < probabilita_bottino.size() else 0.5
 		if randf() >= probabilita or not ItemDatabase.has_item(StringName(bottino[i])):
 			continue
-		var oggetto: Bottino = SCENA_BOTTINO.instantiate() as Bottino
-		oggetto.item = ItemDatabase.get_item(StringName(bottino[i]))
-		get_parent().add_child(oggetto)
-		oggetto.lancia(global_position + Vector3.UP * 0.8, Vector3.BACK.rotated(Vector3.UP, randf() * TAU))
+		_fai_cadere(ItemDatabase.get_item(StringName(bottino[i])), 1)
+
+
+func _fai_cadere(oggetto_dato: ItemData, quantita: int) -> void:
+	if oggetto_dato == null:
+		return
+	var oggetto: Bottino = SCENA_BOTTINO.instantiate() as Bottino
+	oggetto.item = oggetto_dato
+	oggetto.amount = quantita
+	get_parent().add_child(oggetto)
+	oggetto.lancia(global_position + Vector3.UP * 0.8, Vector3.BACK.rotated(Vector3.UP, randf() * TAU))
 
 
 func _respawn() -> void:

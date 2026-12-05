@@ -1,0 +1,114 @@
+{
+	"draugr": {
+		"nome": "Draugr",
+		"tiri": [
+			1,
+			2
+		],
+		"garantiti": [],
+		"voci": [
+			{
+				"oggetto": "osso_di_draugr",
+				"peso": 8,
+				"quantita": [
+					1,
+					2
+				]
+			},
+			{
+				"oggetto": "ferro_grezzo",
+				"peso": 6,
+				"quantita": [
+					1,
+					2
+				]
+			},
+			{
+				"oggetto": "pozione_cura",
+				"peso": 3,
+				"quantita": [
+					1,
+					1
+				]
+			},
+			{
+				"oggetto": "",
+				"peso": 3,
+				"quantita": [
+					1,
+					1
+				]
+			},
+			{
+				"oggetto": "elmo_di_ferro",
+				"peso": 1,
+				"quantita": [
+					1,
+					1
+				],
+				"raro": true
+			},
+			{
+				"oggetto": "frammento_runico",
+				"peso": 1,
+				"quantita": [
+					1,
+					1
+				],
+				"raro": true,
+				"rischio_min": 2
+			}
+		],
+		"raro_garantito_dopo": 8
+	},
+	"draugr_minore": {
+		"nome": "Draugr minore",
+		"tiri": [
+			1,
+			1
+		],
+		"garantiti": [],
+		"voci": [
+			{
+				"oggetto": "osso_di_draugr",
+				"peso": 8,
+				"quantita": [
+					1,
+					1
+				]
+			},
+			{
+				"oggetto": "ferro_grezzo",
+				"peso": 4,
+				"quantita": [
+					1,
+					1
+				]
+			},
+			{
+				"oggetto": "erbe",
+				"peso": 3,
+				"quantita": [
+					1,
+					2
+				]
+			},
+			{
+				"oggetto": "",
+				"peso": 5,
+				"quantita": [
+					1,
+					1
+				]
+			},
+			{
+				"oggetto": "pozione_cura",
+				"peso": 2,
+				"quantita": [
+					1,
+					1
+				]
+			}
+		]
+	}
+}
