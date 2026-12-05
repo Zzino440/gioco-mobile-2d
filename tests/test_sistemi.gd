@@ -16,6 +16,8 @@ func _ready() -> void:
 	_test_raccolta_3d()
 	_test_dialoghi_validi()
 	_test_dialogo_hjalda()
+	_test_equipaggiamento()
+	_test_ricette()
 	SaveManager.delete_save(TEST_SLOT)
 	GameState.new_game()
 	print("\n%d controlli, %d falliti" % [_checks, _failures])
@@ -187,3 +189,47 @@ class _FakeSaveNode extends Node2D:
 
 	func load_save_data(data: Dictionary) -> void:
 		position = SaveManager.data_to_vec2(data.get("pos"))
+
+
+func _test_equipaggiamento() -> void:
+	# Indossare e togliere li prova tests/test_spedizione.tscn: qui solo che i dati degli oggetti siano coerenti.
+	print("Equipaggiamento")
+	for id: StringName in ItemDatabase.all_ids():
+		var item: ItemData = ItemDatabase.get_item(id)
+		if item.is_equippable():
+			check(Spedizione.SLOT_EQUIP.has(item.equip_slot), "%s: slot '%s' valido" % [id, item.equip_slot])
+			check(item.max_stack == 1, "%s: un pezzo da indossare non si impila" % id)
+
+
+func _test_ricette() -> void:
+	print("Ricette")
+	var ricette: Array[RecipeData] = Crafting.all_recipes()
+	check(ricette.size() >= 5, "il banco vede le ricette in data/recipes")
+	for r: RecipeData in ricette:
+		check(ItemDatabase.has_item(r.result), "%s: il risultato '%s' esiste" % [r.id, r.result])
+		check(Crafting.CATEGORIES.has(r.category), "%s: categoria '%s' valida" % [r.id, r.category])
+		check(not r.ingredients.is_empty(), "%s: ha degli ingredienti" % r.id)
+		for id: Variant in r.ingredients:
+			check(ItemDatabase.has_item(StringName(str(id))) and int(r.ingredients[id]) > 0, "%s: ingrediente '%s' valido" % [r.id, id])
+	for id: StringName in ItemDatabase.all_ids():
+		check(ItemDatabase.get_item(id).icon != null, "%s ha un'icona" % id)
+	var pozione: RecipeData = Crafting.get_recipe(&"pozione_cura")
+	var inv: Inventory = Inventory.new()
+	inv.max_slots = 3
+	check(not Crafting.can_craft(pozione, inv), "senza ingredienti non si crea")
+	inv.add_item_by_id(&"erbe", 4)
+	check(Crafting.max_crafts(pozione, inv) == 1, "con 4 erbe si crea una pozione")
+	check(Crafting.craft(pozione, inv), "creare la pozione")
+	check(inv.count(&"pozione_cura") == 1 and inv.count(&"erbe") == 1, "ingredienti consumati, pozione nello zaino")
+	check(not Crafting.craft(pozione, inv), "con un'erba sola non si crea più")
+	var pieno: Inventory = Inventory.new()
+	pieno.max_slots = 2
+	pieno.add_item_by_id(&"pelle_di_lupo", 3)
+	pieno.add_item_by_id(&"chiave_della_cripta", 1)
+	var corazza: RecipeData = Crafting.get_recipe(&"corazza_di_pelle")
+	check(Crafting.craft(corazza, pieno), "le pelli consumate liberano lo slot per la corazza")
+	var stretto: Inventory = Inventory.new()
+	stretto.max_slots = 2
+	stretto.add_item_by_id(&"pelle_di_lupo", 4)
+	stretto.add_item_by_id(&"chiave_della_cripta", 1)
+	check(not Crafting.craft(corazza, stretto) and stretto.count(&"pelle_di_lupo") == 4, "zaino pieno: niente si consuma")

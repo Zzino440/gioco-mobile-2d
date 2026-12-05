@@ -1,140 +1,331 @@
-[gd_resource type="Theme" load_steps=11 format=3]
+[gd_resource type="Theme" load_steps=39 format=3]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bottone"]
-content_margin_left = 32.0
-content_margin_top = 16.0
-content_margin_right = 32.0
-content_margin_bottom = 16.0
-bg_color = Color(0.13, 0.19, 0.28, 0.92)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 4
-border_color = Color(0.55, 0.74, 0.86, 1)
-corner_radius_top_left = 14
-corner_radius_top_right = 14
-corner_radius_bottom_right = 14
-corner_radius_bottom_left = 14
+[ext_resource type="FontFile" path="res://assets/fonts/AlegreyaSans-Bold.ttf" id="1_testo"]
+[ext_resource type="FontFile" path="res://assets/fonts/Cinzel.ttf" id="2_titoli"]
+[ext_resource type="Texture2D" path="res://assets/ui/cornici/pannello.png" id="3_pannello"]
+[ext_resource type="Texture2D" path="res://assets/ui/cornici/pannello_semplice.png" id="4_semplice"]
+[ext_resource type="Texture2D" path="res://assets/ui/cornici/pulsante.png" id="5_pulsante"]
+[ext_resource type="Texture2D" path="res://assets/ui/cornici/pulsante_premuto.png" id="6_premuto"]
+[ext_resource type="Texture2D" path="res://assets/ui/cornici/pulsante_spento.png" id="7_spento"]
+[ext_resource type="Texture2D" path="res://assets/ui/cornici/pulsante_oro.png" id="8_oro"]
+[ext_resource type="Texture2D" path="res://assets/ui/cornici/pulsante_oro_premuto.png" id="9_oro_premuto"]
+[ext_resource type="Texture2D" path="res://assets/ui/cornici/slot.png" id="10_slot"]
+[ext_resource type="Texture2D" path="res://assets/ui/cornici/slot_scelto.png" id="11_slot_scelto"]
+[ext_resource type="Texture2D" path="res://assets/ui/cornici/scheda.png" id="12_scheda"]
+[ext_resource type="Texture2D" path="res://assets/ui/cornici/scheda_attiva.png" id="13_scheda_attiva"]
+[ext_resource type="Texture2D" path="res://assets/ui/cornici/separatore.png" id="14_separatore"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bottone_su"]
-content_margin_left = 32.0
-content_margin_top = 16.0
-content_margin_right = 32.0
-content_margin_bottom = 16.0
-bg_color = Color(0.2, 0.29, 0.41, 0.95)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 4
-border_color = Color(0.78, 0.9, 0.97, 1)
-corner_radius_top_left = 14
-corner_radius_top_right = 14
-corner_radius_bottom_right = 14
-corner_radius_bottom_left = 14
+[sub_resource type="FontVariation" id="FontVariation_titoli"]
+base_font = ExtResource("2_titoli")
+variation_opentype = {
+2003265652: 700
+}
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bottone_premuto"]
-content_margin_left = 32.0
-content_margin_top = 18.0
-content_margin_right = 32.0
-content_margin_bottom = 14.0
-bg_color = Color(0.08, 0.12, 0.19, 0.95)
-border_width_left = 2
-border_width_top = 4
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.78, 0.9, 0.97, 1)
-corner_radius_top_left = 14
-corner_radius_top_right = 14
-corner_radius_bottom_right = 14
-corner_radius_bottom_left = 14
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_pannello"]
+content_margin_left = 44.0
+content_margin_top = 40.0
+content_margin_right = 44.0
+content_margin_bottom = 44.0
+texture = ExtResource("3_pannello")
+texture_margin_left = 56.0
+texture_margin_top = 56.0
+texture_margin_right = 56.0
+texture_margin_bottom = 56.0
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bottone_spento"]
-content_margin_left = 32.0
-content_margin_top = 16.0
-content_margin_right = 32.0
-content_margin_bottom = 16.0
-bg_color = Color(0.1, 0.13, 0.18, 0.7)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 4
-border_color = Color(0.3, 0.37, 0.45, 1)
-corner_radius_top_left = 14
-corner_radius_top_right = 14
-corner_radius_bottom_right = 14
-corner_radius_bottom_left = 14
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_semplice"]
+content_margin_left = 28.0
+content_margin_top = 26.0
+content_margin_right = 28.0
+content_margin_bottom = 28.0
+texture = ExtResource("4_semplice")
+texture_margin_left = 36.0
+texture_margin_top = 36.0
+texture_margin_right = 36.0
+texture_margin_bottom = 36.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_pulsante"]
+content_margin_left = 30.0
+content_margin_top = 12.0
+content_margin_right = 30.0
+content_margin_bottom = 18.0
+texture = ExtResource("5_pulsante")
+texture_margin_left = 24.0
+texture_margin_top = 22.0
+texture_margin_right = 24.0
+texture_margin_bottom = 28.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_pulsante_su"]
+content_margin_left = 30.0
+content_margin_top = 12.0
+content_margin_right = 30.0
+content_margin_bottom = 18.0
+texture = ExtResource("5_pulsante")
+texture_margin_left = 24.0
+texture_margin_top = 22.0
+texture_margin_right = 24.0
+texture_margin_bottom = 28.0
+modulate_color = Color(1.18, 1.18, 1.22, 1)
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_premuto"]
+content_margin_left = 30.0
+content_margin_top = 15.0
+content_margin_right = 30.0
+content_margin_bottom = 15.0
+texture = ExtResource("6_premuto")
+texture_margin_left = 24.0
+texture_margin_top = 22.0
+texture_margin_right = 24.0
+texture_margin_bottom = 28.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_spento"]
+content_margin_left = 30.0
+content_margin_top = 12.0
+content_margin_right = 30.0
+content_margin_bottom = 18.0
+texture = ExtResource("7_spento")
+texture_margin_left = 24.0
+texture_margin_top = 22.0
+texture_margin_right = 24.0
+texture_margin_bottom = 28.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_oro"]
+content_margin_left = 30.0
+content_margin_top = 12.0
+content_margin_right = 30.0
+content_margin_bottom = 18.0
+texture = ExtResource("8_oro")
+texture_margin_left = 24.0
+texture_margin_top = 22.0
+texture_margin_right = 24.0
+texture_margin_bottom = 28.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_oro_su"]
+content_margin_left = 30.0
+content_margin_top = 12.0
+content_margin_right = 30.0
+content_margin_bottom = 18.0
+texture = ExtResource("8_oro")
+texture_margin_left = 24.0
+texture_margin_top = 22.0
+texture_margin_right = 24.0
+texture_margin_bottom = 28.0
+modulate_color = Color(1.12, 1.1, 1.05, 1)
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_oro_premuto"]
+content_margin_left = 30.0
+content_margin_top = 15.0
+content_margin_right = 30.0
+content_margin_bottom = 15.0
+texture = ExtResource("9_oro_premuto")
+texture_margin_left = 24.0
+texture_margin_top = 22.0
+texture_margin_right = 24.0
+texture_margin_bottom = 28.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_slot"]
+content_margin_left = 12.0
+content_margin_top = 12.0
+content_margin_right = 12.0
+content_margin_bottom = 12.0
+texture = ExtResource("10_slot")
+texture_margin_left = 20.0
+texture_margin_top = 20.0
+texture_margin_right = 20.0
+texture_margin_bottom = 20.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_slot_scelto"]
+content_margin_left = 12.0
+content_margin_top = 12.0
+content_margin_right = 12.0
+content_margin_bottom = 12.0
+texture = ExtResource("11_slot_scelto")
+texture_margin_left = 20.0
+texture_margin_top = 20.0
+texture_margin_right = 20.0
+texture_margin_bottom = 20.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_scheda"]
+content_margin_left = 22.0
+content_margin_top = 12.0
+content_margin_right = 22.0
+content_margin_bottom = 10.0
+texture = ExtResource("12_scheda")
+texture_margin_left = 20.0
+texture_margin_top = 20.0
+texture_margin_right = 20.0
+texture_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_scheda_attiva"]
+content_margin_left = 22.0
+content_margin_top = 12.0
+content_margin_right = 22.0
+content_margin_bottom = 10.0
+texture = ExtResource("13_scheda_attiva")
+texture_margin_left = 20.0
+texture_margin_top = 20.0
+texture_margin_right = 20.0
+texture_margin_bottom = 8.0
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_fuoco"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_pannello"]
-content_margin_left = 40.0
-content_margin_top = 40.0
-content_margin_right = 40.0
-content_margin_bottom = 40.0
-bg_color = Color(0.06, 0.09, 0.14, 0.94)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 3
-border_color = Color(0.55, 0.74, 0.86, 0.9)
-corner_radius_top_left = 20
-corner_radius_top_right = 20
-corner_radius_bottom_right = 20
-corner_radius_bottom_left = 20
-shadow_color = Color(0, 0, 0, 0.45)
-shadow_size = 16
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_separatore"]
+texture = ExtResource("14_separatore")
+texture_margin_left = 120.0
+texture_margin_right = 120.0
+axis_stretch_horizontal = 0
+content_margin_top = 12.0
+content_margin_bottom = 12.0
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_slider"]
-content_margin_top = 6.0
-content_margin_bottom = 6.0
-bg_color = Color(0.16, 0.22, 0.31, 1)
+content_margin_top = 8.0
+content_margin_bottom = 8.0
+bg_color = Color(0.06, 0.08, 0.11, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.36, 0.4, 0.46, 1)
 corner_radius_top_left = 6
 corner_radius_top_right = 6
 corner_radius_bottom_right = 6
 corner_radius_bottom_left = 6
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_slider_pieno"]
-content_margin_top = 6.0
-content_margin_bottom = 6.0
-bg_color = Color(0.62, 0.84, 0.96, 1)
+content_margin_top = 8.0
+content_margin_bottom = 8.0
+bg_color = Color(0.78, 0.63, 0.38, 1)
 corner_radius_top_left = 6
 corner_radius_top_right = 6
 corner_radius_bottom_right = 6
 corner_radius_bottom_left = 6
 
 [sub_resource type="Gradient" id="Gradient_manopola"]
-offsets = PackedFloat32Array(0, 0.62, 0.72)
-colors = PackedColorArray(0.93, 0.97, 1, 1, 0.93, 0.97, 1, 1, 0.93, 0.97, 1, 0)
+offsets = PackedFloat32Array(0, 0.5, 0.62, 0.72)
+colors = PackedColorArray(1, 0.9, 0.62, 1, 0.78, 0.6, 0.32, 1, 0.1, 0.12, 0.15, 1, 0.1, 0.12, 0.15, 0)
 
 [sub_resource type="GradientTexture2D" id="GradientTexture2D_manopola"]
 gradient = SubResource("Gradient_manopola")
-width = 40
-height = 40
+width = 44
+height = 44
 fill = 1
 fill_from = Vector2(0.5, 0.5)
 fill_to = Vector2(1, 0.5)
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_barra_fondo"]
+bg_color = Color(0.05, 0.06, 0.08, 0.9)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_barra_piena"]
+bg_color = Color(0.78, 0.63, 0.38, 1)
+border_width_bottom = 3
+border_color = Color(0.45, 0.33, 0.17, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_scroll"]
+content_margin_left = 6.0
+content_margin_right = 6.0
+bg_color = Color(0.05, 0.07, 0.1, 0.6)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_scroll_manopola"]
+content_margin_left = 6.0
+content_margin_right = 6.0
+bg_color = Color(0.62, 0.5, 0.3, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
 [resource]
-default_font_size = 30
-Button/colors/font_color = Color(0.91, 0.95, 0.98, 1)
-Button/colors/font_hover_color = Color(1, 1, 1, 1)
-Button/colors/font_pressed_color = Color(0.78, 0.9, 0.97, 1)
-Button/colors/font_focus_color = Color(1, 1, 1, 1)
-Button/colors/font_disabled_color = Color(0.45, 0.52, 0.6, 1)
-Button/font_sizes/font_size = 34
-Button/styles/disabled = SubResource("StyleBoxFlat_bottone_spento")
+default_font = ExtResource("1_testo")
+default_font_size = 28
+Button/colors/font_color = Color(0.93, 0.9, 0.82, 1)
+Button/colors/font_disabled_color = Color(0.5, 0.52, 0.55, 1)
+Button/colors/font_focus_color = Color(1, 0.97, 0.9, 1)
+Button/colors/font_hover_color = Color(1, 0.97, 0.9, 1)
+Button/colors/font_hover_pressed_color = Color(0.98, 0.86, 0.6, 1)
+Button/colors/font_outline_color = Color(0.03, 0.04, 0.06, 1)
+Button/colors/font_pressed_color = Color(0.98, 0.86, 0.6, 1)
+Button/constants/h_separation = 14
+Button/constants/icon_max_width = 48
+Button/constants/outline_size = 6
+Button/font_sizes/font_size = 32
+Button/styles/disabled = SubResource("StyleBoxTexture_spento")
 Button/styles/focus = SubResource("StyleBoxEmpty_fuoco")
-Button/styles/hover = SubResource("StyleBoxFlat_bottone_su")
-Button/styles/normal = SubResource("StyleBoxFlat_bottone")
-Button/styles/pressed = SubResource("StyleBoxFlat_bottone_premuto")
+Button/styles/hover = SubResource("StyleBoxTexture_pulsante_su")
+Button/styles/hover_pressed = SubResource("StyleBoxTexture_premuto")
+Button/styles/normal = SubResource("StyleBoxTexture_pulsante")
+Button/styles/pressed = SubResource("StyleBoxTexture_premuto")
+HSeparator/styles/separator = SubResource("StyleBoxTexture_separatore")
+HSeparator/constants/separation = 24
 HSlider/icons/grabber = SubResource("GradientTexture2D_manopola")
 HSlider/icons/grabber_highlight = SubResource("GradientTexture2D_manopola")
 HSlider/styles/grabber_area = SubResource("StyleBoxFlat_slider_pieno")
 HSlider/styles/grabber_area_highlight = SubResource("StyleBoxFlat_slider_pieno")
 HSlider/styles/slider = SubResource("StyleBoxFlat_slider")
-Label/colors/font_color = Color(0.91, 0.95, 0.98, 1)
-Label/colors/font_outline_color = Color(0.02, 0.04, 0.08, 1)
-Label/colors/font_shadow_color = Color(0, 0, 0, 0.5)
+Label/colors/font_color = Color(0.93, 0.9, 0.82, 1)
+Label/colors/font_outline_color = Color(0.02, 0.03, 0.05, 1)
+Label/colors/font_shadow_color = Color(0, 0, 0, 0.55)
+Label/constants/outline_size = 4
 Label/constants/shadow_offset_x = 0
-Label/constants/shadow_offset_y = 3
-PanelContainer/styles/panel = SubResource("StyleBoxFlat_pannello")
+Label/constants/shadow_offset_y = 2
+PanelContainer/styles/panel = SubResource("StyleBoxTexture_pannello")
+PannelloSemplice/base_type = &"PanelContainer"
+PannelloSemplice/styles/panel = SubResource("StyleBoxTexture_semplice")
+ProgressBar/styles/background = SubResource("StyleBoxFlat_barra_fondo")
+ProgressBar/styles/fill = SubResource("StyleBoxFlat_barra_piena")
+PulsanteOro/base_type = &"Button"
+PulsanteOro/colors/font_color = Color(0.13, 0.08, 0.03, 1)
+PulsanteOro/colors/font_focus_color = Color(0.13, 0.08, 0.03, 1)
+PulsanteOro/colors/font_hover_color = Color(0.08, 0.05, 0.02, 1)
+PulsanteOro/colors/font_outline_color = Color(1, 0.88, 0.62, 0.6)
+PulsanteOro/colors/font_pressed_color = Color(1, 0.92, 0.72, 1)
+PulsanteOro/constants/outline_size = 2
+PulsanteOro/styles/hover = SubResource("StyleBoxTexture_oro_su")
+PulsanteOro/styles/normal = SubResource("StyleBoxTexture_oro")
+PulsanteOro/styles/pressed = SubResource("StyleBoxTexture_oro_premuto")
+RichTextLabel/colors/default_color = Color(0.93, 0.9, 0.82, 1)
+RichTextLabel/colors/font_outline_color = Color(0.02, 0.03, 0.05, 1)
+RichTextLabel/constants/outline_size = 4
+RichTextLabel/fonts/normal_font = ExtResource("1_testo")
+Scheda/base_type = &"Button"
+Scheda/colors/font_color = Color(0.66, 0.68, 0.7, 1)
+Scheda/colors/font_hover_color = Color(0.9, 0.88, 0.82, 1)
+Scheda/colors/font_pressed_color = Color(0.98, 0.86, 0.6, 1)
+Scheda/colors/font_hover_pressed_color = Color(0.98, 0.86, 0.6, 1)
+Scheda/font_sizes/font_size = 28
+Scheda/styles/hover = SubResource("StyleBoxTexture_scheda")
+Scheda/styles/hover_pressed = SubResource("StyleBoxTexture_scheda_attiva")
+Scheda/styles/normal = SubResource("StyleBoxTexture_scheda")
+Scheda/styles/pressed = SubResource("StyleBoxTexture_scheda_attiva")
+Slot/base_type = &"Button"
+Slot/constants/icon_max_width = 72
+Slot/font_sizes/font_size = 22
+Slot/styles/disabled = SubResource("StyleBoxTexture_slot")
+Slot/styles/hover = SubResource("StyleBoxTexture_slot")
+Slot/styles/hover_pressed = SubResource("StyleBoxTexture_slot_scelto")
+Slot/styles/normal = SubResource("StyleBoxTexture_slot")
+Slot/styles/pressed = SubResource("StyleBoxTexture_slot_scelto")
+Titolo/base_type = &"Label"
+Titolo/colors/font_color = Color(0.94, 0.8, 0.52, 1)
+Titolo/colors/font_outline_color = Color(0.06, 0.04, 0.02, 1)
+Titolo/constants/outline_size = 8
+Titolo/constants/shadow_offset_y = 4
+Titolo/font_sizes/font_size = 44
+Titolo/fonts/font = SubResource("FontVariation_titoli")
+Sottotitolo/base_type = &"Label"
+Sottotitolo/colors/font_color = Color(0.7, 0.78, 0.84, 1)
+Sottotitolo/font_sizes/font_size = 24
+VScrollBar/styles/grabber = SubResource("StyleBoxFlat_scroll_manopola")
+VScrollBar/styles/grabber_highlight = SubResource("StyleBoxFlat_scroll_manopola")
+VScrollBar/styles/grabber_pressed = SubResource("StyleBoxFlat_scroll_manopola")
+VScrollBar/styles/scroll = SubResource("StyleBoxFlat_scroll")
