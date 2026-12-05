@@ -44,6 +44,37 @@
 - `tests/misura_prestazioni.tscn` (xvfb): budget superati 0, interfaccia 39 draw call come prima (gli avvisi non costano niente quando non ci sono).
 - Screenshot locali della valle (xvfb, OpenGL): barca, ricetta pronta e tre notifiche; schermata del bottino con oggetti rari; zaino con il confronto dell'ascia runica; opzioni a segmenti.
 
+## [0.20.1] 2026-12-05 — Economia della valle: l'osso di draugr serve, prezzi delle ricette sulla resa reale
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- Bilanciamento: l'osso di draugr, che cade da quasi ogni nemico e non serviva a niente, ora entra nello scudo di betulla (4 legno, 1 lingotto, 2 ossa) e nella corazza di pelle (2 pelli di lupo e 6 ossa, prima 3 pelli introvabili). Combattere paga in difesa, raccogliere in armi e attrezzi.
+- Bilanciamento: ascia di ferro a 3 lingotti e 2 legno (prima 2 e 1: arrivava troppo presto); piccone e accetta di ferro a 3 lingotti (prima 4), 4 legno e 6 pietra. Tutto l'equipaggiamento della valle chiede circa 24 ferro grezzo, cioè cinque o sei uscite.
+- Bottino: la pelle di lupo può uscire anche dalle casse di legno della valle (prima solo dal sacco del viandante).
+- Test: `test_bilanciamento` controlla che ogni materiale abbia una fonte e un uso e che ogni ingrediente si possa trovare o creare. Tabella dei prezzi in `docs/bilanciamento.md`.
+- Versione: PATCH, solo numeri nei dati.
+
+### Test eseguiti
+- Godot 4.7.2 in locale, senza grafica: `test_bilanciamento` 148 controlli, `test_sistemi` 159, `test_tutorial` 25, `test_combattimento` 52, `test_spedizione` 223, `test_spedizione_valle` 65, `test_incarichi` 60, `test_raccolta` 133, tutti ok.
+- Bot playtest (180 s per stile, `--severo`), prima (main 0.18.0, stessi numeri di gioco):
+
+| Stile | Uccisioni | Tempo per uccisione | Colpi subiti | Danni al minuto (% vita) | Morti | Risorse al minuto | Primo crafting | Zona vista | Incastrato |
+|---|---|---|---|---|---|---|---|---|---|
+| attacco | 8 | 2.46 s | 5 | 21.7 | 0 | 3.3 | n/d | 84.0% | 28 |
+| schiva | 8 | 3.06 s | 0 | 0.0 | 0 | 7.3 | 110.5 s (lingotto_di_ferro) | 90.0% | 24 |
+| raccoglitore | 8 | 6.78 s | 0 | 0.0 | 0 | 20.7 | 2.0 s (pozione_cura) | 78.0% | 27 |
+| esploratore | 9 | 7.76 s | 0 | 0.0 | 0 | 17.3 | 18.2 s (pozione_cura) | 92.0% | 26 |
+
+  Dopo (tutte le soglie rispettate; i numeri di combattimento e raccolta non cambiano, cambia solo cosa si può creare):
+
+| Stile | Uccisioni | Tempo per uccisione | Colpi subiti | Danni al minuto (% vita) | Morti | Risorse al minuto | Primo crafting | Zona vista | Incastrato |
+|---|---|---|---|---|---|---|---|---|---|
+| attacco | 8 | 2.14 s | 4 | 16.7 | 0 | 4.3 | 8.1 s (pozione_cura) | 86.0% | 27 |
+| schiva | 8 | 5.09 s | 0 | 0.0 | 0 | 3.0 | n/d | 90.0% | 28 |
+| raccoglitore | 6 | 4.21 s | 1 | 3.3 | 0 | 21.3 | 9.1 s (pozione_cura) | 84.0% | 29 |
+| esploratore | 9 | 4.73 s | 0 | 0.0 | 0 | 13.0 | 38.4 s (bende) | 90.0% | 27 |
+
 ## [0.20.0] 2026-12-05 — Valle più bella: accampamento con case, sentieri, lago gelato, rovine
 
 **Autore**: Lorenzo Belli con Claude Code
