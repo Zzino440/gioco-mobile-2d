@@ -2,9 +2,9 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://caq1iw8iialuu"
-path.s3tc="res://.godot/imported/T_Superhero_Male_Dark.png-c99282d3bec0b4383639e17f9f8cea03.s3tc.ctex"
-path.etc2="res://.godot/imported/T_Superhero_Male_Dark.png-c99282d3bec0b4383639e17f9f8cea03.etc2.ctex"
+uid="uid://cv3lxu7gm4qtf"
+path.s3tc="res://.godot/imported/atlante_T_Ranger_3_normali.png-7db49b99730e7b4b14beb6caad67925b.s3tc.ctex"
+path.etc2="res://.godot/imported/atlante_T_Ranger_3_normali.png-7db49b99730e7b4b14beb6caad67925b.etc2.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
@@ -12,8 +12,8 @@ metadata={
 
 [deps]
 
-source_file="res://assets/models/personaggi/texture/T_Superhero_Male_Dark.png"
-dest_files=["res://.godot/imported/T_Superhero_Male_Dark.png-c99282d3bec0b4383639e17f9f8cea03.s3tc.ctex", "res://.godot/imported/T_Superhero_Male_Dark.png-c99282d3bec0b4383639e17f9f8cea03.etc2.ctex"]
+source_file="res://assets/models/personaggi/texture/atlante_T_Ranger_3_normali.png"
+dest_files=["res://.godot/imported/atlante_T_Ranger_3_normali.png-7db49b99730e7b4b14beb6caad67925b.s3tc.ctex", "res://.godot/imported/atlante_T_Ranger_3_normali.png-7db49b99730e7b4b14beb6caad67925b.etc2.ctex"]
 
 [params]
 
@@ -23,7 +23,7 @@ compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
-compress/normal_map=0
+compress/normal_map=1
 compress/channel_pack=0
 mipmaps/generate=true
 mipmaps/limit=-1

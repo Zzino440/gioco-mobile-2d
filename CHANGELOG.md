@@ -37,6 +37,57 @@
 - Bot playtest (180 s per stile, `--severo`): tutte le soglie rispettate, numeri invariati (il tutorial non tocca il gioco).
 - Screenshot in locale (xvfb, 1280x720): obiettivo sotto le barre, "Salta il tutorial" nel menu di pausa. La prova nel browser controlla che alla nuova partita il tutorial parta.
 
+## [0.17.0] 2026-12-05 — Bacheca degli incarichi e modelli veri per sacchi e casse
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- Gameplay: all'accampamento c'è lo stendardo degli incarichi. Da lì si vedono gli incarichi di Hjalda e
+  Sigrun con obiettivi, avanzamento e ricompense, e si accettano, consegnano o lasciano. Un segno sopra
+  lo stendardo dice se c'è un incarico nuovo (azzurro) o qualcosa da consegnare (oro).
+- Grafica: il sacco del viandante, la cassa di legno e i resti dei nemici usano i modelli veri al posto
+  delle scatole segnaposto (`"modello"` nell'aspetto del contenitore).
+- Correzione: una cassa di legno era finita dentro il lago e non si poteva raggiungere; ora è sulla riva
+  a est. Un test nuovo controlla che ogni punto della spedizione sia raggiungibile.
+- MINOR perché aggiunge una schermata.
+
+### Test eseguiti
+- `tests/test_spedizione_valle.tscn`: bacheca, schermata degli incarichi (accetta, consegna, chiudi),
+  punti raggiungibili, modello della cassa; tutte le altre prove verdi in locale.
+- Schermate guardate in locale: schermata degli incarichi, stendardo, cassa e resti nella valle.
+
+## [0.16.4] 2026-12-05 — Personaggi con una texture sola, tempi di CPU e GPU nel contatore
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- Personaggi: vestito, mani, testa e occhi diventano una superficie sola con una texture unica (atlante 2048x1024, uno per vestito, condiviso da guerriero e draugr minore). Restano a parte i capelli, che si disegnano sui due lati, e gli occhi luminosi dei draugr. Le tinte di pelle e vestiti passano nei colori dei vertici. Il guerriero scende da 5 a 2 superfici, i draugr da 5 a 3: meno chiamate di disegno per ogni personaggio, il doppio con le ombre vere di Alta. L'aspetto è identico (foto a confronto controllate da vicino); la testa è a 512 px invece di 1024 e le normali del vestito a 256, differenze che dall'alto non si vedono.
+- Nuovo `tools/atlante_personaggi.gd`, da lanciare dopo `crea_personaggi.gd` (istruzioni nel file e nel README). Le texture originali dei pezzi uniti non sono più nella repo: le ricopia `prepara_asset.py` dai pacchetti.
+- Contatore FPS: seconda riga "Disegno: CPU x ms · GPU y ms", cioè quanto lavorano processore e scheda video per disegnare un fotogramma, senza l'attesa del limite FPS. Se la GPU è vicina al tempo del fotogramma servono meno pixel o meno ombre; se nessuno dei due lo è, frena la logica del gioco. Dove il telefono o il browser non danno il tempo della GPU scrive "non disponibile". La misura si accende solo con il contatore visibile.
+- Misure a 1280x720 (scena 3D): Media da 131 a 128 draw call, Alta da 242 a 228, Bassa da 71 a 68. Con più nemici in vista il risparmio cresce. Pacchetto web: +0,2 MB.
+
+### Test eseguiti
+- Test headless (7 scene): verdi.
+- `tests/misura_prestazioni.tscn` (xvfb): budget superati 0, numeri sopra.
+- Foto dei tre personaggi prima e dopo (OpenGL, xvfb): uguali; draw call della foto da 24 a 17.
+- Export web e `tools/smoke_test.mjs` in locale (telefono 16:9): verde, screenshot controllati.
+
+## [0.16.3] 2026-12-05 — Meno picchi entrando in gioco e cambiando grafica
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- Cambio di grafica: la risoluzione dinamica non riparte più dal 100%. Prima scendeva di un 10% ogni 3 secondi, quindi per una decina di secondi il gioco andava lento. Ora riparte dall'ultimo valore trovato per quel preset; per un preset mai provato parte dal valore attuale se è più pesante, dal 100% se è più leggero (`QualitaGrafica.imposta`).
+- La schermata "Preparo la grafica…" compare anche all'entrata nella zona, non solo al cambio di grafica. Resta finché il gioco non gira regolare: 12 fotogrammi di fila entro 1,6 volte il tempo previsto, al massimo 3 secondi (`RiscaldamentoShader`). Il gioco sotto continua e i tocchi passano.
+- Su telefono e PC la zona si carica in sottofondo mentre si è nel menu, quindi "Nuova partita" entra subito. Nel browser no, perché lì non ci sono thread (`schermata_iniziale.gd`).
+- Prova nel browser (`tools/smoke_test.mjs`): dopo "Nuova partita" aspetta che la copertura sparisca prima di attaccare e fare gli screenshot.
+
+### Test eseguiti
+- Test headless (7 scene): verdi.
+- Valle in locale (xvfb, OpenGL): copertura tolta dopo 3 s (il rendering software gira a 10 FPS, quindi scatta il limite massimo).
+- Export web e `tools/smoke_test.mjs` in locale (telefono 16:9): verde, screenshot controllati (attacco senza copertura).
+- `tests/misura_prestazioni.tscn` (xvfb): budget superati 0 (Media 131 draw call, Bassa 71, Alta 242, interfaccia 39). Le copie del riscaldamento si tolgono subito dopo i 4 fotogrammi, non quando sparisce la copertura: prima la misura le contava.
+
 ## [0.16.2] 2026-12-05 — APK più leggero: Godot alleggerito anche per Android
 
 **Autore**: Lorenzo Belli con Claude Code
