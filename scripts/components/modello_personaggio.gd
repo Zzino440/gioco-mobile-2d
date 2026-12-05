@@ -101,6 +101,16 @@ func lampeggia(colore: Color = Color(1.0, 0.25, 0.2), durata_lampo: float = 0.25
 	_lampo.tween_callback(_togli_velo)
 
 
+## Mette (o toglie) il velo dei colpi completamente trasparente: serve solo a far compilare il suo
+## materiale all'avvio (RiscaldamentoShader), così il primo colpo non fa scattare il gioco.
+func mostra_velo_invisibile(attivo: bool) -> void:
+	if _lampo != null and _lampo.is_running():
+		return
+	_velo.albedo_color = Color(1, 1, 1, 0)
+	for parte: MeshInstance3D in _parti:
+		parte.material_overlay = _velo if attivo else null
+
+
 func _togli_velo() -> void:
 	for parte: MeshInstance3D in _parti:
 		parte.material_overlay = null
