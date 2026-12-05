@@ -12,7 +12,7 @@ extends SceneTree
 ## Disposizione dell'atlante (2048x1024):
 ##   vestito 1024x1024 a (0,0) | testa 512 a (1024,0) | mani 512 a (1536,0) | occhi 2 volte 256 a (1024,512).
 ## Gli occhi hanno coordinate fino a 1,21 (la texture si ripete): due copie affiancate le contengono.
-## Atlante delle normali (1024x512): normali del vestito 512 a sinistra, il resto piatto.
+## Atlante delle normali (512x256): normali del vestito 256 a sinistra, il resto piatto.
 
 const PERSONAGGI: String = "res://assets/models/personaggi/"
 const TEXTURE: String = PERSONAGGI + "texture/"
@@ -80,11 +80,12 @@ func _immagini() -> void:
 		for copia: int in 2:
 			atlante.blit_rect(occhi, Rect2i(0, 0, 256, 256), Vector2i(1024 + 256 * copia, 512))
 		atlante.save_png(ProjectSettings.globalize_path(TEXTURE + nome_atlante(vestito)))
-		var normali: Image = Image.create_empty(1024, 512, false, Image.FORMAT_RGB8)
+		# Metà dimensione: è quasi tutto piatto, e dall'alto i rilievi del vestito a 256 px bastano.
+		var normali: Image = Image.create_empty(512, 256, false, Image.FORMAT_RGB8)
 		normali.fill(Color8(128, 128, 255))
 		var normali_vestito: Image = _apri(vestito.trim_suffix("_2").trim_suffix("_3") + "_Normal.png")
-		normali_vestito.resize(512, 512, Image.INTERPOLATE_LANCZOS)
-		normali.blit_rect(normali_vestito, Rect2i(0, 0, 512, 512), Vector2i(0, 0))
+		normali_vestito.resize(256, 256, Image.INTERPOLATE_LANCZOS)
+		normali.blit_rect(normali_vestito, Rect2i(0, 0, 256, 256), Vector2i(0, 0))
 		normali.save_png(ProjectSettings.globalize_path(TEXTURE + nome_normali(vestito)))
 		print("atlante %s pronto" % vestito)
 
