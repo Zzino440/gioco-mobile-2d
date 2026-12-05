@@ -1,4 +1,4 @@
-# Sistemi del mondo: dialoghi, zaino, salvataggio
+# Sistemi del mondo: dialoghi, zaino, equipaggiamento, banco da lavoro, salvataggio
 
 Tre sistemi indipendenti dalle scene, pensati perché player, NPC e menu ci si aggancino.
 
@@ -11,6 +11,9 @@ Tre sistemi indipendenti dalle scene, pensati perché player, NPC e menu ci si a
 | Oggetti: `ItemData`, `Inventory`, `ItemDatabase`, `Pickup` | `scripts/systems/inventory/` |
 | Oggetto a terra da raccogliere (2D / 3D) | `scenes/systems/pickup.tscn`, `scenes/systems/pickup_3d.tscn` |
 | Definizioni degli oggetti (`.tres`) | `data/items/` |
+| Equipaggiamento (`Equipment`, in `GameState.equipment`) | `scripts/systems/inventory/equipment.gd` |
+| Ricette (`RecipeData`) e banco da lavoro (`Crafting`) | `scripts/systems/crafting/`, ricette in `data/recipes/` |
+| Schermata zaino + banco da lavoro | `scenes/ui/schermata_zaino.tscn` (dentro l'autoload `Interfaccia`) |
 | Dialoghi (`.json`) | `data/dialogues/` |
 | Demo | `scenes/demo/demo_sistemi.tscn` |
 | Test | `tests/test_sistemi.tscn`, `tools/demo_sistemi_test.mjs` |
@@ -46,6 +49,59 @@ e ritorna `false` per rifiutarlo (es. salute già piena: la pozione non si consu
 un corpo del gruppo `player`, o toccandolo se `tap_to_pick` è attivo. Una volta raccolto non ricompare,
 nemmeno dopo aver caricato (flag `raccolto:<scena>:<percorso nodo>`).
 In 3D si usa `scenes/systems/pickup_3d.tscn` (`Pickup3D`, Area3D): stessa logica, si raccoglie entrandoci; il modello va al posto del figlio `Segnaposto`.
+
+## Equipaggiamento
+
+Un oggetto si indossa se ha `equip_slot` (uno di `arma`, `scudo`, `elmo`, `corazza`, `stivali`, `amuleto`, `sacca`) e dà
+`attack_bonus` / `defense_bonus`. Indossare lo sposta dallo zaino allo slot; togliere lo rimette nello zaino.
+
+```gdscript
+GameState.equipment.equip_from(GameState.inventory, indice_slot_zaino)  # il vecchio oggetto torna nello zaino
+GameState.equipment.unequip_to(GameState.inventory, &"arma")            # false se lo zaino è pieno
+GameState.equipment.get_item(&"corazza")
+GameState.equipment.bonus(&"attacco")     # somma dei bonus indossati (anche &"difesa")
+GameState.equipment.changed.connect(_ricalcola_danno)
+```
+
+Si salva con il resto di `GameState` (chiave `equipaggiamento`); i salvataggi vecchi partono senza niente indosso.
+È la versione di ripiego: quando c'è l'autoload `Spedizione` (ciclo della spedizione) lo zaino usa
+`Spedizione.equipaggia()` / `togli_equip()` / `pezzo_in()` e questo `Equipment` resta vuoto.
+
+## Banco da lavoro (ricette)
+
+Una ricetta è un file `.tres` in `data/recipes/` con script `RecipeData`
+(in Godot: tasto destro su `data/recipes` → *Nuova risorsa* → `RecipeData`):
+
+| Campo | Esempio |
+|---|---|
+| `result`, `result_amount` | `&"pozione_cura"`, `1` |
+| `ingredients` | `{ &"bacche_rosse": 2, &"muschio_di_betulla": 1 }` |
+| `category` | `Pozioni`, `Armi`, `Armature` o `Materiali` (le schede del banco) |
+| `order` | posizione nella lista |
+| `required_flag` | facoltativo: la ricetta compare solo quando quel flag di `GameState` è vero (es. dato da un dialogo) |
+
+```gdscript
+Crafting.available_recipes("Pozioni")
+Crafting.max_crafts(ricetta, GameState.inventory)   # quante volte si può fare
+Crafting.craft(ricetta, GameState.inventory)        # false senza ingredienti o senza posto: niente si consuma
+Interfaccia.apri_banco()                             # apre la schermata sul banco (es. toccando un'incudine)
+```
+
+I test controllano che ogni ricetta usi oggetti esistenti, che ogni oggetto abbia un'icona e che gli slot siano validi.
+"Nuova partita" dal menu dà gli oggetti di `GameState.STARTING_ITEMS`, per provare subito zaino e banco.
+
+## Interfaccia (per chi aggiunge cose nel mondo)
+
+- **Interagisci**: un nodo 3D nel gruppo `interagibili` con il metodo `interagisci(giocatore)` fa comparire il
+  pulsante con la mano quando il giocatore è vicino (`raggio_interazione`, predefinito 2,5 m) e la scritta
+  `testo_interazione` (es. "Parla", "Forgia"). Azione `interagisci`, su PC il tasto E: la gestisce solo l'Hud,
+  gli oggetti non devono ascoltarla da soli.
+- **Minimappa**: mostra nemici (gruppo `enemies`), interagibili e qualsiasi nodo 3D nel gruppo `punti_mappa`.
+- **Vigore**: la barra gialla sotto la vita compare se il giocatore ha un figlio con `max_stamina`, `current`
+  e segnale `changed(attuale, massimo)`.
+- **Zaino**: pulsante in alto a destra, tasto I o Tab su PC, oppure `Interfaccia.apri_zaino()`.
+- Grafica: tema `assets/ui/tema_invernale.tres` con le varianti `Titolo`, `Sottotitolo`, `PulsanteOro`, `Slot`,
+  `Scheda` e `PannelloSemplice`. Cornici e icone si rigenerano con `tools/genera_ui.py` e `tools/genera_icone.py`.
 
 ## Dialoghi
 

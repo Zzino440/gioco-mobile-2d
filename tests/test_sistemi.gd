@@ -16,6 +16,8 @@ func _ready() -> void:
 	_test_raccolta_3d()
 	_test_dialoghi_validi()
 	_test_dialogo_hjalda()
+	_test_equipaggiamento()
+	_test_ricette()
 	SaveManager.delete_save(TEST_SLOT)
 	GameState.new_game()
 	print("\n%d controlli, %d falliti" % [_checks, _failures])
@@ -187,3 +189,65 @@ class _FakeSaveNode extends Node2D:
 
 	func load_save_data(data: Dictionary) -> void:
 		position = SaveManager.data_to_vec2(data.get("pos"))
+
+
+func _test_equipaggiamento() -> void:
+	print("Equipaggiamento")
+	var inv: Inventory = Inventory.new()
+	inv.max_slots = 2
+	var eq: Equipment = Equipment.new()
+	inv.add_item_by_id(&"ascia_di_ferro")
+	inv.add_item_by_id(&"pozione_cura", 2)
+	check(not eq.equip_from(inv, 1), "una pozione non si indossa")
+	check(eq.equip_from(inv, 0) and eq.get_item(&"arma").id == &"ascia_di_ferro", "l'ascia va nello slot arma")
+	check(inv.count(&"ascia_di_ferro") == 0, "e lascia lo zaino")
+	check(eq.bonus(&"attacco") == 1, "bonus d'attacco dell'ascia")
+	inv.add_item_by_id(&"ascia_runica")
+	check(eq.equip_from(inv, 1) and eq.get_item(&"arma").id == &"ascia_runica", "l'ascia runica sostituisce quella di ferro")
+	check(inv.count(&"ascia_di_ferro") == 1, "la vecchia arma torna nello zaino")
+	inv.add_item_by_id(&"pozione_cura", 1)
+	check(inv.is_full() and not eq.unequip_to(inv, &"arma"), "con lo zaino pieno non si toglie niente")
+	var copia: Equipment = Equipment.new()
+	copia.load_save_data(eq.to_save_data())
+	check(copia.to_save_data() == eq.to_save_data(), "l'equipaggiamento si salva e si ricarica uguale")
+	copia.load_save_data({"arma": "oggetto_inesistente", "elmo": "ascia_runica", "zampe": "elmo_di_ferro"})
+	check(copia.items.is_empty(), "oggetti, slot o abbinamenti sbagliati nel salvataggio vengono saltati")
+	for id: StringName in ItemDatabase.all_ids():
+		var item: ItemData = ItemDatabase.get_item(id)
+		if item.is_equippable():
+			check(Equipment.SLOTS.has(item.equip_slot), "%s: slot '%s' valido" % [id, item.equip_slot])
+
+
+func _test_ricette() -> void:
+	print("Ricette")
+	var ricette: Array[RecipeData] = Crafting.all_recipes()
+	check(ricette.size() >= 5, "il banco vede le ricette in data/recipes")
+	for r: RecipeData in ricette:
+		check(ItemDatabase.has_item(r.result), "%s: il risultato '%s' esiste" % [r.id, r.result])
+		check(Crafting.CATEGORIES.has(r.category), "%s: categoria '%s' valida" % [r.id, r.category])
+		check(not r.ingredients.is_empty(), "%s: ha degli ingredienti" % r.id)
+		for id: Variant in r.ingredients:
+			check(ItemDatabase.has_item(StringName(str(id))) and int(r.ingredients[id]) > 0, "%s: ingrediente '%s' valido" % [r.id, id])
+	for id: StringName in ItemDatabase.all_ids():
+		check(ItemDatabase.get_item(id).icon != null, "%s ha un'icona" % id)
+	var pozione: RecipeData = Crafting.get_recipe(&"pozione_cura")
+	var inv: Inventory = Inventory.new()
+	inv.max_slots = 3
+	check(not Crafting.can_craft(pozione, inv), "senza ingredienti non si crea")
+	inv.add_item_by_id(&"bacche_rosse", 4)
+	inv.add_item_by_id(&"muschio_di_betulla", 1)
+	check(Crafting.max_crafts(pozione, inv) == 1, "con 4 bacche e 1 muschio si crea una pozione")
+	check(Crafting.craft(pozione, inv), "creare la pozione")
+	check(inv.count(&"pozione_cura") == 1 and inv.count(&"bacche_rosse") == 2 and inv.count(&"muschio_di_betulla") == 0, "ingredienti consumati, pozione nello zaino")
+	check(not Crafting.craft(pozione, inv), "finito il muschio non si crea più")
+	var pieno: Inventory = Inventory.new()
+	pieno.max_slots = 2
+	pieno.add_item_by_id(&"pelle_di_lupo", 3)
+	pieno.add_item_by_id(&"chiave_della_cripta", 1)
+	var corazza: RecipeData = Crafting.get_recipe(&"corazza_di_pelle")
+	check(Crafting.craft(corazza, pieno), "le pelli consumate liberano lo slot per la corazza")
+	var stretto: Inventory = Inventory.new()
+	stretto.max_slots = 2
+	stretto.add_item_by_id(&"pelle_di_lupo", 4)
+	stretto.add_item_by_id(&"chiave_della_cripta", 1)
+	check(not Crafting.craft(corazza, stretto) and stretto.count(&"pelle_di_lupo") == 4, "zaino pieno: niente si consuma")

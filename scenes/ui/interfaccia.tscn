@@ -1,8 +1,9 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/interfaccia.gd" id="1_interfaccia"]
 [ext_resource type="PackedScene" path="res://scenes/ui/barra_stato.tscn" id="2_hud"]
 [ext_resource type="PackedScene" path="res://scenes/ui/menu_pausa.tscn" id="3_pausa"]
+[ext_resource type="PackedScene" path="res://scenes/ui/schermata_zaino.tscn" id="4_zaino"]
 
 [node name="Interfaccia" type="CanvasLayer"]
 process_mode = 3
@@ -10,6 +11,8 @@ layer = 20
 script = ExtResource("1_interfaccia")
 
 [node name="BarraStato" parent="." instance=ExtResource("2_hud")]
+
+[node name="SchermataZaino" parent="." instance=ExtResource("4_zaino")]
 
 [node name="MenuPausa" parent="." instance=ExtResource("3_pausa")]
 visible = false

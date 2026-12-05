@@ -30,30 +30,34 @@ mouse_filter = 2
 [node name="Intestazione" type="VBoxContainer" parent="Contenuto"]
 layout_mode = 1
 anchors_preset = -1
-anchor_top = 0.1
+anchor_top = 0.07
 anchor_right = 1.0
-anchor_bottom = 0.1
+anchor_bottom = 0.07
 offset_left = 40.0
 offset_right = -40.0
 grow_horizontal = 2
 mouse_filter = 2
-theme_override_constants/separation = 12
+theme_override_constants/separation = 6
 
 [node name="Titolo" type="Label" parent="Contenuto/Intestazione"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_colors/font_color = Color(0.93, 0.97, 1, 1)
-theme_override_colors/font_outline_color = Color(0.1, 0.18, 0.3, 1)
-theme_override_constants/outline_size = 12
+theme_type_variation = &"Titolo"
+theme_override_constants/outline_size = 14
 theme_override_constants/shadow_offset_y = 6
-theme_override_font_sizes/font_size = 72
+theme_override_font_sizes/font_size = 76
 text = "GIOCO MOBILE 2D"
 horizontal_alignment = 1
 autowrap_mode = 3
 
+[node name="Ornamento" type="HSeparator" parent="Contenuto/Intestazione"]
+custom_minimum_size = Vector2(420, 0)
+layout_mode = 2
+size_flags_horizontal = 4
+
 [node name="Sottotitolo" type="Label" parent="Contenuto/Intestazione"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.68, 0.84, 0.94, 1)
+theme_type_variation = &"Sottotitolo"
 theme_override_font_sizes/font_size = 30
 text = "Un'avventura nel grande Nord"
 horizontal_alignment = 1
@@ -74,6 +78,7 @@ theme_override_constants/separation = 18
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 84)
 layout_mode = 2
+theme_type_variation = &"PulsanteOro"
 text = "Nuova partita"
 
 [node name="Continua" type="Button" parent="Contenuto/Pulsanti"]
@@ -102,7 +107,7 @@ offset_right = -24.0
 offset_bottom = -14.0
 grow_horizontal = 2
 grow_vertical = 0
-theme_override_colors/font_color = Color(0.27, 0.35, 0.46, 1)
+theme_override_colors/font_color = Color(0.55, 0.6, 0.66, 1)
 theme_override_font_sizes/font_size = 22
 text = "Anteprima · v0.1.0"
 horizontal_alignment = 2

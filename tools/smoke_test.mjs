@@ -4,8 +4,12 @@
 //  1. screenshot della schermata iniziale, poi apre e chiude le opzioni (screenshot) ed entra in partita;
 //  3. nella valle 3D preme più volte il pulsante d'attacco vicino al nemico e fa uno screenshot;
 //  4. trascina il joystick virtuale (il personaggio deve spostarsi davvero) e fa uno screenshot;
-//  5. apre il menu di pausa e fa uno screenshot.
-// Fallisce se ci sono errori nella console, se nessun nemico viene colpito o se il personaggio non si sposta.
+//  5. apre il menu di pausa e fa uno screenshot;
+//  6. apre lo zaino, sceglie un oggetto (screenshot), va al banco da lavoro e crea una pozione (screenshot).
+// Fallisce se ci sono errori nella console, se nessun nemico viene colpito, se il personaggio non si sposta
+// o se il banco da lavoro non crea niente.
+// I pulsanti si trovano dalle righe "[ui] pos <nome> <x> <y> <larghezza>" che il gioco scrive in console
+// (scripts/ui/componenti/punti_prova.gd): se l'interfaccia cambia, la prova li trova lo stesso.
 // Il browser di prova disegna il 3D senza scheda grafica, quindi è lento: le attese sono generose.
 import { chromium } from "playwright";
 import http from "node:http";
@@ -34,16 +38,8 @@ const phones = [
 	{ name: "telefono-16-9", width: 640, height: 360, scale: 2 },
 ];
 
-// Dimensioni di base del gioco (project.godot) e distanza dei comandi dai bordi (scripts/ui/hud.gd).
+// Dimensioni di base del gioco (project.godot): serve solo per la lunghezza del trascinamento del joystick.
 const BASE = { w: 1280, h: 720 };
-const HUD_MARGIN = { x: 190, y: 170 };
-
-// Con stretch "expand" il gioco scala in base al lato più corto e mostra più area sull'altro.
-function hudPoints(p) {
-	const s = Math.min(p.width / BASE.w, p.height / BASE.h);
-	const y = p.height - HUD_MARGIN.y * s;
-	return { s, joystick: { x: HUD_MARGIN.x * s, y }, attack: { x: p.width - HUD_MARGIN.x * s, y } };
-}
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -66,43 +62,52 @@ const browser = await chromium.launch({ args: ["--use-angle=swiftshader", "--ena
 const errors = [];
 const hits = {};
 const moved = {};
+const crafted = {};
 for (const p of phones) {
 	const ctx = await browser.newContext({ viewport: { width: p.width, height: p.height }, deviceScaleFactor: p.scale, hasTouch: true, isMobile: true });
 	const page = await ctx.newPage();
 	page.setDefaultTimeout(120000);
 	hits[p.name] = 0;
 	moved[p.name] = false;
+	crafted[p.name] = false;
+	const pos = {}; // nome -> { x, y } in pixel CSS
 	page.on("console", (m) => {
-		if (m.type() === "error") errors.push(`[${p.name}] ${m.text()}`);
-		if (m.text().includes("[gioco]")) {
-			console.log(`[${p.name}] ${m.text()}`);
-			if (m.text().includes("colpito")) hits[p.name]++;
-			if (m.text().includes("si è mosso")) moved[p.name] = true;
+		const text = m.text();
+		if (m.type() === "error") errors.push(`[${p.name}] ${text}`);
+		const mp = text.match(/^\[ui\] pos (\S+) (-?\d+) (-?\d+) (\d+)$/);
+		if (mp) {
+			const k = p.width / Number(mp[4]); // da pixel di gioco a pixel CSS
+			pos[mp[1]] = { x: Number(mp[2]) * k, y: Number(mp[3]) * k };
+		}
+		if (text.includes("[gioco]")) {
+			console.log(`[${p.name}] ${text}`);
+			if (text.includes("colpito")) hits[p.name]++;
+			if (text.includes("si è mosso")) moved[p.name] = true;
+			if (text.includes("creato:")) crafted[p.name] = true;
 		}
 	});
+	// Tocca un pulsante comunicato dal gioco; se non è mai arrivato la prova fallisce.
+	const premi = async (nome, attesa = 700) => {
+		if (!pos[nome]) { errors.push(`[${p.name}] pulsante "${nome}" non trovato`); return false; }
+		await page.touchscreen.tap(Math.round(pos[nome].x), Math.round(pos[nome].y));
+		await page.waitForTimeout(attesa);
+		return true;
+	};
 	page.on("pageerror", (e) => errors.push(`[${p.name}] ${e.message}`));
 	await page.goto("http://localhost:8060/index.html");
 	await page.waitForTimeout(6000); // caricamento del motore
 	await page.screenshot({ path: `${outDir}/${p.name}-1-avvio.png` });
 
-	// Schermata iniziale (scenes/ui/schermata_iniziale.tscn). Le posizioni sono in pixel del gioco:
-	// il lato corto resta quello di BASE, l'altro dipende dal telefono. Vanno tenute allineate alle scene.
+	// Schermata iniziale (scenes/ui/schermata_iniziale.tscn).
 	const scala = Math.min(p.width / BASE.w, p.height / BASE.h);
-	const larghezza = p.width / scala;
-	const altezza = p.height / scala;
-	const tocca = async (x, y) => { await page.touchscreen.tap(Math.round(x * scala), Math.round(y * scala)); await page.waitForTimeout(700); };
-	const pulsanteIniziale = (n) => altezza * 0.42 + 42 + 102 * n; // 0 Nuova partita, 1 Continua, 2 Opzioni
-	await tocca(larghezza / 2, pulsanteIniziale(2));
+	await premi("opzioni");
 	await page.screenshot({ path: `${outDir}/${p.name}-2-opzioni.png` });
-	await tocca(larghezza / 2, altezza / 2 + 170); // Indietro
-	await tocca(larghezza / 2, pulsanteIniziale(0));
-	await page.waitForTimeout(4000); // caricamento della valle 3D
+	await premi("opzioni_indietro");
+	await premi("nuova_partita", 4000); // caricamento della valle 3D
 
-	const hud = hudPoints(p);
 	// Un nemico parte accanto al giocatore e lo raggiunge subito: si attacca prima di muoversi.
 	for (let i = 0; i < 4; i++) {
-		await page.touchscreen.tap(Math.round(hud.attack.x), Math.round(hud.attack.y));
-		await page.waitForTimeout(i === 1 ? 60 : 450);
+		await premi("attacco", i === 1 ? 60 : 450);
 		if (i === 1) {
 			await page.screenshot({ path: `${outDir}/${p.name}-3-attacco.png` });
 			await page.waitForTimeout(390);
@@ -111,12 +116,30 @@ for (const p of phones) {
 
 	// Joystick verso destra e in basso: il personaggio deve spostarsi e la telecamera seguirlo.
 	const cdp = await ctx.newCDPSession(page);
-	await dragAndHold(cdp, hud.joystick, 80 * hud.s, 40 * hud.s, 3500);
+	if (pos.joystick) {
+		await dragAndHold(cdp, pos.joystick, 80 * scala, 40 * scala, 3500);
+	} else {
+		errors.push(`[${p.name}] joystick non trovato`);
+	}
 	await page.screenshot({ path: `${outDir}/${p.name}-4-joystick.png` });
 	await release(cdp);
 	await page.waitForTimeout(300);
-	await tocca(larghezza - 24 - 48, 24 + 48); // pulsante di pausa (scenes/ui/barra_stato.tscn)
+
+	// Menu di pausa, poi si riprende.
+	await premi("pausa");
 	await page.screenshot({ path: `${outDir}/${p.name}-5-pausa.png` });
+	await premi("riprendi");
+
+	// Zaino: si sceglie il primo oggetto, poi al banco da lavoro si crea una pozione
+	// (la nuova partita dà bacche e muschio: GameState.STARTING_ITEMS).
+	await premi("zaino", 1200);
+	await premi("slot_0");
+	await page.screenshot({ path: `${outDir}/${p.name}-6-zaino.png` });
+	await premi("scheda_banco", 1000);
+	await premi("ricetta_0");
+	await premi("crea", 1000);
+	await page.screenshot({ path: `${outDir}/${p.name}-7-banco.png` });
+	await premi("chiudi");
 	await ctx.close();
 }
 await browser.close();
@@ -128,6 +151,9 @@ for (const [name, n] of Object.entries(hits)) {
 for (const [name, ok] of Object.entries(moved)) {
 	if (!ok) errors.push(`[${name}] il personaggio non si è spostato con il joystick`);
 }
+for (const [name, ok] of Object.entries(crafted)) {
+	if (!ok) errors.push(`[${name}] il banco da lavoro non ha creato niente`);
+}
 fs.writeFileSync(`${outDir}/errori.txt`, errors.join("\n") || "nessun errore\n");
-console.log(errors.length ? errors.join("\n") : "Nessun errore: joystick e attacco funzionano su tutti i telefoni.");
+console.log(errors.length ? errors.join("\n") : "Nessun errore: joystick, attacco, zaino e banco da lavoro funzionano su tutti i telefoni.");
 process.exit(errors.length ? 1 : 0);

@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="RecipeData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/crafting/recipe_data.gd" id="1_ricetta"]
+
+[resource]
+script = ExtResource("1_ricetta")
+id = &"scudo_di_betulla"
+result = &"scudo_di_betulla"
+result_amount = 1
+ingredients = {&"legno_di_betulla": 3, &"lingotto_di_ferro": 1}
+category = "Armi"
+order = 1
