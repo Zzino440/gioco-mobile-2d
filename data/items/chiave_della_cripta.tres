@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/inventory/item_data.gd" id="1_item"]
+
+[resource]
+script = ExtResource("1_item")
+id = &"chiave_della_cripta"
+display_name = "Chiave della cripta"
+description = "Chiave di bronzo annerito. Apre la cripta sotto il faro."
+category = 3
+max_stack = 1
+value = 0
+usable = false
+effect = &""
+effect_value = 0.0

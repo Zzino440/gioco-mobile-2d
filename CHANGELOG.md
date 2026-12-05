@@ -22,6 +22,51 @@
 
 ## Storia
 
+## [0.5.0] 2026-12-05 — Il gioco diventa 3D: valle innevata con telecamera dall'alto
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- Grafica: il prototipo 2D a riquadri è sostituito da una valle innevata in 3D stilizzato, con telecamera inclinata che segue il personaggio, sole basso con ombre, nevicata, foschia in lontananza, lago in parte ghiacciato, montagne tutto attorno e un accampamento con falò.
+- Personaggi: protagonista con ascia e scudo animato (attesa, corsa, tre attacchi, colpo subito, caduta); nemici draugr e draugr minore che vagano, inseguono, menano un colpo, arretrano quando colpiti, crollano e si rialzano dalla neve.
+- Gameplay: stessi comandi (joystick e pulsante d'attacco). Il colpo arriva a metà del gesto, fa tremare la telecamera e vibrare il telefono; alberi, rocce, oggetti e lago bloccano il passaggio; un albero davanti al personaggio diventa trasparente in quel punto.
+- Codice: base comune `Personaggio` (vita, contraccolpo, `take_damage`) e stati per giocatore e nemici, pronti per danni, schivata, morte e ritorno in vita. Il giocatore è nel gruppo `salvabile` (posizione e vita) e accetta le pozioni dello zaino.
+- Asset: modelli 3D CC0 di Kay Lousberg (KayKit); fonti e licenze in `CREDITS.md`. Rimossa la grafica segnaposto 2D e il suo generatore.
+- Prestazioni: oggetti dell'ambiente disegnati a gruppi, 3D a risoluzione ridotta sugli schermi molto definiti, antialiasing 2x.
+- Versione: MINOR e non MAJOR perché siamo ancora in 0.x; i salvataggi della 0.4 si caricano (la posizione del giocatore prima non veniva salvata).
+
+### Test eseguiti
+- Godot 4.7.2 in locale: import, `tests/test_sistemi.tscn`, export web; scena provata con il renderer Compatibility (quello del browser).
+- `tools/smoke_test.mjs` su telefono allungato e 16:9: nessun errore, nemico colpito e sconfitto, il personaggio si sposta con il joystick (nuovo controllo); screenshot controllati.
+- `tools/demo_sistemi_test.mjs`: demo dei sistemi ancora verde.
+
+## [0.4.1] 2026-12-05 — Release automatica anche per le versioni unite con un merge
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- Build: il job `rilascio` trovava il commit di una versione solo se il bump non arrivava con un merge, per cui la 0.4.0 era rimasta senza tag e Release. Ora cerca nella storia di `main` contando anche i merge: alla prossima build su `main` vengono create sia la 0.4.0 sia la 0.4.1.
+
+### Test eseguiti
+- In locale, il nuovo comando trova il commit giusto per tutte le versioni (0.1.0 → 0.4.0), anche quelle per cui il vecchio non trovava nulla.
+- CI verde sul branch.
+
+## [0.4.0] 2026-12-05 — Dialoghi, zaino e salvataggio
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- Salvataggio: autoload `SaveManager` con 3 slot JSON in `user://salvataggi/`, scrittura sicura e versione del formato; "Continua" e "Torna al menu" ora salvano e caricano davvero. Autoload `GameState` per flag del mondo, zaino e tempo di gioco.
+- Oggetti: definizioni come risorse in `data/items/` (6 di esempio), zaino a slot con stack e uso (la pozione cura), oggetti a terra da raccogliere (versione 2D e 3D) che non ricompaiono dopo il caricamento.
+- Dialoghi: file JSON in `data/dialogues/` con scelte condizionate, azioni (flag, oggetti, eventi) e riquadro con testo a scorrimento, adatto a schermo verticale e orizzontale. Primo dialogo: Hjalda, la fabbra di Skarnvik.
+- Demo: `scenes/demo/demo_sistemi.tscn`, apribile nella build web con `?scena=demo_sistemi`. Guida in `docs/sistemi.md`.
+- Build: test dei sistemi senza grafica prima dell'esportazione e prova della demo su due telefoni simulati.
+
+### Test eseguiti
+- `tests/test_sistemi.tscn`: 48 controlli su zaino, raccolta 2D/3D, salvataggio e dialoghi, tutti superati.
+- `tools/demo_sistemi_test.mjs` in locale e in CI, su telefono allungato e 16:9, in verticale e in orizzontale: raccolta, dialogo con scelte, salva, nuova partita, carica; lo stato caricato è identico a quello salvato. Screenshot controllati.
+- `tools/smoke_test.mjs` del prototipo: nessun errore.
+
 ## [0.3.1] 2026-12-05 — Rilasci automatici
 
 **Autore**: Lorenzo Belli con Claude Code
