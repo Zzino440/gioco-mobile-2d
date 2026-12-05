@@ -20,7 +20,8 @@ var qualita: int = QualitaGrafica.Livello.BASSA if _su_telefono() else QualitaGr
 ## Sul telefono parte da 30: 30 fissi sembrano più fluidi di un valore che balla tra 25 e 50.
 var limite_fps: int = 30 if _su_telefono() else 60
 ## Mostra in alto il contatore di FPS e draw call (per misurare sul telefono).
-var mostra_fps: bool = false
+## Nell'APK di anteprima (feature "anteprima" del preset Android) parte acceso; si spegne da Opzioni.
+var mostra_fps: bool = OS.has_feature("anteprima")
 
 var _qualita_grafica: QualitaGrafica
 var _contatore_fps: ContatoreFps
@@ -102,7 +103,7 @@ func salva() -> void:
 	file.set_value("audio", "volume_effetti", volume_effetti)
 	file.set_value("controlli", "vibrazione", vibrazione)
 	file.set_value("grafica", "qualita", qualita)
-	# Chiave nuova dalla 0.13.1: il vecchio "limite_fps" (60 per tutti) non conta più, così i telefoni ripartono da 30.
+	# Chiave nuova dalla 0.13.3: il vecchio "limite_fps" (60 per tutti) non conta più, così i telefoni ripartono da 30.
 	file.set_value("grafica", "fps", limite_fps)
 	file.set_value("grafica", "mostra_fps", mostra_fps)
 	var errore: Error = file.save(PERCORSO)

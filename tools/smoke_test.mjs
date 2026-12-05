@@ -35,10 +35,18 @@ const server = http.createServer((req, res) => {
 // Telefoni di prova: uno molto allungato (come il tuo) e uno classico 16:9.
 // La densità dei pixel è più bassa di quella vera: il 3D qui è disegnato dal processore e a piena
 // definizione il browser di prova non riesce nemmeno a fare gli screenshot.
-const phones = [
+// Con la variabile TELEFONI (nomi separati da virgola) si prova solo una parte dei telefoni:
+// la CI lancia un telefono per job, in parallelo, così la prova dura la metà.
+const tuttiTelefoni = [
 	{ name: "telefono-allungato", width: 920, height: 412, scale: 1.5 },
 	{ name: "telefono-16-9", width: 640, height: 360, scale: 2 },
 ];
+const scelti = (process.env.TELEFONI || "").split(",").map((t) => t.trim()).filter(Boolean);
+const phones = scelti.length ? tuttiTelefoni.filter((p) => scelti.includes(p.name)) : tuttiTelefoni;
+if (phones.length === 0) {
+	console.error(`Nessun telefono con nome in TELEFONI=${process.env.TELEFONI}`);
+	process.exit(1);
+}
 
 // Dimensioni di base del gioco (project.godot): serve solo per la lunghezza del trascinamento del joystick.
 const BASE = { w: 1280, h: 720 };
@@ -171,6 +179,6 @@ for (const [name, ok] of Object.entries(grafica)) {
 for (const [name, ok] of Object.entries(moved)) {
 	if (!ok) errors.push(`[${name}] il personaggio non si è spostato con il joystick`);
 }
-fs.writeFileSync(`${outDir}/errori.txt`, errors.join("\n") || "nessun errore\n");
+fs.writeFileSync(`${outDir}/${scelti.length ? `errori-${scelti.join("-")}` : "errori"}.txt`, errors.join("\n") || "nessun errore\n");
 console.log(errors.length ? errors.join("\n") : "Nessun errore: joystick, attacco, schivata, zaino e banco da lavoro funzionano su tutti i telefoni.");
 process.exit(errors.length ? 1 : 0);
