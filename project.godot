@@ -12,9 +12,15 @@ config_version=5
 
 config/name="Gioco Mobile 2D"
 config/description="Gioco 2D per Android e iOS"
-run/main_scene="res://scenes/main.tscn"
+run/main_scene="res://scenes/ui/schermata_iniziale.tscn"
+config/quit_on_go_back=false
 config/features=PackedStringArray("4.7", "Mobile")
 config/icon="res://icon.svg"
+
+[autoload]
+
+Impostazioni="*res://scripts/ui/impostazioni.gd"
+Interfaccia="*res://scenes/ui/interfaccia.tscn"
 
 [display]
 

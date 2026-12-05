@@ -32,6 +32,19 @@ assets/audio/      musica ed effetti
 assets/fonts/      caratteri
 ```
 
+### Interfaccia (`scenes/ui/`, `scripts/ui/`, `assets/ui/`)
+
+- `schermata_iniziale.tscn` è la scena di avvio: Nuova partita, Continua, Opzioni. "Nuova partita" apre `scenes/main.tscn`.
+- Autoload `Impostazioni`: volume di musica ed effetti (bus audio `Musica` ed `Effetti` in `default_bus_layout.tres`)
+  e vibrazione, salvati in `user://impostazioni.cfg`. Per far vibrare: `Impostazioni.vibra(40)`.
+- Autoload `Interfaccia`: HUD con barra della vita e pulsante di pausa, menu di pausa.
+  Compare da solo in ogni scena di gioco e si nasconde nelle scene del gruppo `schermata_menu`.
+  Il giocatore aggiorna la barra con `Interfaccia.imposta_salute(vita_attuale, vita_massima)`.
+- "Continua" si attiva se esiste un autoload `Salvataggio` con `esiste_salvataggio() -> bool`;
+  se ha anche `nuova_partita()` e `carica_partita()`, la schermata iniziale li chiama prima di entrare in gioco.
+- Tasto Indietro di Android ed Esc su PC: chiudono le opzioni, mettono o tolgono la pausa. Uscendo dall'app il gioco va in pausa.
+- Tema invernale segnaposto in `assets/ui/tema_invernale.tres`, da sostituire con la grafica definitiva.
+
 Impostazioni attuali: verticale (portrait), 720×1280 con adattamento a schermi diversi, renderer "Mobile".
 
 ## Provare sul telefono
@@ -63,7 +76,8 @@ Serve il secret `BUTLER_API_KEY` nelle impostazioni della repo.
 ## Verifica automatica
 
 Dopo l'esportazione, `tools/smoke_test.mjs` apre il gioco con Playwright su due telefoni simulati
-(uno allungato e uno 16:9), fa gli screenshot prima e dopo un tocco e controlla che non ci siano errori.
+(uno allungato e uno 16:9), tocca schermata iniziale, opzioni, partita e pausa facendo uno screenshot per passo,
+e controlla che non ci siano errori. Se cambi la posizione dei pulsanti in `scenes/ui/`, aggiorna anche le coordinate nel test.
 Gli screenshot dell'ultima build finiscono nel branch [`anteprime`](../../tree/anteprime).
 
 ## Anteprima veloce

@@ -1,7 +1,8 @@
 // Prova automatica della build web in un browser con schermo da telefono.
 // Uso: node tools/smoke_test.mjs <cartella_build_web> <cartella_screenshot>
-// Avvia un piccolo server locale, apre il gioco, fa uno screenshot,
-// simula un tocco e fa un secondo screenshot. Fallisce se ci sono errori.
+// Avvia un piccolo server locale, apre il gioco e lo attraversa toccando lo schermo:
+// schermata iniziale, opzioni, partita (con un tocco per muoversi) e menu di pausa.
+// Salva uno screenshot per ogni passo. Fallisce se ci sono errori nella console.
 import { chromium } from "playwright";
 import http from "node:http";
 import fs from "node:fs";
@@ -34,13 +35,26 @@ for (const p of phones) {
 	const page = await ctx.newPage();
 	page.on("console", (m) => { if (m.type() === "error") errors.push(`[${p.name}] ${m.text()}`); });
 	page.on("pageerror", (e) => errors.push(`[${p.name}] ${e.message}`));
+	// Le posizioni sono in pixel del gioco (larghezza sempre 720, altezza che dipende dal telefono):
+	// tocca() le converte in pixel della pagina. Devono restare allineate alle scene in scenes/ui/.
+	const scala = p.width / 720;
+	const altezza = p.height / scala;
+	const tocca = async (x, y) => { await page.touchscreen.tap(Math.round(x * scala), Math.round(y * scala)); await page.waitForTimeout(700); };
+	const pulsanteIniziale = (n) => altezza * 0.52 + 50 + 124 * n; // Nuova partita, Continua, Opzioni
 	await page.goto("http://localhost:8060/index.html");
 	await page.waitForTimeout(6000); // caricamento del motore
 	await page.screenshot({ path: `${outDir}/${p.name}-1-avvio.png` });
+	await tocca(360, pulsanteIniziale(2)); // Opzioni
+	await page.screenshot({ path: `${outDir}/${p.name}-2-opzioni.png` });
+	await tocca(360, altezza / 2 + 255); // Indietro
+	await tocca(360, pulsanteIniziale(0)); // Nuova partita
+	await page.waitForTimeout(1000);
 	// Tocco in basso a sinistra, vicino al bordo: il personaggio deve andarci restando visibile.
 	await page.touchscreen.tap(Math.round(p.width * 0.2), Math.round(p.height * 0.9));
 	await page.waitForTimeout(2500);
-	await page.screenshot({ path: `${outDir}/${p.name}-2-dopo-tocco.png` });
+	await page.screenshot({ path: `${outDir}/${p.name}-3-gioco.png` });
+	await tocca(720 - 24 - 48, 24 + 48); // pulsante di pausa nell'HUD
+	await page.screenshot({ path: `${outDir}/${p.name}-4-pausa.png` });
 	await ctx.close();
 }
 await browser.close();
