@@ -22,7 +22,7 @@
 
 ## Storia
 
-## [0.21.1] 2026-12-05 — Draugr riconoscibili a colpo d'occhio
+## [0.21.2] 2026-12-05 — Draugr riconoscibili a colpo d'occhio
 
 **Autore**: Lorenzo Belli con Claude Code
 
@@ -35,6 +35,24 @@
 - Test headless: combattimento 52, spedizione valle 65, bilanciamento 93 controlli, 0 falliti.
 - Misure (1280x720), main 0.20.0 → questa versione (0.20.1 e 0.21.0 non toccano la scena 3D): Alta 220 → 213 draw call (senza scudo), Media 129 → 129, Bassa 66 → 67, interfaccia invariata. Nessun budget superato.
 - Screenshot prima/dopo dalla telecamera di gioco (Media e Bassa) controllati a occhio.
+
+## [0.21.1] 2026-12-05 — Ombre fisse per Bassa e Media
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- Bassa e Media non hanno più ombre in tempo reale. Le ombre di ciò che non si muove (alberi, rocce, case, oggetti del campo) si calcolano una volta per zona: in un mondo 3D separato e invisibile una telecamera dall'alto fotografa il terreno con un sole uguale a quello della scena. La foto resta nella scheda video e il terreno e il lago gelato la usano per scurirsi (texture globale `ombre_statiche`, `scripts/effetti/ombre_statiche.gd`). Il calcolo avviene all'entrata nella zona e al cambio di grafica, dietro la schermata "Preparo la grafica…".
+- Media: le ombre in tempo reale costavano quasi metà del lavoro di disegno. Sulla valle nuova si passa da 129 a 73 draw call e da 125k a 72k triangoli. Le ombre ora coprono tutta la zona, non solo i 30 m attorno al giocatore. Bassa, che non aveva ombre, ora le ha quasi gratis. I personaggi tengono la macchia d'ombra finta; con Alta restano le ombre vere.
+- Quando un albero viene abbattuto o una roccia scavata (oggetto nascosto o tolto, più grande di 1,1 m), le ombre si rifanno da sole dopo 0,6 s.
+- Superfici piatte e larghe (il lago) entrano nella foto alla loro altezza: il fondo del lago, più basso delle rive, sarebbe risultato tutto in ombra.
+- AGENTS.md: regola per i nuovi shader del suolo, che devono leggere `ombre_statiche` come il terreno.
+
+### Test eseguiti
+- Test headless (tutte le scene di `tests/`): verdi.
+- `tests/misura_prestazioni.tscn` (xvfb): budget superati 0. Media 73 draw call (main 129), Bassa 67, Alta 220, interfaccia 43.
+- Foto Media e Alta a confronto (accampamento, bosco, lago): ombre fisse simili alle vere, anche per oggetti piccoli (sgabello, incudine).
+- Prova di abbattimento: albero nascosto e albero tolto, ombre rifatte senza di lui (150 oggetti invece di 151).
+- Export web e `tools/smoke_test.mjs` in locale (telefono 16:9): verde; ripetuto con la grafica Bassa, screenshot con le ombre fisse controllati.
 
 ## [0.21.0] 2026-12-05 — Avvisi e notifiche leggibili
 

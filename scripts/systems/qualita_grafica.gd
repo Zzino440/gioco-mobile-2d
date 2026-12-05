@@ -26,6 +26,9 @@ const NOMI: PackedStringArray = ["Bassa", "Media", "Alta"]
 ## inquadrato (le ombre lontane costano quanto tutto il resto della scena e si vedono appena);
 ## ombre_minime: gli oggetti più piccoli di così (metri, lato più lungo) e le particelle non fanno ombra
 ## (armi, secchi, cespugli: ombre che si notano appena ma ognuna è un draw call in più);
+## ombre_statiche: niente ombre in tempo reale; le ombre di ciò che non si muove (alberi, rocce, case) si
+## calcolano una volta sola e il terreno le disegna come una texture (OmbreStatiche): con Media le ombre in
+## tempo reale costavano quasi metà delle draw call. Con Bassa sono ombre in più quasi gratis;
 ## ombre_finte: i personaggi hanno una macchia scura a terra invece dell'ombra vera (5 draw call in meno
 ## ciascuno con le ombre accese; con Bassa, che non ha ombre, i personaggi restano comunque "appoggiati");
 ## distanza: moltiplica distanza di disegno e foschia; densita: frazione di erba e sassi disegnati;
@@ -33,11 +36,11 @@ const NOMI: PackedStringArray = ["Bassa", "Media", "Alta"]
 ## viene disegnata più piccola e ingrandita; lod: soglia dei livelli di dettaglio delle mesh (più alta =
 ## modelli semplificati prima); msaa: antialiasing; bagliore: glow dell'ambiente.
 const PRESET: Array[Dictionary] = [
-	{"ombre": false, "ombre_atlante": 1024, "ombre_morbide": 0, "ombre_divise": false, "ombre_raggio": 0.0, "ombre_minime": 0.0, "ombre_finte": true, "distanza": 0.65, "densita": 0.3,
+	{"ombre": false, "ombre_atlante": 1024, "ombre_morbide": 0, "ombre_divise": false, "ombre_raggio": 0.0, "ombre_minime": 0.0, "ombre_finte": true, "ombre_statiche": true, "distanza": 0.65, "densita": 0.3,
 		"particelle": 0.5, "altezza_3d": 540.0, "lod": 4.0, "msaa": Viewport.MSAA_DISABLED, "bagliore": false},
-	{"ombre": true, "ombre_atlante": 1024, "ombre_morbide": 0, "ombre_divise": false, "ombre_raggio": 30.0, "ombre_minime": 1.1, "ombre_finte": true, "distanza": 0.85, "densita": 0.6,
+	{"ombre": false, "ombre_atlante": 1024, "ombre_morbide": 0, "ombre_divise": false, "ombre_raggio": 30.0, "ombre_minime": 1.1, "ombre_finte": true, "ombre_statiche": true, "distanza": 0.85, "densita": 0.6,
 		"particelle": 0.75, "altezza_3d": 720.0, "lod": 2.0, "msaa": Viewport.MSAA_DISABLED, "bagliore": false},
-	{"ombre": true, "ombre_atlante": 2048, "ombre_morbide": 1, "ombre_divise": true, "ombre_raggio": 0.0, "ombre_minime": 0.0, "ombre_finte": false, "distanza": 1.0, "densita": 1.0,
+	{"ombre": true, "ombre_atlante": 2048, "ombre_morbide": 1, "ombre_divise": true, "ombre_raggio": 0.0, "ombre_minime": 0.0, "ombre_finte": false, "ombre_statiche": false, "distanza": 1.0, "densita": 1.0,
 		"particelle": 1.0, "altezza_3d": 900.0, "lod": 1.0, "msaa": Viewport.MSAA_2X, "bagliore": true},
 ]
 
@@ -55,6 +58,10 @@ const FINESTRA_FPS: float = 3.0
 const SOGLIA_DISCESA: float = 0.8
 const SOGLIA_SALITA: float = 0.97
 const OGNI_OMBRE: float = 0.3
+## Sparito un oggetto fermo che faceva ombra (albero abbattuto), le ombre fisse si rifanno dopo questi secondi.
+const ATTESA_OMBRE_STATICHE: float = 0.6
+## Oggetti più piccoli di così (metri) che spariscono non fanno rifare le ombre fisse (bottino, secchi).
+const LATO_OMBRE_STATICHE: float = 1.1
 ## Macchia d'ombra sotto i personaggi: lato in metri, opacità al centro, altezza da terra.
 const OMBRA_FINTA_LATO: float = 1.5
 const OMBRA_FINTA_OPACITA: float = 0.65
@@ -70,6 +77,12 @@ var _scala_per_livello: Dictionary = {}
 ## Oggetti che fanno ombra (gruppi di alberi, rocce, personaggi, armi): per ombre_raggio e ombre_minime.
 var _con_ombra: Array[GeometryInstance3D] = []
 var _attesa_ombre: float = 0.0
+## > 0: tra quanti secondi rifare le ombre fisse.
+var _rifai_statiche: float = 0.0
+var _calcolo_in_corso: bool = false
+## Foto delle ombre fisse in uso (SubViewport figlia di questo nodo, vedi OmbreStatiche).
+var _foto_ombre: SubViewport
+var _scena_ombre: Node
 var _tempo_fps: float = 0.0
 var _fotogrammi_fps: int = 0
 ## Secondi da aspettare prima di misurare (caricamento di una scena, cambio di preset).
@@ -88,6 +101,10 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_regola_scala(delta)
+	if _rifai_statiche > 0.0:
+		_rifai_statiche -= delta
+		if _rifai_statiche <= 0.0:
+			aggiorna_ombre_statiche()
 	_attesa_ombre -= delta
 	if _attesa_ombre > 0.0 or _con_ombra.is_empty():
 		return
@@ -129,6 +146,11 @@ func _regola_scala(delta: float) -> void:
 
 
 func _aspetta_assestamento() -> void:
+	# Scena nuova: le ombre fisse della vecchia non valgono più; le nuove le calcola il riscaldamento della
+	# zona (non l'uscita dei nodi della vecchia).
+	_rifai_statiche = 0.0
+	if _foto_ombre != null and _scena_ombre != get_tree().current_scene:
+		_togli_ombre_statiche()
 	_attesa_scala = 3.0
 	_tempo_fps = 0.0
 	_fotogrammi_fps = 0
@@ -178,6 +200,54 @@ func imposta(nuovo: int) -> void:
 	_applica_globali()
 	_applica_finestra()
 	_applica_ricorsivo(get_tree().root)
+	# Le ombre fisse le rifà il riscaldamento che Impostazioni avvia dopo ogni cambio di preset.
+
+
+## Ricalcola le ombre fisse della scena attuale (o le spegne se il preset ha le ombre vere).
+## La chiamano RiscaldamentoShader all'avvio della zona, imposta() e la sparizione di un albero o una roccia.
+func aggiorna_ombre_statiche() -> void:
+	_rifai_statiche = 0.0
+	if not bool(preset()["ombre_statiche"]):
+		_togli_ombre_statiche()
+		return
+	var scena: Node = get_tree().current_scene
+	if scena == null or get_viewport().get_camera_3d() == null or _calcolo_in_corso:
+		return
+	_calcolo_in_corso = true
+	var foto: SubViewport = await OmbreStatiche.calcola(scena, _non_statico, self)
+	_calcolo_in_corso = false
+	# La foto usa una mappa delle ombre più fitta: si torna a quella del preset.
+	_applica_globali()
+	if foto == null:
+		_togli_ombre_statiche()
+		return
+	if _foto_ombre != null:
+		_foto_ombre.queue_free()
+	_foto_ombre = foto
+	_scena_ombre = scena
+
+
+func _togli_ombre_statiche() -> void:
+	OmbreStatiche.spegni()
+	if _foto_ombre != null:
+		_foto_ombre.queue_free()
+		_foto_ombre = null
+
+
+## Cosa resta fuori dalle ombre fisse: chi si muove (personaggi, particelle) e le copie del riscaldamento.
+func _non_statico(nodo: GeometryInstance3D) -> bool:
+	if nodo is CPUParticles3D or nodo is GPUParticles3D:
+		return true
+	return _dentro_personaggio(nodo) or _dentro_riscaldamento(nodo)
+
+
+func _dentro_riscaldamento(nodo: Node) -> bool:
+	var su: Node = nodo.get_parent()
+	while su != null:
+		if su is RiscaldamentoShader:
+			return true
+		su = su.get_parent()
+	return false
 
 
 func preset() -> Dictionary:
@@ -202,13 +272,27 @@ func _applica_finestra() -> void:
 
 
 func _applica_ricorsivo(nodo: Node) -> void:
+	if nodo.has_meta(&"qualita_ignora"):
+		return
 	_applica_nodo(nodo)
 	for figlio: Node in nodo.get_children():
 		_applica_ricorsivo(figlio)
 
 
 func _su_nodo_aggiunto(nodo: Node) -> void:
+	if _ignorato(nodo):
+		return
 	_applica_nodo(nodo)
+
+
+## Nodi da lasciare stare: le copie nel mondo separato delle ombre fisse (meta "qualita_ignora" sul padre).
+func _ignorato(nodo: Node) -> bool:
+	var su: Node = nodo
+	while su != null:
+		if su.has_meta(&"qualita_ignora"):
+			return true
+		su = su.get_parent()
+	return false
 
 
 func _applica_nodo(nodo: Node) -> void:
@@ -235,6 +319,9 @@ func _applica_geometria(nodo: GeometryInstance3D) -> void:
 			nodo.set_meta(&"qualita_personaggio", _dentro_personaggio(nodo))
 			_con_ombra.append(nodo)
 			nodo.tree_exited.connect(_su_uscito.bind(nodo), CONNECT_ONE_SHOT)
+			# Albero abbattuto (nascosto finché non ricresce): le ombre fisse si rifanno senza di lui.
+			if not bool(nodo.get_meta(&"qualita_personaggio")) and not nodo.visibility_changed.is_connected(_su_visibilita):
+				nodo.visibility_changed.connect(_su_visibilita.bind(nodo))
 		_attesa_ombre = 0.0
 	if nodo is MultiMeshInstance3D:
 		var multi: MultiMesh = (nodo as MultiMeshInstance3D).multimesh
@@ -308,8 +395,30 @@ func _dentro_personaggio(nodo: Node) -> bool:
 func _su_uscito(nodo: GeometryInstance3D) -> void:
 	# Chi esce dalla scena (nemico sconfitto, scena cambiata) si toglie dall'elenco; se rientra si registra di nuovo.
 	_con_ombra.erase(nodo)
+	# Albero abbattuto o roccia scavata: la sua ombra fissa va tolta. Non quando cambia la scena intera
+	# (lì le rifà la zona nuova) né per le cose piccole o che si muovono.
+	if is_inside_tree() and bool(preset()["ombre_statiche"]) and not bool(nodo.get_meta(&"qualita_personaggio", false)) \
+			and get_tree() != null and get_tree().current_scene != null and get_tree().current_scene.is_inside_tree() \
+			and _lato_uscito(nodo) >= LATO_OMBRE_STATICHE and not _dentro_riscaldamento(nodo):
+		_rifai_statiche = ATTESA_OMBRE_STATICHE
 	nodo.remove_meta(&"qualita_registrato")
 	nodo.remove_meta(&"qualita_personaggio")
+
+
+func _su_visibilita(nodo: GeometryInstance3D) -> void:
+	if nodo.is_inside_tree() and bool(preset()["ombre_statiche"]) and _lato(nodo) >= LATO_OMBRE_STATICHE \
+			and not _dentro_riscaldamento(nodo):
+		_rifai_statiche = ATTESA_OMBRE_STATICHE
+
+
+## Come _lato(), per un nodo già fuori dalla scena (niente posizione globale).
+func _lato_uscito(nodo: GeometryInstance3D) -> float:
+	if nodo.has_meta(&"qualita_lato"):
+		return float(nodo.get_meta(&"qualita_lato"))
+	if nodo is CPUParticles3D or nodo is GPUParticles3D:
+		return 0.0
+	var dimensioni: Vector3 = nodo.get_aabb().size * nodo.basis.get_scale().abs()
+	return maxf(dimensioni.x, maxf(dimensioni.y, dimensioni.z))
 
 
 ## Lato più lungo dell'oggetto in metri (0 per le particelle, che non devono mai fare ombra con ombre_minime).

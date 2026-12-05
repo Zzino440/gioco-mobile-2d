@@ -63,6 +63,10 @@ func _ready() -> void:
 	var avanti: Vector3 = -camera.global_basis.z
 	var t: float = -camera.global_position.y / avanti.y if avanti.y < -0.05 else 20.0
 	global_position = camera.global_position + avanti * t + Vector3.DOWN * PROFONDITA
+	# Ombre fisse (Bassa e Media): si calcolano adesso, dietro la copertura, con tutta la zona già in scena.
+	var qualita: Node = get_tree().root.get_node_or_null(^"Impostazioni/QualitaGrafica")
+	if qualita != null and qualita.has_method(&"aggiorna_ombre_statiche"):
+		qualita.call(&"aggiorna_ombre_statiche")
 	_copia_scena()
 	_copia_scene_future()
 	_effetti()
