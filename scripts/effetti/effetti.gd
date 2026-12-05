@@ -98,7 +98,7 @@ static func scia_di_neve() -> CPUParticles3D:
 ## Fiocchi di neve che cadono in un volume attorno al giocatore.
 static func nevicata(dimensioni: Vector3, quantita: int) -> CPUParticles3D:
 	var p := CPUParticles3D.new()
-	p.mesh = _quadrato(0.11, Color(1, 1, 1, 0.95))
+	p.mesh = _quadrato(0.08, Color(1, 1, 1, 0.8))
 	p.amount = quantita
 	p.lifetime = 5.0
 	p.preprocess = 5.0

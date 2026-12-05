@@ -32,7 +32,7 @@ max_health = 5
 
 [node name="Telecamera" type="Camera3D" parent="."]
 current = true
-fov = 38.0
+fov = 34.0
 near = 0.5
 far = 160.0
 script = ExtResource("5_camera")

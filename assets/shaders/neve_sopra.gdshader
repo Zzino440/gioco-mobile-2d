@@ -8,7 +8,7 @@ global uniform vec3 posizione_giocatore;
 
 uniform sampler2D atlante : source_color, filter_linear_mipmap;
 uniform vec3 tinta : source_color = vec3(1.0);
-uniform vec3 colore_neve : source_color = vec3(0.80, 0.85, 0.93);
+uniform vec3 colore_neve : source_color = vec3(0.74, 0.80, 0.88);
 // 0 = niente neve, 1 = tutto bianco.
 uniform float quantita_neve : hint_range(0.0, 1.0) = 0.5;
 // Velo di brina anche sulle facce inclinate (aghi dei pini).

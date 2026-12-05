@@ -1,7 +1,7 @@
 class_name Valle
 extends Node3D
 ## Valle innevata in 3D. Tutto il paesaggio nasce da qui, sempre uguale (stesso seme):
-## terreno a facce piatte, lago ghiacciato, alberi, rocce, montagne, accampamento e nevicata.
+## terreno innevato, lago ghiacciato, alberi, rocce, montagne, accampamento e nevicata.
 ##
 ## I personaggi non usano la gravità: chiedono al nodo del gruppo "terreno"
 ## l'altezza del suolo con `altezza_in()` e restano dentro la valle con `limita()`.
@@ -29,6 +29,7 @@ const ALTEZZA_3D_MASSIMA: float = 900.0
 
 const MODELLI: String = "res://assets/models/"
 const SHADER_NEVE: Shader = preload("res://assets/shaders/neve_sopra.gdshader")
+const SHADER_TERRENO: Shader = preload("res://assets/shaders/terreno_neve.gdshader")
 const SHADER_LAGO: Shader = preload("res://assets/shaders/lago_ghiacciato.gdshader")
 
 var _altezze: PackedFloat32Array = PackedFloat32Array()
@@ -165,43 +166,43 @@ func _altezza_teorica(x: float, z: float) -> float:
 
 
 func _crea_terreno() -> void:
+	# Un vertice per incrocio della griglia, con la normale ricavata dalla pendenza: il suolo risulta liscio.
 	var lato: int = CELLE + 1
 	var meta: float = CELLE * CELLA * 0.5
 	var vertici: PackedVector3Array = PackedVector3Array()
 	var normali: PackedVector3Array = PackedVector3Array()
 	var colori: PackedColorArray = PackedColorArray()
-	vertici.resize(CELLE * CELLE * 6)
-	normali.resize(vertici.size())
-	colori.resize(vertici.size())
-	var n: int = 0
-	for j: int in CELLE:
-		for i: int in CELLE:
+	var indici: PackedInt32Array = PackedInt32Array()
+	vertici.resize(lato * lato)
+	normali.resize(lato * lato)
+	colori.resize(lato * lato)
+	for j: int in lato:
+		for i: int in lato:
 			var x: float = i * CELLA - meta
 			var z: float = j * CELLA - meta
-			var a: Vector3 = Vector3(x, _altezze[j * lato + i], z)
-			var b: Vector3 = Vector3(x + CELLA, _altezze[j * lato + i + 1], z)
-			var c: Vector3 = Vector3(x, _altezze[(j + 1) * lato + i], z + CELLA)
-			var d: Vector3 = Vector3(x + CELLA, _altezze[(j + 1) * lato + i + 1], z + CELLA)
-			for tri: Array in [[a, b, c], [b, d, c]]:
-				var normale: Vector3 = (tri[2] - tri[0]).cross(tri[1] - tri[0]).normalized()
-				var colore: Color = _colore_suolo((tri[0] + tri[1] + tri[2]) / 3.0, normale)
-				for k: int in 3:
-					vertici[n] = tri[k]
-					normali[n] = normale
-					colori[n] = colore
-					n += 1
+			var h: float = _altezze[j * lato + i]
+			var sinistra: float = _altezze[j * lato + maxi(i - 1, 0)]
+			var destra: float = _altezze[j * lato + mini(i + 1, CELLE)]
+			var sopra: float = _altezze[maxi(j - 1, 0) * lato + i]
+			var sotto: float = _altezze[mini(j + 1, CELLE) * lato + i]
+			var normale: Vector3 = Vector3(sinistra - destra, 2.0 * CELLA, sopra - sotto).normalized()
+			vertici[j * lato + i] = Vector3(x, h, z)
+			normali[j * lato + i] = normale
+			colori[j * lato + i] = _maschere_suolo(Vector3(x, h, z), normale)
+	for j: int in CELLE:
+		for i: int in CELLE:
+			var a: int = j * lato + i
+			indici.append_array([a, a + 1, a + lato, a + 1, a + lato + 1, a + lato])
 	var dati: Array = []
 	dati.resize(Mesh.ARRAY_MAX)
 	dati[Mesh.ARRAY_VERTEX] = vertici
 	dati[Mesh.ARRAY_NORMAL] = normali
 	dati[Mesh.ARRAY_COLOR] = colori
+	dati[Mesh.ARRAY_INDEX] = indici
 	var mesh: ArrayMesh = ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, dati)
-	var materiale: StandardMaterial3D = StandardMaterial3D.new()
-	materiale.vertex_color_use_as_albedo = true
-	materiale.vertex_color_is_srgb = true
-	materiale.roughness = 0.92
-	materiale.metallic_specular = 0.25
+	var materiale: ShaderMaterial = ShaderMaterial.new()
+	materiale.shader = SHADER_TERRENO
 	mesh.surface_set_material(0, materiale)
 	var suolo: MeshInstance3D = MeshInstance3D.new()
 	suolo.name = "Suolo"
@@ -211,16 +212,12 @@ func _crea_terreno() -> void:
 	add_child(suolo)
 
 
-func _colore_suolo(centro: Vector3, normale: Vector3) -> Color:
-	var macchia: float = _rumore_fine.get_noise_2d(centro.x * 0.5 + 40.0, centro.z * 0.5) * 0.5 + 0.5
-	var colore: Color = Color(0.66, 0.73, 0.86).lerp(Color(0.80, 0.84, 0.92), macchia)
-	# Roccia sulle pareti ripide.
-	colore = colore.lerp(Color(0.40, 0.44, 0.52), smoothstep(0.86, 0.66, normale.y))
-	# Riva bagnata e fondale.
-	colore = colore.lerp(Color(0.60, 0.74, 0.85), smoothstep(LIVELLO_ACQUA + 0.7, LIVELLO_ACQUA + 0.1, centro.y))
-	colore = colore.lerp(Color(0.20, 0.36, 0.46), smoothstep(LIVELLO_ACQUA, LIVELLO_ACQUA - 0.6, centro.y))
-	var variazione: float = _casuale.randf_range(-0.012, 0.012)
-	return Color(colore.r + variazione, colore.g + variazione, colore.b + variazione)
+## Maschere per lo shader del terreno: R = roccia (pareti ripide), G = riva bagnata, B = macchie di neve.
+func _maschere_suolo(punto: Vector3, normale: Vector3) -> Color:
+	var roccia: float = smoothstep(0.90, 0.72, normale.y)
+	var bagnato: float = smoothstep(LIVELLO_ACQUA + 0.75, LIVELLO_ACQUA + 0.05, punto.y)
+	var macchia: float = _rumore_fine.get_noise_2d(punto.x * 0.5 + 40.0, punto.z * 0.5) * 0.5 + 0.5
+	return Color(roccia, bagnato, macchia)
 
 
 # ---------------------------------------------------------------- lago
@@ -339,16 +336,16 @@ func _spargi_natura() -> void:
 		var probabilita: float = clampf(boschetto * 1.3 - 0.12, 0.0, 0.6) if dentro else 0.9
 		if _casuale.randf() > probabilita:
 			continue
-		if _troppo_vicino(punto, occupati, 2.6 if dentro else 2.1) or _troppo_vicino(punto, liberi, 4.0):
+		if _troppo_vicino(punto, occupati, 3.4 if dentro else 2.6) or _troppo_vicino(punto, liberi, 4.0):
 			continue
 		occupati.append(punto)
-		var scala: float = _casuale.randf_range(4.6, 6.8) * (1.0 if dentro else _casuale.randf_range(1.0, 1.35))
+		var scala: float = _casuale.randf_range(6.5, 9.5) * (1.0 if dentro else _casuale.randf_range(1.0, 1.35))
 		var tipo: int = _casuale.randi() % 2
-		(pose_alberi[tipo] as Array[Transform3D]).append(_posa(x, z, Vector3(scala, scala * _casuale.randf_range(0.95, 1.2), scala), _casuale.randf() * TAU))
+		(pose_alberi[tipo] as Array[Transform3D]).append(_posa(x, z, Vector3(scala, scala * _casuale.randf_range(1.15, 1.5), scala), _casuale.randf() * TAU))
 		if bordo < 3.0:
 			_aggiungi_ostacolo(Vector3(x, altezza_in(Vector3(x, 0.0, z)), z), scala * 0.085)
 	for tipo: int in 2:
-		_crea_gruppo("Alberi%d" % tipo, mesh_alberi[tipo], pose_alberi[tipo], _materiale_neve(mesh_alberi[tipo], 0.45, Color(0.42, 0.62, 0.6), 0.32))
+		_crea_gruppo("Alberi%d" % tipo, mesh_alberi[tipo], pose_alberi[tipo], _materiale_neve(mesh_alberi[tipo], 0.45, Color(0.24, 0.38, 0.35), 0.38))
 
 	# --- Rocce.
 	var nomi_rocce: Array[String] = ["rock_single_A", "rock_single_B", "rock_single_C", "rock_single_D", "rock_single_E"]
@@ -369,7 +366,7 @@ func _spargi_natura() -> void:
 			pose.append(_posa(x, z, Vector3(scala, scala * _casuale.randf_range(1.2, 1.8), scala), _casuale.randf() * TAU, 0.1))
 			if bordo < 3.0 and altezza_in(Vector3(x, 0.0, z)) > LIVELLO_ACQUA:
 				_aggiungi_ostacolo(Vector3(x, altezza_in(Vector3(x, 0.0, z)), z), scala * 0.115)
-		_crea_gruppo(nome.to_pascal_case(), mesh, pose, _materiale_neve(mesh, 0.22, Color(0.62, 0.66, 0.74)))
+		_crea_gruppo(nome.to_pascal_case(), mesh, pose, _materiale_neve(mesh, 0.3, Color(0.5, 0.52, 0.58)))
 
 	# --- Montagne tutto attorno, lontane: chiudono l'orizzonte.
 	var cime: Array[Vector2] = []
@@ -385,7 +382,7 @@ func _spargi_natura() -> void:
 			cime.append(Vector2(x, z))
 			var scala: float = _casuale.randf_range(13.0, 19.0)
 			pose.append(_posa(x, z, Vector3(scala, scala * _casuale.randf_range(1.0, 1.4), scala), _casuale.randf() * TAU, 2.0))
-		_crea_gruppo(nome.to_pascal_case(), mesh, pose, _materiale_neve(mesh, 0.55), false)
+		_crea_gruppo(nome.to_pascal_case(), mesh, pose, _materiale_neve(mesh, 0.5, Color(0.4, 0.42, 0.48)), false)
 
 
 func _metti_oggetto(percorso: String, posizione: Vector2, scala: float, giro_gradi: float, raggio_ostacolo: float = 0.0, neve: float = 0.25) -> Node3D:
