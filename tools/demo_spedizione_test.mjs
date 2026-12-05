@@ -50,7 +50,9 @@ for (const p of phones) {
 	const fail = (msg) => errors.push(`[${p.name}] ${msg}`);
 	page.on("console", (m) => {
 		const text = m.text();
-		if (m.type() === "error") fail(text);
+		// Chrome rifiuta la vibrazione finché il primo tocco non è finito e lo scrive come errore:
+		// succede al primo pulsante premuto (ora lo stendardo), non è un difetto del gioco.
+		if (m.type() === "error" && !text.includes("navigator.vibrate")) fail(text);
 		const ml = text.match(/^\[ui\] pos bottino_prendi_tutto (-?\d+) (-?\d+) (\d+)$/);
 		if (ml) {
 			const k = p.width / Number(ml[3]);
