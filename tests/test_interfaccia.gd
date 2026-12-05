@@ -17,6 +17,7 @@ func _ready() -> void:
 	await _test_banner(avvisi)
 	await _test_ricetta_pronta(avvisi)
 	await _test_barca(avvisi)
+	_test_confronto()
 	GameState.new_game()
 	print("\n%d controlli, %d falliti" % [_checks, _failures])
 	get_tree().quit(1 if _failures > 0 else 0)
@@ -91,3 +92,18 @@ func _test_barca(avvisi: Avvisi) -> void:
 	check(barca.visible and testo.text.contains("5 s"), "durante l'estrazione si vede il conto alla rovescia (%s)" % testo.text)
 	await _aspetta(1.3)
 	check(not barca.visible, "il conto alla rovescia sparisce se l'estrazione finisce")
+
+
+func _test_confronto() -> void:
+	var zaino: SchermataZaino = Interfaccia.zaino
+	var runica: ItemData = ItemDatabase.get_item(&"ascia_runica")
+	var indossata: ItemData = Spedizione.pezzo_in(runica.equip_slot)
+	var testo: String = zaino._testo_confronto(runica)
+	if indossata == null:
+		check(testo.contains("Posto libero"), "confronto con un posto vuoto: %s" % testo)
+	else:
+		var diff: int = runica.attack_bonus - indossata.attack_bonus
+		check(testo.contains(indossata.display_name) and testo.contains("%+d" % diff), "confronto con %s: %s" % [indossata.display_name, testo])
+	var elmo: ItemData = ItemDatabase.get_item(&"elmo_di_ferro")
+	if Spedizione.pezzo_in(elmo.equip_slot) == null:
+		check(zaino._testo_confronto(elmo).contains("Posto libero"), "un elmo senza elmo indossato dice \"Posto libero\"")
