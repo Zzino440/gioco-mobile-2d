@@ -28,6 +28,12 @@ enum Category { CONSUMABILE, MATERIALE, EQUIPAGGIAMENTO, MISSIONE }
 @export var effect: StringName
 @export var effect_value: float = 0.0
 
+@export_group("Equipaggiamento")
+## Dove si indossa: "arma", "scudo", "elmo", "corazza", "stivali", "amuleto" o "sacca". Vuoto = non si indossa.
+@export var equip_slot: StringName
+## Solo per le sacche: quanti posti sicuri aggiunge quando è indossata (vedi Spedizione).
+@export_range(0, 3) var posti_sicuri: int = 0
+
 
 func is_stackable() -> bool:
 	return max_stack > 1

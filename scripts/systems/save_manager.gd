@@ -19,7 +19,7 @@ signal save_failed(slot: int, reason: String)
 
 ## Versione del formato del file. Se cambia in modo incompatibile, aggiungere
 ## una migrazione in _migrate() invece di rompere i salvataggi dei giocatori.
-const FORMAT_VERSION: int = 1
+const FORMAT_VERSION: int = 2
 const SAVE_DIR: String = "user://salvataggi"
 const SAVE_GROUP: StringName = &"salvabile"
 const MAX_SLOTS: int = 3
@@ -212,8 +212,13 @@ func _migrate(data: Dictionary) -> Dictionary:
 	var version: int = int(data.get("versione_formato", 1))
 	if version > FORMAT_VERSION:
 		push_warning("SaveManager: salvataggio creato da una versione più nuova del gioco (%d)" % version)
-	# Esempio per il futuro:
-	# if version < 2:
-	# 	data["sistemi"]["nuovo_sistema"] = {}
-	# 	version = 2
+	if version < 2:
+		# 0.7.0: nasce il sistema "spedizione" (magazzino, equipaggiamento, sacca sicura).
+		# I salvataggi più vecchi partono con lo stato iniziale invece di tenere quello della sessione.
+		var sistemi: Dictionary = data.get("sistemi", {})
+		if not sistemi.has("spedizione"):
+			sistemi["spedizione"] = {}
+		data["sistemi"] = sistemi
+		version = 2
+	data["versione_formato"] = maxi(version, int(data.get("versione_formato", 1)))
 	return data

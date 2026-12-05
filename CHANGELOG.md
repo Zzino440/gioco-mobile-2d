@@ -22,6 +22,25 @@
 
 ## Storia
 
+## [0.7.0] 2026-12-05 — Ciclo della spedizione: stato, magazzino, posti sicuri e caduta
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- Gameplay (sistemi, ancora senza schermate): nuovo autoload `Spedizione` con il cuore del ciclo di gioco. Tiene la fase (accampamento, in spedizione, corno suonato), la zona, lo zaino della spedizione a posti limitati, il magazzino dell'accampamento, l'equipaggiamento indossato e i posti sicuri.
+- Caduta: fuori dalle zone protette si perdono zaino e pezzi indossati, tranne la sacca sicura e i pezzi protetti. Tutto finisce in un sacco da recuperare tornando sul posto; una nuova caduta lo sostituisce. La valle innevata, prima zona, resta protetta.
+- Posti sicuri: uno dall'inizio, altri con le sacche indossate (nuova "Sacca di pelle"). Un posto protegge uno slot della sacca oppure un pezzo indossato.
+- Corredo base: chi resta senza arma riceve gratis l'"Ascia del viandante", che non vale niente e non si perde.
+- Ritorno: completata l'estrazione i materiali passano da soli in magazzino e si ottiene il riepilogo del bottino della spedizione.
+- Dati: zone in `data/zone/*.json` (rischio, protezione dalla perdita), regole in `data/spedizione/regole.json`. Gli oggetti hanno i nuovi campi `equip_slot` e `posti_sicuri`.
+- Salvataggi: il nuovo stato si salva con il resto (formato 2); i salvataggi precedenti si caricano e partono dallo stato iniziale della spedizione.
+- Documentazione: `docs/spedizione.md` con comandi e segnali per interfaccia e scene.
+- MINOR perché aggiunge una meccanica; nessun salvataggio si rompe.
+
+### Test eseguiti
+- `tests/test_spedizione.tscn` (116 controlli, in CI): partenza, corno, ritorno con deposito, magazzino, equipaggiamento, posti sicuri, caduta e recupero del sacco, zona protetta, salvataggio e salvataggio vecchio.
+- `tests/test_sistemi.tscn` e `tests/test_combattimento.tscn` ancora verdi; prova nel browser della CI.
+
 ## [0.6.0] 2026-12-05 — Combattimento vero: danni, schivata, caduta e bottino
 
 **Autore**: Lorenzo Belli con Claude Code
