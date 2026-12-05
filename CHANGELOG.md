@@ -33,12 +33,23 @@
 - Ombre con grafica Media: fanno ombra solo gli oggetti entro 30 m dal punto inquadrato (prima valeva solo per i gruppi di alberi) e lunghi almeno 1,1 m. Armi, secchi, cespugli e particelle non fanno ombra.
 - Cespugli di erbe: una mesh condivisa con 2 superfici e senza ombra, invece di 11 primitive con materiali propri (da 22 a 2 draw call ciascuno).
 - Scatti al primo colpo: all'avvio della valle vengono disegnati per 4 fotogrammi, sotto il terreno, gli effetti di combattimento (particelle normali e additive, indicatore d'attacco, velo dei colpi), così i loro shader sono già compilati (`RiscaldamentoShader`).
-- Misure a 1280x720 (scena 3D): Media da 266 a 162 draw call e da 188k a 140k triangoli; Alta da 295 a 253; Bassa da 98 a 84.
+- Misure a 1280x720, con l'interfaccia leggera della 0.13.1: Media da 381 a 194 draw call in tutto (scena 3D da 266 a 157, triangoli da 188k a 133k); Alta da 410 a 285; Bassa da 213 a 116.
+- Budget più stretti in `tools/budget.json`, per non perdere il guadagno: draw call 3D con Media avviso 190 e massimo 260 (prima 220/320), con Bassa 100/150 (prima 120/200), massimo con Alta 350 (prima 400); interfaccia 50/100 (prima 80/160).
 
 ### Test eseguiti
 - `tests/misura_prestazioni.tscn` (xvfb): budget superati 0, numeri sopra.
 - test_sistemi, test_raccolta, test_combattimento, test_spedizione, test_spedizione_valle, test_incarichi: verdi.
 - Export web e `tools/smoke_test.mjs` in locale: verde. Nei log compare la risoluzione dinamica, che scende al 60% perché il Chromium della prova fa 1-8 FPS.
+## [0.13.1] 2026-12-05 — Interfaccia più leggera da disegnare
+
+- Prestazioni: l'interfaccia di gioco passa da 115 a 37 draw call (con grafica Bassa ora pesava più della valle 3D). Minimappa e joystick non ricalcolano più decine di cerchi e archi a ogni fotogramma: fondo, anello, punti e freccia sono immagini disegnate una volta da `tools/genera_ui.py`, che il motore raggruppa. La minimappa si aggiorna 5 volte al secondo invece che a ogni fotogramma.
+- Prestazioni: con lo zaino aperto la valle 3D smette di essere disegnata (da circa 310 a 61 draw call): dietro il pannello resta una foto della scena, e il 3D riparte appena lo zaino si chiude, in qualunque modo.
+- Aspetto invariato: stessi colori e forme di prima.
+- Versione: PATCH perché è un miglioramento delle prestazioni senza funzioni nuove.
+
+### Test eseguiti
+- `tests/misura_prestazioni.tscn` in locale (Compatibility, 1280×720): interfaccia 37 draw call (prima 115), valle Bassa 93. Misura a parte con lo zaino aperto: 61 draw call, 3D riacceso alla chiusura.
+- `tests/test_sistemi.tscn`, `test_combattimento`, `test_spedizione`, `test_raccolta`, export web e `tools/smoke_test.mjs` in locale; schermate di minimappa, joystick e zaino guardate.
 
 ## [0.13.0] 2026-12-05 — La spedizione nella valle: forzieri, corno, bottino da saccheggiare e incarichi
 
