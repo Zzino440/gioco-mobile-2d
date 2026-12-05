@@ -74,4 +74,4 @@ jobs:
           curl -sSL -o butler.zip https://broth.itch.zone/butler/linux-amd64/LATEST/archive/default
           unzip -q butler.zip -d butler
           chmod +x butler/butler
-          ./butler/butler push build/web zzino440/gioco-mobile-2d:html5 --userversion "${GITHUB_SHA::7}"
+          ./butler/butler push build/web zzino440/gioco-mobile-2d:html5 --userversion "$(sed -n 's/^config\/version="\(.*\)"/\1/p' project.godot)+${GITHUB_SHA::7}"
