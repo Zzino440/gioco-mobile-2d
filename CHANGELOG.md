@@ -22,7 +22,7 @@
 
 ## Storia
 
-## [0.17.0] 2026-12-05 — Tutorial nella prima zona con obiettivo a schermo
+## [0.18.0] 2026-12-05 — Tutorial nella prima zona con obiettivo a schermo
 
 **Autore**: Lorenzo Belli con Claude Code
 
@@ -36,6 +36,18 @@
 - Godot 4.7.2 in locale, senza grafica: nuovo `test_tutorial` 25 controlli (ogni passo col suo evento, conteggio 2/3, flag nel salvataggio, salto, non riparte se fatto), `test_bilanciamento` 93, `test_sistemi` 157, `test_combattimento` 52, `test_spedizione` 223, `test_spedizione_valle` 49, `test_incarichi` 60, `test_raccolta` 133, tutti ok.
 - Bot playtest (180 s per stile, `--severo`): tutte le soglie rispettate, numeri invariati (il tutorial non tocca il gioco).
 - Screenshot in locale (xvfb, 1280x720): obiettivo sotto le barre, "Salta il tutorial" nel menu di pausa. La prova nel browser controlla che alla nuova partita il tutorial parta.
+
+## [0.16.2] 2026-12-05 — APK più leggero: Godot alleggerito anche per Android
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- Build: l'APK Android usa un Godot compilato su misura, come la build web. È solo arm64 e solo OpenGL, perché dalla 0.15.1 Android usa il renderer Compatibility e Vulkan non serve più. Sono spenti gli stessi moduli inutili del web. Le opzioni sono in `tools/template_android/custom.py`, la compilazione in `tools/template_android/compila_android.sh`.
+- CI: nuovo job `template-android`. Compila il motore una volta (circa 40 minuti) e lo salva nella pre-release `template-android-<versioni>-<hash>`; poi lo scaricano tutti i branch e main. Il job `android` esporta l'APK su quel motore.
+- AGENTS.md: il job nuovo è nella tabella della CI.
+
+### Test eseguiti
+- Run della PR: template compilato, APK esportato e misurato dal budget di peso (numeri nel riepilogo della CI).
 
 ## [0.16.1] 2026-12-05 — Prestazioni: niente scatti al primo incontro, ombre finte, fisica al ritmo dei fotogrammi
 
