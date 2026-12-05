@@ -22,6 +22,23 @@
 
 ## Storia
 
+## [0.8.0] 2026-12-05 — Bottino dei contenitori e smontaggio
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- Gameplay (sistemi, ancora senza scene): tabelle di bottino per tipo di contenitore in `data/bottino/contenitori.json`. Sacco del viandante (materiali comuni), forziere dello jarl (equipaggiamento), sarcofago (ossa e rune), altare runico (frammenti).
+- Ogni contenitore ha oggetti garantiti più alcuni tiri a sorpresa: nessuna apertura è a mani vuote. Le voci rare escono più spesso nelle zone rischiose e alcune solo da un certo rischio in su.
+- Protezione dalla sfortuna: ogni apertura senza niente di raro alza la probabilità della successiva, e dopo un certo numero il raro è garantito.
+- `Spedizione.apri_contenitore()`: lo stesso contenitore non si apre due volte nella stessa spedizione e si riempie di nuovo alla partenza successiva.
+- Smontaggio: `Spedizione.smonta()` trasforma un oggetto nei suoi materiali (campo `smontaggio` dell'oggetto). In spedizione serve posto nello zaino, all'accampamento il resto va in magazzino.
+- Oggetti: nuovo campo `rarita` (comune, raro, epico, leggendario) con il suo colore. Nuovi materiali (legno, erbe, osso di draugr, frammento runico, acciaio stellare) e pezzi (elmo di ferro, amuleto del corvo).
+- MINOR perché aggiunge meccaniche; i salvataggi restano validi.
+
+### Test eseguiti
+- `tests/test_spedizione.tscn` (174 controlli, in CI): tabelle valide, stesso seme stesso bottino, più rischio più rari, raro garantito dopo la sfortuna, contenitori, smontaggio, salvataggio.
+- `tests/test_sistemi.tscn` e `tests/test_combattimento.tscn` verdi; prova nel browser della CI.
+
 ## [0.7.0] 2026-12-05 — Ciclo della spedizione: stato, magazzino, posti sicuri e caduta
 
 **Autore**: Lorenzo Belli con Claude Code
