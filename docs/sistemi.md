@@ -90,6 +90,9 @@ I test controllano che ogni ricetta usi oggetti esistenti, che ogni oggetto abbi
 - **Minimappa**: mostra nemici (gruppo `enemies`), interagibili e qualsiasi nodo 3D nel gruppo `punti_mappa`.
 - **Vigore**: la barra gialla sotto la vita compare se il giocatore ha un figlio con `max_stamina`, `current`
   e segnale `changed(attuale, massimo)`.
+- **Avvisi**: `Interfaccia.avviso("Testo", secondi, "riga piccola")` mostra un banner in alto al centro (in coda se
+  ce n'è già uno). Le notifiche "+N oggetto", "Ora puoi creare" e i messaggi della spedizione sono automatici
+  (`scripts/ui/avvisi.gd`): non serve chiamarli.
 - **Obiettivo a schermo**: `Interfaccia.mostra_obiettivo("testo")` scrive una riga sotto le barre in alto a
   sinistra, `Interfaccia.nascondi_obiettivo()` la toglie, `Interfaccia.obiettivo` è il testo corrente. Lo usa il
   tutorial; un incarico seguito può usarlo quando il tutorial è finito (flag `tutorial_fatto` di `GameState`).

@@ -1,0 +1,109 @@
+extends Node
+## Test automatici degli avvisi dell'interfaccia (banner, notifiche "+3 Legno", ricetta pronta, barca), senza grafica.
+## Uso: godot --headless --path . res://tests/test_interfaccia.tscn
+## Esce con codice 0 se tutto va bene, 1 se qualche controllo fallisce.
+
+var _failures: int = 0
+var _checks: int = 0
+
+
+func _ready() -> void:
+	GameState.new_game()
+	# L'Interfaccia entra in gioco da sola (questa scena non è un menu): si aspetta il silenzio iniziale.
+	await _aspetta(Avvisi.SILENZIO_INIZIALE + 0.3)
+	var avvisi: Avvisi = Interfaccia.avvisi
+	check(avvisi != null and avvisi.is_in_group(&"ui_spedizione"), "gli avvisi sostituiscono i messaggi provvisori della spedizione")
+	await _test_notifiche(avvisi)
+	await _test_banner(avvisi)
+	await _test_ricetta_pronta(avvisi)
+	await _test_barca(avvisi)
+	_test_confronto()
+	GameState.new_game()
+	print("\n%d controlli, %d falliti" % [_checks, _failures])
+	get_tree().quit(1 if _failures > 0 else 0)
+
+
+func check(condition: bool, what: String) -> void:
+	_checks += 1
+	if condition:
+		print("  ok   ", what)
+	else:
+		_failures += 1
+		printerr("  FAIL ", what)
+
+
+func _aspetta(secondi: float) -> void:
+	await get_tree().create_timer(secondi, true).timeout
+
+
+func _test_notifiche(avvisi: Avvisi) -> void:
+	GameState.inventory.add_item_by_id(&"legno", 2)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	check(avvisi.notifiche_visibili() == 1, "prendere legno mostra una notifica")
+	GameState.inventory.add_item_by_id(&"legno", 1)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	check(avvisi.notifiche_visibili() == 1, "lo stesso oggetto aggiorna la notifica invece di aggiungerne una")
+	for id: StringName in [&"ferro_grezzo", &"pelle_di_lupo", &"erbe", &"pozione_cura"]:
+		GameState.inventory.add_item_by_id(id, 1)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	check(avvisi.notifiche_visibili() <= Avvisi.MAX_NOTIFICHE, "al massimo %d notifiche insieme" % Avvisi.MAX_NOTIFICHE)
+	# In pausa (zaino, bottino) le notifiche aspettano.
+	get_tree().paused = true
+	await _aspetta(Avvisi.DURATA_NOTIFICA + 0.6)
+	check(avvisi.notifiche_visibili() > 0 and not avvisi.visible, "in pausa gli avvisi sono nascosti e non scadono")
+	get_tree().paused = false
+	await _aspetta(Avvisi.DURATA_NOTIFICA + 0.6)
+	check(avvisi.notifiche_visibili() == 0, "le notifiche spariscono da sole")
+	GameState.new_game()
+	await _aspetta(Avvisi.SILENZIO_INIZIALE + 0.3)
+
+
+func _test_banner(avvisi: Avvisi) -> void:
+	Interfaccia.avviso("Primo", 0.5)
+	Interfaccia.avviso("Secondo", 0.5, "riga piccola")
+	await get_tree().process_frame
+	check(avvisi.testo_banner() == "Primo", "il banner mostra il primo avviso")
+	await _aspetta(0.7)
+	check(avvisi.testo_banner() == "Secondo", "il secondo avviso aspetta il suo turno")
+	await _aspetta(1.0)
+	check(avvisi.testo_banner() == "", "il banner sparisce da solo")
+
+
+func _test_ricetta_pronta(avvisi: Avvisi) -> void:
+	var ricetta: RecipeData = Crafting.get_recipe(&"pozione_cura")
+	check(ricetta != null and not Crafting.can_craft(ricetta, GameState.inventory), "all'inizio la pozione non si può creare")
+	GameState.inventory.add_item_by_id(&"erbe", int(ricetta.ingredients[&"erbe"]))
+	await get_tree().process_frame
+	await get_tree().process_frame
+	check(avvisi.testo_banner().begins_with("Ora puoi creare"), "con le erbe giuste compare \"Ora puoi creare\" (%s)" % avvisi.testo_banner())
+	GameState.new_game()
+	await _aspetta(Avvisi.SILENZIO_INIZIALE + 0.3)
+
+
+func _test_barca(avvisi: Avvisi) -> void:
+	# Senza fase di estrazione Spedizione non emette il segnale: lo si simula.
+	Spedizione.estrazione_in_corso.emit(4.2, 10.0, true)
+	await get_tree().process_frame
+	var barca: PanelContainer = avvisi.get(&"_barca")
+	var testo: Label = avvisi.get(&"_barca_testo")
+	check(barca.visible and testo.text.contains("5 s"), "durante l'estrazione si vede il conto alla rovescia (%s)" % testo.text)
+	await _aspetta(1.3)
+	check(not barca.visible, "il conto alla rovescia sparisce se l'estrazione finisce")
+
+
+func _test_confronto() -> void:
+	var zaino: SchermataZaino = Interfaccia.zaino
+	var runica: ItemData = ItemDatabase.get_item(&"ascia_runica")
+	var indossata: ItemData = Spedizione.pezzo_in(runica.equip_slot)
+	var testo: String = zaino._testo_confronto(runica)
+	if indossata == null:
+		check(testo.contains("Posto libero"), "confronto con un posto vuoto: %s" % testo)
+	else:
+		var diff: int = runica.attack_bonus - indossata.attack_bonus
+		check(testo.contains(indossata.display_name) and testo.contains("%+d" % diff), "confronto con %s: %s" % [indossata.display_name, testo])
+	var elmo: ItemData = ItemDatabase.get_item(&"elmo_di_ferro")
+	if Spedizione.pezzo_in(elmo.equip_slot) == null:
+		check(zaino._testo_confronto(elmo).contains("Posto libero"), "un elmo senza elmo indossato dice \"Posto libero\"")
