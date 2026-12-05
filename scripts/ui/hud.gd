@@ -98,12 +98,14 @@ func _cerca_interagibile() -> void:
 			if d <= raggio and d < distanza_migliore:
 				distanza_migliore = d
 				migliore = cosa
-	if migliore == _interagibile:
-		return
-	_interagibile = migliore
-	interact_button.visible = migliore != null
+	if migliore != _interagibile:
+		_interagibile = migliore
+		interact_button.visible = migliore != null
+	# Il testo si rilegge sempre: può cambiare anche con lo stesso bersaglio (es. attrezzo migliorato).
 	if migliore != null:
-		interact_label.text = str(migliore.get(&"testo_interazione")) if &"testo_interazione" in migliore else "Usa"
+		var testo: String = str(migliore.get(&"testo_interazione")) if &"testo_interazione" in migliore else "Usa"
+		if interact_label.text != testo:
+			interact_label.text = testo
 
 
 func _interagisci() -> void:
