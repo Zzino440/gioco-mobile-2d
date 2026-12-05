@@ -40,6 +40,7 @@ func _ready() -> void:
 func imposta_qualita(livello: int) -> void:
 	qualita = clampi(livello, QualitaGrafica.Livello.BASSA, QualitaGrafica.Livello.ALTA)
 	_qualita_grafica.imposta(qualita)
+	print("[gioco] grafica %s" % nome_qualita())
 	cambiate.emit()
 
 
