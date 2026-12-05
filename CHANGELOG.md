@@ -22,6 +22,17 @@
 
 ## Storia
 
+## [0.1.1] 2026-12-05 — Rilasci automatici
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- Build: dopo ogni build riuscita su `main`, GitHub crea da solo tag e Release dalla voce del CHANGELOG
+  e cancella i branch già uniti. `AGENTS.md` aggiornato di conseguenza.
+
+### Test eseguiti
+- CI verde sul branch e su `main`; controllati la Release 0.1.0 recuperata, la nuova 0.1.1 e la pulizia dei branch.
+
 ## [0.1.0] 2026-12-05 — Base del progetto e anteprime sul telefono
 
 **Autore**: Lorenzo Belli con Claude Code
