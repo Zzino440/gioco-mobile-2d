@@ -69,6 +69,9 @@ func nome_qualita() -> String:
 
 func _applica_prestazioni() -> void:
 	Engine.max_fps = limite_fps
+	# Fisica allo stesso ritmo dei fotogrammi: a 30 FPS un passo di fisica per fotogramma invece di due
+	# (metà del lavoro di movimento, collisioni e IA), a 60 resta fluida senza interpolazione.
+	Engine.physics_ticks_per_second = limite_fps
 	if _contatore_fps != null:
 		_contatore_fps.visible = mostra_fps
 

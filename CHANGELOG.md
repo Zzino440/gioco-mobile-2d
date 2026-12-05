@@ -22,6 +22,21 @@
 
 ## Storia
 
+## [0.13.5] 2026-12-05 — Prestazioni: ombre finte, fisica al ritmo dei fotogrammi
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- Ombre finte: con Bassa e Media i personaggi hanno una macchia d'ombra sfumata a terra invece dell'ombra in tempo reale, che costava 5 draw call ciascuno. Con Bassa, che non ha ombre, i personaggi ora restano comunque "appoggiati" al terreno. Con Alta resta l'ombra vera (`QualitaGrafica`, chiave `ombre_finte`).
+- Fisica allo stesso ritmo del limite FPS: a 30 FPS fa un passo di fisica per fotogramma invece di due, quindi metà del lavoro di movimento, collisioni e IA. A 60 FPS resta a 60.
+- Animazioni rade da lontano: i personaggi a più di 40 m dalla telecamera aggiornano lo scheletro un fotogramma su tre (`ModelloPersonaggio`).
+- Misure a 1280x720 (scena 3D): Media da 157 a 133 draw call e da 133k a 101k triangoli; Bassa da 79 a 73; Alta da 248 a 244.
+
+### Test eseguiti
+- `tests/misura_prestazioni.tscn` (xvfb): budget superati 0, numeri sopra.
+- test_sistemi, test_raccolta, test_combattimento, test_spedizione, test_spedizione_valle, test_incarichi: verdi.
+- Export web e `tools/smoke_test.mjs` in locale (telefono 16:9): verde, screenshot controllati (macchia d'ombra visibile con Bassa).
+
 ## [0.14.0] 2026-12-05 — Nemici credibili: aggirano gli ostacoli, ricompaiono con calma, accampamento sicuro
 
 **Autore**: Lorenzo Belli con Claude Code
