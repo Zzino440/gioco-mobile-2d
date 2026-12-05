@@ -22,6 +22,27 @@
 
 ## Storia
 
+## [0.13.3] 2026-12-05 — Pubblicazione subito dopo il merge e APK di prova dai branch
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+Build e prove (`.github/workflows/build-web.yml`):
+- Main riusa la build del branch: se il merge ha lo stesso contenuto del branch già provato, il job `pubblica-veloce`
+  carica su itch.io la sua build web e il suo APK circa un minuto dopo il merge, senza aspettare quella di main.
+  Altrimenti main pubblica la sua build dopo test headless, budget e APK. Le prove nel browser su main girano
+  dopo e non bloccano più la pubblicazione (scelta di Lorenzo).
+- APK di prova dai branch: con `[prova-telefono]` nel messaggio del commit (o a mano) l'APK va su itch.io nel canale
+  `prova-android`, firmato con la stessa chiave di anteprima, così si installa sopra quello pubblicato.
+- Godot alleggerito per il web: dopo la prima compilazione va in una pre-release della repo
+  (`template-web-<versioni>-<hash>`) e tutti i branch e main lo scaricano da lì invece di ricompilarlo.
+- La prova della spedizione nel browser gira un telefono per job (era la più lunga: da 6 a circa 3 minuti).
+
+AGENTS.md: tabella aggiornata, merge di branch allineati a main, come chiedere l'APK di prova.
+
+### Test eseguiti
+- Run del branch con `[prova-browser]` e `[prova-telefono]`: vedi la PR.
+
 ## [0.13.2] 2026-12-05 — CI più veloce e APK da installare sul telefono
 
 **Autore**: Lorenzo Belli con Claude Code

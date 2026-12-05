@@ -50,16 +50,27 @@ older run, except on `main`; pushes that touch only `docs/` or `*.md` do not bui
 
 | Job | Every push | `main` | Time |
 |---|---|---|---|
-| `template-web` (slim Godot, cached) | yes | yes | ~10 s, ~30 min when `tools/template/` changes |
-| `web`: import, headless `tests/`, web export, size and draw-call budgets | yes | yes | ~5 min |
-| `android`: APK and its size budget | yes | yes | ~1 min |
-| `browser`: Playwright tests (`tools/smoke_test.mjs` one job per phone, `tools/demo_*_test.mjs`), parallel | on request | yes | ~12 min |
+| `template-web`: slim Godot, downloaded from the pre-release `template-web-<versions>-<hash>` | yes | yes | ~10 s; ~30 min once when `tools/template/` changes (then saved to a new pre-release) |
+| `web`: import, headless `tests/`, web export, size and draw-call budgets | yes | yes | ~2.5 min |
+| `android`: APK and its size budget; with `[prova-telefono]` also to itch channel `prova-android` | yes | yes | ~1 min |
+| `browser`: Playwright tests, one job per test and per phone, parallel | on request | yes, not blocking | ~5 min |
 | `anteprime`: screenshots to the `anteprime` branch | with `browser` | yes | |
-| `pubblica`: itch.io, web (`html5`) and APK (`android`) | | yes | |
+| `riuso` + `pubblica-veloce`: if the merge has the same tree as the branch head, publish that branch run's build | | yes | ~1 min after merge |
+| `pubblica`: otherwise publish main's own build (web `html5`, APK `android`) after `web` and `android` | | yes | |
+
+So **merge a branch that is up to date with `main`** (merge `main` into it first, wait for green): then
+`main` publishes the already tested build within a minute. Required before merging: green `web` and `android`
+(headless tests, size and draw-call budgets). The browser tests on `main` run after publishing; if they fail,
+fix it with a new PR right away.
+
+To let the owner try a branch on their phone before merging, put `[prova-telefono]` in the commit message (or
+start the workflow by hand with `prova_telefono`): the APK goes to the itch channel `prova-android` (one
+shared channel, the last one wins; its version names the branch). Tell the owner which branch and version to install.
+The web build has no preview channel (itch embeds only one HTML5 build per page).
 
 The browser tests are slow (the CI browser draws 3D at 1-3 FPS) so on branches they run only on request:
 put `[prova-browser]` in the commit message, or start the workflow by hand
-(`gh api -X POST repos/zzino440/gioco-mobile-2d/actions/workflows/build-web.yml/dispatches -f ref=<branch>`,
+(`gh api -X POST repos/zzino440/gioco-mobile-2d/actions/workflows/build-web.yml/dispatches -f ref=<branch> -F inputs[prova_browser]=true`,
 or Actions > Anteprima web > Run workflow). The bot playtest (`bot-playtest.yml`) runs on its own.
 
 A change is done only when the branch run is green. If it touches anything visible or interactive
@@ -70,10 +81,10 @@ at the screenshots (`git clone --depth 1 -b anteprime <repo>`, check that its RE
 they must show what the change should do. When a change adds something visible or interactive, extend
 the smoke test to cover it. Pure logic, data or CI changes can rely on the headless tests and `main`.
 
-On `main` the run publishes to https://zzino440.itch.io/gioco-mobile-2d (secret `BUTLER_API_KEY`) only if
-the browser tests and the APK pass. The APK (channel `android`) is signed with a preview key kept in the
-Actions cache, so a new one installs over the old one; it has the `anteprima` feature tag, which turns the
-FPS counter on by default (remove the tag, and use a real key, for store builds).
+Published builds go to https://zzino440.itch.io/gioco-mobile-2d (secret `BUTLER_API_KEY`). The APKs are signed
+with a preview key kept in the Actions cache of `main` (branches read it), so a new one installs over the old
+one; they have the `anteprima` feature tag, which turns the FPS counter on by default (remove the tag, and
+use a real key, for store builds).
 
 ## Branches, versions and changelog
 
