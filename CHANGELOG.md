@@ -22,6 +22,24 @@
 
 ## Storia
 
+## [0.6.0] 2026-12-05 — Interfaccia nordica: HUD, zaino con equipaggiamento e banco da lavoro
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- Interfaccia: nuovo stile nordico invernale su tutte le schermate, con cornici di ferro e filo d'oro, borchie a rombo, pulsanti in rilievo e due caratteri con licenza OFL (Cinzel per i titoli, Alegreya Sans per i testi). Cornici e 29 icone sono disegnate dal progetto (`tools/genera_ui.py`, `tools/genera_icone.py`).
+- HUD: medaglione con vita (e barra del vigore che compare quando il combattimento la aggiunge), minimappa rotonda con nord, nemici e punti d'interesse, pulsanti zaino e menu in alto a destra; in basso a destra attacco grande con schivata (se c'è l'azione `dodge`), pozione rapida con il numero di pozioni e "interagisci", che compare solo vicino a qualcosa con cui interagire. Joystick ridisegnato nello stesso stile.
+- Zaino: nuova schermata con equipaggiamento indossato (arma, scudo, elmo, corazza, stivali, amuleto, sacca) e bonus di attacco e difesa, griglia degli oggetti con quantità, dettagli e pulsante Usa / Indossa / Togli. Si apre dal pulsante in alto, con I o Tab, e mette in pausa.
+- Banco da lavoro: seconda scheda dello zaino, con ricette per categoria (Pozioni, Armi, Armature, Materiali), ingredienti con quello che manca in rosso e pulsante Crea. Le 7 ricette sono file in `data/recipes/`; all'accampamento c'è un punto "Forgia" che apre il banco.
+- Oggetti: 9 oggetti nuovi (bacche rosse, muschio e legno di betulla, lingotto di ferro, bende, ascia di ferro, scudo di betulla, corazza di pelle, elmo di ferro) e un'icona per ogni oggetto. "Nuova partita" dà un piccolo corredo di materiali per provare subito il banco.
+- Menu iniziale, pausa, opzioni e dialoghi rifatti con il nuovo tema (pulsante principale d'oro, titoli in Cinzel, ornamenti).
+- Codice: `Equipment` (ripiego finché l'autoload `Spedizione` non è su main: lo zaino usa quello se c'è), `RecipeData` e `Crafting`, campi `equip_slot`, `posti_sicuri`, `attack_bonus` e `defense_bonus` su `ItemData`; azioni `interagisci` (E) e `inventory` (I, Tab). Guida aggiornata in `docs/sistemi.md`.
+- Versione: MINOR perché aggiunge schermate e una meccanica (creazione degli oggetti). I salvataggi della 0.5 si caricano: l'equipaggiamento parte vuoto.
+
+### Test eseguiti
+- Godot 4.7.2 in locale: import, `tests/test_sistemi.tscn` (118 controlli, con equipaggiamento e ricette), export web, schermate guardate con il renderer Compatibility a 1280×720 e 1520×720.
+- `tools/smoke_test.mjs` esteso: oltre a opzioni, attacco, joystick e pausa apre lo zaino, sceglie un oggetto, va al banco e crea una pozione, su telefono allungato e 16:9. I pulsanti ora li comunica il gioco (`PuntiProva`), così la prova non dipende dalle posizioni scritte a mano.
+
 ## [0.5.2] 2026-12-05 — Documento di design del ciclo di gioco
 
 **Autore**: Lorenzo Belli con Claude Code
