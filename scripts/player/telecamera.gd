@@ -3,8 +3,8 @@ extends Camera3D
 ## Telecamera dall'alto che segue il genitore (il giocatore) con un po' di morbidezza.
 ## L'angolo resta fisso, come nei giochi di ruolo con vista inclinata.
 
-@export var distanza: float = 22.0
-@export_range(20.0, 85.0) var inclinazione: float = 44.0
+@export var distanza: float = 27.0
+@export_range(20.0, 85.0) var inclinazione: float = 50.0
 ## Più è alto, più la telecamera sta incollata al personaggio.
 @export var prontezza: float = 6.0
 ## Sposta lo sguardo un po' più in su del personaggio (verso il fondo della scena).

@@ -22,6 +22,20 @@
 
 ## Storia
 
+## [0.5.1] 2026-12-05 — Atmosfera più cupa e neve morbida
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- Grafica: il terreno non è più a facce piatte ma liscio, con neve a cumuli e grana fine, roccia venata sulle pareti ripide e riva bagnata (`assets/shaders/terreno_neve.gdshader`, senza texture da scaricare).
+- Grafica: palette più fredda e meno satura, cielo e foschia più scuri e vicini, sole più basso e caldo, ombre più morbide, alone attorno al falò.
+- Grafica: pini più alti e scuri, rocce e montagne più grigie, fiocchi di neve più piccoli; telecamera un po' più lontana e meno deformata.
+- Versione: PATCH perché è solo un ritocco dell'aspetto, senza novità di gioco. I modelli dei personaggi sono ancora quelli stilizzati: la sostituzione con modelli realistici è il passo successivo.
+
+### Test eseguiti
+- Godot 4.7.2 in locale: import, export web, scena guardata con il renderer Compatibility prima e dopo.
+- `tools/smoke_test.mjs` su telefono allungato e 16:9: nessun errore, nemico colpito, personaggio che si sposta; screenshot controllati.
+
 ## [0.5.0] 2026-12-05 — Il gioco diventa 3D: valle innevata con telecamera dall'alto
 
 **Autore**: Lorenzo Belli con Claude Code
