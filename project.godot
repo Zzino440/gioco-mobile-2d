@@ -12,7 +12,7 @@ config_version=5
 
 config/name="Gioco Mobile 2D"
 config/description="RPG nordico in 3D con vista dall'alto, per Android e iOS"
-config/version="0.15.1"
+config/version="0.15.2"
 run/main_scene="res://scenes/ui/schermata_iniziale.tscn"
 config/quit_on_go_back=false
 config/features=PackedStringArray("4.7", "Mobile")
@@ -99,6 +99,7 @@ posizione_giocatore={
 
 environment/defaults/default_clear_color=Color(0.1, 0.12, 0.18, 1)
 renderer/rendering_method="mobile"
+renderer/rendering_method.mobile="gl_compatibility"
 anti_aliasing/quality/msaa_3d=1
 lights_and_shadows/directional_shadow/size=2048
 lights_and_shadows/directional_shadow/soft_shadow_filter_quality=1

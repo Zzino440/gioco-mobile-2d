@@ -10,8 +10,9 @@ The owner speaks Italian: game text, code comments, commit messages and CHANGELO
 
 - Scenes in `scenes/`, scripts in `scripts/`, art and audio in `assets/` (3D models in `assets/models/`).
 - Third-party assets: commercial-friendly licenses only (CC0 preferred); list source and license in `CREDITS.md` in the same commit.
-- 3D: "Mobile" renderer on phones, but the web build runs on "Compatibility" (WebGL2): use only features both support
-  (no volumetric fog, SDFGI, SSAO). Characters stay on the ground via the `terreno` group node (`altezza_in()`), not gravity.
+- 3D: phones (Android, since 0.15.1) and the web build both run the "Compatibility" renderer (OpenGL ES 3 / WebGL2):
+  on the owner's phone it was much faster than Vulkan ("Mobile", still the desktop/editor default). Use only features
+  Compatibility supports (no volumetric fog, SDFGI, SSAO). Characters stay on the ground via the `terreno` group node (`altezza_in()`), not gravity.
 - Files `snake_case` (`player.gd`, `main_menu.tscn`); nodes and classes `PascalCase`.
 - GDScript with static types (`var speed: float`, `-> void`), tab indentation.
 - Input: handle touch (`InputEventScreenTouch` / `InputEventScreenDrag`); mouse already emulates it.
