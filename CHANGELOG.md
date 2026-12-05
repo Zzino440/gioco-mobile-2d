@@ -22,12 +22,8 @@
 
 ## Storia
 
-## [0.9.0] 2026-12-05 — Interfaccia nordica: HUD, zaino con equipaggiamento e banco da lavoro
-
-**Autore**: Lorenzo Belli con Claude Code
-
-### Cosa è cambiato
-- Interfaccia: nuovo stile nordico invernale su tutte le schermate, con cornici di ferro e filo d'oro, borchie a rombo, pulsanti in rilievo e due caratteri con licenza OFL (Cinzel per i titoli, Alegreya Sans per i testi). Cornici e 29 icone sono disegnate dal progetto (`tools/genera_ui.py`, `tools/genera_icone.py`).
+## [0.10.0] 2026-12-05 — Interfaccia nordica: HUD, zaino con equipaggiamento e banco da lavoro
+- Interfaccia: nuovo stile nordico invernale su tutte le schermate, con cornici di ferro e filo d'oro, borchie a rombo, pulsanti in rilievo e due caratteri con licenza OFL (Cinzel per i titoli, Alegreya Sans per i testi). Cornici e 33 icone sono disegnate dal progetto (`tools/genera_ui.py`, `tools/genera_icone.py`).
 - HUD: medaglione con vita (e barra del vigore che compare quando il combattimento la aggiunge), minimappa rotonda con nord, nemici e punti d'interesse, pulsanti zaino e menu in alto a destra; in basso a destra attacco grande con schivata (se c'è l'azione `dodge`), pozione rapida con il numero di pozioni e "interagisci", che compare solo vicino a qualcosa con cui interagire. Joystick ridisegnato nello stesso stile.
 - Zaino: nuova schermata con equipaggiamento indossato (arma, scudo, elmo, corazza, stivali, amuleto, sacca) e bonus di attacco e difesa, griglia degli oggetti con quantità, dettagli e pulsante Usa / Indossa / Togli. Si apre dal pulsante in alto, con I o Tab, e mette in pausa.
 - Banco da lavoro: seconda scheda dello zaino, con ricette per categoria (Pozioni, Armi, Armature, Materiali), ingredienti con quello che manca in rosso e pulsante Crea. Le 7 ricette sono file in `data/recipes/`; all'accampamento c'è un punto "Forgia" che apre il banco.
@@ -39,6 +35,33 @@
 ### Test eseguiti
 - Godot 4.7.2 in locale: import, `tests/test_sistemi.tscn` (con i nuovi controlli sulle ricette), `tests/test_combattimento.tscn`, `tests/test_spedizione.tscn`, export web, schermate guardate con il renderer Compatibility a 1280×720 e 1520×720.
 - `tools/smoke_test.mjs` esteso: oltre a opzioni, attacco, joystick e pausa apre lo zaino, sceglie un oggetto, va al banco e crea una pozione, su telefono allungato e 16:9. I pulsanti ora li comunica il gioco (`PuntiProva`), così la prova non dipende dalle posizioni scritte a mano.
+
+## [0.9.0] 2026-12-05 — Personaggi e ambiente realistici
+- Grafica: via i modelli cartoon a testa grossa. Il protagonista è un guerriero nordico con proporzioni reali (cuoio, spallaccio, capelli lunghi e barba, spada e scudo); i nemici sono draugr dalla pelle livida e dagli occhi accesi, uno con ascia e scudo e uno incappucciato più svelto. Modelli Quaternius (CC0): Universal Base Characters + Modular Character Outfits - Fantasy.
+- Animazioni: 36 animazioni condivise da tutti i personaggi (Universal Animation Library 1 e 2): corsa, tre fendenti, colpo subito, caduta, camminata da non morto, rialzarsi dalla neve, più schivata, parata e uso oggetti pronte per il combattimento.
+- Ambiente: pini e alberi spogli a grandezza naturale con neve sulle fronde, massi, sassi e ciuffi d'erba secca (Stylized Nature MegaKit); accampamento rifatto con riparo, carro, botti, rastrelliera, stendardo, incudine, fantoccio e braciere di pietre (Fantasy Props MegaKit, Poly Haven).
+- Terreno: neve e roccia con texture fotografiche di Poly Haven al posto dei colori calcolati.
+- Telecamera più vicina, perché i personaggi ora sono alti come una persona vera.
+- Codice: `ModelloPersonaggio` ha le tabelle `alias` e `ritmo`, così gli script di gioco non cambiano quando cambia il modello. Nuovi `tools/prepara_asset.py` e `tools/crea_personaggi.gd` per rifare i modelli dai pacchetti scaricati.
+- Prestazioni: alberi e rocce divisi in riquadri (quelli fuori schermo non vengono disegnati), texture ridotte a 512-1024 px e compresse per la scheda grafica. Il download della build web passa da circa 45 a circa 63 MB (40 sono il motore).
+- Con il combattimento della 0.6.0: i nomi delle nuove animazioni sono impostati nei campi esportati di giocatore e nemici (schivata `Roll`, rialzata `LayToIdle`), tempi dei colpi tarati sulle nuove animazioni.
+- Versione: MINOR perché cambia tutto l'aspetto del gioco; regole e salvataggi sono gli stessi.
+
+### Test eseguiti
+- Godot 4.7.2 in locale: import, export web, scena guardata con il renderer Compatibility prima e dopo.
+- `tools/smoke_test.mjs` su telefono allungato e 16:9: nessun errore, nemico colpito, personaggio che si sposta; screenshot controllati.
+- Non verificato: i fotogrammi al secondo su un telefono vero (da provare sulla pagina itch.io).
+
+## [0.8.1] 2026-12-05 — Design: struttura del mondo ibrida
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- Documentazione: `docs/design.md` descrive la struttura del mondo decisa da Lorenzo. Fuori alla Frostborn: accampamento e mappa del mondo con zone verdi (sicure, risorse base, aperte dall'inizio), arancioni, rosse e speciali (dungeon). Dentro ogni zona alla Gray Zone Warfare: rischio che cresce dai bordi al centro, stanze a chiave, più estrazioni col corno, mappa da scoprire, avamposti in futuro. Mappa del mondo illustrata con viaggio istantaneo e senza energia, sotto-dungeon dentro le zone, architettura guidata dai dati. Mappe piccole caricate separatamente anche per l'ottimizzazione. Roadmap aggiornata.
+- Versione: PATCH perché cambia solo la documentazione.
+
+### Test eseguiti
+- Build web e prova automatica su due telefoni in CI (nessuna modifica al gioco); screenshot controllati.
 
 ## [0.8.0] 2026-12-05 — Bottino dei contenitori e smontaggio
 

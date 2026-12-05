@@ -92,6 +92,8 @@ for (const p of phones) {
 	});
 	// Tocca un pulsante comunicato dal gioco; se non è mai arrivato la prova fallisce.
 	const premi = async (nome, attesa = 700) => {
+		// Con il 3D a 1-3 fotogrammi al secondo un pulsante può comparire in ritardo: si aspetta fino a 10 s.
+		for (let t = 0; !pos[nome] && t < 20; t++) await page.waitForTimeout(500);
 		if (!pos[nome]) { errors.push(`[${p.name}] pulsante "${nome}" non trovato`); return false; }
 		await page.touchscreen.tap(Math.round(pos[nome].x), Math.round(pos[nome].y));
 		await page.waitForTimeout(attesa);

@@ -35,7 +35,7 @@ zona successiva è già sbloccata e la ricompensa successiva è sempre in vista.
 
 ## Meta-loop (giorni e settimane)
 
-- **Aprire la mappa**: le zone si sbloccano in ordine di difficoltà (bosco → lago ghiacciato → cripte → montagna). Ogni zona richiede un incarico completato, un oggetto o un livello di equipaggiamento, non tempo.
+- **Aprire la mappa**: le zone si sbloccano per colore (verdi → arancioni → rosse → speciali, vedi "Mondo, zone ed esplorazione"). Ogni zona richiede un incarico completato, un oggetto o la reputazione, non tempo.
 - **Guadagnare la fiducia degli abitanti**: incarichi brevi e reputazione con 3-4 abitanti dell'accampamento sbloccano ricette, merce e zone (idea presa da Gray Zone Warfare).
 - **Far crescere l'accampamento**: da un falò con tenda a un piccolo insediamento con fucina, conciatore, altare delle rune, magazzino, recinto. Ogni struttura sblocca una categoria di oggetti o un servizio, non una produzione passiva da raccogliere ogni ora.
 - **Completare la collezione**: armi con un effetto unico, armature a set, rune rare, trofei dei boss esposti all'accampamento.
@@ -77,7 +77,7 @@ oggetti protetti dalla sacca sicura. Perché resti una tensione piacevole e non 
 - **Le ricette non si perdono mai**: un pezzo perso si può ricraftare. Si perde l'oggetto, non il progresso.
 - **Recupero**: dove muori resta un tumulo con tutto quello che avevi. Se ci torni nella spedizione successiva riprendi tutto; se muori di nuovo prima, il vecchio tumulo sparisce. Il tumulo è segnato sulla mappa.
 - **Corredo base sempre disponibile**: la fucina dà gratis (o quasi) un corredo semplice di ascia, scudo e pelli, così non si resta mai senza poter uscire.
-- **Prime zone protette**: nel tutorial e nella prima zona la morte non fa perdere l'equipaggiamento; la regola vera parte dalla seconda zona, quando il giocatore ha capito sacche e corno.
+- **Zone verdi protette**: in tutte le zone verdi (e nel tutorial) la morte non fa perdere nulla; la regola vera vale nelle zone arancioni, rosse e speciali, quando il giocatore ha capito sacche e corno.
 - **Rischio scelto**: si sa sempre quanto si rischia (valore dello zaino mostrato prima dell'uscita col corno) e si può tornare in qualunque momento.
 - **Più copie dei pezzi utili**: il crafting è economico per i pezzi comuni e rari, caro solo per i leggendari, che è giusto proteggere con la sacca.
 
@@ -103,18 +103,62 @@ Regole del crafting:
 - **Zaino della spedizione**: 24 posti all'inizio (già così in `GameState`), si allarga con le borse craftate; le risorse comuni si impilano tanto, così si sceglie solo tra gli oggetti di valore. A casa tutto va nel magazzino dell'accampamento, che non si riempie mai di materiali.
 - **Tutto si smonta**: ogni oggetto che non serve diventa materiali, quindi nessun bottino è inutile.
 
-## Zone ed esplorazione
+## Mondo, zone ed esplorazione
 
-Ogni zona è una mappa fatta a mano (come l'attuale valle innevata), di **2-4 minuti di cammino da un capo all'altro**, con:
+**Deciso (05/12): struttura ibrida.** Fuori è alla Frostborn (accampamento + mappa del mondo a zone colorate),
+dentro ogni zona è alla Gray Zone Warfare (area aperta, rischio che cresce verso i luoghi speciali, estrazione).
+Perché è la più divertente per un telefono: la mappa a colori dice subito dove andare e quanto si rischia
+(sessioni corte, zero confusione), mentre l'interno aperto dà libertà, scoperta e la tensione del "spingersi
+oltre o tornare" che rende gratificante la raccolta. Una mappa unica enorme alla Gray Zone, invece, chiederebbe
+sessioni lunghe e peserebbe troppo su un telefono.
 
+### La mappa del mondo (fuori)
+
+Dall'accampamento si apre una **mappa del mondo illustrata** (pergamena dipinta) dove si vedono i luoghi: boschi,
+laghi, rovine, montagne. Si tocca una zona e si parte: il viaggio è **istantaneo o dura pochi secondi**
+(una breve animazione sulla mappa), **senza energia né costi di viaggio**. Ogni zona ha un colore di rischio:
+
+| Colore | Cosa offre | Morte | Si sblocca |
+|---|---|---|---|
+| **Verde** | Risorse base (legno, pietra, ferro, pelli, erbe), nemici facili, incarichi iniziali | **Protetta**: non si perde nulla, si torna all'accampamento | Aperte dall'inizio |
+| **Arancione** | Materiali intermedi (osso di draugr, ferro buono), più contenitori di valore, mini-boss | Si perde l'equipaggiamento tranne le sacche sicure | Con un incarico o un oggetto chiave preso nelle verdi |
+| **Rosso** | Materiali rari per l'endgame (acciaio stellare, frammenti runici), boss, ricette leggendarie | Come arancione, nemici più duri | Con la reputazione degli abitanti e un oggetto da boss |
+| **Speciali** (dungeon, cripte, eventi) | Percorsi a stanze o piani, ricompense uniche, sfide ripetibili | Come la zona da cui si entra, o indicata sull'ingresso | Più avanti, con chiavi e incarichi |
+
+- All'inizio sono aperte **solo le verdi**: servono a imparare e a raccogliere le risorse base senza paura. Restano sempre utili, perché le risorse base servono fino alla fine.
+- **Ogni zona ha un suo perché**: un'identità (bioma, nemici tipici, atmosfera), una difficoltà e delle sfide proprie (es. il lago ghiacciato che si crepa, la gola battuta dal vento, la palude con la nebbia), oltre ai materiali che solo lì si trovano.
+- Ogni zona mostra sulla mappa il colore, il livello di equipaggiamento consigliato, i materiali che si trovano e i segreti trovati (es. 1/3).
+- Nei file dati ogni zona ha `rischio` (1 verde, 2 arancione, 3 rosso) e `morte_protetta` (`data/zone/*.json`, già usato da `Spedizione`).
+
+### Dentro una zona (alla Gray Zone)
+
+Ogni zona è una **mappa piccola fatta a mano, caricata a parte** (come l'attuale valle innevata), di **2-4 minuti
+di cammino da un capo all'altro**. Mappe piccole separate sono anche una scelta di ottimizzazione, che è una
+priorità: si carica e si disegna solo la zona in cui si gioca.
+
+- **Rischio dai bordi al centro**: si entra da un bordo tranquillo; verso il centro e i luoghi speciali (rovine, fortini, cripte) i nemici sono più forti e il bottino migliore.
 - **Punti di interesse (3-5)**: rudere con cassa, tumulo da aprire, accampamento di banditi, altare runico, grotta. Si vedono da lontano (fumo, luce, sagoma) così il giocatore sceglie dove andare.
-- **Segreti (2-3)**: una parete crollabile, un sentiero dietro una cascata ghiacciata, un forziere su un'isoletta del lago. Ricompensa sempre migliore della media; contatore "segreti trovati 1/3" sulla mappa.
-- **Eventi casuali leggeri (0-1 per spedizione)**: mercante di passaggio, branco di lupi che caccia un cervo, tempesta di neve che riduce la vista e porta un nemico raro. Mai punitivi.
-- **Scorciatoie e falò**: un falò a metà zona per tornare o salvare; scorciatoie che si aprono dall'altro lato.
-- **Boss o mini-boss** in fondo, con un'arena riconoscibile e un premio garantito.
+- **Stanze chiuse a chiave** e **segreti (2-3)**: una parete crollabile, un sentiero dietro una cascata ghiacciata, un forziere su un'isoletta del lago. Ricompensa sempre migliore della media.
+- **Più punti di estrazione**: 2-3 falò o pietre runiche dove suonare il corno, così l'uscita fa parte della strategia.
+- **Incarichi che mandano in posti precisi** della zona ("apri il tumulo a nord"), segnati come area sulla mappa.
+- **Mappa da scoprire**: la mappa della zona parte coperta e si rivela camminando; segreti e tumuli restano segnati.
+- **Eventi casuali leggeri (0-1 per spedizione)**: mercante di passaggio, branco di lupi che caccia un cervo, tempesta di neve con un nemico raro. Mai punitivi.
+- **Sotto-dungeon**: dentro una zona normale può esserci un ingresso (grotta, cripta, miniera) che porta a una piccola area chiusa a parte, più pericolosa, con il suo bottino e a volte un boss. Si torna alla zona dalla stessa porta. I dungeon speciali della mappa del mondo usano lo stesso sistema, solo con l'ingresso sulla mappa.
+- **Boss o mini-boss** nel luogo più pericoloso, con un'arena riconoscibile e un premio garantito.
+- **In futuro, avamposti**: nelle zone grandi un piccolo campo sicuro da sbloccare, dove depositare il bottino e ripartire senza tornare all'accampamento.
 
 Le zone si ripetono senza annoiare perché i nemici e le risorse si ripopolano, alcuni punti di interesse
 cambiano contenuto e gli eventi variano; i segreti e i forzieri unici restano presi (già gestito dal flag `raccolto:` dei pickup).
+
+### Partire piccoli, ma scalabili
+
+Per ora: **una mappa del mondo con 2-3 zone e un sotto-dungeon**. L'architettura però deve reggere decine di zone
+senza riscrivere codice, quindi tutto è guidato dai dati:
+
+- **Zona** = un file in `data/zone/` (nome, colore/rischio, `morte_protetta`, scena da caricare, materiali, requisito di sblocco, segreti totali, posizione sulla mappa del mondo) + una scena in `scenes/levels/`.
+- **Collegamenti** = nella scena, nodi "porta" che indicano la zona o sotto-area di destinazione e il punto d'arrivo (ingressi dei dungeon, uscite verso l'accampamento). Un sotto-dungeon è una zona come le altre, con un campo che dice da quale zona si entra.
+- **Una zona alla volta in memoria**: si carica la scena della zona (o del sotto-dungeon) e si libera la precedente; lo stato che deve sopravvivere (zaino, corno, tumulo, flag) sta negli autoload (`Spedizione`, `GameState`).
+- Aggiungere una zona = un file dati + una scena, senza toccare il codice.
 
 ## Combattimento (linee guida per il thread dedicato)
 
@@ -185,13 +229,14 @@ Principio: **niente pay-to-win** (deciso 05/12). Resta aperto se abbia senso un 
 
 Ogni passo è un thread e un rilascio su itch.io, provabile sul telefono.
 
-1. **Combattimento base completo** (thread già avviato): schivata, attacco pesante, danni al giocatore, morte e ritorno al falò, 2 tipi di nemico con segnale prima del colpo.
-2. **Bottino, zaino ed estrazione**: drop dai nemici e da contenitori con rarità, schermata zaino ed equipaggiamento con confronto statistiche (si appoggia a `Inventory` e `ItemData`), sacche sicure, uscita col corno, perdita dell'equipaggiamento alla morte con tumulo recuperabile e corredo base.
+1. **Combattimento base completo** (0.6.0, fatto): schivata, attacco pesante, danni al giocatore, morte e ritorno al falò, 2 tipi di nemico con segnale prima del colpo.
+2. **Bottino, zaino ed estrazione** (sistemi in 0.7.0 e 0.8.0, schermate in corso): drop dai nemici e da contenitori con rarità, schermata zaino ed equipaggiamento con confronto statistiche (si appoggia a `Inventory` e `ItemData`), sacche sicure, uscita col corno, perdita dell'equipaggiamento alla morte con tumulo recuperabile e corredo base.
 3. **Accampamento, crafting e incarichi**: l'accampamento come scena hub con fucina e magazzino; 6-8 ricette, smontaggio, potenziamento +1/+3; 2 abitanti con incarichi e reputazione (usa già `DialogueManager` e i flag di `GameState`).
-4. **Prima zona completa (vertical slice)**: la valle diventa una spedizione vera con 4 punti di interesse, 2 segreti, un mini-boss e il ritorno all'accampamento. Obiettivo: **15 minuti di gioco divertenti dall'inizio alla fine**, da far provare a 3-5 persone.
-5. **Mappa del mondo e seconda zona**: selezione zona, sblocco tramite oggetto, nuovo bioma e 2 nemici nuovi.
-6. **Abilità e rune**: 2 abilità attive per lo stile ascia e scudo, alberello di passive, incastonare rune.
-7. **Rifinitura per il negozio**: tutorial in gioco, audio e musica, salvataggio su cloud, bilanciamento, poi storia e lore.
+4. **Prima zona completa (vertical slice)**: la valle diventa una zona verde vera, caricata a parte dall'accampamento, con 4 punti di interesse, 2 segreti, un mini-boss e il ritorno all'accampamento. Obiettivo: **15 minuti di gioco divertenti dall'inizio alla fine**, da far provare a 3-5 persone.
+5. **Mappa del mondo e prima zona arancione**: mappa del mondo illustrata con viaggio istantaneo, zone colorate e sblocchi, zone e collegamenti guidati dai dati, la Gola di Frassino come zona arancione (rischio dai bordi al centro, stanza a chiave, 2-3 estrazioni), nuovo bioma e 2 nemici nuovi.
+6. **Dungeon e avamposti**: un sotto-dungeon con ingresso dentro una zona e una prima cripta speciale dalla mappa del mondo, con lo stesso sistema di collegamenti; avamposto sicuro nelle zone grandi.
+7. **Abilità e rune**: 2 abilità attive per lo stile ascia e scudo, alberello di passive, incastonare rune.
+8. **Rifinitura per il negozio**: tutorial in gioco, audio e musica, salvataggio su cloud, bilanciamento, poi storia e lore.
 
 ## Decisioni prese (05/12)
 
@@ -200,6 +245,7 @@ Ogni passo è un thread e un rilascio su itch.io, provabile sul telefono.
 3. **Giocatori**: singolo per ora, ma potrebbe diventare online. Il codice tiene separati stato della partita (`GameState`, `SaveManager`) e scene, così un salvataggio su server o una modalità online restano possibili.
 4. **Monetizzazione**: niente pay-to-win.
 5. **Base**: edifici fissi da migliorare; la costruzione libera si penserà più avanti.
+6. **Mondo**: struttura ibrida. Mappa del mondo alla Frostborn con zone verdi (sicure, risorse base, aperte dall'inizio), arancioni, rosse e speciali; dentro ogni zona esplorazione aperta alla Gray Zone con estrazioni multiple. Mappe piccole caricate separatamente, anche per l'ottimizzazione. Mappa del mondo illustrata, viaggio istantaneo o di pochi secondi, niente energia (per ora); ogni zona con identità e sfide proprie; dungeon sia sulla mappa del mondo sia come sotto-dungeon dentro le zone. Partire piccoli, architettura scalabile e guidata dai dati.
 
 ## Domande ancora aperte
 
