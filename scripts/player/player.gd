@@ -214,6 +214,11 @@ func _colpisci() -> void:
 			corpo.take_damage(danno, global_position, critico or _attacco_pesante)
 			a_segno = true
 			critico_fatto = critico_fatto or critico
+	# Se non c'era un nemico, il colpo può cadere su un albero, una roccia o una vena (vedi NodoRaccolta).
+	if not a_segno:
+		var nodo: NodoRaccolta = NodoRaccolta.colpito_da(get_tree(), punto, attack_radius)
+		if nodo != null:
+			nodo.ricevi_colpo(self)
 	if a_segno:
 		var forte: bool = _attacco_pesante or critico_fatto
 		camera.scossa(0.32 if forte else 0.16)
@@ -232,6 +237,8 @@ func _mira_al_nemico_vicino() -> void:
 		if d < distanza_migliore:
 			distanza_migliore = d
 			migliore = corpo
+	if migliore == null:
+		migliore = NodoRaccolta.piu_vicino(get_tree(), global_position, auto_aim_range * 0.6)
 	if migliore != null:
 		_guarda_verso(migliore.global_position)
 

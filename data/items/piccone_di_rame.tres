@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/inventory/item_data.gd" id="1_item"]
+
+[resource]
+script = ExtResource("1_item")
+id = &"piccone_di_rame"
+display_name = "Piccone di rame"
+description = "Spacca le vene di ferro e le rocce più in fretta. Una volta creato resta tuo per sempre."
+category = 2
+max_stack = 1
+value = 15
+rarita = 1
+usable = false
+effect = &""
+effect_value = 0.0
