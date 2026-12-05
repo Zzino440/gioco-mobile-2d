@@ -19,6 +19,15 @@ var _scheletro: Skeleton3D
 var _parti: Array[MeshInstance3D] = []
 var _velo: StandardMaterial3D
 var _lampo: Tween
+## Animazioni rade da lontano: oltre DISTANZA_RADA dalla telecamera lo scheletro si aggiorna solo un
+## fotogramma ogni PASSI_RADI (le pose costano processore e da lontano non si nota).
+const DISTANZA_RADA: float = 40.0
+const PASSI_RADI: int = 3
+const OGNI_CONTROLLO: float = 0.25
+var _rado: bool = false
+var _attesa_controllo: float = 0.0
+var _tempo_accumulato: float = 0.0
+var _passo: int = 0
 
 
 func _ready() -> void:
@@ -41,6 +50,31 @@ func _ready() -> void:
 	_velo.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	_velo.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	_velo.albedo_color = Color(1, 1, 1, 0)
+
+
+func _process(delta: float) -> void:
+	if _animazioni == null:
+		return
+	_attesa_controllo -= delta
+	if _attesa_controllo <= 0.0:
+		_attesa_controllo = OGNI_CONTROLLO
+		var camera: Camera3D = get_viewport().get_camera_3d()
+		var lontano: bool = camera != null and camera.global_position.distance_squared_to(global_position) > DISTANZA_RADA * DISTANZA_RADA
+		if lontano != _rado:
+			_rado = lontano
+			_animazioni.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL if _rado else AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_IDLE
+			if _rado:
+				_tempo_accumulato = 0.0
+			else:
+				_animazioni.advance(_tempo_accumulato)
+	if not _rado:
+		return
+	_tempo_accumulato += delta
+	_passo += 1
+	if _passo >= PASSI_RADI:
+		_passo = 0
+		_animazioni.advance(_tempo_accumulato)
+		_tempo_accumulato = 0.0
 
 
 func ha_animazione(nome: StringName) -> bool:

@@ -10,7 +10,8 @@ extends Node
 ## - particelle numerose (nevicata): quantità;
 ## - finestra principale: scala della scena 3D e antialiasing;
 ## - risoluzione dinamica: se gli FPS restano sotto il limite scelto, la scena 3D si disegna più piccola
-##   (fino a SCALA_DINAMICA_MINIMA del preset) e torna su quando c'è margine. Tiene stabili i 30 FPS.
+##   (fino a SCALA_DINAMICA_MINIMA del preset, mai sotto SCALA_ASSOLUTA_MINIMA) e torna su quando c'è
+##   margine. Cambia di rado: ogni cambio di risoluzione costa un piccolo scatto.
 ## I valori originali dei nodi restano nei metadati "qualita_*", così si può cambiare preset in gioco.
 
 enum Livello { BASSA, MEDIA, ALTA }
@@ -25,16 +26,18 @@ const NOMI: PackedStringArray = ["Bassa", "Media", "Alta"]
 ## inquadrato (le ombre lontane costano quanto tutto il resto della scena e si vedono appena);
 ## ombre_minime: gli oggetti più piccoli di così (metri, lato più lungo) e le particelle non fanno ombra
 ## (armi, secchi, cespugli: ombre che si notano appena ma ognuna è un draw call in più);
+## ombre_finte: i personaggi hanno una macchia scura a terra invece dell'ombra vera (5 draw call in meno
+## ciascuno con le ombre accese; con Bassa, che non ha ombre, i personaggi restano comunque "appoggiati");
 ## distanza: moltiplica distanza di disegno e foschia; densita: frazione di erba e sassi disegnati;
 ## particelle: frazione delle particelle; altezza_3d: oltre questa altezza in pixel la scena 3D
 ## viene disegnata più piccola e ingrandita; lod: soglia dei livelli di dettaglio delle mesh (più alta =
 ## modelli semplificati prima); msaa: antialiasing; bagliore: glow dell'ambiente.
 const PRESET: Array[Dictionary] = [
-	{"ombre": false, "ombre_atlante": 1024, "ombre_morbide": 0, "ombre_divise": false, "ombre_raggio": 0.0, "ombre_minime": 0.0, "distanza": 0.65, "densita": 0.3,
+	{"ombre": false, "ombre_atlante": 1024, "ombre_morbide": 0, "ombre_divise": false, "ombre_raggio": 0.0, "ombre_minime": 0.0, "ombre_finte": true, "distanza": 0.65, "densita": 0.3,
 		"particelle": 0.5, "altezza_3d": 540.0, "lod": 4.0, "msaa": Viewport.MSAA_DISABLED, "bagliore": false},
-	{"ombre": true, "ombre_atlante": 1024, "ombre_morbide": 0, "ombre_divise": false, "ombre_raggio": 30.0, "ombre_minime": 1.1, "distanza": 0.85, "densita": 0.6,
+	{"ombre": true, "ombre_atlante": 1024, "ombre_morbide": 0, "ombre_divise": false, "ombre_raggio": 30.0, "ombre_minime": 1.1, "ombre_finte": true, "distanza": 0.85, "densita": 0.6,
 		"particelle": 0.75, "altezza_3d": 720.0, "lod": 2.0, "msaa": Viewport.MSAA_DISABLED, "bagliore": false},
-	{"ombre": true, "ombre_atlante": 2048, "ombre_morbide": 1, "ombre_divise": true, "ombre_raggio": 0.0, "ombre_minime": 0.0, "distanza": 1.0, "densita": 1.0,
+	{"ombre": true, "ombre_atlante": 2048, "ombre_morbide": 1, "ombre_divise": true, "ombre_raggio": 0.0, "ombre_minime": 0.0, "ombre_finte": false, "distanza": 1.0, "densita": 1.0,
 		"particelle": 1.0, "altezza_3d": 900.0, "lod": 1.0, "msaa": Viewport.MSAA_2X, "bagliore": true},
 ]
 
@@ -42,14 +45,22 @@ const PRESET: Array[Dictionary] = [
 const PARTICELLE_MINIME: int = 60
 
 ## Risoluzione dinamica: la scala 3D del preset si moltiplica per scala_dinamica, tra questo minimo e 1.
-const SCALA_DINAMICA_MINIMA: float = 0.6
+const SCALA_DINAMICA_MINIMA: float = 0.8
 const PASSO_SCALA: float = 0.1
+## La scala finale della scena 3D (preset × dinamica) non scende mai sotto questa: più in basso è troppo sfocata.
+const SCALA_ASSOLUTA_MINIMA: float = 0.6
 ## Ogni quanti secondi si contano gli FPS per decidere.
-const FINESTRA_FPS: float = 1.5
+const FINESTRA_FPS: float = 3.0
 ## Sotto questa frazione del limite FPS si scende; sopra quest'altra si prova a risalire.
-const SOGLIA_DISCESA: float = 0.88
+const SOGLIA_DISCESA: float = 0.8
 const SOGLIA_SALITA: float = 0.97
 const OGNI_OMBRE: float = 0.3
+## Macchia d'ombra sotto i personaggi: lato in metri, opacità al centro, altezza da terra.
+const OMBRA_FINTA_LATO: float = 1.5
+const OMBRA_FINTA_OPACITA: float = 0.65
+const OMBRA_FINTA_ALTEZZA: float = 0.06
+
+static var _mesh_ombra_finta: PlaneMesh
 
 var livello: int = Livello.MEDIA
 var scala_dinamica: float = 1.0
@@ -62,7 +73,7 @@ var _fotogrammi_fps: int = 0
 var _attesa_scala: float = 3.0
 ## Pausa minima tra una salita e l'altra: raddoppia se dopo una salita si è dovuti riscendere,
 ## così non si oscilla tra due valori (ogni cambio di risoluzione costa un piccolo scatto).
-var _pausa_salita: float = 8.0
+var _pausa_salita: float = 20.0
 var _da_ultima_salita: float = 999.0
 
 
@@ -100,7 +111,8 @@ func _regola_scala(delta: float) -> void:
 	_fotogrammi_fps = 0
 	var obiettivo: float = float(Engine.max_fps) if Engine.max_fps > 0 else 60.0
 	var nuova: float = scala_dinamica
-	if fps < obiettivo * SOGLIA_DISCESA and scala_dinamica > SCALA_DINAMICA_MINIMA + 0.001:
+	var scala_attuale: float = get_tree().root.scaling_3d_scale
+	if fps < obiettivo * SOGLIA_DISCESA and scala_dinamica > SCALA_DINAMICA_MINIMA + 0.001 and scala_attuale > SCALA_ASSOLUTA_MINIMA + 0.001:
 		nuova = maxf(SCALA_DINAMICA_MINIMA, scala_dinamica - PASSO_SCALA)
 		if _da_ultima_salita < _pausa_salita:
 			_pausa_salita = minf(_pausa_salita * 2.0, 120.0)
@@ -123,6 +135,7 @@ func _aggiorna_ombre() -> void:
 	var p: Dictionary = preset()
 	var raggio: float = float(p["ombre_raggio"])
 	var minime: float = float(p["ombre_minime"])
+	var finte: bool = bool(p["ombre_finte"])
 	var camera: Camera3D = get_viewport().get_camera_3d()
 	var centro: Vector3 = Vector3.ZERO
 	if camera != null:
@@ -136,7 +149,9 @@ func _aggiorna_ombre() -> void:
 			_con_ombra.remove_at(i)
 			continue
 		var vicino: bool = raggio <= 0.0 or camera == null
-		if minime > 0.0 and _lato(gruppo) < minime:
+		if finte and bool(gruppo.get_meta(&"qualita_personaggio", false)):
+			vicino = false # Ha già la macchia d'ombra finta.
+		elif minime > 0.0 and _lato(gruppo) < minime:
 			vicino = false
 		elif not vicino:
 			var dx: float = gruppo.global_position.x - centro.x
@@ -151,7 +166,7 @@ func _aggiorna_ombre() -> void:
 func imposta(nuovo: int) -> void:
 	livello = clampi(nuovo, Livello.BASSA, Livello.ALTA)
 	scala_dinamica = 1.0
-	_pausa_salita = 8.0
+	_pausa_salita = 20.0
 	_aspetta_assestamento()
 	_applica_globali()
 	_applica_finestra()
@@ -173,7 +188,8 @@ func _applica_finestra() -> void:
 	var p: Dictionary = preset()
 	var altezza: float = float(finestra.size.y)
 	if altezza > 0.0:
-		finestra.scaling_3d_scale = clampf(float(p["altezza_3d"]) / altezza, 0.5, 1.0) * scala_dinamica
+		var base: float = clampf(float(p["altezza_3d"]) / altezza, SCALA_ASSOLUTA_MINIMA, 1.0)
+		finestra.scaling_3d_scale = maxf(base * scala_dinamica, SCALA_ASSOLUTA_MINIMA)
 	finestra.msaa_3d = int(p["msaa"]) as Viewport.MSAA
 	finestra.mesh_lod_threshold = float(p["lod"])
 
@@ -191,6 +207,8 @@ func _su_nodo_aggiunto(nodo: Node) -> void:
 func _applica_nodo(nodo: Node) -> void:
 	if nodo is GeometryInstance3D:
 		_applica_geometria(nodo as GeometryInstance3D)
+	if nodo is Personaggio:
+		_applica_personaggio(nodo as Personaggio)
 	if nodo is DirectionalLight3D:
 		_applica_sole(nodo as DirectionalLight3D)
 	elif nodo is WorldEnvironment:
@@ -207,6 +225,7 @@ func _applica_geometria(nodo: GeometryInstance3D) -> void:
 	if int(_originale(nodo, &"cast_shadow")) != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
 		if not nodo.has_meta(&"qualita_registrato"):
 			nodo.set_meta(&"qualita_registrato", true)
+			nodo.set_meta(&"qualita_personaggio", _dentro_personaggio(nodo))
 			_con_ombra.append(nodo)
 			nodo.tree_exited.connect(_su_uscito.bind(nodo), CONNECT_ONE_SHOT)
 		_attesa_ombre = 0.0
@@ -231,10 +250,59 @@ func _applica_geometria(nodo: GeometryInstance3D) -> void:
 				gpu.amount = nuove_gpu
 
 
+## Macchia d'ombra finta sotto il personaggio, accesa o spenta secondo il preset.
+func _applica_personaggio(personaggio: Personaggio) -> void:
+	var macchia: MeshInstance3D = personaggio.get_node_or_null(^"OmbraFinta") as MeshInstance3D
+	if macchia == null:
+		macchia = MeshInstance3D.new()
+		macchia.name = "OmbraFinta"
+		macchia.mesh = _macchia()
+		macchia.position = Vector3(0.0, OMBRA_FINTA_ALTEZZA, 0.0)
+		macchia.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		personaggio.add_child.call_deferred(macchia)
+	macchia.visible = bool(preset()["ombre_finte"])
+
+
+## Mesh condivisa da tutte le macchie: un quadrato a terra con una sfumatura rotonda scura.
+static func _macchia() -> PlaneMesh:
+	if _mesh_ombra_finta != null:
+		return _mesh_ombra_finta
+	var sfumatura: Gradient = Gradient.new()
+	sfumatura.set_color(0, Color(0, 0, 0, OMBRA_FINTA_OPACITA))
+	sfumatura.set_color(1, Color(0, 0, 0, 0))
+	sfumatura.add_point(0.55, Color(0, 0, 0, OMBRA_FINTA_OPACITA * 0.6))
+	var texture: GradientTexture2D = GradientTexture2D.new()
+	texture.gradient = sfumatura
+	texture.fill = GradientTexture2D.FILL_RADIAL
+	texture.fill_from = Vector2(0.5, 0.5)
+	texture.fill_to = Vector2(1.0, 0.5)
+	texture.width = 64
+	texture.height = 64
+	var materiale: StandardMaterial3D = StandardMaterial3D.new()
+	materiale.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	materiale.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	materiale.albedo_texture = texture
+	materiale.disable_receive_shadows = true
+	_mesh_ombra_finta = PlaneMesh.new()
+	_mesh_ombra_finta.size = Vector2(OMBRA_FINTA_LATO, OMBRA_FINTA_LATO)
+	_mesh_ombra_finta.material = materiale
+	return _mesh_ombra_finta
+
+
+func _dentro_personaggio(nodo: Node) -> bool:
+	var su: Node = nodo.get_parent()
+	while su != null:
+		if su is Personaggio:
+			return true
+		su = su.get_parent()
+	return false
+
+
 func _su_uscito(nodo: GeometryInstance3D) -> void:
 	# Chi esce dalla scena (nemico sconfitto, scena cambiata) si toglie dall'elenco; se rientra si registra di nuovo.
 	_con_ombra.erase(nodo)
 	nodo.remove_meta(&"qualita_registrato")
+	nodo.remove_meta(&"qualita_personaggio")
 
 
 ## Lato più lungo dell'oggetto in metri (0 per le particelle, che non devono mai fare ombra con ombre_minime).

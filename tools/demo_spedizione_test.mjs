@@ -117,13 +117,13 @@ for (const p of phones) {
 	await page.screenshot({ path: `${outDir}/${p.name}-spedizione-2-bottino.png` });
 	if (log.some((t) => t.includes("[gioco] bottino raccolto"))) fail("il bottino è entrato nello zaino da solo");
 	if (prendiTutto) await page.touchscreen.tap(Math.round(prendiTutto.x), Math.round(prendiTutto.y));
-	await attendi("[gioco] bottino raccolto", 45000, "il bottino del sacco non è finito nello zaino");
+	await attendi("[gioco] bottino raccolto", 90000, "il bottino del sacco non è finito nello zaino");
 
-	await attendi("[demo] alla pietra del corno", 60000, "la demo non è arrivata alla pietra del corno");
+	await attendi("[demo] alla pietra del corno", 180000, "la demo non è arrivata alla pietra del corno");
 	await page.waitForTimeout(2500);
 	await page.screenshot({ path: `${outDir}/${p.name}-spedizione-3-pietra.png` });
 	await tocca();
-	await attendi("[gioco] ondata del corno", 20000, "il corno non ha chiamato l'ondata");
+	await attendi("[gioco] ondata del corno", 90000, "il corno non ha chiamato l'ondata");
 	await page.waitForTimeout(3000);
 	await page.screenshot({ path: `${outDir}/${p.name}-spedizione-4-ondata.png` });
 

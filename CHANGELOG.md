@@ -41,6 +41,28 @@
   punti raggiungibili, modello della cassa; tutte le altre prove verdi in locale.
 - Schermate guardate in locale: schermata degli incarichi, stendardo, cassa e resti nella valle.
 
+## [0.16.1] 2026-12-05 — Prestazioni: niente scatti al primo incontro, ombre finte, fisica al ritmo dei fotogrammi
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- Ombre finte: con Bassa e Media i personaggi hanno una macchia d'ombra sfumata a terra invece dell'ombra in tempo reale, che costava 5 draw call ciascuno. Con Bassa, che non ha ombre, i personaggi ora restano comunque "appoggiati" al terreno. Con Alta resta l'ombra vera (`QualitaGrafica`, chiave `ombre_finte`).
+- Fisica allo stesso ritmo del limite FPS: a 30 FPS fa un passo di fisica per fotogramma invece di due, quindi metà del lavoro di movimento, collisioni e IA. A 60 FPS resta a 60.
+- Animazioni rade da lontano: i personaggi a più di 40 m dalla telecamera aggiornano lo scheletro un fotogramma su tre (`ModelloPersonaggio`).
+- Niente più scatti al primo incontro: all'avvio della zona vengono preparati tutti i materiali della scena (circa 110 combinazioni di mesh e materiali), più il bottino, i sacchi e i forzieri che compaiono dopo. Si disegnano per 4 fotogrammi copie minuscole sotto il terreno, invisibili (`RiscaldamentoShader`). Con OpenGL ogni materiale nuovo si compilava la prima volta che entrava nell'inquadratura e bloccava quel fotogramma.
+- Cambio di grafica: i materiali del nuovo preset vengono preparati subito, dietro una schermata "Preparo la grafica…" di pochi fotogrammi, invece di andare a pochissimi FPS per qualche secondo.
+- Risoluzione dinamica più calma: la scena 3D non scende mai sotto il 60% (prima arrivava al 40% sui telefoni con schermo ad alta risoluzione). Scende solo sotto l'80% del limite FPS, misurato su 3 secondi, al massimo di due passi del 10%, e prova a risalire dopo almeno 20 secondi.
+- Contatore FPS: mostra anche il "picco", cioè il fotogramma più lento degli ultimi 3 secondi, per vedere gli scatti che la media nasconde.
+- Misura dell'interfaccia (`tests/misura_prestazioni.tscn`): conta il minimo sui tre preset invece del massimo, così un messaggio temporaneo visibile in un solo fotogramma non fa scattare il budget per sbaglio.
+- Misure a 1280x720 (scena 3D): Media da 157 a 133 draw call e da 133k a 101k triangoli; Bassa da 79 a 73; Alta da 248 a 244.
+
+### Test eseguiti
+- Bot playtest (180 s per stile), dopo il merge del bilanciamento: tutte le soglie rispettate. attacco 8 uccisioni / 0 morti, schiva 8 / 0, raccoglitore 8 / 0 con 20,7 risorse al minuto, esploratore 10 / 0 con l'89% della zona vista. Lo stile "schiva" cambia molto da una run all'altra anche su main (6 e 18 uccisioni con lo stesso codice).
+- Test headless (7 scene, compreso test_bilanciamento): verdi.
+- `tests/misura_prestazioni.tscn` (xvfb): budget superati 0, numeri sopra.
+- test_sistemi, test_raccolta, test_combattimento, test_spedizione, test_spedizione_valle, test_incarichi: verdi.
+- Export web e `tools/smoke_test.mjs` in locale (telefono 16:9): verde, screenshot controllati (macchia d'ombra visibile con Bassa).
+
 ## [0.16.0] 2026-12-05 — Bilanciamento: numeri in un posto solo, equipaggiamento che conta, niente trucchi di ripopolamento
 
 **Autore**: Lorenzo Belli con Claude Code
@@ -76,6 +98,18 @@
 | esploratore | 10 | 4.63 s | 1 | 3.3 | 0 | 16.7 | 18.2 s (lingotto_di_ferro) | 89.0% | 26 |
 
   Chi preme solo attacco non muore più ma perde vita a ogni scontro; i nemici uccisi sono meno perché non tornano più uscendo e rientrando dal campo, e per lo stesso motivo tutti gli stili vedono più zona.
+
+## [0.15.1] 2026-12-05 — Android con OpenGL: più veloce sul telefono
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- Android: l'APK usa il renderer Compatibility (OpenGL ES 3), come la build web, invece di Vulkan ("Mobile"). Lorenzo ha provato i due APK sul suo Oppo Reno: con OpenGL tiene 30 FPS stabili e con grafica Alta arriva a 45-50 FPS, con Vulkan scendeva sotto i 30 con Media (`project.godot`, `rendering_method.mobile`).
+- AGENTS.md: la regola sul renderer dice che telefoni e web usano Compatibility.
+
+### Test eseguiti
+- APK di prova (branch `claude/prova-opengl-1796503727`, canale itch `prova-android`) confrontato da Lorenzo con quello Vulkan della 0.13.4.
+- Import e test headless in locale: verdi.
 
 ## [0.15.0] 2026-12-05 — Raccolta: materiali a terra e attrezzi al banco
 
