@@ -220,6 +220,8 @@ jobs:
           name: screenshots-${{ matrix.nome }}
           path: screenshots
           if-no-files-found: ignore
+          # Se il job viene rilanciato, gli screenshot nuovi sostituiscono quelli del tentativo fallito.
+          overwrite: true
 
   anteprime:
     # Riunisce gli screenshot di tutte le prove nel branch "anteprime" (anche se una prova fallisce).

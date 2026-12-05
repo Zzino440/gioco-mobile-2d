@@ -43,7 +43,10 @@ Gioco:
 AGENTS.md: tabella di cosa gira dove, come lanciare a mano le prove nel browser e quando sono obbligatorie prima del merge.
 
 ### Test eseguiti
-- Run della CI sul branch con `[prova-browser]` (tutti i job tranne la pubblicazione) e run senza (prove nel browser saltate): vedi la PR.
+- Run completa sul branch con `[prova-browser]` (tutti i job tranne pubblicazione e rilascio): 8,5 minuti invece di 26
+  (web 2,7 min, android 1 min, prove nel browser in parallelo 2,5-5 min). Screenshot controllati nel branch `anteprime`.
+- La demo dei sistemi è fallita una volta sul telefono allungato ("scelta_1" non trovato in tempo: il dialogo compare in
+  ritardo con il 3D a 1-3 FPS) e al secondo tentativo è passata: la prova ha attese fisse, da rendere più robusta.
 
 ## [0.13.1] 2026-12-05 — Interfaccia più leggera da disegnare
 
