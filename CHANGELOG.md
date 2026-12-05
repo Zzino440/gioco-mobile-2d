@@ -35,6 +35,7 @@
 - Tre piccoli luoghi abbandonati, ognuno una mesh sua: rovine di pietra tra il sarcofago e lo scrigno runico, un campo saccheggiato vicino al forziere dello jarl, uno steccato rotto vicino al sacco a sud.
 - Spostati per fare spazio alle case: cespuglio di erbe "ErbeNord" da (-3, -11) a (-6, -13,5); tavolo e scorte dietro la casa lunga (davanti c'è la bacheca degli incarichi); rastrelliera, incudine e stendardo fuori dalla porta della casa lunga.
 - `tools/prepara_asset.py <cartella> campo` copia solo i pezzi nuovi (Medieval Village, Fantasy Props, Stylized Nature).
+- Misure (`tests/misura_prestazioni.gd`): se un livello dell'interfaccia temporaneo si chiude durante la misura non si blocca più (prima l'errore di script lasciava il job `misure` acceso per mezz'ora); il job ha ora un limite di 10 minuti.
 - Peso: circa +2,3 MB di modelli e texture nei sorgenti (texture a 512 px, compresse in VRAM).
 
 ### Test eseguiti
