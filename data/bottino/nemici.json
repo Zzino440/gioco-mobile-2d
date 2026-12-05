@@ -3,13 +3,13 @@
 		"nome": "Draugr",
 		"tiri": [
 			1,
-			2
+			1
 		],
 		"garantiti": [],
 		"voci": [
 			{
 				"oggetto": "osso_di_draugr",
-				"peso": 8,
+				"peso": 70,
 				"quantita": [
 					1,
 					2
@@ -17,15 +17,15 @@
 			},
 			{
 				"oggetto": "ferro_grezzo",
-				"peso": 6,
+				"peso": 20,
 				"quantita": [
 					1,
-					2
+					1
 				]
 			},
 			{
 				"oggetto": "pozione_cura",
-				"peso": 3,
+				"peso": 8,
 				"quantita": [
 					1,
 					1
@@ -33,7 +33,7 @@
 			},
 			{
 				"oggetto": "",
-				"peso": 3,
+				"peso": 2,
 				"quantita": [
 					1,
 					1
@@ -71,15 +71,7 @@
 		"voci": [
 			{
 				"oggetto": "osso_di_draugr",
-				"peso": 8,
-				"quantita": [
-					1,
-					1
-				]
-			},
-			{
-				"oggetto": "ferro_grezzo",
-				"peso": 4,
+				"peso": 45,
 				"quantita": [
 					1,
 					1
@@ -87,14 +79,14 @@
 			},
 			{
 				"oggetto": "erbe",
-				"peso": 3,
+				"peso": 20,
 				"quantita": [
 					1,
 					2
 				]
 			},
 			{
-				"oggetto": "",
+				"oggetto": "pozione_cura",
 				"peso": 5,
 				"quantita": [
 					1,
@@ -102,8 +94,8 @@
 				]
 			},
 			{
-				"oggetto": "pozione_cura",
-				"peso": 2,
+				"oggetto": "",
+				"peso": 30,
 				"quantita": [
 					1,
 					1
