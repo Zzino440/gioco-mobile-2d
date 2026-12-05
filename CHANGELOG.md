@@ -22,7 +22,7 @@
 
 ## Storia
 
-## [0.13.1] 2026-12-05 — CI più veloce e APK da installare sul telefono
+## [0.13.2] 2026-12-05 — CI più veloce e APK da installare sul telefono
 
 **Autore**: Lorenzo Belli con Claude Code
 
@@ -44,6 +44,17 @@ AGENTS.md: tabella di cosa gira dove, come lanciare a mano le prove nel browser 
 
 ### Test eseguiti
 - Run della CI sul branch con `[prova-browser]` (tutti i job tranne la pubblicazione) e run senza (prove nel browser saltate): vedi la PR.
+
+## [0.13.1] 2026-12-05 — Interfaccia più leggera da disegnare
+
+- Prestazioni: l'interfaccia di gioco passa da 115 a 37 draw call (con grafica Bassa ora pesava più della valle 3D). Minimappa e joystick non ricalcolano più decine di cerchi e archi a ogni fotogramma: fondo, anello, punti e freccia sono immagini disegnate una volta da `tools/genera_ui.py`, che il motore raggruppa. La minimappa si aggiorna 5 volte al secondo invece che a ogni fotogramma.
+- Prestazioni: con lo zaino aperto la valle 3D smette di essere disegnata (da circa 310 a 61 draw call): dietro il pannello resta una foto della scena, e il 3D riparte appena lo zaino si chiude, in qualunque modo.
+- Aspetto invariato: stessi colori e forme di prima.
+- Versione: PATCH perché è un miglioramento delle prestazioni senza funzioni nuove.
+
+### Test eseguiti
+- `tests/misura_prestazioni.tscn` in locale (Compatibility, 1280×720): interfaccia 37 draw call (prima 115), valle Bassa 93. Misura a parte con lo zaino aperto: 61 draw call, 3D riacceso alla chiusura.
+- `tests/test_sistemi.tscn`, `test_combattimento`, `test_spedizione`, `test_raccolta`, export web e `tools/smoke_test.mjs` in locale; schermate di minimappa, joystick e zaino guardate.
 
 ## [0.13.0] 2026-12-05 — La spedizione nella valle: forzieri, corno, bottino da saccheggiare e incarichi
 
