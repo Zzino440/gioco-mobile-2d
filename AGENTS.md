@@ -1,8 +1,8 @@
 # Gioco Mobile 2D — agent rules
 
 2D RPG for Android and iOS (top-down, Nordic fantasy), made with **Godot 4.7 + GDScript**.
-Portrait 720×1280 with stretch `canvas_items`/`expand`: the visible area is taller on long phones,
-so lay out from `get_viewport_rect()`, never from fixed 1280 px.
+Landscape only, 1280×720 (sensor landscape on Android/iOS), stretch `canvas_items`/`expand`: the visible
+area is wider on long phones, so lay out from `get_viewport_rect()`, never from fixed 1280 px.
 The owner speaks Italian: game text, code comments, commit messages and CHANGELOG in Italian.
 
 ## Conventions

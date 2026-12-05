@@ -36,10 +36,13 @@ assets/sprites/            personaggi e pulsanti
 tools/                     prova automatica e generatore della grafica segnaposto
 ```
 
+Impostazioni: solo orizzontale (landscape, il telefono si può girare da entrambi i lati), 1280×720 con adattamento
+a schermi diversi, renderer "Mobile".
+
 ### Prototipo attuale
 - **Movimento**: joystick virtuale "flottante" nella metà sinistra dello schermo (su PC anche WASD o frecce).
 - **Attacco**: pulsante con la spada in basso a destra (su PC Spazio o J). Il colpo si gira da solo verso il nemico vicino.
-- **Mappa**: valle innevata 30×36 tile da 64 px; abeti, rocce e acqua bloccano il passaggio, i cespugli no.
+- **Mappa**: valle innevata 36×30 tile da 64 px; abeti, rocce e acqua bloccano il passaggio, i cespugli no.
 - **Nemici**: predoni del gelo che vagano, inseguono il giocatore e ricompaiono 4 secondi dopo essere stati sconfitti.
 
 ### Grafica segnaposto
@@ -101,9 +104,9 @@ Serve il secret `BUTLER_API_KEY` nelle impostazioni della repo.
 ## Verifica automatica
 
 Dopo l'esportazione, `tools/smoke_test.mjs` apre il gioco con Playwright su due telefoni simulati
-(uno allungato e uno 16:9): schermata iniziale, opzioni, poi in partita muove il joystick, preme il pulsante d'attacco
-vicino a un nemico e apre la pausa. Fa uno screenshot per passo e fallisce se ci sono errori nella console
-o se nessun nemico viene colpito. Se cambi la posizione dei pulsanti in `scenes/ui/`, aggiorna anche le coordinate nel test.
+(uno allungato e uno 16:9, tenuti in orizzontale): schermata iniziale, opzioni, poi in partita muove il joystick,
+preme il pulsante d'attacco vicino a un nemico e apre la pausa. Fa uno screenshot per passo e fallisce se ci sono errori
+nella console o se nessun nemico viene colpito. Se cambi la posizione dei pulsanti in `scenes/ui/`, aggiorna anche le coordinate nel test.
 Gli screenshot dell'ultima build finiscono nel branch [`anteprime`](../../tree/anteprime).
 
 ## Anteprima veloce

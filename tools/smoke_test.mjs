@@ -27,13 +27,13 @@ const server = http.createServer((req, res) => {
 
 // Telefoni di prova: uno molto allungato (come il tuo) e uno classico 16:9.
 const phones = [
-	{ name: "telefono-allungato", width: 412, height: 920, scale: 2.625 },
-	{ name: "telefono-16-9", width: 360, height: 640, scale: 3 },
+	{ name: "telefono-allungato", width: 920, height: 412, scale: 2.625 },
+	{ name: "telefono-16-9", width: 640, height: 360, scale: 3 },
 ];
 
 // Dimensioni di base del gioco (project.godot) e distanza dei comandi dai bordi (scripts/ui/hud.gd).
-const BASE = { w: 720, h: 1280 };
-const HUD_MARGIN = { x: 170, y: 230 };
+const BASE = { w: 1280, h: 720 };
+const HUD_MARGIN = { x: 190, y: 170 };
 
 // Con stretch "expand" il gioco scala in base al lato più corto e mostra più area sull'altro.
 function hudPoints(p) {
@@ -93,8 +93,8 @@ for (const p of phones) {
 
 	const hud = hudPoints(p);
 	const cdp = await ctx.newCDPSession(page);
-	// Joystick verso destra e un po' in alto: il personaggio va incontro al nemico più vicino.
-	await dragAndHold(cdp, hud.joystick, 80 * hud.s, -40 * hud.s, 1100);
+	// Joystick verso destra: il personaggio va incontro al nemico che parte vicino all'inizio del sentiero.
+	await dragAndHold(cdp, hud.joystick, 80 * hud.s, 20 * hud.s, 700);
 	await page.screenshot({ path: `${outDir}/${p.name}-3-joystick.png` });
 	await release(cdp);
 	await page.waitForTimeout(1500); // il nemico si avvicina
