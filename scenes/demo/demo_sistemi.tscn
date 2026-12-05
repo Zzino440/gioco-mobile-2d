@@ -1,0 +1,42 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/demo/demo_sistemi.gd" id="1_demo"]
+[ext_resource type="Script" path="res://scripts/demo/demo_player.gd" id="2_player"]
+[ext_resource type="PackedScene" path="res://scenes/systems/pickup.tscn" id="3_pickup"]
+[ext_resource type="PackedScene" path="res://scenes/systems/dialogue_box.tscn" id="4_box"]
+[ext_resource type="Resource" path="res://data/items/pelle_di_lupo.tres" id="5_pelle"]
+[ext_resource type="Resource" path="res://data/items/idromele.tres" id="6_idromele"]
+[ext_resource type="Resource" path="res://data/items/chiave_della_cripta.tres" id="7_chiave"]
+
+[node name="DemoSistemi" type="Node2D" groups=["schermata_menu"]]
+script = ExtResource("1_demo")
+
+[node name="DemoPlayer" type="Node" parent="."]
+script = ExtResource("2_player")
+
+[node name="Pickups" type="Node2D" parent="."]
+
+[node name="PelleA" parent="Pickups" instance=ExtResource("3_pickup")]
+position = Vector2(120, 240)
+item = ExtResource("5_pelle")
+amount = 2
+tap_to_pick = true
+
+[node name="PelleB" parent="Pickups" instance=ExtResource("3_pickup")]
+position = Vector2(280, 240)
+item = ExtResource("5_pelle")
+tap_to_pick = true
+
+[node name="Idromele" parent="Pickups" instance=ExtResource("3_pickup")]
+position = Vector2(440, 240)
+item = ExtResource("6_idromele")
+tap_to_pick = true
+
+[node name="Chiave" parent="Pickups" instance=ExtResource("3_pickup")]
+position = Vector2(600, 240)
+item = ExtResource("7_chiave")
+tap_to_pick = true
+
+[node name="Ui" type="CanvasLayer" parent="."]
+
+[node name="DialogueBox" parent="." instance=ExtResource("4_box")]

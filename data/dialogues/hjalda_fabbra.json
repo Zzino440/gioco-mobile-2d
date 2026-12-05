@@ -1,0 +1,66 @@
+{
+	"start": [
+		{ "if": { "flag": "hjalda_conosciuta" }, "next": "bentornato" },
+		{ "next": "primo_incontro" }
+	],
+	"nodes": {
+		"primo_incontro": {
+			"speaker": "Hjalda",
+			"text": "Un viso nuovo a Skarnvik. Il vento del nord ti ha portato fin qui, o sei solo perso?",
+			"actions": [ { "set_flag": "hjalda_conosciuta" } ],
+			"next": "presentazione"
+		},
+		"presentazione": {
+			"speaker": "Hjalda",
+			"text": "Sono Hjalda, la fabbra del villaggio. Se hai pelli di lupo, posso farne qualcosa di utile.",
+			"next": "menu"
+		},
+		"bentornato": {
+			"speaker": "Hjalda",
+			"text": "Di nuovo tu. La forgia è calda: dimmi.",
+			"next": "menu"
+		},
+		"menu": {
+			"speaker": "Hjalda",
+			"text": "Che ti serve?",
+			"choices": [
+				{ "text": "Hai una pozione per il viaggio?", "next": "pozione", "if": { "not_flag": "pozione_ricevuta" } },
+				{ "text": "Ecco 3 pelli di lupo.", "next": "scambio", "if": { "item": "pelle_di_lupo", "qty": 3 } },
+				{ "text": "Cosa sai della cripta sotto il faro?", "next": "cripta" },
+				{ "text": "Niente, grazie.", "next": "saluto" }
+			]
+		},
+		"pozione": {
+			"speaker": "Hjalda",
+			"text": "Prendi questa. Mia madre la preparava con le bacche rosse della brughiera.",
+			"actions": [ { "give_item": "pozione_cura" }, { "set_flag": "pozione_ricevuta" } ],
+			"next": "menu"
+		},
+		"scambio": {
+			"speaker": "Hjalda",
+			"text": "Pelli buone. In cambio, quest'ascia: le rune sul manico non sbagliano mai il colpo.",
+			"actions": [ { "take_item": "pelle_di_lupo", "qty": 3 }, { "give_item": "ascia_runica" }, { "event": "missione_aggiornata", "data": "ascia_runica" } ],
+			"next": "menu"
+		},
+		"cripta": {
+			"next": [
+				{ "if": { "item": "chiave_della_cripta" }, "next": "cripta_chiave" },
+				{ "next": "cripta_niente" }
+			]
+		},
+		"cripta_chiave": {
+			"speaker": "Hjalda",
+			"text": "Quella chiave... dove l'hai trovata? Se scendi laggiù, porta una torcia. E un'ascia.",
+			"next": "menu"
+		},
+		"cripta_niente": {
+			"speaker": "Hjalda",
+			"text": "È chiusa da prima che nascessi. Si dice che la chiave sia finita in fondo al fiordo.",
+			"next": "menu"
+		},
+		"saluto": {
+			"speaker": "Hjalda",
+			"text": "Che gli dei del ghiaccio ti guardino le spalle."
+		}
+	}
+}

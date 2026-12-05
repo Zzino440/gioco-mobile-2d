@@ -22,6 +22,22 @@
 
 ## Storia
 
+## [0.4.0] 2026-12-05 — Dialoghi, zaino e salvataggio
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- Salvataggio: autoload `SaveManager` con 3 slot JSON in `user://salvataggi/`, scrittura sicura e versione del formato; "Continua" e "Torna al menu" ora salvano e caricano davvero. Autoload `GameState` per flag del mondo, zaino e tempo di gioco.
+- Oggetti: definizioni come risorse in `data/items/` (6 di esempio), zaino a slot con stack e uso (la pozione cura), oggetti a terra da raccogliere (versione 2D e 3D) che non ricompaiono dopo il caricamento.
+- Dialoghi: file JSON in `data/dialogues/` con scelte condizionate, azioni (flag, oggetti, eventi) e riquadro con testo a scorrimento, adatto a schermo verticale e orizzontale. Primo dialogo: Hjalda, la fabbra di Skarnvik.
+- Demo: `scenes/demo/demo_sistemi.tscn`, apribile nella build web con `?scena=demo_sistemi`. Guida in `docs/sistemi.md`.
+- Build: test dei sistemi senza grafica prima dell'esportazione e prova della demo su due telefoni simulati.
+
+### Test eseguiti
+- `tests/test_sistemi.tscn`: 48 controlli su zaino, raccolta 2D/3D, salvataggio e dialoghi, tutti superati.
+- `tools/demo_sistemi_test.mjs` in locale e in CI, su telefono allungato e 16:9, in verticale e in orizzontale: raccolta, dialogo con scelte, salva, nuova partita, carica; lo stato caricato è identico a quello salvato. Screenshot controllati.
+- `tools/smoke_test.mjs` del prototipo: nessun errore.
+
 ## [0.3.1] 2026-12-05 — Rilasci automatici
 
 **Autore**: Lorenzo Belli con Claude Code
