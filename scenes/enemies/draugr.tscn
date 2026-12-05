@@ -15,8 +15,6 @@ collision_layer = 4
 collision_mask = 7
 motion_mode = 1
 script = ExtResource("1_script")
-move_speed = 1.1
-chase_speed = 3.6
 animazione_attesa = &"Zombie_Idle_Loop"
 animazione_cammino = &"Zombie_Walk_Fwd_Loop"
 animazione_corsa = &"Jog_Fwd_Loop"
@@ -44,7 +42,6 @@ shape = SubResource("CapsuleShape3D_corpo")
 
 [node name="Health" type="Node" parent="."]
 script = ExtResource("4_health")
-max_health = 3
 
 [node name="BarraVita" type="Node2D" parent="."]
 script = ExtResource("5_barra")

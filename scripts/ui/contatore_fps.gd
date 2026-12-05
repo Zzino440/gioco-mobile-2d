@@ -10,6 +10,9 @@ var _testo: Label
 var _attesa: float = 0.0
 var _fotogrammi: int = 0
 var _tempo: float = 0.0
+## Fotogramma più lento di ogni mezzo secondo, per gli ultimi 3 secondi: mostra gli scatti, che la media nasconde.
+var _picchi: Array[float] = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+var _picco: float = 0.0
 
 
 func _ready() -> void:
@@ -35,6 +38,7 @@ func _process(delta: float) -> void:
 		return
 	_fotogrammi += 1
 	_tempo += delta
+	_picco = maxf(_picco, delta)
 	_attesa -= delta
 	if _attesa > 0.0:
 		return
@@ -43,10 +47,14 @@ func _process(delta: float) -> void:
 	var ms: float = 1000.0 * _tempo / maxi(_fotogrammi, 1)
 	_fotogrammi = 0
 	_tempo = 0.0
+	_picchi.pop_front()
+	_picchi.append(_picco)
+	_picco = 0.0
+	var picco_ms: float = 1000.0 * float(_picchi.max())
 	var draw: int = RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)
 	var triangoli: int = RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)
-	_testo.text = "%d FPS  ·  %.1f ms  ·  %d draw  ·  %dk tri  ·  %s  ·  3D %d%%" % [
-		roundi(fps), ms, draw, roundi(triangoli / 1000.0), Impostazioni.nome_qualita(),
+	_testo.text = "%d FPS  ·  %.1f ms (picco %d)  ·  %d draw  ·  %dk tri  ·  %s  ·  3D %d%%" % [
+		roundi(fps), ms, roundi(picco_ms), draw, roundi(triangoli / 1000.0), Impostazioni.nome_qualita(),
 		roundi(get_tree().root.scaling_3d_scale * 100.0)]
 	# Verde se si tiene il limite scelto, giallo se si perde poco, rosso se rallenta.
 	var obiettivo: float = float(Engine.max_fps) if Engine.max_fps > 0 else 60.0

@@ -44,6 +44,11 @@ func imposta_qualita(livello: int) -> void:
 	qualita = clampi(livello, QualitaGrafica.Livello.BASSA, QualitaGrafica.Livello.ALTA)
 	_qualita_grafica.imposta(qualita)
 	print("[gioco] grafica %s" % nome_qualita())
+	# Il nuovo preset cambia gli shader di tutti i materiali (ombre, filtri): si preparano subito, dietro
+	# una schermata "Preparo la grafica…", invece di scattare a ogni oggetto per qualche secondo.
+	var scena: Node = get_tree().current_scene
+	if scena != null and get_viewport().get_camera_3d() != null:
+		RiscaldamentoShader.avvia(scena, true)
 	cambiate.emit()
 
 
@@ -69,6 +74,9 @@ func nome_qualita() -> String:
 
 func _applica_prestazioni() -> void:
 	Engine.max_fps = limite_fps
+	# Fisica allo stesso ritmo dei fotogrammi: a 30 FPS un passo di fisica per fotogramma invece di due
+	# (metà del lavoro di movimento, collisioni e IA), a 60 resta fluida senza interpolazione.
+	Engine.physics_ticks_per_second = limite_fps
 	if _contatore_fps != null:
 		_contatore_fps.visible = mostra_fps
 

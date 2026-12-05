@@ -24,7 +24,9 @@ func _ready() -> void:
 	# I nemici restano fermi: se camminano cambia l'inquadratura e la misura balla da un push all'altro.
 	for nemico: Node in get_tree().get_nodes_in_group(&"enemies"):
 		nemico.process_mode = Node.PROCESS_MODE_DISABLED
-	var interfaccia: int = 0
+	# Il minimo sui tre preset: un messaggio temporaneo (inizio spedizione, pulsante Raccogli) visibile in un solo
+	# fotogramma misurato non deve far scattare il budget. L'interfaccia è uguale per tutti i preset.
+	var interfaccia: int = 1 << 30
 	for livello: int in [QualitaGrafica.Livello.ALTA, QualitaGrafica.Livello.MEDIA, QualitaGrafica.Livello.BASSA]:
 		Impostazioni.imposta_qualita(livello)
 		await _aspetta(ATTESA_PRESET)
@@ -43,7 +45,7 @@ func _ready() -> void:
 		var oggetti: int = RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_OBJECTS_IN_FRAME)
 		for livello_ui: CanvasLayer in livelli:
 			livello_ui.visible = true
-		interfaccia = maxi(interfaccia, totale - draw)
+		interfaccia = mini(interfaccia, totale - draw)
 		print("[prestazioni] %s: %d draw call della scena 3D (%d con l'interfaccia), %.1fk triangoli, %d oggetti" % [nome, draw, totale, triangoli / 1000.0, oggetti])
 		_controlla("draw_call", nome, float(draw), budget)
 		_controlla("triangoli_k", nome, triangoli / 1000.0, budget)

@@ -24,6 +24,8 @@ enum Stato { VAGA, ALLERTA, INSEGUE, CARICA, ATTACCA, COLPITO, RITORNA, MORTO, R
 @export var stop_distance: float = 1.7
 ## Secondi prima di ricomparire dopo la sconfitta, se la zona non dice altro (data/zone/*.json, "nemici").
 @export var respawn_time: float = 300.0
+## Secondi da morto prima che una nuova partenza dall'accampamento lo possa far ricomparire.
+@export var attesa_ripopolamento: float = 120.0
 ## Se false non ricompare mai (es. i nemici dell'ondata del corno) e non viene ripopolato a una nuova spedizione.
 @export var ricompare: bool = true
 ## Per ricomparire il giocatore deve essere almeno a questa distanza (e il punto fuori dall'inquadratura).
@@ -113,6 +115,7 @@ var _angolo_accerchiamento: float = 0.0
 func _ready() -> void:
 	add_to_group(&"enemies")
 	super()
+	_applica_bilanciamento()
 	_spawn_position = global_position
 	_meta_vaga = global_position
 	_angolo_accerchiamento = randf_range(-PI, PI)
@@ -126,6 +129,21 @@ func _ready() -> void:
 	if spedizione != null and spedizione.has_signal(&"partita"):
 		spedizione.connect(&"partita", func(_zona: StringName) -> void: ripopola())
 	_collega_navigazione.call_deferred()
+
+
+## Tipo del nemico nei file dati (bilanciamento e bottino): `tabella_bottino` se impostata, altrimenti il nome della scena.
+func tipo() -> StringName:
+	return tabella_bottino if tabella_bottino != &"" else StringName(scene_file_path.get_file().get_basename())
+
+
+## Vita, danno e tempi arrivano da data/bilanciamento/personaggi.json e crescono con il rischio della zona.
+func _applica_bilanciamento() -> void:
+	var valori: Dictionary = Bilanciamento.nemico(tipo())
+	if valori.is_empty():
+		return
+	var spedizione: Node = get_node_or_null(^"/root/Spedizione")
+	var rischio: int = int(spedizione.call(&"rischio_zona")) if spedizione != null and spedizione.has_method(&"rischio_zona") else 1
+	Bilanciamento.applica(self, valori, rischio)
 
 
 func _exit_tree() -> void:
@@ -337,7 +355,7 @@ func _angolo_posto(giocatore: Node3D) -> float:
 func _ritorna(delta: float) -> void:
 	# Tornando a casa recupera le forze: chi scappa non trova il nemico mezzo morto ad aspettarlo.
 	if health.current < health.max_health and int(_tempo_stato * 2.0) != int((_tempo_stato - delta) * 2.0):
-		health.heal(1)
+		health.heal(maxi(health.max_health / 10, 1))
 	var verso_casa: Vector3 = _spawn_position - global_position
 	verso_casa.y = 0.0
 	if verso_casa.length() < 1.0 or _tempo_stato > 15.0:
@@ -542,9 +560,10 @@ func _puo_ricomparire() -> bool:
 	return true
 
 
-## Nuova spedizione: chi è a terra ricompare subito (se non lo si vede), senza aspettare.
+## Nuova spedizione: chi è a terra da almeno `attesa_ripopolamento` ricompare (se non lo si vede).
+## Uscire e rientrare dall'accampamento non riporta in vita i nemici appena sconfitti.
 func ripopola() -> void:
-	if ricompare and stato == Stato.MORTO and _puo_ricomparire():
+	if ricompare and stato == Stato.MORTO and _morto_da >= attesa_ripopolamento and _puo_ricomparire():
 		_respawn()
 
 
