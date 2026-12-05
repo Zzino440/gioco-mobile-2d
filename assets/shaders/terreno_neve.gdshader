@@ -2,6 +2,7 @@ shader_type spatial;
 // Terreno della valle: neve vera (texture fotografiche di Poly Haven) con cumuli e piccole ondulazioni,
 // chiazze di erba secca che spunta, roccia sulle pareti ripide, riva bagnata vicino al lago.
 // Le maschere arrivano dai colori dei vertici (valle.gd): R = roccia, G = riva, B = macchie di neve.
+// I sentieri di neve battuta arrivano da una piccola mappa in scala di grigi su tutto il terreno.
 
 uniform vec3 neve_luce : source_color = vec3(0.78, 0.83, 0.90);
 uniform vec3 neve_ombra : source_color = vec3(0.52, 0.60, 0.72);
@@ -11,6 +12,10 @@ uniform vec3 riva : source_color = vec3(0.34, 0.42, 0.50);
 uniform sampler2D neve_pulita : source_color, filter_linear_mipmap, repeat_enable;
 uniform sampler2D neve_sporca : source_color, filter_linear_mipmap, repeat_enable;
 uniform sampler2D roccia_foto : source_color, filter_linear_mipmap, repeat_enable;
+uniform sampler2D sentieri : filter_linear, repeat_disable;
+uniform float lato_terreno = 126.0;
+uniform vec3 neve_battuta : source_color = vec3(0.50, 0.52, 0.58);
+uniform vec3 terra : source_color = vec3(0.36, 0.31, 0.27);
 
 // Ombre fisse di alberi, rocce e case (OmbreStatiche, con Bassa e Media): 1 = sole, 0 = ombra.
 // Area: x e z dell'angolo, 1/larghezza, 1/profondità; tutta a zero = spente (Alta usa le ombre vere).
@@ -53,6 +58,13 @@ void fragment() {
 	vec3 sporca = texture(neve_sporca, p * 0.07).rgb;
 	float chiazze = smoothstep(0.52, 0.78, strati(p * 0.11 + 31.0) * 0.75 + COLOR.b * 0.25);
 	neve *= mix(mix(vec3(1.0), pulita * 1.45, 0.45), sporca * 1.25, chiazze * 0.8);
+	// Sentieri: neve calpestata più grigia, con la terra che affiora qua e là e bordi irregolari.
+	float traccia = texture(sentieri, p / lato_terreno + 0.5).r;
+	float sentiero = smoothstep(0.2, 0.75, traccia + (grana - 0.5) * 0.45 + (strati(p * 0.7 + 9.0) - 0.5) * 0.35);
+	float affiora = smoothstep(0.62, 0.8, strati(p * 1.3 + 5.0) * 0.6 + traccia * 0.5);
+	vec3 battuta = neve_battuta * mix(0.92, 1.05, grana) * mix(vec3(1.0), sporca * 1.3, 0.35);
+	battuta = mix(battuta, terra * mix(0.8, 1.1, grana), affiora * 0.7);
+	neve = mix(neve, battuta, sentiero);
 	// Roccia a venature, più scura nelle crepe.
 	float vene = strati(vec2(p.x * 0.9 + pos_mondo.y * 1.7, p.y * 0.9 - pos_mondo.y * 1.3));
 	vec3 roccia = mix(roccia_scura, roccia_chiara, vene);
@@ -74,7 +86,7 @@ void fragment() {
 	float hx = strati((p + vec2(e, 0.0)) * 0.9);
 	float hz = strati((p + vec2(0.0, e)) * 0.9);
 	vec3 n = normalize(vec3((h0 - hx) * 1.3, 1.0, (h0 - hz) * 1.3));
-	NORMAL = normalize(mix(NORMAL, (VIEW_MATRIX * vec4(normalize(vec3(n.x, 1.0, n.z)), 0.0)).xyz, 0.35 * (1.0 - quanta_roccia)));
+	NORMAL = normalize(mix(NORMAL, (VIEW_MATRIX * vec4(normalize(vec3(n.x, 1.0, n.z)), 0.0)).xyz, 0.35 * (1.0 - quanta_roccia) * (1.0 - sentiero * 0.6)));
 	ROUGHNESS = mix(0.82, 0.95, quanta_roccia);
 	SPECULAR = mix(0.35, 0.15, quanta_roccia);
 }

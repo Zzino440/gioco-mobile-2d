@@ -42,6 +42,10 @@ func _ready() -> void:
 	interact_button.visible = false
 	GameState.inventory.changed.connect(_aggiorna_pozioni)
 	_aggiorna_pozioni()
+	# Con il tutorial in scena l'obiettivo in alto dice già cosa fare.
+	if get_tree().get_first_node_in_group(&"tutorial") != null:
+		hint.hide()
+		return
 	# Il suggerimento iniziale sparisce dopo qualche secondo.
 	var tween := create_tween()
 	tween.tween_interval(5.0)

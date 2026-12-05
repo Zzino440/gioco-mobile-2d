@@ -270,6 +270,9 @@ func _su_contenitore_aperto(_tipo: StringName, _contenuto: Array, _raro: bool) -
 
 # ---------------------------------------------------------------- il cervello
 
+var _incarichi_rifiutati: bool = false
+
+
 func _physics_process(delta: float) -> void:
 	if not _attivo or not is_instance_valid(_g):
 		return
@@ -369,6 +372,8 @@ func _interagisci_se_vicino() -> void:
 func _chiudi_schermata() -> void:
 	if _prendi_tutto_dalla_schermata():
 		return
+	if _usa_la_schermata_incarichi():
+		return
 	_m.schermate_aperte += 1
 	if is_instance_valid(_ultimo_interagito):
 		_ignorati[_ultimo_interagito.get_instance_id()] = _t + 60.0
@@ -377,6 +382,39 @@ func _chiudi_schermata() -> void:
 		interfaccia.call(&"riprendi")
 	if get_tree().paused:
 		get_tree().paused = false
+
+
+## Se è aperta la schermata degli incarichi (stendardo dell'accampamento): consegna quello che è pronto,
+## accetta quello che c'è e chiude, come farebbe il giocatore. Poi per un po' non torna allo stendardo.
+func _usa_la_schermata_incarichi() -> bool:
+	for schermata: Node in get_tree().get_nodes_in_group(&"ui_incarichi"):
+		if not schermata.has_method(&"aperta") or not schermata.call(&"aperta"):
+			continue
+		# A ogni tocco la schermata si ricostruisce: un pulsante alla volta, qualche giro al massimo.
+		for giro: int in 8:
+			var premuto: bool = false
+			for nodo: Node in schermata.find_children("*", "Button", true, false):
+				var pulsante: Button = nodo as Button
+				if pulsante.is_queued_for_deletion() or not pulsante.is_visible_in_tree():
+					continue
+				if pulsante.text == "Consegna" or (pulsante.text == "Accetta" and not _incarichi_rifiutati):
+					var prima: int = Incarichi.in_corso().size()
+					var era_accetta: bool = pulsante.text == "Accetta"
+					pulsante.pressed.emit()
+					# "Accetta" che non cambia niente: sono già troppi, non insistere.
+					if era_accetta and Incarichi.in_corso().size() == prima:
+						_incarichi_rifiutati = true
+					premuto = true
+					break
+			if not premuto:
+				break
+		_incarichi_rifiutati = false
+		_m.schermate_aperte += 1
+		if is_instance_valid(_ultimo_interagito):
+			_ignorati[_ultimo_interagito.get_instance_id()] = _t + 90.0
+		schermata.call(&"chiudi")
+		return true
+	return false
 
 
 ## Se è aperta la schermata del bottino, tocca "Prendi tutto" come farebbe il giocatore.

@@ -1,0 +1,13 @@
+{
+	"_nota": "Passi del tutorial della prima zona (scripts/systems/tutorial.gd). 'evento': cammina (metri), vicino_a (gruppo, metri), colpi_a_bersaglio, schivata, nodo_raccolto, bottino_preso, rientro. 'quanti' = quante volte serve.",
+	"passi": [
+		{ "id": "movimento", "testo": "Muoviti con il joystick a sinistra", "evento": "cammina", "metri": 4.0 },
+		{ "id": "colpi", "testo": "Colpisci tre volte il manichino: il terzo colpo è più forte", "evento": "colpi_a_bersaglio", "quanti": 3 },
+		{ "id": "schivata", "testo": "Schiva: mentre rotoli non ti possono colpire", "evento": "schivata" },
+		{ "id": "raccolta", "testo": "Esci dal campo e abbatti un albero o spacca una roccia", "evento": "nodo_raccolto" },
+		{ "id": "bottino", "testo": "Fruga ciò che è caduto a terra e prendilo", "evento": "bottino_preso" },
+		{ "id": "rientro", "testo": "Torna all'accampamento con il bottino, a piedi o suonando il corno", "evento": "rientro" }
+	],
+	"fine": "Ben fatto! Al banco da lavoro i materiali diventano equipaggiamento",
+	"secondi_fine": 8.0
+}
