@@ -26,10 +26,16 @@ const server = http.createServer((req, res) => {
 }).listen(8062);
 
 // Stessi telefoni di tools/smoke_test.mjs.
+// Con TELEFONI (nomi separati da virgola) si prova solo una parte dei telefoni: la CI ne fa uno per job.
+const scelti = (process.env.TELEFONI || "").split(",").map((t) => t.trim()).filter(Boolean);
 const phones = [
 	{ name: "telefono-allungato", width: 920, height: 412, scale: 1.5 },
 	{ name: "telefono-16-9", width: 640, height: 360, scale: 2 },
-];
+].filter((p) => !scelti.length || scelti.includes(p.name));
+if (phones.length === 0) {
+	console.error(`Nessun telefono con nome in TELEFONI=${process.env.TELEFONI}`);
+	process.exit(1);
+}
 
 const browser = await chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
 const errors = [];
@@ -109,6 +115,6 @@ for (const p of phones) {
 await browser.close();
 server.close();
 
-fs.writeFileSync(`${outDir}/errori-spedizione.txt`, errors.join("\n") || "nessun errore\n");
+fs.writeFileSync(`${outDir}/errori-spedizione${scelti.length ? "-" + scelti.join("-") : ""}.txt`, errors.join("\n") || "nessun errore\n");
 console.log(errors.length ? errors.join("\n") : "Nessun errore: sacco, corno e ritorno funzionano su tutti i telefoni.");
 process.exit(errors.length ? 1 : 0);
