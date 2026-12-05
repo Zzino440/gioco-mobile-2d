@@ -66,6 +66,8 @@ for (const p of phones) {
 		if (!text.startsWith("[demo]") && !text.startsWith("[gioco]")) return;
 		console.log(`[${p.name}] ${text}`);
 		log.push(text);
+		// Dopo lo spostamento al sacco vale solo la posizione scritta dopo: quella dello stendardo è vecchia.
+		if (text === "[demo] al sacco") button = null;
 		const mp = text.match(/^\[demo\] pos interagisci (-?\d+) (-?\d+) (\d+)$/);
 		if (mp) {
 			const k = p.width / Number(mp[3]); // da pixel di gioco a pixel CSS
@@ -103,7 +105,6 @@ for (const p of phones) {
 	await page.waitForTimeout(600);
 	if (ui.incarichi_chiudi) await page.touchscreen.tap(Math.round(ui.incarichi_chiudi.x), Math.round(ui.incarichi_chiudi.y));
 	await attendi("[demo] al sacco", 30000, "chiusa la schermata degli incarichi la demo non prosegue");
-	button = null;
 	for (let i = 0; i < 360 && !button; i++) await page.waitForTimeout(250);
 	if (!button) fail("vicino al sacco non compare il pulsante per aprirlo");
 	await page.waitForTimeout(1500);

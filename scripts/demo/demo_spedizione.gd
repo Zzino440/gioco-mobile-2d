@@ -38,6 +38,8 @@ func _dopo_l_incarico(id: StringName) -> void:
 		await get_tree().process_frame
 	_porta_vicino(_zona.get_node("SaccoEst") as Node3D)
 	print("[demo] al sacco")
+	# La posizione del pulsante va riscritta dopo questo messaggio: la prova aspetta quella nuova.
+	_visibile = false
 
 
 func _process(_delta: float) -> void:
