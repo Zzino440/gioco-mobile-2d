@@ -16,16 +16,17 @@ enum Livello { BASSA, MEDIA, ALTA }
 const NOMI: PackedStringArray = ["Bassa", "Media", "Alta"]
 
 ## Per ogni livello:
-## ombre: ombre del sole; ombre_atlante: lato in pixel della mappa delle ombre;
+## ombre: ombre del sole; ombre_atlante: lato in pixel della mappa delle ombre; ombre_morbide: filtro
+## dei bordi (0 = netti); ombre_distanza: moltiplica la distanza fino a cui si disegnano le ombre;
 ## distanza: moltiplica distanza di disegno e foschia; densita: frazione di erba e sassi disegnati;
 ## particelle: frazione delle particelle; altezza_3d: oltre questa altezza in pixel la scena 3D
 ## viene disegnata più piccola e ingrandita; msaa: antialiasing; bagliore: glow dell'ambiente.
 const PRESET: Array[Dictionary] = [
-	{"ombre": false, "ombre_atlante": 1024, "ombre_morbide": 0, "distanza": 0.65, "densita": 0.3,
+	{"ombre": false, "ombre_atlante": 1024, "ombre_morbide": 0, "ombre_distanza": 0.6, "distanza": 0.65, "densita": 0.3,
 		"particelle": 0.5, "altezza_3d": 540.0, "msaa": Viewport.MSAA_DISABLED, "bagliore": false},
-	{"ombre": true, "ombre_atlante": 1024, "ombre_morbide": 0, "distanza": 0.85, "densita": 0.6,
+	{"ombre": true, "ombre_atlante": 1024, "ombre_morbide": 0, "ombre_distanza": 0.6, "distanza": 0.85, "densita": 0.6,
 		"particelle": 0.75, "altezza_3d": 720.0, "msaa": Viewport.MSAA_DISABLED, "bagliore": false},
-	{"ombre": true, "ombre_atlante": 2048, "ombre_morbide": 1, "distanza": 1.0, "densita": 1.0,
+	{"ombre": true, "ombre_atlante": 2048, "ombre_morbide": 1, "ombre_distanza": 1.0, "distanza": 1.0, "densita": 1.0,
 		"particelle": 1.0, "altezza_3d": 900.0, "msaa": Viewport.MSAA_2X, "bagliore": true},
 ]
 
@@ -119,7 +120,7 @@ func _applica_sole(sole: DirectionalLight3D) -> void:
 	var con_ombre: bool = bool(_originale(sole, &"shadow_enabled"))
 	sole.shadow_enabled = con_ombre and bool(p["ombre"])
 	# Ombre più vicine = più nitide e meno oggetti da disegnare nella mappa delle ombre.
-	sole.directional_shadow_max_distance = _originale(sole, &"directional_shadow_max_distance") * clampf(float(p["distanza"]), 0.75, 1.0)
+	sole.directional_shadow_max_distance = _originale(sole, &"directional_shadow_max_distance") * float(p["ombre_distanza"])
 
 
 func _applica_ambiente(ambiente: Environment) -> void:
