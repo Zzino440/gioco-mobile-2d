@@ -33,6 +33,9 @@ func apri() -> void:
 	mostra_fps.set_pressed_no_signal(Impostazioni.mostra_fps)
 	_aggiorna_etichette()
 	show()
+	PuntiProva.segnala_dopo("opzioni_indietro", %Indietro)
+	PuntiProva.segnala_dopo("opzioni_grafica", grafica)
+	PuntiProva.segnala_dopo("opzioni_mostra_fps", mostra_fps)
 
 
 func chiudi() -> void:

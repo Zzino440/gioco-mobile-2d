@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="RecipeData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/crafting/recipe_data.gd" id="1_ricetta"]
+
+[resource]
+script = ExtResource("1_ricetta")
+id = &"corazza_di_pelle"
+result = &"corazza_di_pelle"
+result_amount = 1
+ingredients = {&"pelle_di_lupo": 3}
+category = "Armature"
+order = 0

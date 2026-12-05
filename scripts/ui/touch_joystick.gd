@@ -75,8 +75,18 @@ func _notification(what: int) -> void:
 
 
 func _draw() -> void:
+	# Anello di ferro con filo d'oro e levetta di metallo, come i pulsanti d'azione.
 	var active := _touch_index != -1
-	draw_circle(Vector2.ZERO, radius + 14.0, Color(0.06, 0.09, 0.13, 0.35 if active else 0.22))
-	draw_arc(Vector2.ZERO, radius + 14.0, 0.0, TAU, 48, Color(0.88, 0.94, 1.0, 0.6 if active else 0.35), 3.0, true)
-	draw_circle(_knob, 38.0, Color(0.88, 0.94, 1.0, 0.75 if active else 0.45))
-	draw_arc(_knob, 38.0, 0.0, TAU, 32, Color(0.2, 0.28, 0.36, 0.6), 2.0, true)
+	var a: float = 1.0 if active else 0.6
+	draw_circle(Vector2.ZERO, radius + 16.0, Color(0.04, 0.06, 0.09, 0.45 * a))
+	draw_arc(Vector2.ZERO, radius + 16.0, 0.0, TAU, 64, Color(0.08, 0.09, 0.11, 0.9 * a), 9.0, true)
+	draw_arc(Vector2.ZERO, radius + 16.0, 0.0, TAU, 64, Color(0.36, 0.4, 0.46, 0.9 * a), 5.0, true)
+	draw_arc(Vector2.ZERO, radius + 10.0, 0.0, TAU, 64, Color(0.78, 0.63, 0.38, 0.8 * a), 2.0, true)
+	for i: int in 4:
+		var p: Vector2 = Vector2.from_angle(i * TAU / 4.0 - PI / 2.0) * (radius + 16.0)
+		draw_colored_polygon(PackedVector2Array([p + Vector2(0, -7), p + Vector2(7, 0), p + Vector2(0, 7), p + Vector2(-7, 0)]), Color(0.86, 0.7, 0.42, a))
+	draw_circle(_knob + Vector2(0, 4), 40.0, Color(0, 0, 0, 0.35 * a))
+	draw_circle(_knob, 40.0, Color(0.08, 0.09, 0.11, 0.95 * a))
+	draw_circle(_knob, 36.0, Color(0.42, 0.47, 0.54, 0.95 * a))
+	draw_circle(_knob + Vector2(-6, -8), 22.0, Color(0.62, 0.68, 0.75, 0.6 * a))
+	draw_arc(_knob, 30.0, 0.0, TAU, 40, Color(0.78, 0.63, 0.38, 0.9 * a), 2.0, true)

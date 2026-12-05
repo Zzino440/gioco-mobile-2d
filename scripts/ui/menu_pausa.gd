@@ -20,6 +20,8 @@ func _ready() -> void:
 func apri() -> void:
 	opzioni.hide()
 	show()
+	PuntiProva.segnala_dopo("riprendi", %Riprendi)
+	PuntiProva.segnala_dopo("torna_al_menu", %TornaAlMenu)
 
 
 func opzioni_aperte() -> bool:

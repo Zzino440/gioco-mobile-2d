@@ -22,7 +22,7 @@
 
 ## Storia
 
-## [0.11.0] 2026-12-05 — Prestazioni: grafica regolabile, contatore FPS, gioco più leggero
+## [0.12.0] 2026-12-05 — Prestazioni: grafica regolabile, contatore FPS, gioco più leggero
 
 **Autore**: Lorenzo Belli con Claude Code
 
@@ -38,6 +38,20 @@
 - Test di sistemi, combattimento, spedizione e raccolta: verdi in locale.
 - `tests/misura_prestazioni.tscn` in locale (1280x720): alta 343 draw call / 295k triangoli, media 314 / 195k, bassa 147 / 60k.
 - Prova automatica in locale con il Godot alleggerito: verde; ora accende il contatore e cambia la grafica dalle Opzioni. Screenshot controllati (testi, valle, personaggi).
+
+## [0.11.0] 2026-12-05 — Interfaccia nordica: HUD, zaino con equipaggiamento e banco da lavoro
+- Interfaccia: nuovo stile nordico invernale su tutte le schermate, con cornici di ferro e filo d'oro, borchie a rombo, pulsanti in rilievo e due caratteri con licenza OFL (Cinzel per i titoli, Alegreya Sans per i testi). Cornici e 38 icone sono disegnate dal progetto (`tools/genera_ui.py`, `tools/genera_icone.py`).
+- HUD: medaglione con vita (e barra del vigore che compare quando il combattimento la aggiunge), minimappa rotonda con nord, nemici e punti d'interesse, pulsanti zaino e menu in alto a destra; in basso a destra attacco grande con schivata (se c'è l'azione `dodge`), pozione rapida con il numero di pozioni e "interagisci", che compare solo vicino a qualcosa con cui interagire. Joystick ridisegnato nello stesso stile.
+- Zaino: nuova schermata con equipaggiamento indossato (arma, scudo, elmo, corazza, stivali, amuleto, sacca) e bonus di attacco e difesa, griglia degli oggetti con quantità, dettagli e pulsante Usa / Indossa / Togli. Si apre dal pulsante in alto, con I o Tab, e mette in pausa.
+- Banco da lavoro: seconda scheda dello zaino, con ricette per categoria (Pozioni, Armi, Armature, Materiali), ingredienti con quello che manca in rosso e pulsante Crea. Le 7 ricette sono file in `data/recipes/`; all'accampamento c'è un punto "Forgia" che apre il banco.
+- Oggetti: 5 oggetti nuovi (lingotto di ferro, bende, ascia di ferro, scudo di betulla, corazza di pelle) e un'icona per ogni oggetto, anche per quelli della spedizione. Le ricette usano i materiali del documento di design (erbe, legno, ferro grezzo, pelle di lupo). I materiali non vengono regalati: "Nuova partita" dà solo 2 pozioni, il resto si trova con il bottino e la raccolta. Icone anche per attrezzi e materiali della raccolta (pietra, rame grezzo, accette, picconi).
+- Menu iniziale, pausa, opzioni e dialoghi rifatti con il nuovo tema (pulsante principale d'oro, titoli in Cinzel, ornamenti).
+- Codice: lo zaino indossa e toglie i pezzi con l'autoload `Spedizione` (0.7.0); nuovi `RecipeData` e `Crafting`, campi `attack_bonus` e `defense_bonus` su `ItemData`; azioni `interagisci` (E) e `inventory` (I, Tab). Guida aggiornata in `docs/sistemi.md`.
+- Versione: MINOR perché aggiunge schermate e una meccanica (creazione degli oggetti). I salvataggi della 0.10 si caricano. Il pulsante di schivata e la pozione rapida del combattimento ora sono quelli dell'Hud nuovo.
+
+### Test eseguiti
+- Godot 4.7.2 in locale: import, `tests/test_sistemi.tscn` (con i nuovi controlli sulle ricette), `tests/test_combattimento.tscn`, `tests/test_spedizione.tscn`, export web, schermate guardate con il renderer Compatibility a 1280×720 e 1520×720.
+- `tools/smoke_test.mjs` esteso: oltre a opzioni, attacco, joystick e pausa apre lo zaino, sceglie un oggetto, va al banco e sceglie una ricetta, su telefono allungato e 16:9. I pulsanti ora li comunica il gioco (`PuntiProva`), così la prova non dipende dalle posizioni scritte a mano.
 
 ## [0.10.0] 2026-12-05 — Raccolta: alberi, rocce, vene di minerale ed erbe
 
@@ -76,10 +90,6 @@
 - Non verificato: il guadagno in fotogrammi al secondo su un telefono vero.
 
 ## [0.9.0] 2026-12-05 — Personaggi e ambiente realistici
-
-**Autore**: Lorenzo Belli con Claude Code
-
-### Cosa è cambiato
 - Grafica: via i modelli cartoon a testa grossa. Il protagonista è un guerriero nordico con proporzioni reali (cuoio, spallaccio, capelli lunghi e barba, spada e scudo); i nemici sono draugr dalla pelle livida e dagli occhi accesi, uno con ascia e scudo e uno incappucciato più svelto. Modelli Quaternius (CC0): Universal Base Characters + Modular Character Outfits - Fantasy.
 - Animazioni: 36 animazioni condivise da tutti i personaggi (Universal Animation Library 1 e 2): corsa, tre fendenti, colpo subito, caduta, camminata da non morto, rialzarsi dalla neve, più schivata, parata e uso oggetti pronte per il combattimento.
 - Ambiente: pini e alberi spogli a grandezza naturale con neve sulle fronde, massi, sassi e ciuffi d'erba secca (Stylized Nature MegaKit); accampamento rifatto con riparo, carro, botti, rastrelliera, stendardo, incudine, fantoccio e braciere di pietre (Fantasy Props MegaKit, Poly Haven).
