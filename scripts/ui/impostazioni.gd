@@ -13,8 +13,9 @@ const BUS_EFFETTI: StringName = &"Effetti"
 var volume_musica: float = 0.8
 var volume_effetti: float = 0.8
 var vibrazione: bool = true
-## Preset grafico: QualitaGrafica.Livello (0 bassa, 1 media, 2 alta).
-var qualita: int = QualitaGrafica.Livello.MEDIA
+## Preset grafico: QualitaGrafica.Livello (0 bassa, 1 media, 2 alta). Al primo avvio su telefono
+## (app o browser) parte da Bassa, sul computer da Media; poi vale la scelta salvata.
+var qualita: int = QualitaGrafica.Livello.BASSA if _su_telefono() else QualitaGrafica.Livello.MEDIA
 ## Fotogrammi al secondo massimi: 30 consuma meno batteria, 60 è più fluido.
 var limite_fps: int = 60
 ## Mostra in alto il contatore di FPS e draw call (per misurare sul telefono).
@@ -54,6 +55,10 @@ func imposta_mostra_fps(attivo: bool) -> void:
 	mostra_fps = attivo
 	_applica_prestazioni()
 	cambiate.emit()
+
+
+static func _su_telefono() -> bool:
+	return OS.has_feature("mobile") or OS.has_feature("web_android") or OS.has_feature("web_ios")
 
 
 func nome_qualita() -> String:

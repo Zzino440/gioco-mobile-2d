@@ -1,7 +1,8 @@
 // Prova automatica della build web in un browser con schermo da telefono.
 // Uso: node tools/smoke_test.mjs <cartella_build_web> <cartella_screenshot>
 // Avvia un piccolo server locale, apre il gioco e su ogni telefono simulato:
-//  1. screenshot della schermata iniziale, poi apre e chiude le opzioni (screenshot) ed entra in partita;
+//  1. screenshot della schermata iniziale, poi apre le opzioni, accende il contatore FPS e passa alla grafica
+//     successiva (screenshot), le chiude ed entra in partita (il contatore resta acceso negli screenshot);
 //  3. nella valle 3D preme più volte il pulsante d'attacco vicino al nemico e fa uno screenshot,
 //     poi preme il pulsante di schivata (il personaggio deve rotolare) e fa uno screenshot;
 //  4. trascina il joystick virtuale (il personaggio deve spostarsi davvero) e fa uno screenshot;
@@ -71,6 +72,7 @@ const browser = await chromium.launch({ args: ["--use-angle=swiftshader", "--ena
 const errors = [];
 const hits = {};
 const moved = {};
+const grafica = {};
 const dodged = {};
 for (const p of phones) {
 	const ctx = await browser.newContext({ viewport: { width: p.width, height: p.height }, deviceScaleFactor: p.scale, hasTouch: true, isMobile: true });
@@ -78,6 +80,7 @@ for (const p of phones) {
 	page.setDefaultTimeout(120000);
 	hits[p.name] = 0;
 	moved[p.name] = false;
+	grafica[p.name] = false;
 	dodged[p.name] = false;
 	page.on("console", (m) => {
 		if (m.type() === "error") errors.push(`[${p.name}] ${m.text()}`);
@@ -86,6 +89,7 @@ for (const p of phones) {
 			if (m.text().includes("colpito")) hits[p.name]++;
 			if (m.text().includes("si è mosso")) moved[p.name] = true;
 			if (m.text().includes("[gioco] schivata")) dodged[p.name] = true;
+			if (m.text().includes("[gioco] grafica ")) grafica[p.name] = true;
 		}
 	});
 	page.on("pageerror", (e) => errors.push(`[${p.name}] ${e.message}`));
@@ -101,8 +105,11 @@ for (const p of phones) {
 	const tocca = async (x, y) => { await page.touchscreen.tap(Math.round(x * scala), Math.round(y * scala)); await page.waitForTimeout(700); };
 	const pulsanteIniziale = (n) => altezza * 0.42 + 42 + 102 * n; // 0 Nuova partita, 1 Continua, 2 Opzioni
 	await tocca(larghezza / 2, pulsanteIniziale(2));
+	// Pannello opzioni (scenes/ui/pannello_opzioni.tscn): Mostra FPS e Grafica nella colonna destra.
+	await tocca(larghezza / 2 + 325, 468); // Mostra FPS
+	await tocca(larghezza / 2 + 325, 380); // Grafica: al primo avvio passa alla successiva
 	await page.screenshot({ path: `${outDir}/${p.name}-2-opzioni.png` });
-	await tocca(larghezza / 2, altezza / 2 + 170); // Indietro
+	await tocca(larghezza / 2, 562); // Indietro
 	await tocca(larghezza / 2, pulsanteIniziale(0));
 	await page.waitForTimeout(4000); // caricamento della valle 3D
 
@@ -141,6 +148,9 @@ for (const [name, n] of Object.entries(hits)) {
 }
 for (const [name, ok] of Object.entries(dodged)) {
 	if (!ok) errors.push(`[${name}] la schivata non è partita con il suo pulsante`);
+}
+for (const [name, ok] of Object.entries(grafica)) {
+	if (!ok) errors.push(`[${name}] il pulsante Grafica delle opzioni non ha cambiato preset`);
 }
 for (const [name, ok] of Object.entries(moved)) {
 	if (!ok) errors.push(`[${name}] il personaggio non si è spostato con il joystick`);

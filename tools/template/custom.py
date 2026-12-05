@@ -13,7 +13,7 @@ vulkan = False
 accesskit = False
 sdl = False
 # La fisica 2D resta: TouchScreenButton (joystick e pulsanti) usa le forme 2D.
-disable_navigation_2d = True
+# La navigazione 2D resta: i nemici trovano la strada con NavigationServer2D (scripts/enemies).
 disable_navigation_3d = True
 disable_xr = True
 
@@ -23,7 +23,6 @@ module_text_server_adv_enabled = False
 module_text_server_fb_enabled = True
 module_csg_enabled = False
 module_gridmap_enabled = False
-module_navigation_2d_enabled = False
 module_navigation_3d_enabled = False
 module_openxr_enabled = False
 module_webxr_enabled = False
