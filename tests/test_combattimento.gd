@@ -45,6 +45,15 @@ func check(condition: bool, what: String) -> void:
 		printerr("  FAIL ", what)
 
 
+## Preme "Prendi tutto" nella schermata di loot, se è aperta. Ritorna true se era aperta.
+func _prendi_tutto() -> bool:
+	var schermata: SchermataBottino = get_tree().get_first_node_in_group(MucchioBottino.GRUPPO_UI) as SchermataBottino
+	if schermata == null or not schermata.aperta():
+		return false
+	schermata._su_prendi_tutto()
+	return true
+
+
 func _attendi(secondi: float) -> void:
 	await get_tree().create_timer(secondi, true, false, true).timeout
 
@@ -145,6 +154,7 @@ func _test_bottino(g: Player, n: Enemy) -> void:
 		var resti: MucchioBottino = mucchi[0] as MucchioBottino
 		check(Interagibile.piu_vicino(get_tree(), g.global_position) == resti and resti.testo_interazione == "Saccheggia", "vicino ai resti compare 'Saccheggia'")
 		resti.interagisci(g)
+		check(_prendi_tutto(), "si apre la schermata di loot e si preme 'Prendi tutto'")
 	await get_tree().process_frame
 	check(GameState.inventory.count(&"ferro_grezzo") == prima + 1, "saccheggiando, l'oggetto finisce nello zaino")
 	await get_tree().process_frame

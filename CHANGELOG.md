@@ -40,6 +40,8 @@ Bottino e forzieri:
 - Regola nuova: niente entra più nello zaino da solo. I nemici lasciano a terra i loro resti e i
   contenitori il loro contenuto (`MucchioBottino`): ci si avvicina e si preme "Saccheggia". Quello che
   non entra nello zaino resta lì. La luce del mucchio ha il colore dell'oggetto più raro.
+- Interfaccia: schermata di loot nello stile del nuovo zaino, con gli oggetti nel colore della rarità,
+  un tocco per prenderne uno, "Prendi tutto" e "Lascia". Il gioco resta in pausa mentre è aperta.
 - Gameplay: i nemici sconfitti lasciano oggetti dalle loro tabelle (`data/bottino/nemici.json`, una per
   nemico, col rischio della zona e la protezione dalla sfortuna): non sempre, ma spesso, e ogni tanto
   qualcosa di raro. I nemici richiamati dal corno continuano a non lasciare niente.
@@ -64,7 +66,7 @@ Incarichi e reputazione:
 - MINOR perché aggiunge meccaniche visibili; i salvataggi precedenti si caricano (formato 3 con migrazione).
 
 ### Test eseguiti
-- `tests/test_spedizione.tscn` (207 controlli), `test_spedizione_valle.tscn` (47), `test_combattimento.tscn`
+- `tests/test_spedizione.tscn` (222 controlli), `test_spedizione_valle.tscn` (49), `test_combattimento.tscn`
   (32), `test_incarichi.tscn` (60), `test_sistemi.tscn` (50): tutti verdi in locale.
 - Immagine di prova con i sette contenitori e tre rarità di bottino affiancati, guardata a mano.
 - `tests/test_incarichi.tscn` (in CI): dati validi, consegna, obiettivi di spedizione, limite di 3, abbandono, reputazione e livelli, aggancio ai dialoghi, salvataggio.

@@ -41,6 +41,15 @@ func check(condition: bool, what: String) -> void:
 		printerr("  FAIL ", what)
 
 
+## Preme "Prendi tutto" nella schermata di loot, se è aperta. Ritorna true se era aperta.
+func _prendi_tutto() -> bool:
+	var schermata: SchermataBottino = get_tree().get_first_node_in_group(MucchioBottino.GRUPPO_UI) as SchermataBottino
+	if schermata == null or not schermata.aperta():
+		return false
+	schermata._su_prendi_tutto()
+	return true
+
+
 func _attendi(secondi: float) -> void:
 	await get_tree().create_timer(secondi, true, false, true).timeout
 
@@ -66,6 +75,8 @@ func _test_partenza_e_contenitore(g: Player, zona: SpedizioneZona) -> void:
 	check(get_tree().get_nodes_in_group(Interagibile.GRUPPO).find(sacco) == -1, "aperto, il sacco non è più interagibile")
 	check(GameState.inventory.count(&"legno") == 0, "mentre si fruga non si ha ancora niente")
 	await _attendi(0.7) # il tempo di frugare
+	check(GameState.inventory.count(&"legno") == 0 and get_tree().paused, "si apre la schermata di loot (gioco in pausa), niente entra da solo")
+	check(_prendi_tutto() and not get_tree().paused, "'Prendi tutto' svuota il sacco e chiude la schermata")
 	check(GameState.inventory.count(&"legno") >= 2, "finito di frugare il contenuto è nello zaino (legno garantito)")
 	check(int(Spedizione.bottino_spedizione.get("legno", 0)) >= 2, "e contano come bottino della spedizione")
 	sacco.interagisci(g)
@@ -87,6 +98,7 @@ func _test_partenza_e_contenitore(g: Player, zona: SpedizioneZona) -> void:
 	scrigno.interagisci(g)
 	check(Spedizione.contenitore_gia_aperto(str(scrigno.get_path())) and GameState.inventory.count(&"chiave_della_cripta") == 1, "lo scrigno si apre e la chiave non si consuma")
 	await _attendi(1.2)
+	_prendi_tutto()
 	# Mucchio a terra: zaino pieno, unione di mucchi vicini.
 	var mucchio: MucchioBottino = MucchioBottino.crea(zona, g.global_position + Vector3(1, 0, 0), [["legno", 2], ["ascia_runica", 1]], "Prova")
 	var stesso: MucchioBottino = MucchioBottino.crea(zona, g.global_position + Vector3(1.5, 0, 0), [["legno", 3]], "Prova")

@@ -124,8 +124,11 @@ MucchioBottino.crea(genitore, posizione, contenuto, "Resti di Draugr")
 - `contenuto`, `nome`, `rarita_massima()`, `prendi(indice) -> int`, `prendi_tutto() -> Array`,
   segnali `cambiato` e `svuotato`. Ciò che non entra nello zaino resta nel mucchio.
 - La luce prende colore e altezza dall'oggetto più raro (`ItemData.COLORI_RARITA`).
-- Schermata di loot: un nodo nel gruppo `ui_bottino` con il metodo `apri_bottino(mucchio)` viene chiamato
-  a ogni "interagisci". Se non esiste, interagire prende tutto subito (con una scritta per oggetto).
+- Schermata di loot: `SchermataBottino` (`scenes/spedizione/schermata_bottino.tscn`, in `main.tscn`), nello
+  stile dell'interfaccia: sta nel gruppo `ui_bottino` e riceve `apri_bottino(mucchio)` a ogni "interagisci".
+  Mette il gioco in pausa, un tocco su una cella prende quell'oggetto, "Prendi tutto" svuota il mucchio,
+  "Lascia" chiude. In una scena senza quella schermata interagire prende tutto subito.
+  Per le prove nel browser scrive `[ui] pos bottino_prendi_tutto x y larghezza`.
 - Chi lo usa: `Enemy._lascia_bottino()` (resti del nemico), `ContenitoreBottino` (il contenuto esce davanti
   al contenitore e si apre subito), la raccolta di legna e minerali.
 - Il vecchio `Bottino` (gemma che vola nello zaino) non va più usato per oggetti nuovi.

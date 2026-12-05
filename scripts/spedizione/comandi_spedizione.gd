@@ -64,9 +64,9 @@ func _disponi() -> void:
 	_pulsante.position = area - MARGINE_ATTACCO + POSIZIONE_PULSANTE
 	_scritta_pulsante.size = Vector2(320, 34)
 	_scritta_pulsante.position = _pulsante.position + Vector2(-160, -RAGGIO_PULSANTE - 40)
-	# In alto, tra la barra della vita e il pulsante di pausa.
-	_messaggio.size = Vector2(area.x - 400.0 - 140.0, 90)
-	_messaggio.position = Vector2(400, 20)
+	# Sotto la barra in alto dell'interfaccia (vita, zaino, menu, minimappa), al centro.
+	_messaggio.size = Vector2(minf(area.x - 520.0, 760.0), 90)
+	_messaggio.position = Vector2((area.x - _messaggio.size.x) * 0.5, 118)
 
 
 func _process(delta: float) -> void:

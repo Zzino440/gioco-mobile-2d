@@ -39,10 +39,17 @@ for (const p of phones) {
 	page.setDefaultTimeout(120000);
 	const log = [];
 	let button = null; // posizione del pulsante in pixel CSS
+	let prendiTutto = null; // posizione di "Prendi tutto" nella schermata di loot
 	const fail = (msg) => errors.push(`[${p.name}] ${msg}`);
 	page.on("console", (m) => {
 		const text = m.text();
 		if (m.type() === "error") fail(text);
+		const ml = text.match(/^\[ui\] pos bottino_prendi_tutto (-?\d+) (-?\d+) (\d+)$/);
+		if (ml) {
+			const k = p.width / Number(ml[3]);
+			prendiTutto = { x: Number(ml[1]) * k, y: Number(ml[2]) * k };
+			log.push(text);
+		}
 		if (!text.startsWith("[demo]") && !text.startsWith("[gioco]")) return;
 		console.log(`[${p.name}] ${text}`);
 		log.push(text);
@@ -77,8 +84,12 @@ for (const p of phones) {
 
 	await tocca();
 	await attendi("[gioco] contenitore aperto", 20000, "il sacco non si è aperto con il pulsante");
-	await page.waitForTimeout(700);
+	// Dopo aver frugato si apre la schermata di loot: niente entra nello zaino finché non si preme "Prendi tutto".
+	await attendi("[ui] pos bottino_prendi_tutto", 30000, "aperto il sacco non compare la schermata di loot");
+	await page.waitForTimeout(1200);
 	await page.screenshot({ path: `${outDir}/${p.name}-spedizione-2-bottino.png` });
+	if (log.some((t) => t.includes("[gioco] bottino raccolto"))) fail("il bottino è entrato nello zaino da solo");
+	if (prendiTutto) await page.touchscreen.tap(Math.round(prendiTutto.x), Math.round(prendiTutto.y));
 	await attendi("[gioco] bottino raccolto", 45000, "il bottino del sacco non è finito nello zaino");
 
 	await attendi("[demo] alla pietra del corno", 60000, "la demo non è arrivata alla pietra del corno");
