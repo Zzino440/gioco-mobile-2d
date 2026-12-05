@@ -1,6 +1,7 @@
 extends Node
 ## Test automatici del ciclo della spedizione, senza grafica: partenza, corno, ritorno con deposito,
-## caduta con posti sicuri e sacco da recuperare, equipaggiamento, corredo base, salvataggio.
+## caduta con posti sicuri e sacco da recuperare, equipaggiamento, corredo base, tabelle di bottino,
+## contenitori, smontaggio e salvataggio.
 ## Uso: godot --headless --path . res://tests/test_spedizione.tscn
 ## Esce con codice 0 se tutto va bene, 1 se qualche controllo fallisce.
 
@@ -26,6 +27,9 @@ func _ready() -> void:
 	_test_posti_sicuri()
 	_test_caduta_e_sacco()
 	_test_caduta_protetta()
+	_test_tabelle_bottino()
+	_test_contenitori()
+	_test_smontaggio()
 	_test_salvataggio()
 	SaveManager.delete_save(TEST_SLOT)
 	GameState.new_game()
@@ -231,6 +235,115 @@ func _test_caduta_protetta() -> void:
 	check(Spedizione.fase == Spedizione.Fase.ACCAMPAMENTO, "si torna comunque all'accampamento")
 
 
+func _test_tabelle_bottino() -> void:
+	print("Tabelle di bottino")
+	var tabelle: Dictionary = TabelleBottino.tutte()
+	check(tabelle.size() >= 4, "almeno 4 tipi di contenitore")
+	for tipo: String in tabelle:
+		var dati: Dictionary = tabelle[tipo]
+		var valida: bool = dati.has("nome") and not (dati.get("garantiti", []) as Array).is_empty()
+		var tiri: Array = dati.get("tiri", [])
+		valida = valida and tiri.size() == 2 and int(tiri[0]) >= 0 and int(tiri[1]) >= int(tiri[0])
+		for voce: Dictionary in (dati.get("garantiti", []) as Array) + (dati.get("voci", []) as Array):
+			var quanti: Array = voce.get("quantita", [])
+			if not ItemDatabase.has_item(StringName(str(voce.get("oggetto", "")))):
+				valida = false
+				printerr("    %s: oggetto sconosciuto '%s'" % [tipo, voce.get("oggetto")])
+			elif quanti.size() != 2 or int(quanti[0]) < 1 or int(quanti[1]) < int(quanti[0]) or float(voce.get("peso", 1)) <= 0.0:
+				valida = false
+				printerr("    %s: quantità o peso sbagliati per '%s'" % [tipo, voce.get("oggetto")])
+		check(valida, "tabella %s valida (garantiti, tiri, oggetti esistenti)" % tipo)
+	var a: RandomNumberGenerator = RandomNumberGenerator.new()
+	var b: RandomNumberGenerator = RandomNumberGenerator.new()
+	a.seed = 42
+	b.seed = 42
+	var uguali: bool = true
+	for i: int in 20:
+		uguali = uguali and TabelleBottino.estrai(&"forziere_dello_jarl", 2, a) == TabelleBottino.estrai(&"forziere_dello_jarl", 2, b)
+	check(uguali, "stesso seme, stesso bottino")
+	# Mai a mani vuote, e più rischio vuol dire più oggetti rari.
+	var rari: Array[int] = [0, 0, 0]
+	var mai_vuoto: bool = true
+	var stellare_in_zona_tranquilla: bool = false
+	for rischio: int in [1, 2, 3]:
+		for i: int in 600:
+			var esito: Dictionary = TabelleBottino.estrai(&"forziere_dello_jarl", rischio, a)
+			mai_vuoto = mai_vuoto and not (esito["oggetti"] as Array).is_empty()
+			if esito["raro"]:
+				rari[rischio - 1] += 1
+			for voce: Array in esito["oggetti"]:
+				if rischio == 1 and voce[0] == "acciaio_stellare":
+					stellare_in_zona_tranquilla = true
+	check(mai_vuoto, "nessun forziere è vuoto")
+	check(rari[0] > 0 and rari[1] > rari[0] * 1.3 and rari[2] > rari[1] * 1.15, "più rischio, più rari (%s su 600)" % [rari])
+	check(not stellare_in_zona_tranquilla, "l'acciaio stellare non esce nelle zone tranquille")
+	var garantito: bool = true
+	for i: int in 50:
+		garantito = garantito and TabelleBottino.estrai(&"forziere_dello_jarl", 1, a, 4)["raro"]
+	check(garantito, "dopo 4 aperture sfortunate il raro è garantito")
+
+
+func _test_contenitori() -> void:
+	print("Contenitori")
+	GameState.new_game()
+	Spedizione.imposta_seme(7)
+	var aperti: Array = []
+	Spedizione.contenitore_aperto.connect(func(tipo: StringName, _c: Array, _r: bool) -> void: aperti.append(tipo))
+	check(Spedizione.apri_contenitore(&"tipo_inventato").is_empty(), "un tipo sconosciuto non dà niente")
+	Spedizione.parti(ZONA_VERA)
+	var contenuto: Array = Spedizione.apri_contenitore(&"sarcofago", "cripta/sarcofago1")
+	check(not contenuto.is_empty() and contenuto[0][0] == "osso_di_draugr", "il sarcofago dà sempre ossa di draugr")
+	check(GameState.inventory.slots.is_empty(), "aprire non riempie lo zaino: gli oggetti escono nel mondo")
+	check(Spedizione.apri_contenitore(&"sarcofago", "cripta/sarcofago1").is_empty(), "lo stesso contenitore non si apre due volte")
+	check(Spedizione.contenitore_gia_aperto("cripta/sarcofago1") and aperti == [&"sarcofago"], "segnale e stato")
+	# Protezione dalla sfortuna: entro il limite della tabella esce per forza qualcosa di raro.
+	var limite: int = int(TabelleBottino.tabella(&"sarcofago")["raro_garantito_dopo"])
+	var raro_visto: bool = false
+	for i: int in limite + 1:
+		Spedizione.apri_contenitore(&"sarcofago")
+		raro_visto = raro_visto or int(Spedizione.sfortuna.get("sarcofago", 0)) == 0
+	check(raro_visto, "mai più di %d sarcofagi di fila senza un oggetto raro" % limite)
+	Spedizione.suona_corno()
+	Spedizione.completa_estrazione()
+	Spedizione.parti(ZONA_VERA)
+	check(not Spedizione.apri_contenitore(&"sarcofago", "cripta/sarcofago1").is_empty(), "alla spedizione successiva è di nuovo pieno")
+
+
+func _test_smontaggio() -> void:
+	print("Smontaggio")
+	for id: StringName in ItemDatabase.all_ids():
+		var oggetto: ItemData = _ogg(id)
+		var valido: bool = true
+		for materiale: String in oggetto.smontaggio:
+			valido = valido and ItemDatabase.has_item(StringName(materiale)) and int(oggetto.smontaggio[materiale]) > 0 and StringName(materiale) != id
+		check(valido, "%s: materiali dello smontaggio validi" % id)
+	check(_ogg(&"ascia_del_viandante").smontaggio.is_empty(), "il corredo base non si smonta")
+	GameState.new_game()
+	var elmo: ItemData = _ogg(&"elmo_di_ferro")
+	check(Spedizione.smonta(elmo).is_empty(), "non si smonta ciò che non si ha")
+	GameState.inventory.add_item(elmo, 2)
+	check(Spedizione.smonta(_ogg(&"ferro_grezzo")).is_empty(), "un materiale non si smonta")
+	var materiali: Array = Spedizione.smonta(elmo, 2)
+	check(materiali == [["ferro_grezzo", 6]], "2 elmi diventano 6 ferro grezzo")
+	check(GameState.inventory.count(&"elmo_di_ferro") == 0 and GameState.inventory.count(&"ferro_grezzo") == 6, "nello zaino")
+	# In spedizione con lo zaino pieno: se i materiali non entrano non si smonta.
+	GameState.new_game()
+	GameState.inventory.max_slots = 2
+	GameState.inventory.add_item_by_id(&"scudo_di_legno", 1)
+	GameState.inventory.add_item_by_id(&"pozione_cura", 1)
+	Spedizione.parti(ZONA_VERA)
+	check(Spedizione.smonta(_ogg(&"scudo_di_legno")).is_empty() and GameState.inventory.count(&"scudo_di_legno") == 1, "zaino pieno in spedizione: lo scudo resta intero")
+	GameState.inventory.max_slots = GameState.STARTING_SLOTS
+	check(Spedizione.smonta(_ogg(&"scudo_di_legno")).size() == 2, "con spazio lo scudo diventa legno e ferro")
+	check(Spedizione.bottino_spedizione.is_empty(), "i materiali di un pezzo portato da casa non contano come bottino nuovo")
+	GameState.inventory.add_item(elmo, 1)
+	Spedizione.smonta(elmo)
+	check(Spedizione.bottino_spedizione == {"ferro_grezzo": 3}, "smontare un pezzo trovato: nel riepilogo restano i suoi materiali")
+	GameState.new_game()
+	Spedizione.magazzino.add_item(elmo, 1)
+	check(Spedizione.smonta(elmo, 1, Spedizione.magazzino).size() == 1 and Spedizione.magazzino.count(&"ferro_grezzo") == 3, "smontare dal magazzino")
+
+
 func _test_salvataggio() -> void:
 	print("Salvataggio")
 	GameState.new_game()
@@ -247,6 +360,8 @@ func _test_salvataggio() -> void:
 	Spedizione.cadi(Vector3(2, 1, 3))
 	Spedizione.parti(ZONA_VERA)
 	GameState.inventory.add_item_by_id(&"ferro_grezzo", 3)
+	Spedizione.apri_contenitore(&"sacco_del_viandante", "valle/sacco1")
+	var sfortuna_salvata: Dictionary = Spedizione.sfortuna.duplicate()
 	Spedizione.suona_corno()
 	check(SaveManager.save_game(TEST_SLOT), "salvare a metà spedizione")
 	GameState.new_game()
@@ -259,6 +374,7 @@ func _test_salvataggio() -> void:
 	check(Spedizione.ha_sacco() and Spedizione.posizione_sacco() == Vector3(2, 1, 3), "sacco a terra")
 	check(Spedizione.bottino_spedizione.get("ferro_grezzo") == 3, "bottino della spedizione in corso")
 	check(Spedizione.conteggi["cadute"] == 1 and Spedizione.conteggi["partenze"] == 2, "conteggi")
+	check(Spedizione.contenitore_gia_aperto("valle/sacco1") and Spedizione.sfortuna == sfortuna_salvata, "contenitori aperti e sfortuna")
 	# Un salvataggio di una versione precedente (senza il sistema) parte dallo stato iniziale.
 	var percorso: String = SaveManager.get_save_path(TEST_SLOT)
 	var dati: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(percorso))

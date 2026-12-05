@@ -38,7 +38,7 @@ jobs:
       - name: Test del combattimento (danni, schivata, caduta, bottino)
         run: godot --headless res://tests/test_combattimento.tscn
 
-      - name: Test della spedizione (partenza, corno, caduta, sacco, magazzino)
+      - name: Test della spedizione (partenza, corno, caduta, sacco, magazzino, bottino, smontaggio)
         run: godot --headless res://tests/test_spedizione.tscn
 
       - name: Esporta per il web
