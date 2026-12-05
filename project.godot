@@ -94,6 +94,14 @@ posizione_giocatore={
 "type": "vec3",
 "value": Vector3(0, -100, 0)
 }
+ombre_statiche={
+"type": "sampler2D",
+"value": ""
+}
+ombre_statiche_area={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
 
 [rendering]
 
