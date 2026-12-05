@@ -107,7 +107,10 @@ jobs:
             [ -n "$sha" ] || { echo "::warning::Nessun commit con config/version=$v"; continue; }
             awk -v v="$v" 'index($0, "## [" v "]") == 1 {f=1; next} f && /^## \[/ {exit} f' CHANGELOG.md > note.md
             title=$(sed -n "s/^## \[$v\] [0-9-]* — //p" CHANGELOG.md)
-            gh release create "$v" --target "$sha" --title "$v — $title" --notes-file note.md
+            # Una versione vecchia può non essere più taggabile dalla CI (es. il suo commit ha un workflow
+            # diverso da quello attuale e GITHUB_TOKEN non ha il permesso "workflows"): avviso e si va avanti.
+            gh release create "$v" --target "$sha" --title "$v — $title" --notes-file note.md \
+              || echo "::warning::Release $v non creata (resta solo nel CHANGELOG)"
           done
 
       - name: Cancella i branch già uniti in main
