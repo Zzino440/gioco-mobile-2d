@@ -22,6 +22,25 @@
 
 ## Storia
 
+## [0.6.0] 2026-12-05 — Personaggi e ambiente realistici
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- Grafica: via i modelli cartoon a testa grossa. Il protagonista è un guerriero nordico con proporzioni reali (cuoio, spallaccio, capelli lunghi e barba, spada e scudo); i nemici sono draugr dalla pelle livida e dagli occhi accesi, uno con ascia e scudo e uno incappucciato più svelto. Modelli Quaternius (CC0): Universal Base Characters + Modular Character Outfits - Fantasy.
+- Animazioni: 36 animazioni condivise da tutti i personaggi (Universal Animation Library 1 e 2): corsa, tre fendenti, colpo subito, caduta, camminata da non morto, rialzarsi dalla neve, più schivata, parata e uso oggetti pronte per il combattimento.
+- Ambiente: pini e alberi spogli a grandezza naturale con neve sulle fronde, massi, sassi e ciuffi d'erba secca (Stylized Nature MegaKit); accampamento rifatto con riparo, carro, botti, rastrelliera, stendardo, incudine, fantoccio e braciere di pietre (Fantasy Props MegaKit, Poly Haven).
+- Terreno: neve e roccia con texture fotografiche di Poly Haven al posto dei colori calcolati.
+- Telecamera più vicina, perché i personaggi ora sono alti come una persona vera.
+- Codice: `ModelloPersonaggio` ha le tabelle `alias` e `ritmo`, così gli script di gioco non cambiano quando cambia il modello. Nuovi `tools/prepara_asset.py` e `tools/crea_personaggi.gd` per rifare i modelli dai pacchetti scaricati.
+- Prestazioni: alberi e rocce divisi in riquadri (quelli fuori schermo non vengono disegnati), texture ridotte a 512-1024 px e compresse per la scheda grafica. Il download della build web passa da circa 45 a circa 63 MB (40 sono il motore).
+- Versione: MINOR perché cambia tutto l'aspetto del gioco; regole e salvataggi sono gli stessi.
+
+### Test eseguiti
+- Godot 4.7.2 in locale: import, export web, scena guardata con il renderer Compatibility prima e dopo.
+- `tools/smoke_test.mjs` su telefono allungato e 16:9: nessun errore, nemico colpito, personaggio che si sposta; screenshot controllati.
+- Non verificato: i fotogrammi al secondo su un telefono vero (da provare sulla pagina itch.io).
+
 ## [0.5.1] 2026-12-05 — Atmosfera più cupa e neve morbida
 
 **Autore**: Lorenzo Belli con Claude Code

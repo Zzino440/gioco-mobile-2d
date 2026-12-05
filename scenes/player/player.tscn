@@ -2,13 +2,13 @@
 
 [ext_resource type="Script" path="res://scripts/player/player.gd" id="1_script"]
 [ext_resource type="Script" path="res://scripts/components/modello_personaggio.gd" id="2_modello"]
-[ext_resource type="PackedScene" path="res://assets/models/personaggi/barbarian.glb" id="3_glb"]
+[ext_resource type="PackedScene" path="res://assets/models/personaggi/guerriero.scn" id="3_modello"]
 [ext_resource type="Script" path="res://scripts/components/health.gd" id="4_health"]
 [ext_resource type="Script" path="res://scripts/player/telecamera.gd" id="5_camera"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_corpo"]
-radius = 0.45
-height = 2.0
+radius = 0.4
+height = 1.8
 
 [node name="Player" type="CharacterBody3D"]
 collision_layer = 2
@@ -18,12 +18,34 @@ script = ExtResource("1_script")
 
 [node name="Modello" type="Node3D" parent="."]
 script = ExtResource("2_modello")
-nascondi = PackedStringArray("1H_Axe_Offhand", "2H_Axe", "Mug")
+alias = {
+"1H_Melee_Attack_Chop": "Sword_Regular_A",
+"1H_Melee_Attack_Slice_Diagonal": "Sword_Regular_A",
+"1H_Melee_Attack_Slice_Horizontal": "Sword_Regular_B",
+"Block": "Sword_Block",
+"Death_A": "Death01",
+"Dodge_Backward": "Roll",
+"Dodge_Forward": "Roll",
+"Dodge_Left": "Roll",
+"Dodge_Right": "Roll",
+"Hit_A": "Hit_Chest",
+"Hit_B": "Hit_Head",
+"Idle": "Idle_Loop",
+"Interact": "Interact",
+"PickUp": "PickUp_Table",
+"Running_A": "Jog_Fwd_Loop",
+"Use_Item": "Consume",
+"Walking_A": "Walk_Loop"
+}
+ritmo = {
+"Sword_Regular_A": 0.6,
+"Sword_Regular_B": 0.7
+}
 
-[node name="Barbaro" parent="Modello" instance=ExtResource("3_glb")]
+[node name="Guerriero" parent="Modello" instance=ExtResource("3_modello")]
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
 shape = SubResource("CapsuleShape3D_corpo")
 
 [node name="Health" type="Node" parent="."]
@@ -36,3 +58,4 @@ fov = 34.0
 near = 0.5
 far = 160.0
 script = ExtResource("5_camera")
+distanza = 17.0

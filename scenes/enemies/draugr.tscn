@@ -1,36 +1,44 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://scripts/enemies/enemy.gd" id="1_script"]
 [ext_resource type="Script" path="res://scripts/components/modello_personaggio.gd" id="2_modello"]
-[ext_resource type="PackedScene" path="res://assets/models/personaggi/skeleton_warrior.glb" id="3_glb"]
+[ext_resource type="PackedScene" path="res://assets/models/personaggi/draugr.scn" id="3_modello"]
 [ext_resource type="Script" path="res://scripts/components/health.gd" id="4_health"]
 [ext_resource type="Script" path="res://scripts/ui/barra_vita_nemico.gd" id="5_barra"]
-[ext_resource type="PackedScene" path="res://assets/models/armi/skeleton_blade.gltf" id="6_arma"]
-[ext_resource type="PackedScene" path="res://assets/models/armi/skeleton_shield.gltf" id="7_scudo"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_corpo"]
-radius = 0.5
-height = 2.0
+radius = 0.45
+height = 1.8
 
 [node name="Draugr" type="CharacterBody3D"]
 collision_layer = 4
 collision_mask = 7
 motion_mode = 1
 script = ExtResource("1_script")
-move_speed = 1.6
-arma_destra = ExtResource("6_arma")
-arma_sinistra = ExtResource("7_scudo")
-animazione_attesa = &"Idle_Combat"
-animazione_cammino = &"Walking_D_Skeletons"
-animazione_morte = &"Death_C_Skeletons"
-animazione_rinascita = &"Skeletons_Awaken_Floor"
+move_speed = 1.1
+chase_speed = 3.6
+animazione_attesa = &"Zombie_Idle_Loop"
+animazione_cammino = &"Zombie_Walk_Fwd_Loop"
+animazione_corsa = &"Jog_Fwd_Loop"
+animazione_attacco = &"Sword_Regular_B"
+animazione_morte = &"Death01"
+animazione_rinascita = &"LayToIdle"
+
 [node name="Modello" type="Node3D" parent="."]
 script = ExtResource("2_modello")
+alias = {
+"Hit_A": "Hit_Chest",
+"Hit_B": "Hit_Head"
+}
+ritmo = {
+"Jog_Fwd_Loop": 0.9,
+"Sword_Regular_B": 0.55
+}
 
-[node name="Scheletro" parent="Modello" instance=ExtResource("3_glb")]
+[node name="Draugr" parent="Modello" instance=ExtResource("3_modello")]
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
 shape = SubResource("CapsuleShape3D_corpo")
 
 [node name="Health" type="Node" parent="."]
