@@ -32,11 +32,12 @@ scenes/ui/                 interfaccia (joystick, pulsante d'attacco, menu)
 scripts/                   script GDScript, divisi come le scene
 scripts/components/        pezzi riutilizzabili: health.gd (punti vita), personaggio.gd (base di giocatore e nemici),
                            modello_personaggio.gd (animazioni del modello 3D)
-scripts/levels/valle.gd    costruisce la valle: terreno, lago, alberi, rocce, montagne, accampamento, nevicata
+scripts/levels/valle.gd    costruisce la valle: terreno, lago, alberi, rocce, accampamento, nevicata
 scripts/effetti/           sbuffi di neve, fiamme, nevicata
-assets/models/             modelli 3D (fonti e licenze in CREDITS.md)
-assets/shaders/            neve sugli oggetti, lago ghiacciato
-tools/                     prove automatiche della build web
+assets/models/             modelli 3D (fonti e licenze in CREDITS.md): personaggi/, natura/, oggetti/
+assets/textures/terreno/   foto di neve e roccia per il suolo
+assets/shaders/            neve sugli oggetti, terreno, lago ghiacciato
+tools/                     prove automatiche della build web; preparazione dei modelli scaricati
 ```
 
 Impostazioni: solo orizzontale (landscape, il telefono si può girare da entrambi i lati), 1280×720 con adattamento
@@ -52,8 +53,9 @@ a schermi diversi, renderer "Mobile" (nel browser Godot usa da solo il renderer 
 - **Schivata**: pulsante con le frecce a sinistra dell'attacco (su PC Shift o K). Rotolata nella direzione del joystick,
   con un attimo di invulnerabilità: un colpo evitato così mostra "Schivato!". Si può usare anche per interrompere un attacco.
 - **Pozione rapida**: pulsante con la fiaschetta (su PC Q), con il numero di pozioni nello zaino.
-- **Ostacoli**: alberi, rocce, oggetti dell'accampamento e lago bloccano il passaggio; i bordi della valle sono chiusi dalle montagne.
+- **Ostacoli**: alberi, rocce, oggetti dell'accampamento e lago bloccano il passaggio; i bordi della valle sono chiusi dai pendii.
   Se un albero copre il personaggio, diventa trasparente in quel punto.
+- **Personaggi**: guerriero nordico con spada e scudo e draugr dagli occhi accesi, con proporzioni realistiche.
 - **Nemici**: draugr che vagano, inseguono il giocatore e attaccano. Prima del colpo si fermano, lampeggiano di arancione
   e a terra compare una zona rossa che si riempie: chi ne esce (o rotola) non viene colpito. Colpiti mentre caricano
   si interrompono, ma per un po' dopo incassano senza fermarsi. Sconfitti lasciano cadere bottino
@@ -69,8 +71,18 @@ del falò (`FUOCO`), seme (`SEME`). Giocatore e nemici invece sono nodi normali 
 si spostano e si aggiungono dall'editor (conta solo la posizione x/z, l'altezza la prende dal terreno).
 Luce del sole, colore del cielo e foschia sono nei nodi `Sole` e `Atmosfera` della stessa scena.
 
-Per le prestazioni: alberi e rocce sono disegnati a gruppi (`MultiMesh`), il terreno non proietta ombre,
-e sugli schermi molto definiti il 3D viene calcolato a risoluzione più bassa (`ALTEZZA_3D_MASSIMA`).
+Per le prestazioni: alberi e rocce sono disegnati a gruppi (`MultiMesh`) divisi in riquadri, così quelli fuori
+dall'inquadratura non costano niente; il terreno non proietta ombre, e sugli schermi molto definiti il 3D viene
+calcolato a risoluzione più bassa (`ALTEZZA_3D_MASSIMA`).
+
+### Personaggi e modelli
+I personaggi sono scene già montate in `assets/models/personaggi/` (`guerriero.scn`, `draugr.scn`, `draugr_minore.scn`):
+vestiti, testa, capelli e armi su un unico scheletro, più il lettore `Animazioni` con la libreria comune `animazioni.res`.
+Si agganciano in `scenes/player/player.tscn` e `scenes/enemies/*.tscn` sotto il nodo `Modello` (script `ModelloPersonaggio`).
+Lì ci sono due tabelle: `alias` traduce i nomi di animazione chiesti dal codice in quelli del modello, `ritmo` ne cambia la velocità.
+Per cambiare aspetto (colori, capelli, vestito, arma) o aggiungere un personaggio si modifica `PERSONAGGI` in
+`tools/crea_personaggi.gd` e lo si rilancia; i pacchetti di partenza vanno riscaricati (link in `CREDITS.md`),
+perché nella repo ci sono solo i pezzi usati, alleggeriti da `tools/prepara_asset.py`.
 
 ### Combattimento
 - `scripts/components/personaggio.gd` è la base comune: chi colpisce chiama `take_damage(danno, da_dove, critico)`,

@@ -1,6 +1,6 @@
 shader_type spatial;
-// Terreno della valle: neve morbida con grana e piccole ondulazioni, roccia scura sulle pareti ripide,
-// riva bagnata vicino al lago. Niente texture: tutto calcolato, quindi leggero da scaricare.
+// Terreno della valle: neve vera (texture fotografiche di Poly Haven) con cumuli e piccole ondulazioni,
+// chiazze di erba secca che spunta, roccia sulle pareti ripide, riva bagnata vicino al lago.
 // Le maschere arrivano dai colori dei vertici (valle.gd): R = roccia, G = riva, B = macchie di neve.
 
 uniform vec3 neve_luce : source_color = vec3(0.78, 0.83, 0.90);
@@ -8,6 +8,9 @@ uniform vec3 neve_ombra : source_color = vec3(0.52, 0.60, 0.72);
 uniform vec3 roccia_chiara : source_color = vec3(0.30, 0.31, 0.34);
 uniform vec3 roccia_scura : source_color = vec3(0.13, 0.14, 0.17);
 uniform vec3 riva : source_color = vec3(0.34, 0.42, 0.50);
+uniform sampler2D neve_pulita : source_color, filter_linear_mipmap, repeat_enable;
+uniform sampler2D neve_sporca : source_color, filter_linear_mipmap, repeat_enable;
+uniform sampler2D roccia_foto : source_color, filter_linear_mipmap, repeat_enable;
 
 varying vec3 pos_mondo;
 
@@ -38,9 +41,17 @@ void fragment() {
 	float grana = strati(p * 2.6);
 	vec3 neve = mix(neve_ombra, neve_luce, smoothstep(0.25, 0.75, cumuli * 0.7 + COLOR.b * 0.3));
 	neve *= mix(0.94, 1.03, grana);
+	// Dettaglio fotografico: neve compatta, e a chiazze quella rada con l'erba secca sotto.
+	vec3 pulita = texture(neve_pulita, p * 0.16).rgb;
+	vec3 sporca = texture(neve_sporca, p * 0.07).rgb;
+	float chiazze = smoothstep(0.52, 0.78, strati(p * 0.11 + 31.0) * 0.75 + COLOR.b * 0.25);
+	neve *= mix(mix(vec3(1.0), pulita * 1.45, 0.45), sporca * 1.25, chiazze * 0.8);
 	// Roccia a venature, più scura nelle crepe.
 	float vene = strati(vec2(p.x * 0.9 + pos_mondo.y * 1.7, p.y * 0.9 - pos_mondo.y * 1.3));
 	vec3 roccia = mix(roccia_scura, roccia_chiara, vene);
+	vec3 foto = texture(roccia_foto, vec2(p.x + p.y, pos_mondo.y * 1.6) * 0.09).rgb;
+	// La foto è bruna: la portiamo verso il grigio freddo della valle.
+	roccia = mix(roccia, vec3(dot(foto, vec3(0.4, 0.4, 0.3))) * vec3(1.25, 1.3, 1.45) + foto * 0.35, 0.75);
 	// Il confine tra neve e roccia è frastagliato, non una linea netta.
 	float quanta_roccia = smoothstep(0.35, 0.65, COLOR.r + (grana - 0.5) * 0.5);
 	vec3 colore = mix(neve, roccia, quanta_roccia);

@@ -22,9 +22,7 @@
 
 ## Storia
 
-## [0.9.0] 2026-12-05 — La spedizione nella valle: contenitori, corno e sacco
-
-## [0.8.1] 2026-12-05 — Design: struttura del mondo ibrida
+## [0.10.0] 2026-12-05 — La spedizione nella valle: contenitori, corno e sacco
 
 **Autore**: Lorenzo Belli con Claude Code
 
@@ -43,6 +41,31 @@
 - `tools/demo_spedizione_test.mjs` (in CI) su due telefoni simulati: apre un sacco, suona il corno, resiste e torna; cinque screenshot per telefono.
 - `tests/test_spedizione.tscn`, `test_sistemi` e `test_combattimento` verdi; prova nel browser della CI.
 
+## [0.9.0] 2026-12-05 — Personaggi e ambiente realistici
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- Grafica: via i modelli cartoon a testa grossa. Il protagonista è un guerriero nordico con proporzioni reali (cuoio, spallaccio, capelli lunghi e barba, spada e scudo); i nemici sono draugr dalla pelle livida e dagli occhi accesi, uno con ascia e scudo e uno incappucciato più svelto. Modelli Quaternius (CC0): Universal Base Characters + Modular Character Outfits - Fantasy.
+- Animazioni: 36 animazioni condivise da tutti i personaggi (Universal Animation Library 1 e 2): corsa, tre fendenti, colpo subito, caduta, camminata da non morto, rialzarsi dalla neve, più schivata, parata e uso oggetti pronte per il combattimento.
+- Ambiente: pini e alberi spogli a grandezza naturale con neve sulle fronde, massi, sassi e ciuffi d'erba secca (Stylized Nature MegaKit); accampamento rifatto con riparo, carro, botti, rastrelliera, stendardo, incudine, fantoccio e braciere di pietre (Fantasy Props MegaKit, Poly Haven).
+- Terreno: neve e roccia con texture fotografiche di Poly Haven al posto dei colori calcolati.
+- Telecamera più vicina, perché i personaggi ora sono alti come una persona vera.
+- Codice: `ModelloPersonaggio` ha le tabelle `alias` e `ritmo`, così gli script di gioco non cambiano quando cambia il modello. Nuovi `tools/prepara_asset.py` e `tools/crea_personaggi.gd` per rifare i modelli dai pacchetti scaricati.
+- Prestazioni: alberi e rocce divisi in riquadri (quelli fuori schermo non vengono disegnati), texture ridotte a 512-1024 px e compresse per la scheda grafica. Il download della build web passa da circa 45 a circa 63 MB (40 sono il motore).
+- Con il combattimento della 0.6.0: i nomi delle nuove animazioni sono impostati nei campi esportati di giocatore e nemici (schivata `Roll`, rialzata `LayToIdle`), tempi dei colpi tarati sulle nuove animazioni.
+- Versione: MINOR perché cambia tutto l'aspetto del gioco; regole e salvataggi sono gli stessi.
+
+### Test eseguiti
+- Godot 4.7.2 in locale: import, export web, scena guardata con il renderer Compatibility prima e dopo.
+- `tools/smoke_test.mjs` su telefono allungato e 16:9: nessun errore, nemico colpito, personaggio che si sposta; screenshot controllati.
+- Non verificato: i fotogrammi al secondo su un telefono vero (da provare sulla pagina itch.io).
+
+## [0.8.1] 2026-12-05 — Design: struttura del mondo ibrida
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
 - Documentazione: `docs/design.md` descrive la struttura del mondo decisa da Lorenzo. Fuori alla Frostborn: accampamento e mappa del mondo con zone verdi (sicure, risorse base, aperte dall'inizio), arancioni, rosse e speciali (dungeon). Dentro ogni zona alla Gray Zone Warfare: rischio che cresce dai bordi al centro, stanze a chiave, più estrazioni col corno, mappa da scoprire, avamposti in futuro. Mappa del mondo illustrata con viaggio istantaneo e senza energia, sotto-dungeon dentro le zone, architettura guidata dai dati. Mappe piccole caricate separatamente anche per l'ottimizzazione. Roadmap aggiornata.
 - Versione: PATCH perché cambia solo la documentazione.
 

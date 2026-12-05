@@ -71,25 +71,26 @@ for (const p of phones) {
 	};
 
 	await page.goto("http://localhost:8062/index.html?scena=demo_spedizione");
-	await attendi("[demo] pos interagisci", 40000, "vicino al sacco non compare il pulsante per aprirlo");
+	await attendi("[demo] pos interagisci", 90000, "vicino al sacco non compare il pulsante per aprirlo");
 	await page.waitForTimeout(1500);
 	await page.screenshot({ path: `${outDir}/${p.name}-spedizione-1-sacco.png` });
 
 	await tocca();
-	await attendi("[gioco] contenitore aperto", 8000, "il sacco non si è aperto con il pulsante");
+	await attendi("[gioco] contenitore aperto", 20000, "il sacco non si è aperto con il pulsante");
 	await page.waitForTimeout(700);
 	await page.screenshot({ path: `${outDir}/${p.name}-spedizione-2-bottino.png` });
-	await attendi("[gioco] bottino raccolto", 15000, "il bottino del sacco non è finito nello zaino");
+	await attendi("[gioco] bottino raccolto", 45000, "il bottino del sacco non è finito nello zaino");
 
-	await attendi("[demo] alla pietra del corno", 20000, "la demo non è arrivata alla pietra del corno");
+	await attendi("[demo] alla pietra del corno", 60000, "la demo non è arrivata alla pietra del corno");
 	await page.waitForTimeout(2500);
 	await page.screenshot({ path: `${outDir}/${p.name}-spedizione-3-pietra.png` });
 	await tocca();
-	await attendi("[gioco] ondata del corno", 8000, "il corno non ha chiamato l'ondata");
+	await attendi("[gioco] ondata del corno", 20000, "il corno non ha chiamato l'ondata");
 	await page.waitForTimeout(3000);
 	await page.screenshot({ path: `${outDir}/${p.name}-spedizione-4-ondata.png` });
 
-	await attendi("[gioco] ritorno all'accampamento", 40000, "resistendo all'ondata non si torna all'accampamento");
+	// Sulla macchina della CI il gioco gira a pochi fotogrammi al secondo: i 6 secondi di resistenza possono durarne 70.
+	await attendi("[gioco] ritorno all'accampamento", 180000, "resistendo all'ondata non si torna all'accampamento");
 	await page.waitForTimeout(1500);
 	await page.screenshot({ path: `${outDir}/${p.name}-spedizione-5-ritorno.png` });
 	await ctx.close();
