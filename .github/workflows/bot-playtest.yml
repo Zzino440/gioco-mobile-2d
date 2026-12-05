@@ -1,9 +1,19 @@
 name: Bot playtest
 
 # Un bot gioca la prima zona con quattro stili e misura il bilanciamento (vedi tools/bot_playtest/).
-# Parte da solo quando cambiano gameplay o dati, e a mano da Actions > Bot playtest > Run workflow.
+# I minuti di Actions sono limitati: parte solo sulle PR pronte (non bozze) e su main quando cambiano gameplay
+# o dati, e a mano da Actions > Bot playtest > Run workflow. In locale non costa niente: vedi AGENTS.md.
 on:
   push:
+    branches: [main]
+    paths:
+      - "scripts/**"
+      - "scenes/**"
+      - "data/**"
+      - "tools/bot_playtest/**"
+      - ".github/workflows/bot-playtest.yml"
+  pull_request:
+    types: [opened, reopened, synchronize, ready_for_review]
     paths:
       - "scripts/**"
       - "scenes/**"
@@ -26,6 +36,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: bot-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
 env:
   GODOT_VERSION: 4.7.2
   # Finché il bilanciamento centralizzato non è su main le soglie sono solo un avviso.
@@ -34,6 +48,7 @@ env:
 
 jobs:
   bot:
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:

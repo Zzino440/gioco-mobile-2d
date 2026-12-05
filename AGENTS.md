@@ -112,8 +112,9 @@ It simulates 12 minutes of play in about 30 seconds. Options: `--stili=attacco,s
   of range is a balance bug: fix the game, or change the threshold in the same commit and explain why.
 - A style that gets stuck often (column "Incastrato") or sees little of the zone points to a layout or obstacle problem.
 - New mechanics the player must use (a new button, a new kind of interactable) need the bot to use them too.
-- CI: `.github/workflows/bot-playtest.yml` runs on every push that touches `scripts/`, `scenes/` or `data/` and
-  writes the table in the run summary; it can also be started by hand (Actions > Bot playtest > Run workflow).
+- CI: `.github/workflows/bot-playtest.yml` runs on ready (non-draft) pull requests and on `main` when `scripts/`,
+  `scenes/` or `data/` change (~1.5 min), and writes the table in the run summary; it can also be started by hand
+  (Actions > Bot playtest > Run workflow). While you work, run it locally: it costs no Actions minutes.
 
 ## Branches, versions and changelog
 
