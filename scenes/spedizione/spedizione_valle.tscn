@@ -27,7 +27,7 @@ tipo = &"forziere_dello_jarl"
 rischio = 2
 
 [node name="CassaNord" parent="." instance=ExtResource("2_contenitore")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 0, -10)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 0, 0)
 tipo = &"cassa_di_legno"
 
 [node name="CassaOvest" parent="." instance=ExtResource("2_contenitore")]

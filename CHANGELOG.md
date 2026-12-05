@@ -22,7 +22,7 @@
 
 ## Storia
 
-## [0.17.0] 2026-12-05 — Valle più bella: accampamento con case, sentieri, lago gelato, rovine
+## [0.18.0] 2026-12-05 — Valle più bella: accampamento con case, sentieri, lago gelato, rovine
 
 **Autore**: Lorenzo Belli con Claude Code
 
@@ -59,6 +59,25 @@
 | esploratore | 10 | 2.77 s | 0 | 0.0 | 0 | 11.7 | 23.2 s (lingotto_di_ferro) | 97.0% | 25 |
 
 - Screenshot prima/dopo dall'alto (accampamento, lago, ovest) controllati a occhio.
+
+## [0.17.0] 2026-12-05 — Bacheca degli incarichi e modelli veri per sacchi e casse
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- Gameplay: all'accampamento c'è lo stendardo degli incarichi. Da lì si vedono gli incarichi di Hjalda e
+  Sigrun con obiettivi, avanzamento e ricompense, e si accettano, consegnano o lasciano. Un segno sopra
+  lo stendardo dice se c'è un incarico nuovo (azzurro) o qualcosa da consegnare (oro).
+- Grafica: il sacco del viandante, la cassa di legno e i resti dei nemici usano i modelli veri al posto
+  delle scatole segnaposto (`"modello"` nell'aspetto del contenitore).
+- Correzione: una cassa di legno era finita dentro il lago e non si poteva raggiungere; ora è sulla riva
+  a est. Un test nuovo controlla che ogni punto della spedizione sia raggiungibile.
+- MINOR perché aggiunge una schermata.
+
+### Test eseguiti
+- `tests/test_spedizione_valle.tscn`: bacheca, schermata degli incarichi (accetta, consegna, chiudi),
+  punti raggiungibili, modello della cassa; tutte le altre prove verdi in locale.
+- Schermate guardate in locale: schermata degli incarichi, stendardo, cassa e resti nella valle.
 
 ## [0.16.4] 2026-12-05 — Personaggi con una texture sola, tempi di CPU e GPU nel contatore
 
