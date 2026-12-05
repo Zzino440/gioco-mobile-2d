@@ -23,7 +23,6 @@
 ## Storia
 
 ## [0.13.3] 2026-12-05 — Bot playtest: un bot gioca la valle e misura il bilanciamento
-## [0.13.2] 2026-12-05 — CI più veloce e APK da installare sul telefono
 
 **Autore**: Lorenzo Belli con Claude Code
 
@@ -53,6 +52,11 @@ Strumenti (nessun file di gioco toccato, PATCH):
 - Fuori soglia, come atteso prima del bilanciamento: chi preme solo attacco uccide in meno di un secondo e non
   subisce quasi niente; il raccoglitore incassa troppe risorse al minuto.
 - Test headless del gioco invariati e verdi in CI.
+## [0.13.2] 2026-12-05 — CI più veloce e APK da installare sul telefono
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
 Build e prove (`.github/workflows/build-web.yml`):
 - Sui branch la CI fa solo import, test headless, export web, budget di peso e draw call e APK: circa 5 minuti invece di 26.
 - Le prove nel browser (Playwright) girano in job paralleli, uno per prova e uno per telefono nello smoke test:
