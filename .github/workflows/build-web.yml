@@ -4,6 +4,9 @@ on:
   push:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 env:
   GODOT_VERSION: 4.7.2
 
@@ -40,6 +43,24 @@ jobs:
         with:
           name: anteprima-web
           path: build/web
+
+      - name: Prova in un browser con schermo da telefono
+        run: |
+          mkdir -p /tmp/pw && cd /tmp/pw && npm init -y >/dev/null && npm i -s playwright
+          npx playwright install --with-deps chromium
+          cd "$GITHUB_WORKSPACE"
+          cp tools/smoke_test.mjs /tmp/pw/ && node /tmp/pw/smoke_test.mjs "$GITHUB_WORKSPACE/build/web" "$GITHUB_WORKSPACE/screenshots"
+
+      - name: Salva gli screenshot nel branch "anteprime"
+        if: always() && hashFiles('screenshots/*.png') != ''
+        run: |
+          cd screenshots
+          git init -q -b anteprime
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          echo "Screenshot della build ${GITHUB_SHA::7} (${GITHUB_REF_NAME})" > README.md
+          git add -A && git commit -q -m "Screenshot ${GITHUB_SHA::7}"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" anteprime
 
       - name: Pubblica su itch.io
         if: github.ref == 'refs/heads/main'
