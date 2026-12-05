@@ -1,10 +1,11 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://scripts/demo/demo_raccolta.gd" id="1_script"]
 [ext_resource type="PackedScene" path="res://scenes/levels/snowy_valley.tscn" id="2_level"]
 [ext_resource type="PackedScene" path="res://scenes/raccolta/nodo_raccolta.tscn" id="3_nodo"]
 [ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="4_hud"]
 [ext_resource type="Script" path="res://scripts/raccolta/raccolta_zona.gd" id="5_zona"]
+[ext_resource type="PackedScene" path="res://scenes/spedizione/schermata_bottino.tscn" id="6_loot"]
 
 [node name="DemoRaccolta" type="Node"]
 script = ExtResource("1_script")
@@ -37,3 +38,5 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.2, 0, -2.4)
 tipo = &"cespuglio_di_erbe"
 
 [node name="Hud" parent="." instance=ExtResource("4_hud")]
+
+[node name="SchermataBottino" parent="." instance=ExtResource("6_loot")]

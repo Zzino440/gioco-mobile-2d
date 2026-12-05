@@ -7,7 +7,7 @@ extends RefCounted
 ##     Crafting.craft(ricetta, GameState.inventory)  # toglie gli ingredienti e aggiunge il risultato
 
 const RECIPES_DIR: String = "res://data/recipes"
-const CATEGORIES: Array[String] = ["Pozioni", "Armi", "Armature", "Materiali"]
+const CATEGORIES: Array[String] = ["Pozioni", "Armi", "Attrezzi", "Armature", "Materiali"]
 
 static var _recipes: Array[RecipeData] = []
 static var _scanned: bool = false
@@ -20,12 +20,16 @@ static func all_recipes() -> Array[RecipeData]:
 
 
 ## Ricette visibili al giocatore (quelle con required_flag solo se il flag è vero).
+## Degli attrezzi di raccolta si vede solo il prossimo livello (autoload Raccolta).
 static func available_recipes(category: String = "") -> Array[RecipeData]:
 	var list: Array[RecipeData] = []
+	var raccolta: Node = (Engine.get_main_loop() as SceneTree).root.get_node_or_null(^"Raccolta")
 	for recipe: RecipeData in all_recipes():
 		if not category.is_empty() and recipe.category != category:
 			continue
 		if not recipe.required_flag.is_empty() and not GameState.has_flag(recipe.required_flag):
+			continue
+		if raccolta != null and not raccolta.call(&"ricetta_utile", recipe.result):
 			continue
 		list.append(recipe)
 	return list

@@ -19,6 +19,7 @@ func _ready() -> void:
 	_test_livelli_e_danno()
 	await _test_attrezzi_creati()
 	_test_resa()
+	await _test_ricette()
 	await _test_nodo_in_scena()
 	_test_scene_zone()
 	GameState.new_game()
@@ -100,8 +101,35 @@ func _test_resa() -> void:
 	check(not resa.is_empty() and Raccolta.e_esaurito("albero_test"), "raccolto e segnato")
 	check(Raccolta.raccogli(&"pino", "albero_test", false).is_empty(), "non si raccoglie due volte")
 	Spedizione.parti(&"valle_innevata")
-	check(not Raccolta.e_esaurito("albero_test"), "alla partenza i nodi ricrescono")
+	check(Raccolta.e_esaurito("albero_test"), "partendo subito dopo non ricresce (niente giri dentro e fuori dal campo)")
+	Spedizione.rientra_a_piedi()
+	GameState.play_time += float(Raccolta.regola("ricrescita_secondi", 240.0)) + 1.0
+	Spedizione.parti(&"valle_innevata")
+	check(not Raccolta.e_esaurito("albero_test"), "alla partenza dopo il tempo di ricrescita i nodi ricrescono")
 	Spedizione.completa_estrazione()
+
+
+func _test_ricette() -> void:
+	print("Ricette degli attrezzi al banco")
+	GameState.new_game()
+	var attrezzi: Array[RecipeData] = Crafting.available_recipes("Attrezzi")
+	var ids: Array = attrezzi.map(func(r: RecipeData) -> String: return String(r.result))
+	check(ids.has("piccone_di_rame") and ids.has("accetta_di_rame"), "si vedono gli attrezzi di rame")
+	check(not ids.has("piccone_di_ferro"), "quelli di ferro solo dopo il rame")
+	var ricetta: RecipeData = Crafting.get_recipe(&"piccone_di_rame")
+	GameState.inventory.add_item_by_id(&"rame_grezzo", 6)
+	GameState.inventory.add_item_by_id(&"legno", 3)
+	check(Crafting.craft(ricetta, GameState.inventory), "il piccone di rame si crea")
+	await get_tree().process_frame
+	check(Raccolta.livello(&"piccone") == 2 and GameState.inventory.count(&"piccone_di_rame") == 0, "creato diventa livello 2")
+	ids = Crafting.available_recipes("Attrezzi").map(func(r: RecipeData) -> String: return String(r.result))
+	check(not ids.has("piccone_di_rame") and ids.has("piccone_di_ferro"), "ora si vede il piccone di ferro, non più quello di rame")
+	for r: RecipeData in Crafting.all_recipes():
+		if r.category == "Attrezzi":
+			check(Raccolta.attrezzo_di(r.result).size() == 2, "%s: è un attrezzo di nodi.json" % r.id)
+			for id: Variant in r.ingredients:
+				check(ItemDatabase.get_item(StringName(str(id))) != null, "%s: ingrediente '%s' esiste" % [r.id, id])
+	GameState.new_game()
 
 
 func _test_nodo_in_scena() -> void:
@@ -125,8 +153,19 @@ func _test_nodo_in_scena() -> void:
 	check(a_tempo.critico and a_tempo.abbattuto, "a tempo: critico e abbattuto (3 colpi)")
 	check(raccolti.size() == 1 and int(raccolti[0][1][0][1]) >= 4, "resa con il pezzo del critico")
 	check(not nodo.attivo() and not nodo.is_in_group(&"interagibili"), "abbattuto esce dall'Hud")
-	Raccolta.ricresci()
-	check(nodo.attivo() and nodo.vita() == 3 and nodo.is_in_group(&"interagibili"), "ricresce intero")
+	var legno_prima: int = GameState.inventory.count(&"legno")
+	await get_tree().create_timer(0.6).timeout
+	var mucchi: Array[Node] = find_children("*", "MucchioBottino", true, false)
+	check(mucchi.size() == 1, "il legno resta a terra in un mucchio")
+	check(GameState.inventory.count(&"legno") == legno_prima, "e non entra nello zaino da solo")
+	if mucchi.size() == 1:
+		(mucchi[0] as MucchioBottino).prendi_tutto()
+		check(GameState.inventory.count(&"legno") >= legno_prima + 4, "preso il mucchio, il legno è nello zaino")
+	Raccolta.ricresci_maturi()
+	check(not nodo.attivo(), "partenza/ritorno subito dopo: non ricresce ancora")
+	GameState.play_time += float(Raccolta.regola("ricrescita_secondi", 240.0)) + 1.0
+	Raccolta.ricresci_maturi()
+	check(nodo.attivo() and nodo.vita() == 3 and nodo.is_in_group(&"interagibili"), "dopo il tempo di ricrescita ricresce intero")
 	var ferro: NodoRaccolta = SCENA_NODO.instantiate() as NodoRaccolta
 	ferro.tipo = &"vena_di_ferro"
 	ferro.position = Vector3(20, 0, 0)
