@@ -22,7 +22,7 @@
 
 ## Storia
 
-## [0.6.0] 2026-12-05 — Interfaccia nordica: HUD, zaino con equipaggiamento e banco da lavoro
+## [0.7.0] 2026-12-05 — Interfaccia nordica: HUD, zaino con equipaggiamento e banco da lavoro
 
 **Autore**: Lorenzo Belli con Claude Code
 
@@ -34,11 +34,29 @@
 - Oggetti: 9 oggetti nuovi (bacche rosse, muschio e legno di betulla, lingotto di ferro, bende, ascia di ferro, scudo di betulla, corazza di pelle, elmo di ferro) e un'icona per ogni oggetto. "Nuova partita" dà un piccolo corredo di materiali per provare subito il banco.
 - Menu iniziale, pausa, opzioni e dialoghi rifatti con il nuovo tema (pulsante principale d'oro, titoli in Cinzel, ornamenti).
 - Codice: `Equipment` (ripiego finché l'autoload `Spedizione` non è su main: lo zaino usa quello se c'è), `RecipeData` e `Crafting`, campi `equip_slot`, `posti_sicuri`, `attack_bonus` e `defense_bonus` su `ItemData`; azioni `interagisci` (E) e `inventory` (I, Tab). Guida aggiornata in `docs/sistemi.md`.
-- Versione: MINOR perché aggiunge schermate e una meccanica (creazione degli oggetti). I salvataggi della 0.5 si caricano: l'equipaggiamento parte vuoto.
+- Versione: MINOR perché aggiunge schermate e una meccanica (creazione degli oggetti). I salvataggi della 0.6 si caricano: l'equipaggiamento parte vuoto. Il pulsante di schivata e la pozione rapida del combattimento ora sono quelli dell'Hud nuovo.
 
 ### Test eseguiti
 - Godot 4.7.2 in locale: import, `tests/test_sistemi.tscn` (118 controlli, con equipaggiamento e ricette), export web, schermate guardate con il renderer Compatibility a 1280×720 e 1520×720.
 - `tools/smoke_test.mjs` esteso: oltre a opzioni, attacco, joystick e pausa apre lo zaino, sceglie un oggetto, va al banco e crea una pozione, su telefono allungato e 16:9. I pulsanti ora li comunica il gioco (`PuntiProva`), così la prova non dipende dalle posizioni scritte a mano.
+
+## [0.6.0] 2026-12-05 — Combattimento vero: danni, schivata, caduta e bottino
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- Gameplay: i nemici feriscono. Prima di colpire si fermano, lampeggiano e mostrano una zona rossa a terra che si riempie: uscendone o rotolando il colpo va a vuoto. Colpiti mentre caricano si interrompono, poi per un po' incassano senza fermarsi.
+- Gameplay: schivata con rotolata (pulsante a sinistra dell'attacco, Shift/K su PC) e breve invulnerabilità; un colpo evitato mostra "Schivato!".
+- Gameplay: il terzo fendente di fila è un colpo pesante (doppio danno); colpi critici casuali.
+- Gameplay: dopo un colpo subito il giocatore è protetto per un attimo; a vita zero compare "Sei caduto" e si torna al falò con la vita piena, senza perdere niente, mentre i nemici tornano al loro posto per qualche secondo.
+- Gameplay: i nemici sconfitti lasciano bottino (ferro grezzo, a volte una pozione) che vola nello zaino passandoci vicino; pulsante di pozione rapida (Q su PC) con il numero di pozioni.
+- Feedback: numeri di danno, lampi colorati, breve fermo immagine e scossa della telecamera sui colpi, vibrazione.
+- Codice: nomi delle animazioni e tempi del giocatore e dei nemici diventano campi esportati, così i modelli nuovi si configurano nelle scene; nuovi file in `scripts/combattimento/` e `scenes/combattimento/`; azioni `dodge` e `use_potion`.
+- Versione: MINOR perché è una nuova meccanica di gioco; i salvataggi vecchi restano validi.
+
+### Test eseguiti
+- Godot 4.7.2 in locale: import, `tests/test_sistemi.tscn` (48 controlli ok) e nuovo `tests/test_combattimento.tscn` (31 controlli ok: danni, invulnerabilità, schivata, preavviso e colpo nemico, interruzione, bottino, pozione, caduta e ritorno).
+- Export web e `tools/smoke_test.mjs` esteso con il pulsante di schivata, su telefono allungato e 16:9: nessun errore, nemico colpito e sconfitto, schivata partita, bottino raccolto; screenshot controllati, schermata "Sei caduto" guardata con il renderer Compatibility.
 
 ## [0.5.2] 2026-12-05 — Documento di design del ciclo di gioco
 

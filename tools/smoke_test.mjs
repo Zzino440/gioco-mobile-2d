@@ -2,12 +2,13 @@
 // Uso: node tools/smoke_test.mjs <cartella_build_web> <cartella_screenshot>
 // Avvia un piccolo server locale, apre il gioco e su ogni telefono simulato:
 //  1. screenshot della schermata iniziale, poi apre e chiude le opzioni (screenshot) ed entra in partita;
-//  3. nella valle 3D preme più volte il pulsante d'attacco vicino al nemico e fa uno screenshot;
+//  3. nella valle 3D preme più volte il pulsante d'attacco vicino al nemico e fa uno screenshot,
+//     poi preme il pulsante di schivata (il personaggio deve rotolare) e fa uno screenshot;
 //  4. trascina il joystick virtuale (il personaggio deve spostarsi davvero) e fa uno screenshot;
 //  5. apre il menu di pausa e fa uno screenshot;
 //  6. apre lo zaino, sceglie un oggetto (screenshot), va al banco da lavoro e crea una pozione (screenshot).
 // Fallisce se ci sono errori nella console, se nessun nemico viene colpito, se il personaggio non si sposta
-// o se il banco da lavoro non crea niente.
+// se la schivata non parte o se il banco da lavoro non crea niente.
 // I pulsanti si trovano dalle righe "[ui] pos <nome> <x> <y> <larghezza>" che il gioco scrive in console
 // (scripts/ui/componenti/punti_prova.gd): se l'interfaccia cambia, la prova li trova lo stesso.
 // Il browser di prova disegna il 3D senza scheda grafica, quindi è lento: le attese sono generose.
@@ -63,6 +64,7 @@ const errors = [];
 const hits = {};
 const moved = {};
 const crafted = {};
+const dodged = {};
 for (const p of phones) {
 	const ctx = await browser.newContext({ viewport: { width: p.width, height: p.height }, deviceScaleFactor: p.scale, hasTouch: true, isMobile: true });
 	const page = await ctx.newPage();
@@ -70,6 +72,7 @@ for (const p of phones) {
 	hits[p.name] = 0;
 	moved[p.name] = false;
 	crafted[p.name] = false;
+	dodged[p.name] = false;
 	const pos = {}; // nome -> { x, y } in pixel CSS
 	page.on("console", (m) => {
 		const text = m.text();
@@ -84,6 +87,7 @@ for (const p of phones) {
 			if (text.includes("colpito")) hits[p.name]++;
 			if (text.includes("si è mosso")) moved[p.name] = true;
 			if (text.includes("creato:")) crafted[p.name] = true;
+			if (text.includes("[gioco] schivata")) dodged[p.name] = true;
 		}
 	});
 	// Tocca un pulsante comunicato dal gioco; se non è mai arrivato la prova fallisce.
@@ -113,6 +117,11 @@ for (const p of phones) {
 			await page.waitForTimeout(390);
 		}
 	}
+
+	// Schivata: il personaggio rotola in avanti.
+	await premi("schivata", 250);
+	await page.screenshot({ path: `${outDir}/${p.name}-3b-schivata.png` });
+	await page.waitForTimeout(900);
 
 	// Joystick verso destra e in basso: il personaggio deve spostarsi e la telecamera seguirlo.
 	const cdp = await ctx.newCDPSession(page);
@@ -148,6 +157,9 @@ server.close();
 for (const [name, n] of Object.entries(hits)) {
 	if (n === 0) errors.push(`[${name}] nessun nemico colpito con il pulsante d'attacco`);
 }
+for (const [name, ok] of Object.entries(dodged)) {
+	if (!ok) errors.push(`[${name}] la schivata non è partita con il suo pulsante`);
+}
 for (const [name, ok] of Object.entries(moved)) {
 	if (!ok) errors.push(`[${name}] il personaggio non si è spostato con il joystick`);
 }
@@ -155,5 +167,5 @@ for (const [name, ok] of Object.entries(crafted)) {
 	if (!ok) errors.push(`[${name}] il banco da lavoro non ha creato niente`);
 }
 fs.writeFileSync(`${outDir}/errori.txt`, errors.join("\n") || "nessun errore\n");
-console.log(errors.length ? errors.join("\n") : "Nessun errore: joystick, attacco, zaino e banco da lavoro funzionano su tutti i telefoni.");
+console.log(errors.length ? errors.join("\n") : "Nessun errore: joystick, attacco, schivata, zaino e banco da lavoro funzionano su tutti i telefoni.");
 process.exit(errors.length ? 1 : 0);

@@ -1,8 +1,9 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/levels/snowy_valley.tscn" id="1_level"]
 [ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="2_hud"]
 [ext_resource type="Script" path="res://scripts/ui/banco_da_lavoro.gd" id="3_banco"]
+[ext_resource type="PackedScene" path="res://scenes/combattimento/comandi_combattimento.tscn" id="4_combattimento"]
 
 [node name="Main" type="Node"]
 
@@ -13,3 +14,5 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.6, 0, -4.3)
 script = ExtResource("3_banco")
 
 [node name="Hud" parent="." instance=ExtResource("2_hud")]
+
+[node name="ComandiCombattimento" parent="." instance=ExtResource("4_combattimento")]
