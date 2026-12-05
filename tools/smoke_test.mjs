@@ -1,13 +1,17 @@
 // Prova automatica della build web in un browser con schermo da telefono.
 // Uso: node tools/smoke_test.mjs <cartella_build_web> <cartella_screenshot>
 // Avvia un piccolo server locale, apre il gioco e su ogni telefono simulato:
-//  1. screenshot della schermata iniziale, poi apre e chiude le opzioni (screenshot) ed entra in partita;
+//  1. screenshot della schermata iniziale, poi apre le opzioni, accende il contatore FPS e passa alla grafica
+//     successiva (screenshot), le chiude ed entra in partita (il contatore resta acceso negli screenshot);
 //  3. nella valle 3D preme più volte il pulsante d'attacco vicino al nemico e fa uno screenshot,
 //     poi preme il pulsante di schivata (il personaggio deve rotolare) e fa uno screenshot;
 //  4. trascina il joystick virtuale (il personaggio deve spostarsi davvero) e fa uno screenshot;
-//  5. apre il menu di pausa e fa uno screenshot.
-// Fallisce se ci sono errori nella console, se nessun nemico viene colpito, se la schivata non parte
-// o se il personaggio non si sposta.
+//  5. apre il menu di pausa e fa uno screenshot;
+//  6. apre lo zaino, sceglie un oggetto (screenshot), va al banco da lavoro e sceglie una ricetta (screenshot).
+// Fallisce se ci sono errori nella console, se nessun nemico viene colpito, se il personaggio non si sposta
+// se la schivata non parte o se il banco da lavoro non mostra le ricette.
+// I pulsanti si trovano dalle righe "[ui] pos <nome> <x> <y> <larghezza>" che il gioco scrive in console
+// (scripts/ui/componenti/punti_prova.gd): se l'interfaccia cambia, la prova li trova lo stesso.
 // Il browser di prova disegna il 3D senza scheda grafica, quindi è lento: le attese sono generose.
 import { chromium } from "playwright";
 import http from "node:http";
@@ -36,19 +40,8 @@ const phones = [
 	{ name: "telefono-16-9", width: 640, height: 360, scale: 2 },
 ];
 
-// Dimensioni di base del gioco (project.godot) e distanza dei comandi dai bordi (scripts/ui/hud.gd).
+// Dimensioni di base del gioco (project.godot): serve solo per la lunghezza del trascinamento del joystick.
 const BASE = { w: 1280, h: 720 };
-const HUD_MARGIN = { x: 190, y: 170 };
-
-// Con stretch "expand" il gioco scala in base al lato più corto e mostra più area sull'altro.
-function hudPoints(p) {
-	const s = Math.min(p.width / BASE.w, p.height / BASE.h);
-	const y = p.height - HUD_MARGIN.y * s;
-	const attack = { x: p.width - HUD_MARGIN.x * s, y };
-	// Pulsante di schivata accanto a quello d'attacco (scripts/combattimento/comandi_combattimento.gd).
-	const dodge = { x: attack.x - 178 * s, y: attack.y + 52 * s };
-	return { s, joystick: { x: HUD_MARGIN.x * s, y }, attack, dodge };
-}
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -72,6 +65,7 @@ const errors = [];
 const hits = {};
 const moved = {};
 const dodged = {};
+const grafica = {};
 for (const p of phones) {
 	const ctx = await browser.newContext({ viewport: { width: p.width, height: p.height }, deviceScaleFactor: p.scale, hasTouch: true, isMobile: true });
 	const page = await ctx.newPage();
@@ -79,38 +73,50 @@ for (const p of phones) {
 	hits[p.name] = 0;
 	moved[p.name] = false;
 	dodged[p.name] = false;
+	grafica[p.name] = false;
+	const pos = {}; // nome -> { x, y } in pixel CSS
 	page.on("console", (m) => {
-		if (m.type() === "error") errors.push(`[${p.name}] ${m.text()}`);
-		if (m.text().includes("[gioco]")) {
-			console.log(`[${p.name}] ${m.text()}`);
-			if (m.text().includes("colpito")) hits[p.name]++;
-			if (m.text().includes("si è mosso")) moved[p.name] = true;
-			if (m.text().includes("[gioco] schivata")) dodged[p.name] = true;
+		const text = m.text();
+		if (m.type() === "error") errors.push(`[${p.name}] ${text}`);
+		const mp = text.match(/^\[ui\] pos (\S+) (-?\d+) (-?\d+) (\d+)$/);
+		if (mp) {
+			const k = p.width / Number(mp[4]); // da pixel di gioco a pixel CSS
+			pos[mp[1]] = { x: Number(mp[2]) * k, y: Number(mp[3]) * k };
+		}
+		if (text.includes("[gioco]")) {
+			console.log(`[${p.name}] ${text}`);
+			if (text.includes("colpito")) hits[p.name]++;
+			if (text.includes("si è mosso")) moved[p.name] = true;
+			if (text.includes("[gioco] schivata")) dodged[p.name] = true;
+			if (text.includes("[gioco] grafica ")) grafica[p.name] = true;
 		}
 	});
+	// Tocca un pulsante comunicato dal gioco; se non è mai arrivato la prova fallisce.
+	const premi = async (nome, attesa = 700) => {
+		// Con il 3D a 1-3 fotogrammi al secondo un pulsante può comparire in ritardo: si aspetta fino a 10 s.
+		for (let t = 0; !pos[nome] && t < 20; t++) await page.waitForTimeout(500);
+		if (!pos[nome]) { errors.push(`[${p.name}] pulsante "${nome}" non trovato`); return false; }
+		await page.touchscreen.tap(Math.round(pos[nome].x), Math.round(pos[nome].y));
+		await page.waitForTimeout(attesa);
+		return true;
+	};
 	page.on("pageerror", (e) => errors.push(`[${p.name}] ${e.message}`));
 	await page.goto("http://localhost:8060/index.html");
 	await page.waitForTimeout(6000); // caricamento del motore
 	await page.screenshot({ path: `${outDir}/${p.name}-1-avvio.png` });
 
-	// Schermata iniziale (scenes/ui/schermata_iniziale.tscn). Le posizioni sono in pixel del gioco:
-	// il lato corto resta quello di BASE, l'altro dipende dal telefono. Vanno tenute allineate alle scene.
+	// Schermata iniziale (scenes/ui/schermata_iniziale.tscn).
 	const scala = Math.min(p.width / BASE.w, p.height / BASE.h);
-	const larghezza = p.width / scala;
-	const altezza = p.height / scala;
-	const tocca = async (x, y) => { await page.touchscreen.tap(Math.round(x * scala), Math.round(y * scala)); await page.waitForTimeout(700); };
-	const pulsanteIniziale = (n) => altezza * 0.42 + 42 + 102 * n; // 0 Nuova partita, 1 Continua, 2 Opzioni
-	await tocca(larghezza / 2, pulsanteIniziale(2));
+	await premi("opzioni");
+	await premi("opzioni_mostra_fps", 400);
+	await premi("opzioni_grafica", 600); // passa al preset successivo
 	await page.screenshot({ path: `${outDir}/${p.name}-2-opzioni.png` });
-	await tocca(larghezza / 2, altezza / 2 + 170); // Indietro
-	await tocca(larghezza / 2, pulsanteIniziale(0));
-	await page.waitForTimeout(4000); // caricamento della valle 3D
+	await premi("opzioni_indietro");
+	await premi("nuova_partita", 4000); // caricamento della valle 3D
 
-	const hud = hudPoints(p);
 	// Un nemico parte accanto al giocatore e lo raggiunge subito: si attacca prima di muoversi.
 	for (let i = 0; i < 4; i++) {
-		await page.touchscreen.tap(Math.round(hud.attack.x), Math.round(hud.attack.y));
-		await page.waitForTimeout(i === 1 ? 60 : 450);
+		await premi("attacco", i === 1 ? 60 : 450);
 		if (i === 1) {
 			await page.screenshot({ path: `${outDir}/${p.name}-3-attacco.png` });
 			await page.waitForTimeout(390);
@@ -118,19 +124,36 @@ for (const p of phones) {
 	}
 
 	// Schivata: il personaggio rotola in avanti.
-	await page.touchscreen.tap(Math.round(hud.dodge.x), Math.round(hud.dodge.y));
-	await page.waitForTimeout(250);
+	await premi("schivata", 250);
 	await page.screenshot({ path: `${outDir}/${p.name}-3b-schivata.png` });
 	await page.waitForTimeout(900);
 
 	// Joystick verso destra e in basso: il personaggio deve spostarsi e la telecamera seguirlo.
 	const cdp = await ctx.newCDPSession(page);
-	await dragAndHold(cdp, hud.joystick, 80 * hud.s, 40 * hud.s, 3500);
+	if (pos.joystick) {
+		await dragAndHold(cdp, pos.joystick, 80 * scala, 40 * scala, 3500);
+	} else {
+		errors.push(`[${p.name}] joystick non trovato`);
+	}
 	await page.screenshot({ path: `${outDir}/${p.name}-4-joystick.png` });
 	await release(cdp);
 	await page.waitForTimeout(300);
-	await tocca(larghezza - 24 - 48, 24 + 48); // pulsante di pausa (scenes/ui/barra_stato.tscn)
+
+	// Menu di pausa, poi si riprende.
+	await premi("pausa");
 	await page.screenshot({ path: `${outDir}/${p.name}-5-pausa.png` });
+	await premi("riprendi");
+
+	// Zaino: si sceglie il primo oggetto, poi al banco da lavoro si sceglie una ricetta (a inizio partita mancano i materiali: si trovano col bottino)
+	// (la nuova partita dà bacche e muschio: GameState.STARTING_ITEMS).
+	await premi("zaino", 1200);
+	await premi("slot_0");
+	await page.screenshot({ path: `${outDir}/${p.name}-6-zaino.png` });
+	await premi("scheda_banco", 1000);
+	await premi("ricetta_0");
+	await premi("crea", 1000);
+	await page.screenshot({ path: `${outDir}/${p.name}-7-banco.png` });
+	await premi("chiudi");
 	await ctx.close();
 }
 await browser.close();
@@ -142,9 +165,12 @@ for (const [name, n] of Object.entries(hits)) {
 for (const [name, ok] of Object.entries(dodged)) {
 	if (!ok) errors.push(`[${name}] la schivata non è partita con il suo pulsante`);
 }
+for (const [name, ok] of Object.entries(grafica)) {
+	if (!ok) errors.push(`[${name}] il pulsante Grafica delle opzioni non ha cambiato preset`);
+}
 for (const [name, ok] of Object.entries(moved)) {
 	if (!ok) errors.push(`[${name}] il personaggio non si è spostato con il joystick`);
 }
 fs.writeFileSync(`${outDir}/errori.txt`, errors.join("\n") || "nessun errore\n");
-console.log(errors.length ? errors.join("\n") : "Nessun errore: joystick, attacco e schivata funzionano su tutti i telefoni.");
+console.log(errors.length ? errors.join("\n") : "Nessun errore: joystick, attacco, schivata, zaino e banco da lavoro funzionano su tutti i telefoni.");
 process.exit(errors.length ? 1 : 0);

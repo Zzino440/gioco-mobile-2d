@@ -22,11 +22,15 @@ func _ready() -> void:
 	%Versione.text = "Anteprima · v%s" % (versione if not versione.is_empty() else "0.1.0")
 	continua.disabled = not bool(_chiama_salvataggio(&"esiste_salvataggio", false))
 	_animazione_ingresso()
+	PuntiProva.segnala_dopo("nuova_partita", %NuovaPartita)
+	PuntiProva.segnala_dopo("continua", continua)
+	PuntiProva.segnala_dopo("opzioni", %Opzioni)
 
 
 func _on_nuova_partita() -> void:
 	Impostazioni.vibra(30)
 	_chiama_salvataggio(&"nuova_partita")
+	GameState.give_starting_items()
 	get_tree().change_scene_to_file(SCENA_GIOCO)
 
 

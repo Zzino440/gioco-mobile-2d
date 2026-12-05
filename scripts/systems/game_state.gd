@@ -10,6 +10,11 @@ signal flag_changed(flag_name: String, value: Variant)
 signal new_game_started
 
 const STARTING_SLOTS: int = 24
+## Oggetti con cui inizia una nuova partita dal menu (id -> quantità).
+## Bastano per provare zaino e banco da lavoro; il resto si trova nel mondo.
+const STARTING_ITEMS: Dictionary = {
+	&"pozione_cura": 2,
+}
 
 var flags: Dictionary = {}
 var inventory: Inventory
@@ -42,6 +47,12 @@ func new_game() -> void:
 	new_game_started.emit()
 
 
+## Riempie lo zaino con STARTING_ITEMS (solo pozioni: i materiali si trovano col bottino e la raccolta). La chiama il menu iniziale dopo "Nuova partita".
+func give_starting_items() -> void:
+	for id: StringName in STARTING_ITEMS:
+		inventory.add_item_by_id(id, int(STARTING_ITEMS[id]))
+
+
 func set_flag(flag_name: String, value: Variant = true) -> void:
 	if flags.get(flag_name) == value:
 		return
@@ -58,10 +69,15 @@ func has_flag(flag_name: String) -> bool:
 
 
 func get_save_data() -> Dictionary:
-	return {"flags": flags.duplicate(true), "inventario": inventory.to_save_data(), "tempo_di_gioco": play_time}
+	return {
+		"flags": flags.duplicate(true),
+		"inventario": inventory.to_save_data(),
+		"tempo_di_gioco": play_time,
+	}
 
 
 func load_save_data(data: Dictionary) -> void:
 	flags = data.get("flags", {}).duplicate(true)
 	play_time = float(data.get("tempo_di_gioco", 0.0))
 	inventory.load_save_data(data.get("inventario", []))
+
