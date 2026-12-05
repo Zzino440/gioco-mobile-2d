@@ -1,0 +1,19 @@
+# Godot 4
+.godot/
+/android/
+*.translation
+
+# Export (build generate e credenziali di firma: non vanno mai in repo)
+/build/
+export_credentials.cfg
+*.keystore
+*.jks
+*.apk
+*.aab
+*.ipa
+
+# Sistema operativo / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

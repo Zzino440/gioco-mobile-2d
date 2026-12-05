@@ -1,0 +1,13 @@
+# Normalizza i fine riga dei file di testo
+* text=auto eol=lf
+
+# File binari tipici di un gioco
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.ogg binary
+*.wav binary
+*.mp3 binary
+*.ttf binary
+*.otf binary
