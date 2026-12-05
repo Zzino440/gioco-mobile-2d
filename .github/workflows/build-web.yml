@@ -42,6 +42,8 @@ env:
   GODOT_VERSION: 4.7.2
   # Versione di emscripten usata da Godot per le sue build web (platform/web, .github/workflows/web_builds.yml).
   EM_VERSION: 4.0.11
+  # NDK chiesto da Godot per Android (platform/android/detect.py, get_ndk_version).
+  NDK_VERSION: 29.0.14206865
 
 jobs:
   decidi:
@@ -334,12 +336,71 @@ jobs:
           git add -A && git commit -q -m "Screenshot ${SHA::7}"
           git push -q -f "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" anteprime
 
+  template-android:
+    needs: decidi
+    # Niente concurrency: una compilazione interrotta non salverebbe mai il template.
+    # Godot alleggerito per Android (tools/template_android: solo arm64, solo OpenGL, moduli inutili spenti).
+    # Come il template web: compilato una volta (~40 min), va nella pre-release
+    # "template-android-<versioni>-<hash di tools/template_android>" e da lì lo scaricano tutti.
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Cerca il template nelle release della repo
+        id: release
+        run: |
+          tag="template-android-${GODOT_VERSION}-${NDK_VERSION}-$(echo '${{ hashFiles('tools/template_android/**') }}' | cut -c1-12)"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          mkdir -p build/template
+          if gh release download "$tag" -p android_leggero.apk -D build/template -R "$GITHUB_REPOSITORY" 2>/dev/null; then
+            echo "trovato=true" >> "$GITHUB_OUTPUT"
+            echo "Template Android scaricato dalla release $tag"
+          else
+            echo "trovato=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Cerca il template in cache
+        id: cache
+        if: steps.release.outputs.trovato != 'true'
+        uses: actions/cache@v4
+        with:
+          path: build/template
+          key: template-android-${{ env.GODOT_VERSION }}-${{ env.NDK_VERSION }}-${{ hashFiles('tools/template_android/**') }}
+
+      - name: Compila il template Android
+        if: steps.release.outputs.trovato != 'true' && steps.cache.outputs.cache-hit != 'true'
+        run: |
+          pip install -q scons
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;${NDK_VERSION}" >/dev/null
+          curl -sSL -o /tmp/godot.tar.xz "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/godot-${GODOT_VERSION}-stable.tar.xz"
+          tar -xf /tmp/godot.tar.xz -C /tmp
+          mkdir -p build/template
+          JAVA_HOME="$JAVA_HOME_17_X64" tools/template_android/compila_android.sh "/tmp/godot-${GODOT_VERSION}-stable" "$GITHUB_WORKSPACE/build/template/android_leggero.apk"
+
+      - name: Salva il template in una release della repo
+        if: steps.release.outputs.trovato != 'true'
+        env:
+          TAG: ${{ steps.release.outputs.tag }}
+        run: |
+          gh release create "$TAG" --prerelease --target "$GITHUB_SHA" --title "$TAG" \
+            --notes "Godot alleggerito per Android (tools/template_android), usato dalla CI. Non è una versione del gioco." \
+            -R "$GITHUB_REPOSITORY" build/template/android_leggero.apk \
+            || gh release upload "$TAG" build/template/android_leggero.apk --clobber -R "$GITHUB_REPOSITORY" \
+            || echo "::warning::Template non salvato nella release $TAG (resta in cache)"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: template-android
+          path: build/template/android_leggero.apk
+
   android:
     # Pacchetto Android (solo arm64): a ogni push se ne controlla il peso, su main va su itch.io.
     # Su main è firmato con una chiave di anteprima tenuta in cache (sempre la stessa, così l'APK nuovo
     # si installa sopra il vecchio senza perdere i salvataggi); sugli altri branch con una chiave usa e getta.
     # Non va sul Play Store: lì servirà la chiave vera.
-    needs: decidi
+    needs: [decidi, template-android]
     runs-on: ubuntu-latest
     concurrency:
       group: android-${{ github.ref }}
@@ -379,8 +440,23 @@ jobs:
           path: /tmp/chiave
           key: chiave-apk-anteprima-v1
 
+      - uses: actions/download-artifact@v4
+        with:
+          name: template-android
+          path: /tmp/template-android
+
       - name: Esporta l'APK
         run: |
+          # Il preset Android usa il Godot alleggerito compilato dal job template-android.
+          python3 - <<'PY'
+          import re
+          p = "export_presets.cfg"
+          s = open(p).read()
+          i = s.index("[preset.1.options]")
+          s = s[:i] + s[i:].replace('custom_template/release=""', 'custom_template/release="/tmp/template-android/android_leggero.apk"', 1)
+          open(p, "w").write(s)
+          PY
+          grep -q 'release="/tmp/template-android/android_leggero.apk"' export_presets.cfg
           impostazioni=$(ls "$HOME"/.config/godot/editor_settings-4*.tres | head -1)
           printf 'export/android/android_sdk_path = "%s"\nexport/android/java_sdk_path = "%s"\n' "$ANDROID_HOME" "$JAVA_HOME_17_X64" >> "$impostazioni"
           mkdir -p /tmp/chiave
