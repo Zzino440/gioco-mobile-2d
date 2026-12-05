@@ -22,6 +22,21 @@
 
 ## Storia
 
+## [0.18.0] 2026-12-05 — Tutorial nella prima zona con obiettivo a schermo
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- Gameplay: alla prima partita un obiettivo in alto a sinistra guida in sei passi il ciclo di gioco: muoversi, colpire tre volte il manichino (il terzo colpo è il più forte), schivare, abbattere un albero o spaccare una roccia, frugare il bottino a terra, tornare all'accampamento. Ogni passo si chiude facendo la cosa; alla fine un saluto rimanda al banco da lavoro. Non blocca niente e si salta dal menu di pausa ("Salta il tutorial").
+- Dati: i passi sono in `data/tutorial/prima_zona.json`, l'avanzamento nei flag del salvataggio (`tutorial_passo`, `tutorial_fatto`): chi esce a metà riprende dal suo passo.
+- Interfaccia: `Interfaccia.mostra_obiettivo(testo)` e `nascondi_obiettivo()` per chiunque voglia mostrare un obiettivo (in futuro l'incarico seguito). Il vecchio suggerimento al centro dello schermo ("Muoviti con il joystick...") lascia il posto al primo passo.
+- Versione: MINOR, funzione nuova; i salvataggi restano validi (chi ha già giocato vede il tutorial una volta e può saltarlo).
+
+### Test eseguiti
+- Godot 4.7.2 in locale, senza grafica: nuovo `test_tutorial` 25 controlli (ogni passo col suo evento, conteggio 2/3, flag nel salvataggio, salto, non riparte se fatto), `test_bilanciamento` 93, `test_sistemi` 157, `test_combattimento` 52, `test_spedizione` 223, `test_spedizione_valle` 49, `test_incarichi` 60, `test_raccolta` 133, tutti ok.
+- Bot playtest (180 s per stile, `--severo`): tutte le soglie rispettate, numeri invariati (il tutorial non tocca il gioco).
+- Screenshot in locale (xvfb, 1280x720): obiettivo sotto le barre, "Salta il tutorial" nel menu di pausa. La prova nel browser controlla che alla nuova partita il tutorial parta.
+
 ## [0.17.0] 2026-12-05 — Bacheca degli incarichi e modelli veri per sacchi e casse
 
 **Autore**: Lorenzo Belli con Claude Code
