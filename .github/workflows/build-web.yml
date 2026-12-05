@@ -1,11 +1,42 @@
 name: Anteprima web
 
+# Cosa gira dove (dettagli in AGENTS.md, "Test before saying done"). Per risparmiare minuti di Actions la CI
+# NON gira a ogni push: solo sulle PR pronte (non in bozza), su main e a mano.
+# - ogni run: template-web (da una release della repo), web (import, test headless, export, budget di peso e draw call),
+#   android (APK e budget);
+# - branch con "[prova-telefono]" nel commit (o a mano): l'APK va su itch.io nel canale "prova-android";
+# - prove nel browser (Playwright, lente: il 3D gira a 1-3 FPS senza scheda grafica), in job paralleli:
+#   su main, a mano da Actions > Anteprima web > Run workflow, o con "[prova-browser]" nel messaggio del commit;
+# - solo su main: pubblicazione su itch.io (web + APK) e rilascio. Se il merge ha lo stesso contenuto del branch
+#   già provato, main pubblica subito la build del branch (job pubblica-veloce) e le prove nel browser non la bloccano.
 on:
   push:
+    branches: [main]
+    # Solo documentazione: niente build.
+    paths-ignore:
+      - "docs/**"
+      - "**.md"
+  pull_request:
+    # Le PR in bozza non lanciano la CI: si aprono in bozza e si segnano pronte quando il lavoro è provato.
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths-ignore:
+      - "docs/**"
+      - "**.md"
   workflow_dispatch:
+    inputs:
+      prova_browser:
+        description: "Esegui anche le prove nel browser (Playwright)"
+        type: boolean
+        default: true
+      prova_telefono:
+        description: "Pubblica l'APK su itch.io nel canale prova-android"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
+  # Per scaricare gli artifact della run del branch (pubblica-veloce).
+  actions: read
 
 env:
   GODOT_VERSION: 4.7.2
@@ -13,34 +44,92 @@ env:
   EM_VERSION: 4.0.11
 
 jobs:
-  template-web:
-    # Godot alleggerito per il web: si compila dai sorgenti con le opzioni di tools/template/custom.py.
-    # Ci vogliono circa 15 minuti, ma solo quando cambiano la versione di Godot o le opzioni: poi resta in cache.
+  decidi:
+    # Salta le PR in bozza e legge le richieste nel messaggio dell'ultimo commit ([prova-browser], [prova-telefono]).
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
     runs-on: ubuntu-latest
+    outputs:
+      prova_browser: ${{ steps.decidi.outputs.prova_browser }}
+      prova_telefono: ${{ steps.decidi.outputs.prova_telefono }}
+      sha: ${{ steps.decidi.outputs.sha }}
+      ramo: ${{ steps.decidi.outputs.ramo }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+      RAMO: ${{ github.head_ref || github.ref_name }}
+      BROWSER_A_MANO: ${{ inputs.prova_browser }}
+      TELEFONO_A_MANO: ${{ inputs.prova_telefono }}
+    steps:
+      - name: Decidi cosa provare
+        id: decidi
+        run: |
+          messaggio=$(gh api "repos/$GITHUB_REPOSITORY/commits/$SHA" --jq .commit.message)
+          browser=false; telefono=false
+          if [ "$GITHUB_REF" = "refs/heads/main" ] || [ "$BROWSER_A_MANO" = "true" ] || [[ "$messaggio" == *"[prova-browser]"* ]]; then browser=true; fi
+          if [ "$GITHUB_REF" != "refs/heads/main" ] && { [ "$TELEFONO_A_MANO" = "true" ] || [[ "$messaggio" == *"[prova-telefono]"* ]]; }; then telefono=true; fi
+          { echo "prova_browser=$browser"; echo "prova_telefono=$telefono"; echo "sha=$SHA"; echo "ramo=${RAMO//\//-}"; } >> "$GITHUB_OUTPUT"
+          echo "Commit ${SHA::7} ($RAMO): prove nel browser $browser, APK di prova $telefono" >> "$GITHUB_STEP_SUMMARY"
+
+  template-web:
+    needs: decidi
+    # Niente concurrency qui: una compilazione interrotta non salverebbe mai il template.
+    # Godot alleggerito per il web: si compila dai sorgenti con le opzioni di tools/template/custom.py (~30 min).
+    # Compilato una volta, va come file nella pre-release "template-web-<versioni>-<hash di tools/template>"
+    # della repo: da lì lo scaricano tutti i branch e main, senza ricompilarlo. La cache resta come riserva.
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
 
+      - name: Cerca il template nelle release della repo
+        id: release
+        run: |
+          tag="template-web-${GODOT_VERSION}-${EM_VERSION}-$(echo '${{ hashFiles('tools/template/**') }}' | cut -c1-12)"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          mkdir -p build/template
+          if gh release download "$tag" -p web_leggero.zip -D build/template -R "$GITHUB_REPOSITORY" 2>/dev/null; then
+            echo "trovato=true" >> "$GITHUB_OUTPUT"
+            echo "Template web scaricato dalla release $tag"
+          else
+            echo "trovato=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Cerca il template in cache
         id: cache
+        if: steps.release.outputs.trovato != 'true'
         uses: actions/cache@v4
         with:
           path: build/template
           key: template-web-${{ env.GODOT_VERSION }}-${{ env.EM_VERSION }}-${{ hashFiles('tools/template/**') }}
 
       - name: Installa emscripten
-        if: steps.cache.outputs.cache-hit != 'true'
+        if: steps.release.outputs.trovato != 'true' && steps.cache.outputs.cache-hit != 'true'
         uses: emscripten-core/setup-emsdk@v16
         with:
           version: ${{ env.EM_VERSION }}
 
       - name: Compila il template web
-        if: steps.cache.outputs.cache-hit != 'true'
+        if: steps.release.outputs.trovato != 'true' && steps.cache.outputs.cache-hit != 'true'
         run: |
           pip install -q scons
           curl -sSL -o /tmp/godot.tar.xz "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/godot-${GODOT_VERSION}-stable.tar.xz"
           tar -xf /tmp/godot.tar.xz -C /tmp
           mkdir -p build/template
           tools/template/compila_web.sh "/tmp/godot-${GODOT_VERSION}-stable" "$GITHUB_WORKSPACE/build/template/web_leggero.zip"
+
+      - name: Salva il template in una release della repo
+        if: steps.release.outputs.trovato != 'true'
+        env:
+          TAG: ${{ steps.release.outputs.tag }}
+        run: |
+          # Pre-release, così non diventa la "Latest" al posto delle versioni del gioco. Se un'altra run
+          # l'ha appena creata, basta caricare il file.
+          gh release create "$TAG" --prerelease --target "$GITHUB_SHA" --title "$TAG" \
+            --notes "Godot alleggerito per il web (tools/template), usato dalla CI. Non è una versione del gioco." \
+            -R "$GITHUB_REPOSITORY" build/template/web_leggero.zip \
+            || gh release upload "$TAG" build/template/web_leggero.zip --clobber -R "$GITHUB_REPOSITORY" \
+            || echo "::warning::Template non salvato nella release $TAG (resta in cache)"
 
       - uses: actions/upload-artifact@v4
         with:
@@ -50,6 +139,10 @@ jobs:
   web:
     needs: template-web
     runs-on: ubuntu-latest
+    # Un push nuovo sulla stessa PR cancella la run superata (su main mai: lì si pubblica).
+    concurrency:
+      group: web-${{ github.ref }}
+      cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
     steps:
       - uses: actions/checkout@v4
 
@@ -58,18 +151,20 @@ jobs:
           name: template-web
           path: /tmp/template
 
-      - name: Installa Godot e i modelli di esportazione
+      # Solo l'editor: l'export web usa il template alleggerito, i modelli ufficiali (1 GB) non servono.
+      - name: Installa Godot
         run: |
-          base="https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable"
-          wget -q "$base/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
-          wget -q "$base/Godot_v${GODOT_VERSION}-stable_export_templates.tpz"
+          wget -q "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
           unzip -q "Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
           sudo mv "Godot_v${GODOT_VERSION}-stable_linux.x86_64" /usr/local/bin/godot
-          tpl_dir="$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.stable"
-          mkdir -p "$tpl_dir" /tmp/tpl
-          unzip -q "Godot_v${GODOT_VERSION}-stable_export_templates.tpz" -d /tmp/tpl
-          mv /tmp/tpl/templates/* "$tpl_dir/"
-          rm -f Godot_v*.zip Godot_v*.tpz
+          rm -f Godot_v*.zip
+
+      - name: Cache dell'import di Godot
+        uses: actions/cache@v4
+        with:
+          path: .godot
+          key: godot-import-${{ env.GODOT_VERSION }}-${{ hashFiles('assets/**', 'project.godot') }}
+          restore-keys: godot-import-${{ env.GODOT_VERSION }}-
 
       - name: Importa il progetto
         run: godot --headless --import
@@ -108,6 +203,38 @@ jobs:
           tools/controlla_peso.sh web_totale_mb build/web/*
           tools/controlla_peso.sh web_pck_mb build/web/index.pck
 
+      - uses: actions/upload-artifact@v4
+        with:
+          name: anteprima-web
+          path: build/web
+
+  misure:
+    # Budget di draw call e triangoli (tests/misura_prestazioni.tscn), in parallelo al job web.
+    needs: decidi
+    runs-on: ubuntu-latest
+    concurrency:
+      group: misure-${{ github.ref }}
+      cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Installa Godot
+        run: |
+          wget -q "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+          unzip -q "Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+          sudo mv "Godot_v${GODOT_VERSION}-stable_linux.x86_64" /usr/local/bin/godot
+          rm -f Godot_v*.zip
+
+      - name: Cache dell'import di Godot
+        uses: actions/cache@v4
+        with:
+          path: .godot
+          key: godot-import-${{ env.GODOT_VERSION }}-${{ hashFiles('assets/**', 'project.godot') }}
+          restore-keys: godot-import-${{ env.GODOT_VERSION }}-
+
+      - name: Importa il progetto
+        run: godot --headless --import
+
       - name: Budget di draw call e triangoli della scena di gioco
         run: |
           command -v xvfb-run >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri; }
@@ -116,62 +243,104 @@ jobs:
           grep -q "budget superati: 0" /tmp/misura.log
           grep "^\[prestazioni\] [a-z]*:" /tmp/misura.log | sed 's/^\[prestazioni\] /- grafica /' >> "$GITHUB_STEP_SUMMARY"
 
-      - uses: actions/upload-artifact@v4
+  browser:
+    # Prove nel browser con schermo da telefono: un job per prova (e per telefono nello smoke test), in parallelo.
+    needs: [decidi, web]
+    if: needs.decidi.outputs.prova_browser == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    concurrency:
+      group: browser-${{ matrix.nome }}-${{ github.ref }}
+      cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { nome: smoke-allungato, script: smoke_test.mjs, telefoni: telefono-allungato }
+          - { nome: smoke-16-9, script: smoke_test.mjs, telefoni: telefono-16-9 }
+          - { nome: sistemi, script: demo_sistemi_test.mjs, telefoni: "" }
+          - { nome: spedizione-allungato, script: demo_spedizione_test.mjs, telefoni: telefono-allungato }
+          - { nome: spedizione-16-9, script: demo_spedizione_test.mjs, telefoni: telefono-16-9 }
+          - { nome: raccolta, script: demo_raccolta_test.mjs, telefoni: "" }
+    env:
+      PLAYWRIGHT_VERSION: 1.65.2
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: tools
+
+      - uses: actions/download-artifact@v4
         with:
           name: anteprima-web
           path: build/web
 
-      - name: Prova in un browser con schermo da telefono
+      - name: Cache di Playwright
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/ms-playwright
+            /tmp/pw/node_modules
+          key: playwright-${{ env.PLAYWRIGHT_VERSION }}
+
+      - name: Installa Playwright
         run: |
-          mkdir -p /tmp/pw && cd /tmp/pw && npm init -y >/dev/null && npm i -s playwright
+          mkdir -p /tmp/pw && cd /tmp/pw
+          [ -f package.json ] || npm init -y >/dev/null
+          [ -d node_modules/playwright ] || npm i -s "playwright@${PLAYWRIGHT_VERSION}"
           npx playwright install --with-deps chromium
-          cd "$GITHUB_WORKSPACE"
-          cp tools/smoke_test.mjs /tmp/pw/ && node /tmp/pw/smoke_test.mjs "$GITHUB_WORKSPACE/build/web" "$GITHUB_WORKSPACE/screenshots"
 
-      - name: Prova la demo dei sistemi (dialoghi, zaino, salvataggio)
-        if: always() && hashFiles('build/web/index.pck') != ''
+      - name: Prova ${{ matrix.nome }}
+        env:
+          TELEFONI: ${{ matrix.telefoni }}
         run: |
-          cp tools/demo_sistemi_test.mjs /tmp/pw/ && node /tmp/pw/demo_sistemi_test.mjs "$GITHUB_WORKSPACE/build/web" "$GITHUB_WORKSPACE/screenshots"
+          cp "tools/${{ matrix.script }}" /tmp/pw/
+          node "/tmp/pw/${{ matrix.script }}" "$GITHUB_WORKSPACE/build/web" "$GITHUB_WORKSPACE/screenshots"
 
-      - name: Prova la spedizione (sacco, corno, ritorno)
-        if: always() && hashFiles('build/web/index.pck') != ''
-        run: |
-          cp tools/demo_spedizione_test.mjs /tmp/pw/ && node /tmp/pw/demo_spedizione_test.mjs "$GITHUB_WORKSPACE/build/web" "$GITHUB_WORKSPACE/screenshots"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshots-${{ matrix.nome }}
+          path: screenshots
+          if-no-files-found: ignore
+          # Se il job viene rilanciato, gli screenshot nuovi sostituiscono quelli del tentativo fallito.
+          overwrite: true
 
-      - name: Prova la raccolta (abbattere un albero con il pulsante d'attacco)
-        if: always() && hashFiles('build/web/index.pck') != ''
-        run: |
-          cp tools/demo_raccolta_test.mjs /tmp/pw/ && node /tmp/pw/demo_raccolta_test.mjs "$GITHUB_WORKSPACE/build/web" "$GITHUB_WORKSPACE/screenshots"
+  anteprime:
+    # Riunisce gli screenshot di tutte le prove nel branch "anteprime" (anche se una prova fallisce).
+    needs: [decidi, browser]
+    if: always() && needs.browser.result != 'skipped' && needs.browser.result != 'cancelled'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: screenshots-*
+          path: screenshots
+          merge-multiple: true
 
       - name: Salva gli screenshot nel branch "anteprime"
-        if: always() && hashFiles('screenshots/*.png') != ''
+        env:
+          SHA: ${{ needs.decidi.outputs.sha }}
+          RAMO: ${{ needs.decidi.outputs.ramo }}
         run: |
+          [ -n "$(ls screenshots/*.png 2>/dev/null)" ] || { echo "Nessuno screenshot"; exit 0; }
           cd screenshots
           git init -q -b anteprime
           git config user.name "github-actions"
           git config user.email "github-actions@users.noreply.github.com"
-          echo "Screenshot della build ${GITHUB_SHA::7} (${GITHUB_REF_NAME})" > README.md
-          git add -A && git commit -q -m "Screenshot ${GITHUB_SHA::7}"
+          echo "Screenshot della build ${SHA::7} (${RAMO})" > README.md
+          git add -A && git commit -q -m "Screenshot ${SHA::7}"
           git push -q -f "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" anteprime
 
-      - name: Pubblica su itch.io
-        if: github.ref == 'refs/heads/main'
-        env:
-          BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
-        run: |
-          if [ -z "$BUTLER_API_KEY" ]; then
-            echo "::warning::Secret BUTLER_API_KEY mancante: salto la pubblicazione su itch.io"
-            exit 0
-          fi
-          curl -sSL -o butler.zip https://broth.itch.zone/butler/linux-amd64/LATEST/archive/default
-          unzip -q butler.zip -d butler
-          chmod +x butler/butler
-          ./butler/butler push build/web zzino440/gioco-mobile-2d:html5 --userversion "$(sed -n 's/^config\/version="\(.*\)"/\1/p' project.godot)+${GITHUB_SHA::7}"
-
   android:
-    # Pacchetto Android (solo arm64) per controllarne il peso a ogni push. È firmato con una chiave
-    # usa e getta creata qui: si può installare per provare, non va sul Play Store.
+    # Pacchetto Android (solo arm64): a ogni push se ne controlla il peso, su main va su itch.io.
+    # Su main è firmato con una chiave di anteprima tenuta in cache (sempre la stessa, così l'APK nuovo
+    # si installa sopra il vecchio senza perdere i salvataggi); sugli altri branch con una chiave usa e getta.
+    # Non va sul Play Store: lì servirà la chiave vera.
+    needs: decidi
     runs-on: ubuntu-latest
+    concurrency:
+      group: android-${{ github.ref }}
+      cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
     steps:
       - uses: actions/checkout@v4
 
@@ -188,20 +357,44 @@ jobs:
           mv /tmp/tpl/templates/* "$tpl_dir/"
           rm -f Godot_v*.zip Godot_v*.tpz
 
+      - name: Cache dell'import di Godot
+        uses: actions/cache@v4
+        with:
+          path: .godot
+          key: godot-import-${{ env.GODOT_VERSION }}-${{ hashFiles('assets/**', 'project.godot') }}
+          restore-keys: godot-import-${{ env.GODOT_VERSION }}-
+
       - name: Importa il progetto
         run: godot --headless --import
+
+      # La chiave di anteprima nasce e si salva su main; i branch la leggono dalla cache di main, così anche
+      # l'APK di prova si installa sopra quello pubblicato (se manca, il branch usa una chiave usa e getta).
+      - name: Chiave di anteprima
+        id: chiave
+        uses: actions/cache/restore@v4
+        with:
+          path: /tmp/chiave
+          key: chiave-apk-anteprima-v1
 
       - name: Esporta l'APK
         run: |
           impostazioni=$(ls "$HOME"/.config/godot/editor_settings-4*.tres | head -1)
           printf 'export/android/android_sdk_path = "%s"\nexport/android/java_sdk_path = "%s"\n' "$ANDROID_HOME" "$JAVA_HOME_17_X64" >> "$impostazioni"
-          keytool -genkeypair -keystore /tmp/prova.keystore -storepass prova123 -keypass prova123 -alias prova \
+          mkdir -p /tmp/chiave
+          [ -f /tmp/chiave/prova.keystore ] || keytool -genkeypair -keystore /tmp/chiave/prova.keystore -storepass prova123 -keypass prova123 -alias prova \
             -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Prova" >/dev/null
           mkdir -p build/android
-          GODOT_ANDROID_KEYSTORE_RELEASE_PATH=/tmp/prova.keystore GODOT_ANDROID_KEYSTORE_RELEASE_USER=prova \
+          GODOT_ANDROID_KEYSTORE_RELEASE_PATH=/tmp/chiave/prova.keystore GODOT_ANDROID_KEYSTORE_RELEASE_USER=prova \
             GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD=prova123 \
             godot --headless --export-release "Android" build/android/gioco.apk
           test -f build/android/gioco.apk
+
+      - name: Salva la chiave di anteprima (solo main, la prima volta)
+        if: github.ref == 'refs/heads/main' && steps.chiave.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: /tmp/chiave
+          key: chiave-apk-anteprima-v1
 
       - name: Budget di peso dell'APK
         run: |
@@ -213,10 +406,130 @@ jobs:
           name: apk-android
           path: build/android/gioco.apk
 
+      - name: APK di prova su itch.io (canale prova-android)
+        if: needs.decidi.outputs.prova_telefono == 'true'
+        env:
+          BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
+          SHA: ${{ needs.decidi.outputs.sha }}
+          RAMO: ${{ needs.decidi.outputs.ramo }}
+        run: |
+          [ -n "$BUTLER_API_KEY" ] || { echo "::warning::Secret BUTLER_API_KEY mancante"; exit 0; }
+          curl -sSL -o butler.zip https://broth.itch.zone/butler/linux-amd64/LATEST/archive/default
+          unzip -q butler.zip -d /tmp/butler && chmod +x /tmp/butler/butler
+          versione="$(sed -n 's/^config\/version="\(.*\)"/\1/p' project.godot)-prova+${RAMO}.${SHA::7}"
+          /tmp/butler/butler push build/android/gioco.apk zzino440/gioco-mobile-2d:prova-android --userversion "$versione"
+          echo "APK di prova pubblicato: $versione (https://zzino440.itch.io/gioco-mobile-2d)" >> "$GITHUB_STEP_SUMMARY"
+
+  riuso:
+    # Solo su main: se il merge ha lo stesso contenuto (albero) del branch, cerca la run riuscita del branch
+    # su quel commit, così pubblica-veloce mette online subito la sua build senza aspettare quella di main.
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    outputs:
+      run_id: ${{ steps.cerca.outputs.run_id }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 3
+
+      - name: Cerca la build del branch
+        id: cerca
+        run: |
+          run_id=""
+          # HEAD: merge fast-forward (stesso commit del branch); HEAD^2: merge commit di una PR.
+          for genitore in HEAD HEAD^2 HEAD^1; do
+            sha=$(git rev-parse -q --verify "$genitore" || true)
+            [ -n "$sha" ] || continue
+            [ "$(git rev-parse "$sha^{tree}")" = "$(git rev-parse "HEAD^{tree}")" ] || continue
+            run_id=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/build-web.yml/runs?head_sha=$sha&status=success&per_page=20" \
+              --jq '[.workflow_runs[] | select(.head_branch != "main")][0].id // empty')
+            [ -n "$run_id" ] && break
+          done
+          echo "run_id=$run_id" >> "$GITHUB_OUTPUT"
+          if [ -n "$run_id" ]; then
+            echo "Pubblico la build della run $run_id del branch (stesso contenuto del merge)." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "Nessuna build del branch riusabile: main pubblica la sua build." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+  pubblica-veloce:
+    needs: riuso
+    if: needs.riuso.outputs.run_id != ''
+    runs-on: ubuntu-latest
+    env:
+      BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: project.godot
+          sparse-checkout-cone-mode: false
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: anteprima-web
+          path: build/web
+          run-id: ${{ needs.riuso.outputs.run_id }}
+          github-token: ${{ github.token }}
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: apk-android
+          path: build/android
+          run-id: ${{ needs.riuso.outputs.run_id }}
+          github-token: ${{ github.token }}
+
+      - name: Pubblica su itch.io la build del branch
+        run: |
+          [ -n "$BUTLER_API_KEY" ] || { echo "::warning::Secret BUTLER_API_KEY mancante: salto la pubblicazione"; exit 0; }
+          curl -sSL -o butler.zip https://broth.itch.zone/butler/linux-amd64/LATEST/archive/default
+          unzip -q butler.zip -d butler && chmod +x butler/butler
+          versione="$(sed -n 's/^config\/version="\(.*\)"/\1/p' project.godot)+${GITHUB_SHA::7}"
+          ./butler/butler push build/web zzino440/gioco-mobile-2d:html5 --userversion "$versione"
+          ./butler/butler push build/android/gioco.apk zzino440/gioco-mobile-2d:android --userversion "$versione"
+
+  pubblica:
+    # Solo su main, quando non c'è una build del branch da riusare: dopo export, test headless e APK riusciti
+    # carica su itch.io la build web (canale html5) e l'APK (canale android). Le prove nel browser non la bloccano.
+    needs: [riuso, web, misure, android]
+    if: github.ref == 'refs/heads/main' && needs.riuso.outputs.run_id == ''
+    runs-on: ubuntu-latest
+    env:
+      BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: project.godot
+          sparse-checkout-cone-mode: false
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: anteprima-web
+          path: build/web
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: apk-android
+          path: build/android
+
+      - name: Pubblica su itch.io
+        run: |
+          if [ -z "$BUTLER_API_KEY" ]; then
+            echo "::warning::Secret BUTLER_API_KEY mancante: salto la pubblicazione su itch.io"
+            exit 0
+          fi
+          curl -sSL -o butler.zip https://broth.itch.zone/butler/linux-amd64/LATEST/archive/default
+          unzip -q butler.zip -d butler
+          chmod +x butler/butler
+          versione="$(sed -n 's/^config\/version="\(.*\)"/\1/p' project.godot)+${GITHUB_SHA::7}"
+          ./butler/butler push build/web zzino440/gioco-mobile-2d:html5 --userversion "$versione"
+          ./butler/butler push build/android/gioco.apk zzino440/gioco-mobile-2d:android --userversion "$versione"
+
   rilascio:
     # Dopo una build riuscita su main: crea tag e Release per ogni versione del
     # CHANGELOG che non ne ha ancora una, poi cancella i branch già uniti in main.
-    needs: [web, android]
+    needs: [web, misure, browser, android]
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     env:

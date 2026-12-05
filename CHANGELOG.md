@@ -22,7 +22,7 @@
 
 ## Storia
 
-## [0.14.0] 2026-12-05 — Bacheca degli incarichi e modelli veri per sacchi e casse
+## [0.16.0] 2026-12-05 — Bacheca degli incarichi e modelli veri per sacchi e casse
 
 **Autore**: Lorenzo Belli con Claude Code
 
@@ -40,6 +40,141 @@
 - `tests/test_spedizione_valle.tscn`: bacheca, schermata degli incarichi (accetta, consegna, chiudi),
   punti raggiungibili, modello della cassa; tutte le altre prove verdi in locale.
 - Schermate guardate in locale: schermata degli incarichi, stendardo, cassa e resti nella valle.
+
+## [0.14.0] 2026-12-05 — Nemici credibili: aggirano gli ostacoli, ricompaiono con calma, accampamento sicuro
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- Gameplay: i nemici non rinascono più dopo 5 secondi. I gruppi restano fissi per area e un nemico sconfitto ricompare dopo 5 minuti (dati della zona, `"nemici"` in `data/zone/*.json`), insieme al suo gruppo, solo con il giocatore lontano e il punto fuori dallo schermo; a ogni nuova spedizione la zona si ripopola. I nemici dell'ondata del corno non ricompaiono (`ricompare = false`).
+- IA: mappa dei passaggi della valle costruita all'avvio (`NavigazioneNemici`, 2D, circa 6-15 ms) dal contorno della valle e dalle collisioni; i nemici aggirano alberi, rocce e lago e si scansano tra loro. Quando vedono il giocatore si fermano un attimo con un "!" e avvisano i compagni vicini, poi gli si dispongono attorno; se scappa o si allontanano troppo tornano al loro posto recuperando vita.
+- Gameplay: accampamento sicuro (`"zona_sicura"` nei dati della zona, 14 m dal falò): i nemici non ci entrano e non ci inseguono. Primi gruppi deboli a circa 20 m, draugr più lontano. Manichino d'allenamento nel campo.
+- Combattimento: mentre un nemico carica il colpo, solo un colpo pesante o critico lo interrompe (prima bastava premere attacco a raffica).
+- Prestazioni: i nemici lontani "dormono" (niente animazioni né IA, un controllo ogni mezzo secondo).
+- Versione: MINOR perché cambia il comportamento di gioco dei nemici; i salvataggi restano validi.
+
+### Test eseguiti
+- Godot 4.7.2 in locale: `tests/test_combattimento.tscn` (52 controlli ok, nuovi: aggiramento di un ostacolo, rinuncia, allerta, accampamento sicuro, manichino, carica interrotta solo dai colpi forti, ricomparsa), `test_sistemi` 135, `test_spedizione` 222, `test_raccolta` 109, tutti ok.
+- `tests/misura_prestazioni.tscn`: nessun budget superato. Prove web su due telefoni (smoke, demo sistemi, demo raccolta) ok; screenshot controllati.
+- Bot playtest (180 s per stile), prima (main 0.13.5) e dopo:
+  attacco 53 uccisioni a 0,92 s, 3 colpi subiti → 34 a 4,53 s, 25 colpi subiti e 5 morti (premere a raffica non interrompe più la carica);
+  schiva 38 a 1,54 s → 16 a 3,02 s; raccoglitore 47,3 → 88,7 risorse al minuto (nessun nemico lo raggiunge al campo);
+  esploratore zona vista 63% → 86%. Fuori soglia: raccoglitore risorse al minuto (era già fuori su main); i numeri li sistema il bilanciamento.
+- Bot playtest: l'esploratore salta una tappa dopo 8 s se non la raggiunge (restava incastrato tra le bancarelle del campo; su main lo "liberavano" i nemici che entravano nell'accampamento).
+
+
+## [0.13.5] 2026-12-05 — Bot playtest: un bot gioca la valle e misura il bilanciamento
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+Strumenti (nessun file di gioco toccato, PATCH):
+- `tools/bot_playtest/`: un bot gioca la prima zona con gli stessi comandi del giocatore, in quattro stili
+  (`attacco` preme solo attacco, `schiva` rotola via dalle zone rosse e beve pozioni, `raccoglitore` abbatte i nodi,
+  `esploratore` attraversa la zona e apre quello che trova). Fruga il bottino a terra con "Prendi tutto" e chiude le
+  schermate che aprono una pausa. Simula 12 minuti di gioco in circa 40 secondi.
+- Report in Markdown e JSON: uccisioni, tempo per uccisione, colpi e danni subiti, morti, risorse al minuto,
+  tempo per avere i materiali della prima ricetta, parte di zona vista, volte in cui resta incastrato.
+- Soglie di bilanciamento in `tools/bot_playtest/soglie.json`. Per ora sono avvisi: diventano bloccanti quando il
+  bilanciamento centralizzato sarà su main.
+- CI: workflow `Bot playtest` a ogni push che tocca `scripts/`, `scenes/` o `data/`, avviabile anche a mano.
+- `AGENTS.md`: chi tocca gameplay o bilanciamento esegue il bot prima e dopo e riporta le due tabelle.
+
+### Test eseguiti
+- Bot sulla 0.13.0, 180 secondi per stile, stesso risultato in locale a ogni esecuzione con lo stesso seme:
+
+| Stile | Uccisioni | Tempo per uccisione | Colpi subiti | Danni al minuto (% vita) | Morti | Risorse al minuto | Primo crafting | Zona vista |
+|---|---|---|---|---|---|---|---|---|
+| attacco | 55 | 0,79 s | 1 | 6,7 | 0 | 25,0 | 30 s | 34% |
+| schiva | 32 | 2,0 s | 2 | 13,3 | 0 | 19,3 | 48 s | 25% |
+| raccoglitore | 36 | 1,82 s | 1 | 6,7 | 0 | 52,7 | 10 s | 44% |
+| esploratore | 32 | 1,64 s | 3 | 20,0 | 0 | 18,0 | 31 s | 67% |
+
+- Fuori soglia, come atteso prima del bilanciamento: chi preme solo attacco uccide in meno di un secondo e non
+  subisce quasi niente; il raccoglitore incassa troppe risorse al minuto.
+- Test headless del gioco invariati e verdi in CI.
+## [0.13.4] 2026-12-05 — Prestazioni: 30 FPS stabili sul telefono
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- FPS: sul telefono il limite parte da 30, perché 30 fissi sono più fluidi di un valore che balla tra 25 e 50. Si può rimettere 60 da Opzioni. La scelta si salva con una chiave nuova, quindi chi aveva 60 dalla 0.12 riparte da 30 una volta.
+- Ritmo dei fotogrammi nel browser: il Godot alleggerito ora rispetta il limite FPS con 4 ms di margine e senza raffiche di recupero, così niente fotogrammi da 50 ms quando il limite è 30 (`tools/template/ritmo_fotogrammi.py`, applicato da `compila_web.sh`).
+- Risoluzione dinamica: se per 1,5 s gli FPS restano sotto l'88% del limite, la scena 3D si disegna più piccola, a passi del 10% fino al 60% della scala del preset. Torna su quando c'è margine, con una pausa che raddoppia se oscilla. Il contatore FPS mostra la percentuale 3D.
+- Ombre con grafica Media: fanno ombra solo gli oggetti entro 30 m dal punto inquadrato (prima valeva solo per i gruppi di alberi) e lunghi almeno 1,1 m. Armi, secchi, cespugli e particelle non fanno ombra.
+- Cespugli di erbe: una mesh condivisa con 2 superfici e senza ombra, invece di 11 primitive con materiali propri (da 22 a 2 draw call ciascuno).
+- Scatti al primo colpo: all'avvio della valle vengono disegnati per 4 fotogrammi, sotto il terreno, gli effetti di combattimento (particelle normali e additive, indicatore d'attacco, velo dei colpi), così i loro shader sono già compilati (`RiscaldamentoShader`).
+- Misure a 1280x720, con l'interfaccia leggera della 0.13.1: Media da 381 a 194 draw call in tutto (scena 3D da 266 a 157, triangoli da 188k a 133k); Alta da 410 a 285; Bassa da 213 a 116.
+- Budget più stretti in `tools/budget.json`, per non perdere il guadagno: draw call 3D con Media avviso 190 e massimo 260 (prima 220/320), con Bassa 100/150 (prima 120/200), massimo con Alta 350 (prima 400); interfaccia 50/100 (prima 80/160).
+
+### Test eseguiti
+- `tests/misura_prestazioni.tscn` (xvfb): budget superati 0, numeri sopra.
+- test_sistemi, test_raccolta, test_combattimento, test_spedizione, test_spedizione_valle, test_incarichi: verdi.
+- Export web e `tools/smoke_test.mjs` in locale: verde. Nei log compare la risoluzione dinamica, che scende al 60% perché il Chromium della prova fa 1-8 FPS.
+
+## [0.13.3] 2026-12-05 — Pubblicazione subito dopo il merge e APK di prova dai branch
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+Build e prove (`.github/workflows/build-web.yml`):
+- Main riusa la build del branch: se il merge ha lo stesso contenuto del branch già provato, il job `pubblica-veloce`
+  carica su itch.io la sua build web e il suo APK circa un minuto dopo il merge, senza aspettare quella di main.
+  Altrimenti main pubblica la sua build dopo test headless, budget e APK. Le prove nel browser su main girano
+  dopo e non bloccano più la pubblicazione (scelta di Lorenzo).
+- APK di prova dai branch: con `[prova-telefono]` nel messaggio del commit (o a mano) l'APK va su itch.io nel canale
+  `prova-android`, firmato con la stessa chiave di anteprima, così si installa sopra quello pubblicato.
+- Godot alleggerito per il web: dopo la prima compilazione va in una pre-release della repo
+  (`template-web-<versioni>-<hash>`) e tutti i branch e main lo scaricano da lì invece di ricompilarlo.
+- La prova della spedizione nel browser gira un telefono per job (era la più lunga: da 6 a circa 3 minuti).
+- Per consumare meno minuti di Actions la CI non gira più a ogni push: solo sulle PR non in bozza, su main e a mano.
+  La misura di draw call e triangoli ha un job suo, in parallelo all'export web, che non scarica più i modelli
+  ufficiali di Godot (1 GB): il controllo di una PR dura circa 2 minuti.
+
+AGENTS.md: tabella aggiornata, PR in bozza mentre si lavora e prove in locale, merge di branch allineati a main,
+come chiedere l'APK di prova.
+
+### Test eseguiti
+- Run del branch con `[prova-browser]` e `[prova-telefono]`: tutti i job verdi in 8 minuti (19:45-19:53), spedizione
+  divisa in due job da 3 minuti, APK pubblicato nel canale `prova-android`.
+- Run della PR con i nuovi trigger: vedi la PR.
+
+## [0.13.2] 2026-12-05 — CI più veloce e APK da installare sul telefono
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+Build e prove (`.github/workflows/build-web.yml`):
+- Sui branch la CI fa solo import, test headless, export web, budget di peso e draw call e APK: circa 5 minuti invece di 26.
+- Le prove nel browser (Playwright) girano in job paralleli, uno per prova e uno per telefono nello smoke test:
+  su main sempre, sui branch a mano o con `[prova-browser]` nel messaggio del commit. Su main la run passa da circa 26 a circa 12 minuti.
+- Un push nuovo sullo stesso branch cancella la run superata (non su main e mai a metà della compilazione del template).
+  I push di sola documentazione non lanciano la build. Cache per l'import di Godot e per Playwright.
+- Su main l'APK Android va su itch.io nel canale `android`, firmato con una chiave di anteprima sempre uguale
+  (in cache), così si installa sopra la versione precedente senza perdere i salvataggi.
+- `tools/smoke_test.mjs`: la variabile `TELEFONI` sceglie su quali telefoni provare.
+
+Gioco:
+- Nell'APK di anteprima il contatore FPS parte acceso (feature `anteprima` del preset Android); si spegne da Opzioni.
+
+AGENTS.md: tabella di cosa gira dove, come lanciare a mano le prove nel browser e quando sono obbligatorie prima del merge.
+
+### Test eseguiti
+- Run completa sul branch con `[prova-browser]` (tutti i job tranne pubblicazione e rilascio): 8,5 minuti invece di 26
+  (web 2,7 min, android 1 min, prove nel browser in parallelo 2,5-5 min). Screenshot controllati nel branch `anteprime`.
+- La demo dei sistemi è fallita una volta sul telefono allungato ("scelta_1" non trovato in tempo: il dialogo compare in
+  ritardo con il 3D a 1-3 FPS) e al secondo tentativo è passata: la prova ha attese fisse, da rendere più robusta.
+
+## [0.13.1] 2026-12-05 — Interfaccia più leggera da disegnare
+
+- Prestazioni: l'interfaccia di gioco passa da 115 a 37 draw call (con grafica Bassa ora pesava più della valle 3D). Minimappa e joystick non ricalcolano più decine di cerchi e archi a ogni fotogramma: fondo, anello, punti e freccia sono immagini disegnate una volta da `tools/genera_ui.py`, che il motore raggruppa. La minimappa si aggiorna 5 volte al secondo invece che a ogni fotogramma.
+- Prestazioni: con lo zaino aperto la valle 3D smette di essere disegnata (da circa 310 a 61 draw call): dietro il pannello resta una foto della scena, e il 3D riparte appena lo zaino si chiude, in qualunque modo.
+- Aspetto invariato: stessi colori e forme di prima.
+- Versione: PATCH perché è un miglioramento delle prestazioni senza funzioni nuove.
+
+### Test eseguiti
+- `tests/misura_prestazioni.tscn` in locale (Compatibility, 1280×720): interfaccia 37 draw call (prima 115), valle Bassa 93. Misura a parte con lo zaino aperto: 61 draw call, 3D riacceso alla chiusura.
+- `tests/test_sistemi.tscn`, `test_combattimento`, `test_spedizione`, `test_raccolta`, export web e `tools/smoke_test.mjs` in locale; schermate di minimappa, joystick e zaino guardate.
 
 ## [0.13.0] 2026-12-05 — La spedizione nella valle: forzieri, corno, bottino da saccheggiare e incarichi
 

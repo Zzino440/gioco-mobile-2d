@@ -5,6 +5,7 @@ extends Node
 
 
 func _ready() -> void:
-	for nemico: Node in get_tree().get_nodes_in_group(&"enemies"):
+	# Via anche il manichino del campo: la mira automatica deve trovare solo i nodi di raccolta.
+	for nemico: Node in get_tree().get_nodes_in_group(&"enemies") + get_tree().get_nodes_in_group(&"bersagli"):
 		nemico.queue_free()
 	print("[gioco] demo raccolta pronta")

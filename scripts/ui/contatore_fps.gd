@@ -45,8 +45,9 @@ func _process(delta: float) -> void:
 	_tempo = 0.0
 	var draw: int = RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)
 	var triangoli: int = RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)
-	_testo.text = "%d FPS  ·  %.1f ms  ·  %d draw  ·  %dk tri  ·  %s" % [
-		roundi(fps), ms, draw, roundi(triangoli / 1000.0), Impostazioni.nome_qualita()]
+	_testo.text = "%d FPS  ·  %.1f ms  ·  %d draw  ·  %dk tri  ·  %s  ·  3D %d%%" % [
+		roundi(fps), ms, draw, roundi(triangoli / 1000.0), Impostazioni.nome_qualita(),
+		roundi(get_tree().root.scaling_3d_scale * 100.0)]
 	# Verde se si tiene il limite scelto, giallo se si perde poco, rosso se rallenta.
 	var obiettivo: float = float(Engine.max_fps) if Engine.max_fps > 0 else 60.0
 	var colore: Color = Color(0.75, 1.0, 0.7)

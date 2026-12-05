@@ -1,5 +1,6 @@
 {
 	"nome": "Gola di Frassino",
 	"rischio": 2,
-	"morte_protetta": false
+	"morte_protetta": false,
+	"nemici": { "ricomparsa_secondi": 420, "distanza_minima": 25 }
 }
