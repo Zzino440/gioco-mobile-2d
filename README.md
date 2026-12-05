@@ -53,3 +53,9 @@ Impostazioni attuali: verticale (portrait), 720×1280 con adattamento a schermi 
 Le chiavi di firma (`*.keystore`, `*.jks`) e `export_credentials.cfg` sono escluse dalla repo nel `.gitignore`: non vanno mai caricate su GitHub.
 
 Guida ufficiale all'esportazione: <https://docs.godotengine.org/en/stable/tutorials/export/index.html>
+
+## Anteprima sul telefono
+
+A ogni push su `main`, GitHub Actions esporta la versione web e la carica su
+<https://zzino440.itch.io/gioco-mobile-2d> (pagina in bozza, visibile solo quando sei loggato su itch.io).
+Serve il secret `BUTLER_API_KEY` nelle impostazioni della repo.

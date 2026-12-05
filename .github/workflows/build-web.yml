@@ -40,3 +40,17 @@ jobs:
         with:
           name: anteprima-web
           path: build/web
+
+      - name: Pubblica su itch.io
+        if: github.ref == 'refs/heads/main'
+        env:
+          BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
+        run: |
+          if [ -z "$BUTLER_API_KEY" ]; then
+            echo "::warning::Secret BUTLER_API_KEY mancante: salto la pubblicazione su itch.io"
+            exit 0
+          fi
+          curl -sSL -o butler.zip https://broth.itch.zone/butler/linux-amd64/LATEST/archive/default
+          unzip -q butler.zip -d butler
+          chmod +x butler/butler
+          ./butler/butler push build/web zzino440/gioco-mobile-2d:html5 --userversion "${GITHUB_SHA::7}"
