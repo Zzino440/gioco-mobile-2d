@@ -51,8 +51,15 @@ func is_equippable() -> bool:
 const COLORI_RARITA: Array[Color] = [Color(0.86, 0.87, 0.9), Color(0.4, 0.68, 1.0), Color(0.78, 0.5, 1.0), Color(1.0, 0.72, 0.25)]
 
 
+const NOMI_RARITA: Array[String] = ["Comune", "Raro", "Epico", "Leggendario"]
+
+
 func colore_rarita() -> Color:
 	return COLORI_RARITA[clampi(rarita, 0, COLORI_RARITA.size() - 1)]
+
+
+func nome_rarita() -> String:
+	return NOMI_RARITA[clampi(rarita, 0, NOMI_RARITA.size() - 1)]
 
 
 func is_stackable() -> bool:

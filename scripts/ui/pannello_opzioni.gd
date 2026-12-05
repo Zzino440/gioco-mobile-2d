@@ -2,6 +2,8 @@ class_name PannelloOpzioni
 extends Control
 ## Pannello delle opzioni (volume, vibrazione, grafica, limite e contatore FPS), usato sia dalla schermata
 ## iniziale sia dal menu di pausa. Le modifiche si sentono subito e si salvano alla chiusura.
+## Vibrazione, grafica, limite e contatore FPS sono interruttori a segmenti: tutte le scelte sono visibili
+## e quella attiva è d'oro (i vecchi pulsanti della scena restano nascosti, per chi li cerca per nome).
 
 signal chiuso
 
@@ -14,6 +16,9 @@ signal chiuso
 @onready var limite_fps: Button = %LimiteFps
 @onready var mostra_fps: Button = %MostraFps
 
+## nome dell'interruttore -> Array[Button] dei segmenti.
+var _segmenti: Dictionary = {}
+
 
 func _ready() -> void:
 	musica.value_changed.connect(_on_musica_cambiata)
@@ -23,6 +28,42 @@ func _ready() -> void:
 	limite_fps.pressed.connect(_on_limite_fps_premuto)
 	mostra_fps.toggled.connect(_on_mostra_fps_cambiato)
 	%Indietro.pressed.connect(chiudi)
+	_crea_segmenti(vibrazione, &"vibrazione", ["Sì", "No"], func(i: int) -> void: vibrazione.button_pressed = i == 0)
+	_crea_segmenti(grafica, &"grafica", Array(QualitaGrafica.NOMI), func(i: int) -> void:
+		Impostazioni.imposta_qualita(i)
+		_aggiorna_etichette())
+	_crea_segmenti(limite_fps, &"limite_fps", ["30", "60"], func(i: int) -> void:
+		Impostazioni.imposta_limite_fps(30 if i == 0 else 60)
+		_aggiorna_etichette())
+	_crea_segmenti(mostra_fps, &"mostra_fps", ["Sì", "No"], func(i: int) -> void: mostra_fps.button_pressed = i == 0)
+
+
+## Mette accanto al vecchio pulsante (che si nasconde) una fila di segmenti, uno per scelta.
+func _crea_segmenti(vecchio: Button, nome: StringName, scelte: Array, scegli: Callable) -> void:
+	var fila: HBoxContainer = HBoxContainer.new()
+	fila.add_theme_constant_override(&"separation", 4)
+	var pulsanti: Array[Button] = []
+	for i: int in scelte.size():
+		var b: Button = Button.new()
+		b.text = str(scelte[i])
+		b.custom_minimum_size = Vector2(96 if scelte.size() > 2 else 88, 60)
+		b.add_theme_font_size_override(&"font_size", 26)
+		b.focus_mode = Control.FOCUS_NONE
+		b.pressed.connect(func() -> void:
+			scegli.call(i)
+			_aggiorna_etichette())
+		fila.add_child(b)
+		pulsanti.append(b)
+	vecchio.get_parent().add_child(fila)
+	vecchio.get_parent().move_child(fila, vecchio.get_index())
+	vecchio.visible = false
+	_segmenti[nome] = pulsanti
+
+
+func _segna(nome: StringName, scelto: int) -> void:
+	var pulsanti: Array = _segmenti.get(nome, [])
+	for i: int in pulsanti.size():
+		(pulsanti[i] as Button).theme_type_variation = &"PulsanteOro" if i == scelto else &""
 
 
 func apri() -> void:
@@ -34,8 +75,10 @@ func apri() -> void:
 	_aggiorna_etichette()
 	show()
 	PuntiProva.segnala_dopo("opzioni_indietro", %Indietro)
-	PuntiProva.segnala_dopo("opzioni_grafica", grafica)
-	PuntiProva.segnala_dopo("opzioni_mostra_fps", mostra_fps)
+	# Per le prove: "grafica" è il preset successivo, "mostra_fps" la scelta opposta a quella attuale.
+	var grafica_dopo: int = (Impostazioni.qualita + 1) % QualitaGrafica.NOMI.size()
+	PuntiProva.segnala_dopo("opzioni_grafica", _segmenti[&"grafica"][grafica_dopo])
+	PuntiProva.segnala_dopo("opzioni_mostra_fps", _segmenti[&"mostra_fps"][1 if Impostazioni.mostra_fps else 0])
 
 
 func chiudi() -> void:
@@ -85,3 +128,7 @@ func _aggiorna_etichette() -> void:
 	grafica.text = Impostazioni.nome_qualita()
 	limite_fps.text = str(Impostazioni.limite_fps)
 	mostra_fps.text = "Sì" if mostra_fps.button_pressed else "No"
+	_segna(&"vibrazione", 0 if vibrazione.button_pressed else 1)
+	_segna(&"grafica", Impostazioni.qualita)
+	_segna(&"limite_fps", 0 if Impostazioni.limite_fps == 30 else 1)
+	_segna(&"mostra_fps", 0 if mostra_fps.button_pressed else 1)

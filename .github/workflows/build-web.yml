@@ -192,6 +192,9 @@ jobs:
       - name: Test del bilanciamento (curva di docs/bilanciamento.md)
         run: godot --headless res://tests/test_bilanciamento.tscn
 
+      - name: Test dell'interfaccia (avvisi, notifiche degli oggetti, ricetta pronta)
+        run: godot --headless res://tests/test_interfaccia.tscn
+
       - name: Test del tutorial della prima zona
         run: godot --headless res://tests/test_tutorial.tscn
 

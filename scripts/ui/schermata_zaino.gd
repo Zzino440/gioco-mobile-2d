@@ -65,6 +65,7 @@ var _det_nome: Label
 var _det_tipo: Label
 var _det_testo: Label
 var _det_extra: Label
+var _det_confronto: RichTextLabel
 var _det_azione: Button
 var _det_vuoto: Label
 var _det_contenuto: Control
@@ -347,6 +348,14 @@ func _costruisci_zaino() -> Control:
 	_det_extra = _etichetta("", &"", 24)
 	_det_extra.add_theme_color_override(&"font_color", COLORE_ORO)
 	contenuto.add_child(_det_extra)
+	# Confronto con quello che si indossa nello stesso posto: verde se migliora, rosso se peggiora.
+	_det_confronto = RichTextLabel.new()
+	_det_confronto.bbcode_enabled = true
+	_det_confronto.fit_content = true
+	_det_confronto.scroll_active = false
+	_det_confronto.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_det_confronto.add_theme_font_size_override(&"normal_font_size", 22)
+	contenuto.add_child(_det_confronto)
 	var spinta: Control = Control.new()
 	spinta.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	contenuto.add_child(spinta)
@@ -578,6 +587,9 @@ func _aggiorna_dettaglio() -> void:
 	var tipo: String = NOMI_CATEGORIE.get(item.category, "")
 	if item.is_equippable():
 		tipo = NOMI_SLOT.get(item.equip_slot, tipo)
+	if item.rarita > ItemData.Rarita.COMUNE:
+		tipo += "  ·  " + item.nome_rarita()
+	_det_nome.add_theme_color_override(&"font_color", item.colore_rarita() if item.rarita > ItemData.Rarita.COMUNE else COLORE_ORO)
 	_det_tipo.text = tipo + ("  ·  indossato" if indossato else ("  ·  x%d" % quante if quante > 1 else ""))
 	_det_testo.text = item.description
 	var righe: PackedStringArray = PackedStringArray()
@@ -588,6 +600,8 @@ func _aggiorna_dettaglio() -> void:
 	if item.value > 0:
 		righe.append("Valore %d monete" % item.value)
 	_det_extra.text = "   ".join(righe)
+	_det_confronto.text = _testo_confronto(item) if not indossato and item.is_equippable() else ""
+	_det_confronto.visible = _det_confronto.text != ""
 	_det_azione.visible = true
 	_det_azione.disabled = false
 	if indossato:
@@ -598,6 +612,22 @@ func _aggiorna_dettaglio() -> void:
 		_det_azione.text = "Usa"
 	else:
 		_det_azione.visible = false
+
+
+## "Rispetto a Ascia del viandante: Attacco +4" in verde o "-2" in rosso; "Posto libero" se non si indossa niente lì.
+func _testo_confronto(item: ItemData) -> String:
+	var attuale: ItemData = _pezzo(item.equip_slot)
+	if attuale == null:
+		return "[color=#%s]Posto libero: indossalo subito[/color]" % COLORE_OK.to_html(false)
+	var parti: PackedStringArray = PackedStringArray()
+	for voce: Array in [["Attacco", item.attack_bonus - attuale.attack_bonus], ["Difesa", item.defense_bonus - attuale.defense_bonus]]:
+		var diff: int = voce[1]
+		if diff > 0:
+			parti.append("%s [color=#%s]+%d[/color]" % [voce[0], COLORE_OK.to_html(false), diff])
+		elif diff < 0:
+			parti.append("%s [color=#%s]%d[/color]" % [voce[0], COLORE_MANCA.to_html(false), diff])
+	var esito: String = "   ".join(parti) if not parti.is_empty() else "uguale"
+	return "[color=#b8bec8]Rispetto a %s:[/color] %s" % [attuale.display_name, esito]
 
 
 func _aggiorna_banco() -> void:
