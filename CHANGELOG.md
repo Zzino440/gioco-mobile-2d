@@ -22,6 +22,32 @@
 
 ## Storia
 
+## [0.13.2] 2026-12-05 — CI più veloce e APK da installare sul telefono
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+Build e prove (`.github/workflows/build-web.yml`):
+- Sui branch la CI fa solo import, test headless, export web, budget di peso e draw call e APK: circa 5 minuti invece di 26.
+- Le prove nel browser (Playwright) girano in job paralleli, uno per prova e uno per telefono nello smoke test:
+  su main sempre, sui branch a mano o con `[prova-browser]` nel messaggio del commit. Su main la run passa da circa 26 a circa 12 minuti.
+- Un push nuovo sullo stesso branch cancella la run superata (non su main e mai a metà della compilazione del template).
+  I push di sola documentazione non lanciano la build. Cache per l'import di Godot e per Playwright.
+- Su main l'APK Android va su itch.io nel canale `android`, firmato con una chiave di anteprima sempre uguale
+  (in cache), così si installa sopra la versione precedente senza perdere i salvataggi.
+- `tools/smoke_test.mjs`: la variabile `TELEFONI` sceglie su quali telefoni provare.
+
+Gioco:
+- Nell'APK di anteprima il contatore FPS parte acceso (feature `anteprima` del preset Android); si spegne da Opzioni.
+
+AGENTS.md: tabella di cosa gira dove, come lanciare a mano le prove nel browser e quando sono obbligatorie prima del merge.
+
+### Test eseguiti
+- Run completa sul branch con `[prova-browser]` (tutti i job tranne pubblicazione e rilascio): 8,5 minuti invece di 26
+  (web 2,7 min, android 1 min, prove nel browser in parallelo 2,5-5 min). Screenshot controllati nel branch `anteprime`.
+- La demo dei sistemi è fallita una volta sul telefono allungato ("scelta_1" non trovato in tempo: il dialogo compare in
+  ritardo con il 3D a 1-3 FPS) e al secondo tentativo è passata: la prova ha attese fisse, da rendere più robusta.
+
 ## [0.13.1] 2026-12-05 — Interfaccia più leggera da disegnare
 
 - Prestazioni: l'interfaccia di gioco passa da 115 a 37 draw call (con grafica Bassa ora pesava più della valle 3D). Minimappa e joystick non ricalcolano più decine di cerchi e archi a ogni fotogramma: fondo, anello, punti e freccia sono immagini disegnate una volta da `tools/genera_ui.py`, che il motore raggruppa. La minimappa si aggiorna 5 volte al secondo invece che a ogni fotogramma.

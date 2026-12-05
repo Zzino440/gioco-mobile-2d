@@ -19,7 +19,8 @@ var qualita: int = QualitaGrafica.Livello.BASSA if _su_telefono() else QualitaGr
 ## Fotogrammi al secondo massimi: 30 consuma meno batteria, 60 è più fluido.
 var limite_fps: int = 60
 ## Mostra in alto il contatore di FPS e draw call (per misurare sul telefono).
-var mostra_fps: bool = false
+## Nell'APK di anteprima (feature "anteprima" del preset Android) parte acceso; si spegne da Opzioni.
+var mostra_fps: bool = OS.has_feature("anteprima")
 
 var _qualita_grafica: QualitaGrafica
 var _contatore_fps: ContatoreFps
