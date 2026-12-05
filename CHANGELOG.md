@@ -41,6 +41,22 @@
   punti raggiungibili, modello della cassa; tutte le altre prove verdi in locale.
 - Schermate guardate in locale: schermata degli incarichi, stendardo, cassa e resti nella valle.
 
+## [0.16.4] 2026-12-05 — Personaggi con una texture sola, tempi di CPU e GPU nel contatore
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- Personaggi: vestito, mani, testa e occhi diventano una superficie sola con una texture unica (atlante 2048x1024, uno per vestito, condiviso da guerriero e draugr minore). Restano a parte i capelli, che si disegnano sui due lati, e gli occhi luminosi dei draugr. Le tinte di pelle e vestiti passano nei colori dei vertici. Il guerriero scende da 5 a 2 superfici, i draugr da 5 a 3: meno chiamate di disegno per ogni personaggio, il doppio con le ombre vere di Alta. L'aspetto è identico (foto a confronto controllate da vicino); la testa è a 512 px invece di 1024 e le normali del vestito a 256, differenze che dall'alto non si vedono.
+- Nuovo `tools/atlante_personaggi.gd`, da lanciare dopo `crea_personaggi.gd` (istruzioni nel file e nel README). Le texture originali dei pezzi uniti non sono più nella repo: le ricopia `prepara_asset.py` dai pacchetti.
+- Contatore FPS: seconda riga "Disegno: CPU x ms · GPU y ms", cioè quanto lavorano processore e scheda video per disegnare un fotogramma, senza l'attesa del limite FPS. Se la GPU è vicina al tempo del fotogramma servono meno pixel o meno ombre; se nessuno dei due lo è, frena la logica del gioco. Dove il telefono o il browser non danno il tempo della GPU scrive "non disponibile". La misura si accende solo con il contatore visibile.
+- Misure a 1280x720 (scena 3D): Media da 131 a 128 draw call, Alta da 242 a 228, Bassa da 71 a 68. Con più nemici in vista il risparmio cresce. Pacchetto web: +0,2 MB.
+
+### Test eseguiti
+- Test headless (7 scene): verdi.
+- `tests/misura_prestazioni.tscn` (xvfb): budget superati 0, numeri sopra.
+- Foto dei tre personaggi prima e dopo (OpenGL, xvfb): uguali; draw call della foto da 24 a 17.
+- Export web e `tools/smoke_test.mjs` in locale (telefono 16:9): verde, screenshot controllati.
+
 ## [0.16.3] 2026-12-05 — Meno picchi entrando in gioco e cambiando grafica
 
 **Autore**: Lorenzo Belli con Claude Code
