@@ -13,6 +13,11 @@ uniform vec3 colore_neve : source_color = vec3(0.80, 0.86, 0.93);
 uniform float scala_lastre = 0.22;
 uniform vec3 laghi[3];
 
+// Ombre fisse (OmbreStatiche, Bassa e Media), come nel terreno: 1 = sole, 0 = ombra; area a zero = spente.
+global uniform sampler2D ombre_statiche : hint_default_white, filter_linear;
+global uniform vec4 ombre_statiche_area;
+uniform float forza_ombre_statiche = 0.42;
+
 varying vec3 pos_mondo;
 
 float casuale(vec2 p) {
@@ -66,6 +71,10 @@ void fragment() {
 	float neve = smoothstep(0.5, 0.75, rumore(p * 0.3 + 3.0) * 0.7 + (1.0 - dentro) * 0.45) * max(riva, lastra * 0.7);
 	superficie = mix(superficie, colore_neve, max(neve, bordo_lastra * 0.9));
 	ALBEDO = mix(acqua, superficie, ghiaccio);
+	if (ombre_statiche_area.z > 0.0) {
+		float sole = texture(ombre_statiche, (p - ombre_statiche_area.xy) * ombre_statiche_area.zw).r;
+		ALBEDO *= 1.0 - forza_ombre_statiche * (1.0 - sole);
+	}
 	ROUGHNESS = mix(0.06, mix(0.25, 0.9, neve), ghiaccio);
 	SPECULAR = 0.6;
 	METALLIC = 0.0;
