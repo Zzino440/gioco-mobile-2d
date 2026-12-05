@@ -27,7 +27,7 @@
 **Autore**: Lorenzo Belli con Claude Code
 
 ### Cosa è cambiato
-- Prestazioni: ogni personaggio è ora una sola mesh con 5 superfici (vestiti, mani, testa, capelli, occhi) invece di 14-18 pezzi separati. Su telefono ogni pezzo era una chiamata di disegno, due con le ombre: con il giocatore e otto nemici si scende da circa 220 a circa 90.
+- Prestazioni: ogni personaggio è ora una sola mesh con 5 superfici (vestiti, mani, testa, capelli, occhi) invece di 14-18 pezzi separati. Su telefono ogni pezzo era una chiamata di disegno, due con le ombre: con il giocatore e otto nemici le chiamate per i personaggi scendono a meno della metà.
 - Versioni alleggerite automatiche (LOD) dei personaggi per quando sono piccoli sullo schermo.
 - `tools/crea_personaggi.gd`: unisce i pezzi su un'unica pelle condivisa (`mesh/pelle.res`), riportando testa e capelli sulla posa di riposo dei vestiti. L'aspetto non cambia.
 - PATCH perché non cambia niente nel gioco, solo quanto costa disegnarlo.
