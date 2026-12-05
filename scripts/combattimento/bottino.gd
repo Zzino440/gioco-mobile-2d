@@ -4,8 +4,10 @@ extends Node3D
 ## e, quando il giocatore passa vicino, vola da lui e finisce nello zaino (GameState.inventory).
 ## A differenza di Pickup3D non viene ricordato nel salvataggio: è bottino di passaggio.
 
-## Colore della luce per categoria (ItemData.Category): consumabili, materiali, equipaggiamento, missione.
-const COLORI: Array[Color] = [Color(1.0, 0.4, 0.35), Color(1.0, 0.82, 0.4), Color(0.55, 0.8, 1.0), Color(0.9, 0.6, 1.0)]
+## Il colore della luce è quello della rarità (ItemData.colore_rarita()): più l'oggetto è raro,
+## più il fascio è alto e largo, così un oggetto prezioso si riconosce da lontano.
+const ALTEZZA_FASCIO: Array[float] = [1.0, 1.7, 2.4, 3.2]
+const LARGHEZZA_FASCIO: Array[float] = [1.0, 1.3, 1.6, 2.0]
 ## Distanza da cui l'oggetto viene attirato dal giocatore, e secondi prima che si possa raccogliere.
 const RAGGIO_RICHIAMO: float = 3.5
 const ATTESA_RACCOLTA: float = 0.55
@@ -26,7 +28,8 @@ var _velocita_volo: float = 0.0
 
 
 func _ready() -> void:
-	var colore: Color = COLORI[clampi(item.category if item != null else 1, 0, COLORI.size() - 1)]
+	var colore: Color = _colore()
+	var livello: int = _rarita()
 	var mat_gemma: StandardMaterial3D = (gemma.mesh.surface_get_material(0) as StandardMaterial3D).duplicate() as StandardMaterial3D
 	mat_gemma.albedo_color = colore
 	mat_gemma.emission = colore
@@ -34,7 +37,19 @@ func _ready() -> void:
 	var mat_fascio: StandardMaterial3D = (fascio.mesh.surface_get_material(0) as StandardMaterial3D).duplicate() as StandardMaterial3D
 	mat_fascio.albedo_color = Color(colore, 0.0)
 	fascio.material_override = mat_fascio
-	create_tween().tween_property(mat_fascio, "albedo_color:a", 0.55, 0.4).set_delay(0.3)
+	fascio.scale = Vector3(LARGHEZZA_FASCIO[livello], ALTEZZA_FASCIO[livello], LARGHEZZA_FASCIO[livello])
+	fascio.position.y = 1.0 * ALTEZZA_FASCIO[livello]
+	if livello > 0:
+		gemma.scale = Vector3.ONE * (1.0 + 0.2 * livello)
+	create_tween().tween_property(mat_fascio, "albedo_color:a", 0.45 + 0.1 * livello, 0.4).set_delay(0.3)
+
+
+func _rarita() -> int:
+	return clampi(item.rarita, 0, ALTEZZA_FASCIO.size() - 1) if item != null else 0
+
+
+func _colore() -> Color:
+	return item.colore_rarita() if item != null else ItemData.COLORI_RARITA[0]
 
 
 ## Fa partire l'oggetto da `da` con un piccolo arco verso `verso` (direzione sul piano).
@@ -50,7 +65,15 @@ func lancia(da: Vector3, verso: Vector3) -> void:
 	arrivo.y += 0.35
 	var tween: Tween = create_tween()
 	tween.tween_method(_volo.bind(da, arrivo), 0.0, 1.0, 0.45)
-	tween.tween_callback(func() -> void: _a_terra = true)
+	tween.tween_callback(_atterra)
+
+
+func _atterra() -> void:
+	_a_terra = true
+	# Un oggetto raro si fa notare: scintille del suo colore quando tocca terra.
+	if _rarita() > 0:
+		Effetti.sbuffo(get_parent(), global_position, Color(_colore(), 0.9), 6 + 4 * _rarita(), 2.5)
+		Impostazioni.vibra(20 + 15 * _rarita())
 
 
 func _volo(t: float, da: Vector3, arrivo: Vector3) -> void:
@@ -91,9 +114,9 @@ func _raccogli(giocatore: Node3D) -> void:
 	var avanzati: int = GameState.inventory.add_item(item, amount)
 	var presi: int = amount - avanzati
 	if presi > 0:
-		Combattimento.scritta(giocatore.get_parent(), giocatore.global_position + Vector3.UP * 2.6, "+%d %s" % [presi, item.display_name], Combattimento.COLORE_BOTTINO)
-		Effetti.sbuffo(giocatore.get_parent(), global_position, Color(COLORI[clampi(item.category, 0, COLORI.size() - 1)], 0.9), 8, 2.0)
-		Impostazioni.vibra(12)
+		Combattimento.scritta(giocatore.get_parent(), giocatore.global_position + Vector3.UP * 2.6, "+%d %s" % [presi, item.display_name], _colore().lightened(0.15), _rarita() > 0)
+		Effetti.sbuffo(giocatore.get_parent(), global_position, Color(_colore(), 0.9), 8 + 6 * _rarita(), 2.0)
+		Impostazioni.vibra(12 + 20 * _rarita())
 		print("[gioco] bottino raccolto: %d %s" % [presi, item.display_name])
 	amount = avanzati
 	if amount == 0:

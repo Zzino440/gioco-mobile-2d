@@ -22,6 +22,59 @@
 
 ## Storia
 
+## [0.13.0] 2026-12-05 — La spedizione nella valle: forzieri, corno, bottino da saccheggiare e incarichi
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+Spedizione nella valle:
+- Gameplay: il ciclo della spedizione si gioca nella valle. Uscendo dall'accampamento parte la spedizione; rientrando a piedi o col corno i materiali raccolti passano in magazzino e compare il riepilogo del bottino.
+- Contenitori: tre sacchi del viandante lungo la strada, un sarcofago tra gli abeti a ovest e il forziere dello jarl in fondo a est (più rischiosi, bottino migliore). Vicino a un contenitore compare il pulsante "Apri": gli oggetti escono uno dopo l'altro e si raccolgono passandoci vicino. Si riempiono di nuovo a ogni spedizione.
+- Corno: alla pietra runica a sud-est si suona il corno. Arrivano tre draugr e bisogna resistere 12 secondi dentro il cerchio di luci; poi la barca riporta all'accampamento. Allontanandosi troppo a lungo l'estrazione si interrompe.
+- Caduta: il giocatore caduto avvisa il ciclo della spedizione. Nelle zone non protette resta un sacco a terra nel punto della caduta, da riprendere con "Riprendi il sacco". La valle è zona protetta: lì non si perde niente.
+- Interfaccia provvisoria: pulsante per interagire sopra quello d'attacco, conto alla rovescia della barca e messaggi di partenza, ritorno e caduta. Si fanno da parte da soli quando l'Hud nuovo ha il suo pulsante "interagisci".
+- Modelli: contenitori, pietra e sacco sono segnaposto semplici, da sostituire con i modelli veri.
+- Demo: `?scena=demo_spedizione` nella build web porta subito a un sacco e poi alla pietra del corno.
+
+Bottino e forzieri:
+- Regola nuova: niente entra più nello zaino da solo. I nemici lasciano a terra i loro resti e i
+  contenitori il loro contenuto (`MucchioBottino`): ci si avvicina e si preme "Saccheggia". Quello che
+  non entra nello zaino resta lì. La luce del mucchio ha il colore dell'oggetto più raro.
+- Interfaccia: schermata di loot nello stile del nuovo zaino, con gli oggetti nel colore della rarità,
+  un tocco per prenderne uno, "Prendi tutto" e "Lascia". Il gioco resta in pausa mentre è aperta.
+- Gameplay: i nemici sconfitti lasciano oggetti dalle loro tabelle (`data/bottino/nemici.json`, una per
+  nemico, col rischio della zona e la protezione dalla sfortuna): non sempre, ma spesso, e ogni tanto
+  qualcosa di raro. I nemici richiamati dal corno continuano a non lasciare niente.
+- Gameplay: sette tipi di contenitore, ognuno con forma, colori e luce suoi (`aspetto` in
+  `data/bottino/contenitori.json`): cassa di legno, sacco del viandante, forziere dello jarl, sarcofago,
+  altare runico, scrigno runico (vuole la chiave della cripta, che non si consuma e si trova nei
+  sarcofagi) e forziere del boss. Più il contenitore vale, più la luce è alta.
+- Gameplay: aprendo un contenitore si fruga un attimo (il coperchio sobbalza, di più nei contenitori
+  importanti), poi il contenuto si prende. Senza chiave il pulsante dice cosa serve.
+- Grafica: colori della rarità (bianco, blu, viola, oro) per luce del mucchio e scritte alla raccolta,
+  con scintille e vibrazione più forte per gli oggetti rari.
+- Mondo: nella valle due casse di legno e uno scrigno runico accanto al sarcofago.
+
+Incarichi e reputazione:
+- Gameplay (sistemi, ancora senza schermata): nuovo autoload `Incarichi`. Gli abitanti dell'accampamento danno incarichi brevi legati a un luogo, al massimo 3 attivi insieme: portare oggetti, aprire un certo contenitore, tornare da una spedizione (anche "col corno").
+- Reputazione: ogni abitante ha 5 livelli di fiducia che salgono consegnando i suoi incarichi; ogni livello può sbloccare ricette o servizi (per ora come flag).
+- Primi contenuti: Hjalda la fabbra (legna e ferro, il sarcofago, il forziere dello jarl) e Sigrun la cacciatrice (pelli, il richiamo del corno, che premia con una sacca e quindi un posto sicuro in più).
+- Dati: `data/incarichi/incarichi.json` e `data/incarichi/abitanti.json`. I test rifiutano incarichi lunghi (più di 10 oggetti o 3 ripetizioni): niente grind.
+- Dialoghi: le azioni `incarico_accetta` e `incarico_consegna` e i flag `incarico:<id>` permettono di dare e chiudere incarichi parlando. Nuovo dialogo di Sigrun.
+- Salvataggi: formato 3 con migrazione; i salvataggi precedenti si caricano.
+- Correzione: `GameState.set_flag()` e `has_flag()` non danno più errore con flag di testo; nuovo `clear_flag()`.
+- MINOR perché aggiunge meccaniche visibili; i salvataggi precedenti si caricano (formato 3 con migrazione).
+
+### Test eseguiti
+- `tests/test_spedizione.tscn` (222 controlli), `test_spedizione_valle.tscn` (49), `test_combattimento.tscn`
+  (32), `test_incarichi.tscn` (60), `test_sistemi.tscn` (50): tutti verdi in locale.
+- Immagine di prova con i sette contenitori e tre rarità di bottino affiancati, guardata a mano.
+- `tests/test_incarichi.tscn` (in CI): dati validi, consegna, obiettivi di spedizione, limite di 3, abbandono, reputazione e livelli, aggancio ai dialoghi, salvataggio.
+- `tests/test_sistemi.tscn` controlla anche il nuovo dialogo; gli altri test restano verdi.
+- `tests/test_spedizione_valle.tscn` (36 controlli, in CI) nella valle vera: partenza, contenitore, corno con ondata e interruzione, ritorno a piedi, caduta in zona protetta e non, sacco da riprendere.
+- `tools/demo_spedizione_test.mjs` (in CI) su due telefoni simulati: apre un sacco, suona il corno, resiste e torna; cinque screenshot per telefono.
+- `tests/test_spedizione.tscn`, `test_sistemi` e `test_combattimento` verdi; prova nel browser della CI.
+
 ## [0.12.0] 2026-12-05 — Prestazioni: grafica regolabile, contatore FPS, gioco più leggero
 
 **Autore**: Lorenzo Belli con Claude Code
