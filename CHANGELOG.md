@@ -27,6 +27,9 @@
 **Autore**: Lorenzo Belli con Claude Code
 
 ### Cosa è cambiato
+- Regola nuova: niente entra più nello zaino da solo. I nemici lasciano a terra i loro resti e i
+  contenitori il loro contenuto (`MucchioBottino`): ci si avvicina e si preme "Saccheggia". Quello che
+  non entra nello zaino resta lì. La luce del mucchio ha il colore dell'oggetto più raro.
 - Gameplay: i nemici sconfitti lasciano oggetti dalle loro tabelle (`data/bottino/nemici.json`, una per
   nemico, col rischio della zona e la protezione dalla sfortuna): non sempre, ma spesso, e ogni tanto
   qualcosa di raro. I nemici richiamati dal corno continuano a non lasciare niente.
@@ -35,14 +38,14 @@
   altare runico, scrigno runico (vuole la chiave della cripta, che non si consuma e si trova nei
   sarcofagi) e forziere del boss. Più il contenitore vale, più la luce è alta.
 - Gameplay: aprendo un contenitore si fruga un attimo (il coperchio sobbalza, di più nei contenitori
-  importanti), poi gli oggetti escono uno alla volta. Senza chiave il pulsante dice cosa serve.
-- Grafica: il bottino a terra ha il colore della rarità (bianco, blu, viola, oro), con fascio più alto,
-  scintille e vibrazione più forte per gli oggetti rari; anche la scritta alla raccolta ha quel colore.
+  importanti), poi il contenuto si prende. Senza chiave il pulsante dice cosa serve.
+- Grafica: colori della rarità (bianco, blu, viola, oro) per luce del mucchio e scritte alla raccolta,
+  con scintille e vibrazione più forte per gli oggetti rari.
 - Mondo: nella valle due casse di legno e uno scrigno runico accanto al sarcofago.
 
 ### Test eseguiti
-- `tests/test_spedizione.tscn` (189 controlli), `test_spedizione_valle.tscn` (42), `test_combattimento.tscn`
-  (31), `test_incarichi.tscn` (60), `test_sistemi.tscn` (50): tutti verdi in locale.
+- `tests/test_spedizione.tscn` (189 controlli), `test_spedizione_valle.tscn` (47), `test_combattimento.tscn`
+  (32), `test_incarichi.tscn` (60), `test_sistemi.tscn` (50): tutti verdi in locale.
 - Immagine di prova con i sette contenitori e tre rarità di bottino affiancati, guardata a mano.
 
 ## [0.11.0] 2026-12-05 — Incarichi degli abitanti e reputazione

@@ -105,7 +105,30 @@ Spedizione.smonta(oggetto, 1)                               # nei materiali di I
 - `data/bottino/nemici.json` ha una tabella per nemico, col nome del file della scena (`draugr.tscn` →
   `draugr`) o quello scritto in `Enemy.tabella_bottino`. Una voce con `"oggetto": ""` vuol dire "niente".
   `Spedizione.bottino_nemico(tabella)` fa l'estrazione; `Enemy.lascia_bottino = false` la spegne.
-- Il `Bottino` a terra prende colore, altezza del fascio e forza della vibrazione da `ItemData.rarita`.
+
+## Bottino a terra (`MucchioBottino`)
+
+Regola di Lorenzo (05/12): **niente entra nello zaino da solo**. Nemici, contenitori e raccolta lasciano
+un mucchio a terra e il giocatore lo prende con "interagisci". È il contratto comune per chiunque
+faccia cadere oggetti: non creare altri sistemi di bottino.
+
+```gdscript
+# contenuto = [[id, quantità]...]; ritorna il mucchio (null se non c'è niente da lasciare)
+MucchioBottino.crea(genitore, posizione, contenuto, "Resti di Draugr")
+```
+
+- Scena `scenes/spedizione/mucchio_bottino.tscn`, script `scripts/spedizione/mucchio_bottino.gd`; estende
+  `Interagibile` (gruppo `interagibili`, testo "Saccheggia"), quindi il pulsante dell'Hud lo trova da solo.
+- Un mucchio creato entro 1,5 m da un altro si aggiunge a quello (ultimo argomento `unisci = false` per
+  tenerli separati). Sparisce da solo dopo `durata` secondi (240; 0 = mai) o quando è vuoto.
+- `contenuto`, `nome`, `rarita_massima()`, `prendi(indice) -> int`, `prendi_tutto() -> Array`,
+  segnali `cambiato` e `svuotato`. Ciò che non entra nello zaino resta nel mucchio.
+- La luce prende colore e altezza dall'oggetto più raro (`ItemData.COLORI_RARITA`).
+- Schermata di loot: un nodo nel gruppo `ui_bottino` con il metodo `apri_bottino(mucchio)` viene chiamato
+  a ogni "interagisci". Se non esiste, interagire prende tutto subito (con una scritta per oggetto).
+- Chi lo usa: `Enemy._lascia_bottino()` (resti del nemico), `ContenitoreBottino` (il contenuto esce davanti
+  al contenitore e si apre subito), la raccolta di legna e minerali.
+- Il vecchio `Bottino` (gemma che vola nello zaino) non va più usato per oggetti nuovi.
 
 ## Segnali
 

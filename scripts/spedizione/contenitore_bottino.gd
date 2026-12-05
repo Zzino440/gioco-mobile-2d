@@ -1,6 +1,6 @@
 class_name ContenitoreBottino
 extends Interagibile
-## Contenitore di bottino: aprendolo gli oggetti schizzano fuori e si raccolgono passandoci vicino.
+## Contenitore di bottino: aprendolo si fruga un attimo, poi il contenuto si prende (MucchioBottino).
 ## Il contenuto lo decide la tabella del suo `tipo` (data/bottino/contenitori.json) con il rischio della zona.
 ## Dalla stessa tabella arriva l'"aspetto" (dimensioni, colori, altezza e colore della luce, secondi per
 ## frugare): ogni tipo si riconosce da lontano e i più preziosi brillano di più. Alcuni tipi vogliono una
@@ -9,10 +9,7 @@ extends Interagibile
 ## con un modello vero, basta che abbia un figlio `Coperchio` (facoltativo) da far ruotare; se non ha
 ## i figli `Corpo` e `Coperchio/Asse` dimensioni e colori dell'aspetto vengono ignorati (resta la luce).
 
-const SCENA_BOTTINO: PackedScene = preload("res://scenes/combattimento/bottino.tscn")
 const COLORE_BAGLIORE: Color = Color(1.0, 0.82, 0.4)
-## Secondi tra un oggetto e l'altro quando escono dal contenitore.
-const PAUSA_TRA_OGGETTI: float = 0.3
 const COLORE_CHIUSO: Color = Color(0.95, 0.5, 0.4)
 
 ## Tipo di contenitore: una chiave di data/bottino/contenitori.json.
@@ -112,30 +109,21 @@ func _scuoti(secondi: float) -> void:
 func _fai_uscire(contenuto: Array, giocatore: Node3D) -> void:
 	_frugando = false
 	_aggiorna(true)
-	var verso_giocatore: Vector3 = (giocatore.global_position - global_position) if is_instance_valid(giocatore) else Vector3.BACK
-	verso_giocatore.y = 0.0
-	var base: float = atan2(verso_giocatore.x, verso_giocatore.z)
 	var raro: bool = false
-	for i: int in contenuto.size():
-		var oggetto: ItemData = ItemDatabase.get_item(StringName(contenuto[i][0]))
-		if oggetto == null:
-			continue
-		raro = raro or oggetto.rarita > ItemData.Rarita.COMUNE
-		# A ventaglio verso il giocatore e uno dopo l'altro, così si vedono (e si leggono) tutti.
-		var angolo: float = base + lerpf(-0.9, 0.9, (i + 0.5) / contenuto.size())
-		var verso: Vector3 = Vector3(sin(angolo), 0.0, cos(angolo))
-		if i == 0:
-			_lancia(oggetto, int(contenuto[i][1]), verso)
-		else:
-			get_tree().create_timer(PAUSA_TRA_OGGETTI * i, false).timeout.connect(_lancia.bind(oggetto, int(contenuto[i][1]), verso))
+	for voce: Array in contenuto:
+		var oggetto: ItemData = ItemDatabase.get_item(StringName(voce[0]))
+		raro = raro or (oggetto != null and oggetto.rarita > ItemData.Rarita.COMUNE)
 	Effetti.sbuffo(get_parent(), global_position + Vector3.UP * 0.8, Color(_colore_luce, 0.9), 28 if raro else 16, 4.0 if raro else 3.0)
 	Impostazioni.vibra(60 if raro else 30)
-func _lancia(oggetto: ItemData, quantita: int, verso: Vector3) -> void:
-	var bottino: Bottino = SCENA_BOTTINO.instantiate() as Bottino
-	bottino.item = oggetto
-	bottino.amount = quantita
-	get_parent().add_child(bottino)
-	bottino.lancia(global_position + Vector3.UP * 0.9, verso)
+	# Il contenuto resta davanti al contenitore, verso il giocatore, e si apre subito per prenderlo:
+	# quello che non entra nello zaino resta lì.
+	var verso: Vector3 = (giocatore.global_position - global_position) if is_instance_valid(giocatore) else Vector3.BACK
+	verso.y = 0.0
+	verso = verso.normalized() if verso.length() > 0.1 else Vector3.BACK
+	var mucchio: MucchioBottino = MucchioBottino.crea(get_parent(), global_position + verso * 1.1, contenuto, TabelleBottino.nome(tipo), false)
+	if mucchio != null:
+		mucchio.durata = 0.0
+		mucchio.interagisci(giocatore)
 
 
 func _aggiorna(animato: bool = false) -> void:

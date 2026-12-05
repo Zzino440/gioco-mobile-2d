@@ -53,7 +53,6 @@ enum Stato { VAGA, INSEGUE, CARICA, ATTACCA, COLPITO, MORTO, RINASCE }
 ## Secondi dopo il colpo prima di tornare a muoversi.
 const DURATA_RECUPERO: float = 0.55
 const DURATA_STORDIMENTO: float = 0.35
-const SCENA_BOTTINO: PackedScene = preload("res://scenes/combattimento/bottino.tscn")
 
 var stato: Stato = Stato.VAGA
 
@@ -237,31 +236,23 @@ func _alla_sconfitta() -> void:
 	tween.tween_callback(_respawn)
 
 
-## Fa cadere a terra gli oggetti vinti: schizzano fuori dal corpo e si raccolgono passandoci vicino.
+## Lascia a terra i resti da saccheggiare (MucchioBottino): niente finisce nello zaino da solo.
 func _lascia_bottino() -> void:
 	if not lascia_bottino:
 		return
 	# Se c'è una tabella per questo nemico (data/bottino/nemici.json) decide lei, con il rischio della zona.
 	var tabella: StringName = tabella_bottino if tabella_bottino != &"" else StringName(scene_file_path.get_file().get_basename())
+	var oggetti: Array = []
+	var nome_resti: String = "Resti"
 	if TabelleBottino.esiste(tabella):
-		for voce: Array in Spedizione.bottino_nemico(tabella):
-			_fai_cadere(ItemDatabase.get_item(StringName(voce[0])), int(voce[1]))
-		return
-	for i: int in bottino.size():
-		var probabilita: float = probabilita_bottino[i] if i < probabilita_bottino.size() else 0.5
-		if randf() >= probabilita or not ItemDatabase.has_item(StringName(bottino[i])):
-			continue
-		_fai_cadere(ItemDatabase.get_item(StringName(bottino[i])), 1)
-
-
-func _fai_cadere(oggetto_dato: ItemData, quantita: int) -> void:
-	if oggetto_dato == null:
-		return
-	var oggetto: Bottino = SCENA_BOTTINO.instantiate() as Bottino
-	oggetto.item = oggetto_dato
-	oggetto.amount = quantita
-	get_parent().add_child(oggetto)
-	oggetto.lancia(global_position + Vector3.UP * 0.8, Vector3.BACK.rotated(Vector3.UP, randf() * TAU))
+		oggetti = Spedizione.bottino_nemico(tabella)
+		nome_resti = "Resti di %s" % TabelleBottino.nome(tabella)
+	else:
+		for i: int in bottino.size():
+			var probabilita: float = probabilita_bottino[i] if i < probabilita_bottino.size() else 0.5
+			if randf() < probabilita and ItemDatabase.has_item(StringName(bottino[i])):
+				oggetti.append([bottino[i], 1])
+	MucchioBottino.crea(get_parent(), global_position, oggetti, nome_resti)
 
 
 func _respawn() -> void:
