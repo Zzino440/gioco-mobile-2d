@@ -9,7 +9,7 @@ extends Resource
 ## Id dell'oggetto creato (un file in data/items/).
 @export var result: StringName
 @export_range(1, 99) var result_amount: int = 1
-## Ingredienti: id oggetto -> quantità, es. { &"ferro_grezzo": 2, &"legno_di_betulla": 1 }.
+## Ingredienti: id oggetto -> quantità, es. { &"ferro_grezzo": 2, &"legno": 1 }.
 @export var ingredients: Dictionary = {}
 ## Scheda in cui compare: "Pozioni", "Armi", "Armature", "Materiali".
 @export var category: String = "Materiali"

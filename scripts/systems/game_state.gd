@@ -14,10 +14,9 @@ const STARTING_SLOTS: int = 24
 ## Bastano per provare zaino e banco da lavoro; il resto si trova nel mondo.
 const STARTING_ITEMS: Dictionary = {
 	&"pozione_cura": 2,
-	&"bacche_rosse": 4,
-	&"muschio_di_betulla": 2,
+	&"erbe": 6,
 	&"ferro_grezzo": 4,
-	&"legno_di_betulla": 3,
+	&"legno": 3,
 	&"pelle_di_lupo": 3,
 }
 

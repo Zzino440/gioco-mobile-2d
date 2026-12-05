@@ -7,6 +7,6 @@ script = ExtResource("1_ricetta")
 id = &"bende"
 result = &"bende"
 result_amount = 2
-ingredients = {&"pelle_di_lupo": 1, &"muschio_di_betulla": 1}
+ingredients = {&"pelle_di_lupo": 1, &"erbe": 1}
 category = "Pozioni"
 order = 1

@@ -16,3 +16,7 @@ usable = false
 effect = &""
 effect_value = 0.0
 equip_slot = &"scudo"
+smontaggio = {
+"ferro_grezzo": 1,
+"legno": 3
+}

@@ -26,6 +26,10 @@ signal sacco_cambiato
 signal equipaggiamento_cambiato(slot: StringName)
 ## Sono cambiati i posti sicuri (numero, contenuto della sacca o pezzi protetti).
 signal posti_sicuri_cambiati
+## Un contenitore è stato aperto. contenuto = [[id, quantità]...], raro = c'è almeno un oggetto raro.
+signal contenitore_aperto(tipo: StringName, contenuto: Array, raro: bool)
+## Un oggetto è stato smontato. materiali = [[id, quantità]...]
+signal smontato(oggetto: ItemData, quantita: int, materiali: Array)
 
 enum Fase { ACCAMPAMENTO, IN_SPEDIZIONE, ESTRAZIONE }
 
@@ -56,6 +60,12 @@ var durata_spedizione: float = 0.0
 ## Contatori per incarichi e statistiche: { "partenze", "rientri", "cadute" }.
 var conteggi: Dictionary = {}
 
+## Contenitori già aperti nella spedizione in corso (chiave scelta da chi li apre): si riempiono a ogni partenza.
+var contenitori_aperti: Dictionary = {}
+## Aperture di fila senza niente di raro, per tipo di contenitore: alza la probabilità alla prossima.
+var sfortuna: Dictionary = {}
+
+var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var _regole: Dictionary = {}
 var _zone: Dictionary = {}
 var _aggiornamento_posti: bool = false
@@ -94,6 +104,8 @@ func nuova_partita() -> void:
 	bottino_spedizione.clear()
 	durata_spedizione = 0.0
 	conteggi = {"partenze": 0, "rientri": 0, "cadute": 0}
+	contenitori_aperti.clear()
+	sfortuna.clear()
 	sacca_sicura.clear()
 	_aggiorna_posti_sicuri()
 	assicura_corredo_base()
@@ -137,6 +149,7 @@ func parti(id_zona: StringName) -> bool:
 	if fase != Fase.ACCAMPAMENTO or not esiste_zona(id_zona):
 		return false
 	zona = id_zona
+	contenitori_aperti.clear()
 	bottino_spedizione.clear()
 	durata_spedizione = 0.0
 	conteggi["partenze"] = int(conteggi.get("partenze", 0)) + 1
@@ -197,6 +210,78 @@ func valore_a_rischio() -> int:
 		if nome != SLOT_SACCA and not equip_protetti.has(nome):
 			totale += (equip[nome] as ItemData).value # il corredo base vale 0
 	return totale
+
+
+# ---------------------------------------------------------------- contenitori e smontaggio
+
+## Apre un contenitore del tipo indicato (data/bottino/contenitori.json) e ritorna il contenuto
+## [[id, quantità]...]. Non mette niente nello zaino: chi lo apre fa uscire gli oggetti nel mondo.
+## `chiave` distingue i contenitori della zona: lo stesso non si apre due volte nella stessa spedizione.
+## Il rischio è quello della zona, a meno di indicarne uno (un luogo più pericoloso della zona attorno).
+func apri_contenitore(tipo: StringName, chiave: String = "", rischio: int = 0) -> Array:
+	if not TabelleBottino.esiste(tipo) or (chiave != "" and contenitori_aperti.has(chiave)):
+		return []
+	if rischio <= 0:
+		rischio = rischio_zona()
+	var nome_tipo: String = String(tipo)
+	var esito: Dictionary = TabelleBottino.estrai(tipo, rischio, _rng, int(sfortuna.get(nome_tipo, 0)))
+	if TabelleBottino.ha_rari(tipo, rischio):
+		sfortuna[nome_tipo] = 0 if esito["raro"] else int(sfortuna.get(nome_tipo, 0)) + 1
+	if chiave != "":
+		contenitori_aperti[chiave] = true
+	conteggi["contenitori"] = int(conteggi.get("contenitori", 0)) + 1
+	contenitore_aperto.emit(tipo, esito["oggetti"], esito["raro"])
+	print("[gioco] contenitore aperto: %s (%d tipi di oggetti)" % [tipo, (esito["oggetti"] as Array).size()])
+	return esito["oggetti"]
+
+
+func contenitore_gia_aperto(chiave: String) -> bool:
+	return contenitori_aperti.has(chiave)
+
+
+## Rende ripetibili le estrazioni (test, o un domani il seme deciso dal server).
+func imposta_seme(seme: int) -> void:
+	_rng.seed = seme
+
+
+## Smonta copie di un oggetto preso da `da` (lo zaino, se non indicato) nei suoi materiali (ItemData.smontaggio).
+## I materiali vanno nello stesso inventario; all'accampamento ciò che non entra va in magazzino.
+## In spedizione, se i materiali non entrano nello zaino non si smonta. Ritorna [[id, quantità]...], [] se non si può.
+func smonta(oggetto: ItemData, quantita: int = 1, da: Inventory = null) -> Array:
+	if da == null:
+		da = zaino
+	if oggetto == null or quantita <= 0 or oggetto.smontaggio.is_empty() or not da.has_item(oggetto.id, quantita):
+		return []
+	if da == magazzino and fase != Fase.ACCAMPAMENTO:
+		return []
+	var prima: Array = da.to_save_data()
+	var bottino_prima: Dictionary = bottino_spedizione.duplicate()
+	# Smontare qualcosa trovato in questa spedizione: nel riepilogo compaiono i materiali al suo posto.
+	var era_bottino: bool = da == zaino and int(bottino_spedizione.get(String(oggetto.id), 0)) >= quantita
+	da.remove_item(oggetto, quantita)
+	var materiali: Dictionary = {}
+	for id: String in oggetto.smontaggio:
+		var materiale: ItemData = _oggetto(id)
+		if materiale == null:
+			continue
+		var quanti: int = int(oggetto.smontaggio[id]) * quantita
+		var avanzati: int = da.add_item(materiale, quanti)
+		if avanzati > 0:
+			if fase != Fase.ACCAMPAMENTO:
+				# Niente posto per i materiali: si rimette tutto com'era.
+				da.load_save_data(prima)
+				bottino_spedizione = bottino_prima
+				return []
+			magazzino.add_item(materiale, avanzati)
+		materiali[id] = quanti
+		if not era_bottino:
+			# I materiali di un oggetto portato da casa non sono bottino nuovo.
+			_togli_dal_bottino(id, quanti - avanzati)
+	if era_bottino:
+		_togli_dal_bottino(String(oggetto.id), quantita)
+	var elenco: Array = _elenco_ordinato(materiali)
+	smontato.emit(oggetto, quantita, elenco)
+	return elenco
 
 
 # ---------------------------------------------------------------- caduta e sacco
@@ -481,6 +566,8 @@ func get_save_data() -> Dictionary:
 		"bottino_spedizione": bottino_spedizione.duplicate(),
 		"durata_spedizione": durata_spedizione,
 		"conteggi": conteggi.duplicate(),
+		"contenitori_aperti": contenitori_aperti.keys(),
+		"sfortuna": sfortuna.duplicate(),
 	}
 
 
@@ -515,6 +602,13 @@ func load_save_data(data: Dictionary) -> void:
 	var contati: Dictionary = data.get("conteggi", {})
 	for chiave: String in contati:
 		conteggi[chiave] = int(contati[chiave])
+	contenitori_aperti.clear()
+	for chiave: Variant in data.get("contenitori_aperti", []):
+		contenitori_aperti[str(chiave)] = true
+	sfortuna.clear()
+	var sfortune: Dictionary = data.get("sfortuna", {})
+	for tipo: String in sfortune:
+		sfortuna[tipo] = int(sfortune[tipo])
 	_aggiorna_posti_sicuri()
 	assicura_corredo_base()
 	fase_cambiata.emit(fase)

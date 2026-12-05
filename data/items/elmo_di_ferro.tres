@@ -7,7 +7,7 @@
 script = ExtResource("1_item")
 id = &"elmo_di_ferro"
 display_name = "Elmo di ferro"
-description = "Elmo a calotta con paranaso."
+description = "Un elmo ammaccato ma solido, con il paranaso."
 icon = ExtResource("2_icona")
 category = 2
 max_stack = 1
@@ -18,3 +18,6 @@ effect_value = 0.0
 equip_slot = &"elmo"
 attack_bonus = 0
 defense_bonus = 1
+smontaggio = {
+"ferro_grezzo": 3
+}

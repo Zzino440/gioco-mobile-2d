@@ -18,3 +18,8 @@ effect_value = 0.0
 equip_slot = &"arma"
 attack_bonus = 3
 defense_bonus = 0
+rarita = 1
+smontaggio = {
+"ferro_grezzo": 4,
+"frammento_runico": 1
+}

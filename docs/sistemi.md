@@ -65,7 +65,7 @@ Una ricetta è un file `.tres` in `data/recipes/` con script `RecipeData`
 | Campo | Esempio |
 |---|---|
 | `result`, `result_amount` | `&"pozione_cura"`, `1` |
-| `ingredients` | `{ &"bacche_rosse": 2, &"muschio_di_betulla": 1 }` |
+| `ingredients` | `{ &"lingotto_di_ferro": 2, &"legno": 1 }` |
 | `category` | `Pozioni`, `Armi`, `Armature` o `Materiali` (le schede del banco) |
 | `order` | posizione nella lista |
 | `required_flag` | facoltativo: la ricetta compare solo quando quel flag di `GameState` è vero (es. dato da un dialogo) |

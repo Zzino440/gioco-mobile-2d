@@ -217,12 +217,11 @@ func _test_ricette() -> void:
 	var inv: Inventory = Inventory.new()
 	inv.max_slots = 3
 	check(not Crafting.can_craft(pozione, inv), "senza ingredienti non si crea")
-	inv.add_item_by_id(&"bacche_rosse", 4)
-	inv.add_item_by_id(&"muschio_di_betulla", 1)
-	check(Crafting.max_crafts(pozione, inv) == 1, "con 4 bacche e 1 muschio si crea una pozione")
+	inv.add_item_by_id(&"erbe", 4)
+	check(Crafting.max_crafts(pozione, inv) == 1, "con 4 erbe si crea una pozione")
 	check(Crafting.craft(pozione, inv), "creare la pozione")
-	check(inv.count(&"pozione_cura") == 1 and inv.count(&"bacche_rosse") == 2 and inv.count(&"muschio_di_betulla") == 0, "ingredienti consumati, pozione nello zaino")
-	check(not Crafting.craft(pozione, inv), "finito il muschio non si crea più")
+	check(inv.count(&"pozione_cura") == 1 and inv.count(&"erbe") == 1, "ingredienti consumati, pozione nello zaino")
+	check(not Crafting.craft(pozione, inv), "con un'erba sola non si crea più")
 	var pieno: Inventory = Inventory.new()
 	pieno.max_slots = 2
 	pieno.add_item_by_id(&"pelle_di_lupo", 3)

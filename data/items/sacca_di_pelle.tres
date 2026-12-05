@@ -17,3 +17,7 @@ effect = &""
 effect_value = 0.0
 equip_slot = &"sacca"
 posti_sicuri = 1
+rarita = 1
+smontaggio = {
+"pelle_di_lupo": 3
+}

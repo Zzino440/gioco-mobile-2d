@@ -236,6 +236,33 @@ ICONE: dict[str, tuple[str, tuple[str, ...]]] = {
 		'<path d="M40 70 L90 70" stroke="#ffffff" stroke-width="3" opacity="0.5"/>',
 		("ferro", "acciaio"),
 	),
+	"erbe": (
+		'<path d="M64 116 C62 90 56 70 40 50 M64 116 C66 88 74 64 92 44 M64 116 C64 84 64 56 62 24" fill="none" stroke-width="7"/>'
+		'<path d="M40 50 C24 46 16 32 20 18 C34 20 44 32 40 50 Z" fill="url(#muschio)" stroke-width="5"/>'
+		'<path d="M92 44 C108 42 116 28 112 14 C98 16 88 28 92 44 Z" fill="url(#muschio)" stroke-width="5"/>'
+		'<path d="M62 24 C52 14 54 4 64 2 C74 4 74 14 62 24 Z" fill="url(#verde)" stroke-width="5"/>'
+		'<path d="M52 82 C38 82 28 72 26 60 C40 60 50 68 52 82 Z M76 78 C90 78 100 68 102 56 C88 56 78 64 76 78 Z" fill="url(#muschio)" stroke-width="5"/>',
+		("muschio", "verde"),
+	),
+	"osso": (
+		'<path d="M34 90 L90 34" stroke-width="22"/><path d="M34 90 L90 34" stroke="url(#pelo)" stroke-width="12"/>'
+		'<circle cx="24" cy="88" r="13" fill="url(#pelo)"/><circle cx="36" cy="104" r="13" fill="url(#pelo)"/>'
+		'<circle cx="92" cy="24" r="13" fill="url(#pelo)"/><circle cx="104" cy="40" r="13" fill="url(#pelo)"/>'
+		'<path d="M44 76 L76 44" stroke="#9fd8f0" stroke-width="3" opacity="0.8"/>',
+		("pelo",),
+	),
+	"runa": (
+		'<path d="M40 12 L92 20 L112 70 L80 118 L28 106 L16 52 Z" fill="url(#pietra)"/>'
+		'<path d="M62 34 L62 96 M62 46 L82 32 M62 62 L82 48" fill="none" stroke="#7fe0ff" stroke-width="7"/>'
+		'<path d="M62 34 L62 96 M62 46 L82 32 M62 62 L82 48" fill="none" stroke="#e6faff" stroke-width="3"/>',
+		("pietra",),
+	),
+	"stella": (
+		'<path d="M14 92 L34 56 L100 56 L116 92 Z" fill="url(#ghiaccio)"/>'
+		'<path d="M34 56 L44 40 L94 40 L100 56 Z" fill="url(#vetro)"/>'
+		'<path d="M70 4 L76 20 L92 22 L80 32 L84 48 L70 40 L56 48 L60 32 L48 22 L64 20 Z" fill="url(#oro)" stroke-width="4"/>',
+		("ghiaccio", "vetro", "oro"),
+	),
 	"bende": (
 		'<rect x="20" y="40" width="88" height="48" rx="24" fill="url(#pelo)"/>'
 		'<path d="M44 40 L44 88 M64 40 L64 88 M84 40 L84 88" stroke-width="4" opacity="0.4"/>'
