@@ -31,6 +31,8 @@ On `main` the same run publishes to https://zzino440.itch.io/gioco-mobile-2d (se
 ## Branches, versions and changelog
 
 Work on a `feat/` (or `fix/`) branch; merging into `main` is a release, because `main` publishes to itch.io.
+The owner allows the agent to merge into `main` by itself, without asking, once the branch run is green and
+the screenshots are checked (rules below satisfied). Prefer a fast-forward merge.
 
 Semver, same rules as the owner's other projects. The only source is `config/version` in `project.godot`
 (Godot uses it for the Android/iOS version name).
@@ -39,6 +41,7 @@ Semver, same rules as the owner's other projects. The only source is `config/ver
   `MAJOR`: breaking changes (e.g. old save files no longer load).
 - While `MAJOR` is `0`, a breaking change bumps `MINOR`. `1.0.0` only on an explicit decision of the
   owner (first store release). When in doubt pick the lower level and say why in the changelog.
-- Before merging into `main`: bump `config/version`, add an entry at the top of `CHANGELOG.md`
-  (Italian, format in the file, with the tests run), then tag `X.Y.Z` on `main`.
-  A released version is never reused.
+- Before merging into `main`: bump `config/version` and add an entry at the top of `CHANGELOG.md`
+  (Italian, format in the file, with the tests run). A released version is never reused.
+- Do not tag or create releases by hand: after a green run on `main`, the `rilascio` job creates tag and
+  GitHub Release `X.Y.Z` from the CHANGELOG entry and deletes the `feat/`, `fix/`, `ci/`, `claude/` branches already merged.

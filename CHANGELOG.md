@@ -38,6 +38,18 @@
 - `tools/demo_sistemi_test.mjs` in locale e in CI, su telefono allungato e 16:9, in verticale e in orizzontale: raccolta, dialogo con scelte, salva, nuova partita, carica; lo stato caricato è identico a quello salvato. Screenshot controllati.
 - `tools/smoke_test.mjs` del prototipo: nessun errore.
 
+## [0.3.1] 2026-12-05 — Rilasci automatici
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- Build: dopo ogni build riuscita su `main`, GitHub crea da solo tag e Release dalla voce del CHANGELOG
+  (anche per le versioni precedenti rimaste senza) e cancella i branch già uniti.
+- `AGENTS.md`: niente tag a mano; l'agente fa da solo il merge in `main` quando la build è verde e gli screenshot sono controllati.
+
+### Test eseguiti
+- CI verde sul branch e su `main`; controllate le Release create e la pulizia dei branch.
+
 ## [0.3.0] 2026-12-05 — Menu, opzioni, barra della vita e pausa
 
 **Autore**: Lorenzo Belli con Claude Code
