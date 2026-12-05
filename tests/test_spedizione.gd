@@ -311,7 +311,12 @@ func _test_contenitori() -> void:
 	Spedizione.suona_corno()
 	Spedizione.completa_estrazione()
 	Spedizione.parti(ZONA_VERA)
-	check(not Spedizione.apri_contenitore(&"sarcofago", "cripta/sarcofago1").is_empty(), "alla spedizione successiva è di nuovo pieno")
+	check(Spedizione.contenitore_gia_aperto("cripta/sarcofago1"), "ripartire subito non riempie i contenitori (niente trucco dentro e fuori dal campo)")
+	Spedizione.suona_corno()
+	Spedizione.completa_estrazione()
+	GameState.play_time += float(Spedizione.regola("contenitori_secondi", 300.0)) + 1.0
+	Spedizione.parti(ZONA_VERA)
+	check(not Spedizione.apri_contenitore(&"sarcofago", "cripta/sarcofago1").is_empty(), "passato il tempo, alla spedizione successiva è di nuovo pieno")
 	# Chiavi e bottino dei nemici.
 	GameState.new_game()
 	Spedizione.parti(&"gola_di_frassino")

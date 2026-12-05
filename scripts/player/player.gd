@@ -16,12 +16,14 @@ enum Stato { LIBERO, ATTACCO, SCHIVATA, COLPITO, MORTO }
 
 @export_group("Attacco")
 ## Tempo minimo tra due attacchi, in secondi.
+## I numeri di combattimento qui sotto sono solo valori di ripiego: quelli veri arrivano da
+## data/bilanciamento/personaggi.json (vedi Bilanciamento) e il danno dipende dall'arma indossata.
 @export var attack_cooldown: float = 0.45
-@export var attack_damage: int = 1
-## Il terzo colpo di fila è un fendente pesante: fa più danno e spinge più lontano.
-@export var danno_colpo_pesante: int = 2
-## Probabilità (0..1) che un colpo sia critico e faccia il doppio.
+## Il terzo colpo di fila è un fendente pesante: moltiplica il danno e interrompe il nemico che carica.
+@export var moltiplicatore_colpo_pesante: float = 2.0
+## Probabilità (0..1) che un colpo sia critico, e quanto moltiplica il danno.
 @export_range(0.0, 1.0) var probabilita_critico: float = 0.12
+@export var moltiplicatore_critico: float = 2.0
 ## Distanza entro cui il colpo si gira da solo verso il nemico più vicino.
 @export var auto_aim_range: float = 4.5
 ## Il colpo arriva in un cerchio di raggio `attack_radius` davanti al personaggio, a distanza `attack_reach`.
@@ -89,6 +91,7 @@ func _ready() -> void:
 	add_to_group(&"player")
 	add_to_group(&"salvabile")
 	super()
+	Bilanciamento.applica(self, Bilanciamento.giocatore())
 	_partenza = global_position
 	_punto_rinascita = global_position
 	_scia = Effetti.scia_di_neve()
@@ -198,6 +201,8 @@ func _colpisci() -> void:
 	var punto: Vector3 = global_position + direzione * attack_reach
 	var a_segno: bool = false
 	var critico_fatto: bool = false
+	# Il danno viene dall'arma indossata (vedi Bilanciamento): cambiare arma cambia davvero i colpi.
+	var danno_base: int = Bilanciamento.attacco_giocatore()
 	for nemico: Node in get_tree().get_nodes_in_group(&"enemies") + get_tree().get_nodes_in_group(&"bersagli"):
 		var corpo: Node3D = nemico as Node3D
 		if corpo == null or not corpo.has_method(&"take_damage"):
@@ -207,11 +212,13 @@ func _colpisci() -> void:
 		var distanza: Vector3 = corpo.global_position - punto
 		distanza.y = 0.0
 		if distanza.length() <= attack_radius:
-			var danno: int = danno_colpo_pesante if _attacco_pesante else attack_damage
+			var danno: float = float(danno_base)
+			if _attacco_pesante:
+				danno *= moltiplicatore_colpo_pesante
 			var critico: bool = randf() < probabilita_critico
 			if critico:
-				danno *= 2
-			corpo.take_damage(danno, global_position, critico or _attacco_pesante)
+				danno *= moltiplicatore_critico
+			corpo.take_damage(maxi(roundi(danno), 1), global_position, critico or _attacco_pesante)
 			a_segno = true
 			critico_fatto = critico_fatto or critico
 	# Se non c'era un nemico, il colpo può cadere su un albero, una roccia o una vena (vedi NodoRaccolta).
@@ -284,7 +291,8 @@ func take_damage(amount: int, from_position: Vector3, critico: bool = false) -> 
 		Combattimento.fermo_immagine(get_tree(), 0.06, 0.25)
 		print("[gioco] colpo schivato")
 		return
-	super(amount, from_position, critico)
+	# Scudo, elmo e corazza riducono il colpo (mai sotto 1).
+	super(Bilanciamento.danno_ridotto(amount, Bilanciamento.difesa_giocatore()), from_position, critico)
 
 
 # ---------------------------------------------------------------- colpi subiti, caduta, ritorno
@@ -398,6 +406,7 @@ func get_save_data() -> Dictionary:
 		"pos": [global_position.x, global_position.y, global_position.z],
 		"direzione": [direzione.x, direzione.z],
 		"salute": health.current,
+		"salute_massima": health.max_health,
 	}
 
 
@@ -411,7 +420,9 @@ func load_save_data(data: Dictionary) -> void:
 		if d.length() > 0.1:
 			direzione = d.normalized()
 			modello.rotation.y = atan2(direzione.x, direzione.z)
-	var salute: int = clampi(int(data.get("salute", health.current)), 1, health.max_health)
+	# I salvataggi di prima della 0.15 avevano la vita su 5 punti: si riporta in proporzione a quella di adesso.
+	var massima_salvata: float = maxf(float(data.get("salute_massima", 5)), 1.0)
+	var salute: int = clampi(roundi(float(data.get("salute", massima_salvata)) / massima_salvata * health.max_health), 1, health.max_health)
 	if salute != health.current:
 		health.current = salute
 		health.changed.emit(health.current, health.max_health)

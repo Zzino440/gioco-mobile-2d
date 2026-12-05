@@ -27,6 +27,8 @@ const AZIONI_MOVIMENTO: PackedStringArray = ["move_left", "move_right", "move_up
 const CELLA_ESPLORAZIONE: float = 6.0
 ## Distanza entro cui raccoglitore ed esploratore smettono di fare altro e combattono.
 const DISTANZA_DIFESA: float = 5.5
+## Distanza da cui il bot comincia a colpire un nemico.
+const DISTANZA_ATTACCO: float = 2.3
 
 var _stili: PackedStringArray = STILI
 var _secondi: float = 120.0
@@ -62,6 +64,7 @@ var _ricette: Array[Dictionary] = []
 var _aggiunti: Dictionary = {}
 var _obiettivo_precedente: Node3D
 var _ultimo_interagito: Node3D
+var _tentativi_mucchio: int = 0
 
 
 func _ready() -> void:
@@ -148,7 +151,7 @@ func _azzera() -> void:
 	_t = 0.0
 	_tappa_corrente = Vector3.INF
 	_m = {"uccisioni": 0, "colpi_subiti": 0, "danni_subiti": 0, "morti": 0, "schivate": 0, "pozioni_usate": 0,
-		"nodi_abbattuti": 0, "contenitori_aperti": 0, "distanza": 0.0, "vita_minima_pct": 100.0, "volte_bloccato": 0, "schermate_aperte": 0, "bottini_presi": 0,
+		"nodi_abbattuti": 0, "contenitori_aperti": 0, "distanza": 0.0, "vita_minima_pct": 100.0, "volte_bloccato": 0, "schermate_aperte": 0, "bottini_presi": 0, "bottini_lasciati": 0,
 		"tempo_primo_crafting": null, "prima_ricetta": ""}
 	_primo_colpo.clear()
 	_tempi_uccisione.clear()
@@ -316,7 +319,8 @@ func _physics_process(delta: float) -> void:
 
 
 func _combatti(nemico: Node3D, distanza: float) -> void:
-	if distanza > 1.7:
+	# I corpi si fermano l'uno contro l'altro a circa 2 metri: da lì il colpo arriva già (portata 1,3 + raggio 1,7).
+	if distanza > DISTANZA_ATTACCO:
 		_vai_verso(nemico.global_position, nemico)
 	else:
 		_premi(&"attack")
@@ -455,7 +459,13 @@ func _saccheggia() -> bool:
 		_vai_verso(migliore.global_position, migliore)
 	elif _t >= _prossima_interazione:
 		_prossima_interazione = _t + 0.5
+		# Tre tentativi a vuoto (zaino pieno, un altro oggetto più vicino prende il tocco): lo lascia lì.
+		_tentativi_mucchio = _tentativi_mucchio + 1 if migliore == _ultimo_interagito else 1
 		_ultimo_interagito = migliore
+		if _tentativi_mucchio > 3:
+			_ignorati[migliore.get_instance_id()] = _t + 60.0
+			_m.bottini_lasciati += 1
+			return false
 		_premi(&"interagisci")
 	return true
 
@@ -597,6 +607,9 @@ func _misura(delta: float) -> void:
 	if _t >= _prossimo_secondo:
 		_prossimo_secondo = _t + 1.0
 		_controlla_ricette()
+		if OS.has_environment("BOT_DEBUG") and int(_t) % 10 == 0:
+			var n: Node3D = _nemico_vicino()
+			print("[bot-debug] t=%d pos=%s nemico=%s d=%.1f stato=%s vita=%d" % [int(_t), str(_g.global_position.snapped(Vector3.ONE)), n.name if n != null else "-", _distanza(n) if n != null else -1.0, str(n.get(&"stato")) if n != null else "-", int(_vita_pct())])
 
 
 func _controlla_ricette() -> void:
@@ -626,10 +639,11 @@ func _riassunto() -> Dictionary:
 			valore += int(_aggiunti[id]) * ItemDatabase.get_item(StringName(id)).value
 	var media: Variant = null
 	if not _tempi_uccisione.is_empty():
-		var somma: float = 0.0
-		for tempo: float in _tempi_uccisione:
-			somma += tempo
-		media = snappedf(somma / _tempi_uccisione.size(), 0.01)
+		# Mediana, non media: un solo nemico che scappa e torna dopo mezzo minuto non deve falsare la misura.
+		var ordinati: Array[float] = _tempi_uccisione.duplicate()
+		ordinati.sort()
+		var meta: int = ordinati.size() / 2
+		media = snappedf(ordinati[meta] if ordinati.size() % 2 == 1 else (ordinati[meta - 1] + ordinati[meta]) / 2.0, 0.01)
 	var r: Dictionary = {
 		"stile": _stile,
 		"durata": snappedf(_t, 0.1),
@@ -654,6 +668,7 @@ func _riassunto() -> Dictionary:
 		"volte_bloccato": _m.volte_bloccato,
 		"schermate_aperte": _m.schermate_aperte,
 		"bottini_presi": _m.bottini_presi,
+		"bottini_lasciati": _m.bottini_lasciati,
 	}
 	print("[bot] ", JSON.stringify(r))
 	return r

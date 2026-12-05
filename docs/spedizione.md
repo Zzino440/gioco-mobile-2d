@@ -87,7 +87,7 @@ Ogni tipo di contenitore è una voce di `data/bottino/contenitori.json`:
 
 ```gdscript
 Spedizione.apri_contenitore(&"sarcofago", chiave, rischio)  # ritorna [[id, quantità]...]; chiave = nome unico del contenitore
-Spedizione.contenitore_gia_aperto(chiave)                   # aperto in questa spedizione: si riempie alla prossima partenza
+Spedizione.contenitore_gia_aperto(chiave)                   # già aperto: si riempie alla prima partenza dopo `contenitori_secondi` (regole.json, 300 s di gioco)
 Spedizione.smonta(oggetto, 1)                               # nei materiali di ItemData.smontaggio; ritorna [[id, quantità]...]
 ```
 

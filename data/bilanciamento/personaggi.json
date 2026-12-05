@@ -1,0 +1,56 @@
+{
+	"_nota": "Numeri di combattimento. Le chiavi sono i nomi dei campi di player.gd ed enemy.gd, più 'vita'. La curva è spiegata in docs/bilanciamento.md.",
+	"giocatore": {
+		"vita": 100,
+		"danno_senza_arma": 4,
+		"moltiplicatore_colpo_pesante": 2.0,
+		"probabilita_critico": 0.12,
+		"moltiplicatore_critico": 2.0,
+		"attack_cooldown": 0.45,
+		"move_speed": 5.5,
+		"velocita_schivata": 12.5,
+		"durata_schivata": 0.42,
+		"invulnerabilita_schivata": 0.34,
+		"pausa_schivata": 0.5,
+		"invulnerabilita_dopo_colpo": 0.8,
+		"invulnerabilita_rinascita": 3.0
+	},
+	"nemici": {
+		"draugr_minore": {
+			"vita": 30,
+			"attack_damage": 10,
+			"preavviso": 0.6,
+			"attack_cooldown": 1.6,
+			"move_speed": 1.3,
+			"chase_speed": 4.8,
+			"chase_radius": 9.0,
+			"raggio_perdita": 15.0,
+			"raggio_guinzaglio": 20.0,
+			"attesa_ripopolamento": 120.0,
+			"distanza_colpo": 1.3,
+			"raggio_colpo": 1.35,
+			"resistenza_dopo_stordimento": 1.4
+		},
+		"draugr": {
+			"vita": 50,
+			"attack_damage": 15,
+			"preavviso": 0.7,
+			"attack_cooldown": 1.8,
+			"move_speed": 1.1,
+			"chase_speed": 3.6,
+			"chase_radius": 9.0,
+			"raggio_perdita": 15.0,
+			"raggio_guinzaglio": 20.0,
+			"attesa_ripopolamento": 120.0,
+			"distanza_colpo": 1.3,
+			"raggio_colpo": 1.35,
+			"resistenza_dopo_stordimento": 1.4
+		}
+	},
+	"rischio": {
+		"1": { "vita": 1.0, "danno": 1.0 },
+		"2": { "vita": 1.6, "danno": 1.5 },
+		"3": { "vita": 2.4, "danno": 2.0 }
+	},
+	"difesa": { "costante": 100 }
+}

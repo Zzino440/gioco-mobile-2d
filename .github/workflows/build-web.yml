@@ -187,6 +187,9 @@ jobs:
       - name: Test della raccolta (alberi, rocce, vene, attrezzi, colpo a tempo)
         run: godot --headless res://tests/test_raccolta.tscn
 
+      - name: Test del bilanciamento (curva di docs/bilanciamento.md)
+        run: godot --headless res://tests/test_bilanciamento.tscn
+
       - name: Esporta per il web
         run: |
           # Il preset Web usa il Godot alleggerito compilato dal job template-web.

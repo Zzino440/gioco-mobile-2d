@@ -186,6 +186,8 @@ func _test_corno(g: Player, zona: SpedizioneZona) -> void:
 func _test_ritorno_a_piedi(g: Player, zona: SpedizioneZona) -> void:
 	print("Ritorno a piedi")
 	var sacco: ContenitoreBottino = zona.get_node("SaccoOvest") as ContenitoreBottino
+	# I contenitori si riempiono col tempo, non a ogni partenza.
+	GameState.play_time += float(Spedizione.regola("contenitori_secondi", 300.0)) + 1.0
 	await _vicino_a(g, sacco)
 	check(Spedizione.in_spedizione() and sacco.is_in_group(Interagibile.GRUPPO), "nuova spedizione: il sacco è di nuovo pieno")
 	var in_magazzino: int = Spedizione.magazzino.count(&"ferro_grezzo")
@@ -204,7 +206,7 @@ func _test_caduta_e_sacco(g: Player, zona: SpedizioneZona) -> void:
 	GameState.inventory.add_item_by_id(&"pelle_di_lupo", 2)
 	g.rendi_invulnerabile(0.0)
 	await _attendi(3.2) # finisce la protezione del ritorno
-	g.take_damage(99, g.global_position + Vector3.FORWARD)
+	g.take_damage(9999, g.global_position + Vector3.FORWARD)
 	await _attendi(0.2)
 	check(g.is_morto() and Spedizione.fase == Spedizione.Fase.ACCAMPAMENTO, "caduto: la spedizione finisce")
 	check(GameState.inventory.count(&"pelle_di_lupo") == 2 and Spedizione.sacco.is_empty(), "zona protetta: niente perso, nessun sacco")
@@ -216,7 +218,7 @@ func _test_caduta_e_sacco(g: Player, zona: SpedizioneZona) -> void:
 	check(Spedizione.zona == &"gola_di_frassino" and Spedizione.in_spedizione(), "spedizione in una zona non protetta")
 	var punto_caduta: Vector3 = g.global_position
 	await _attendi(3.2)
-	g.take_damage(99, g.global_position + Vector3.FORWARD)
+	g.take_damage(9999, g.global_position + Vector3.FORWARD)
 	await _attendi(0.2)
 	check(GameState.inventory.slots.is_empty() and Spedizione.ha_sacco(&"gola_di_frassino"), "zaino perso, sacco nato")
 	var sacco: SaccoCaduto = null
