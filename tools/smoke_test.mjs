@@ -2,8 +2,8 @@
 // Uso: node tools/smoke_test.mjs <cartella_build_web> <cartella_screenshot>
 // Avvia un piccolo server locale, apre il gioco e su ogni telefono simulato:
 //  1. screenshot all'avvio;
-//  2. trascina il joystick virtuale (il personaggio deve spostarsi) e fa uno screenshot;
-//  3. preme più volte il pulsante d'attacco vicino al nemico e fa uno screenshot.
+//  2. preme più volte il pulsante d'attacco vicino al nemico e fa uno screenshot;
+//  3. trascina il joystick virtuale (il personaggio deve spostarsi) e fa uno screenshot.
 // Fallisce se ci sono errori nella console o se nessun nemico viene colpito.
 import { chromium } from "playwright";
 import http from "node:http";
@@ -78,21 +78,22 @@ for (const p of phones) {
 	await page.screenshot({ path: `${outDir}/${p.name}-1-avvio.png` });
 
 	const hud = hudPoints(p);
-	const cdp = await ctx.newCDPSession(page);
-	// Joystick verso destra: il personaggio va incontro al nemico che parte vicino all'inizio del sentiero.
-	await dragAndHold(cdp, hud.joystick, 80 * hud.s, 20 * hud.s, 700);
-	await page.screenshot({ path: `${outDir}/${p.name}-2-joystick.png` });
-	await release(cdp);
-	await page.waitForTimeout(1500); // il nemico si avvicina
-
+	// Un nemico parte accanto al giocatore e lo raggiunge subito: si attacca prima di muoversi.
 	for (let i = 0; i < 4; i++) {
 		await page.touchscreen.tap(Math.round(hud.attack.x), Math.round(hud.attack.y));
 		await page.waitForTimeout(i === 1 ? 60 : 450);
 		if (i === 1) {
-			await page.screenshot({ path: `${outDir}/${p.name}-3-attacco.png` });
+			await page.screenshot({ path: `${outDir}/${p.name}-2-attacco.png` });
 			await page.waitForTimeout(390);
 		}
 	}
+
+	// Joystick verso destra e in basso: il personaggio deve spostarsi e la telecamera seguirlo.
+	const cdp = await ctx.newCDPSession(page);
+	await dragAndHold(cdp, hud.joystick, 80 * hud.s, 40 * hud.s, 900);
+	await page.screenshot({ path: `${outDir}/${p.name}-3-joystick.png` });
+	await release(cdp);
+	await page.waitForTimeout(300);
 	await ctx.close();
 }
 await browser.close();
