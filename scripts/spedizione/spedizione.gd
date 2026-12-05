@@ -17,7 +17,9 @@ signal partita(zona: StringName)
 signal corno_suonato(zona: StringName)
 ## L'estrazione è stata interrotta (ci si è allontanati dal punto di uscita).
 signal corno_interrotto(zona: StringName)
-## Ritorno riuscito. riepilogo = { zona, bottino: [[id, quantità]...], valore, durata, depositati }
+## Durante l'estrazione, a ogni fotogramma: secondi che mancano, durata totale, e se si è abbastanza vicini all'uscita.
+signal estrazione_in_corso(rimasti: float, totale: float, vicino: bool)
+## Ritorno riuscito (col corno o a piedi). riepilogo = { zona, bottino: [[id, quantità]...], valore, durata, col_corno, depositati }
 signal rientrata(riepilogo: Dictionary)
 ## Il giocatore è caduto. esito = { protetta, perso: [[id, q]...], salvato: [[id, q]...], sacco: bool }
 signal caduta(esito: Dictionary)
@@ -124,6 +126,11 @@ func dati_zona(id: StringName) -> Dictionary:
 	return _zone[id]
 
 
+## Una regola di data/spedizione/regole.json (es. "incarichi_attivi_massimi").
+func regola(nome: String, predefinito: Variant = null) -> Variant:
+	return _regole.get(nome, predefinito)
+
+
 func esiste_zona(id: StringName) -> bool:
 	return not dati_zona(id).is_empty()
 
@@ -183,16 +190,37 @@ func interrompi_estrazione() -> bool:
 func completa_estrazione() -> Dictionary:
 	if fase != Fase.ESTRAZIONE:
 		return {}
+	return _rientra(true)
+
+
+## Si è tornati all'accampamento camminando, senza corno: stesso deposito e stesso riepilogo.
+func rientra_a_piedi() -> Dictionary:
+	if fase != Fase.IN_SPEDIZIONE:
+		return {}
+	return _rientra(false)
+
+
+## Chi gestisce l'uscita racconta a che punto è l'estrazione: l'interfaccia ascolta `estrazione_in_corso`.
+func segnala_estrazione(rimasti: float, totale: float, vicino: bool = true) -> void:
+	if fase == Fase.ESTRAZIONE:
+		estrazione_in_corso.emit(rimasti, totale, vicino)
+
+
+func _rientra(col_corno: bool) -> Dictionary:
 	var riepilogo: Dictionary = {
 		"zona": String(zona),
 		"bottino": _elenco_ordinato(bottino_spedizione),
 		"valore": _valore_elenco(bottino_spedizione),
 		"durata": durata_spedizione,
-		"depositati": deposita_bottino(),
+		"col_corno": col_corno,
+		"depositati": [],
 	}
+	# Il deposito è permesso solo all'accampamento: prima si cambia fase, poi si svuota lo zaino.
+	fase = Fase.ACCAMPAMENTO
+	riepilogo["depositati"] = deposita_bottino()
 	conteggi["rientri"] = int(conteggi.get("rientri", 0)) + 1
 	bottino_spedizione.clear()
-	_cambia_fase(Fase.ACCAMPAMENTO)
+	fase_cambiata.emit(fase)
 	rientrata.emit(riepilogo)
 	print("[gioco] ritorno all'accampamento con %d tipi di oggetti" % (riepilogo["bottino"] as Array).size())
 	return riepilogo
@@ -219,7 +247,7 @@ func valore_a_rischio() -> int:
 ## `chiave` distingue i contenitori della zona: lo stesso non si apre due volte nella stessa spedizione.
 ## Il rischio è quello della zona, a meno di indicarne uno (un luogo più pericoloso della zona attorno).
 func apri_contenitore(tipo: StringName, chiave: String = "", rischio: int = 0) -> Array:
-	if not TabelleBottino.esiste(tipo) or (chiave != "" and contenitori_aperti.has(chiave)):
+	if not TabelleBottino.esiste(tipo) or (chiave != "" and contenitori_aperti.has(chiave)) or chiave_mancante(tipo) != null:
 		return []
 	if rischio <= 0:
 		rischio = rischio_zona()
@@ -232,6 +260,28 @@ func apri_contenitore(tipo: StringName, chiave: String = "", rischio: int = 0) -
 	conteggi["contenitori"] = int(conteggi.get("contenitori", 0)) + 1
 	contenitore_aperto.emit(tipo, esito["oggetti"], esito["raro"])
 	print("[gioco] contenitore aperto: %s (%d tipi di oggetti)" % [tipo, (esito["oggetti"] as Array).size()])
+	return esito["oggetti"]
+
+
+## La chiave che serve per quel tipo di contenitore e che non si ha con sé (zaino o sacca sicura), o null.
+## Le chiavi non si consumano.
+func chiave_mancante(tipo: StringName) -> ItemData:
+	var id: StringName = TabelleBottino.chiave(tipo)
+	if id == &"" or zaino.has_item(id) or sacca_sicura.has_item(id):
+		return null
+	return _oggetto(id)
+
+
+## Bottino lasciato da un nemico sconfitto, dalla tabella col suo nome in data/bottino/nemici.json.
+## Ritorna [[id, quantità]...] (anche vuoto: non tutti i nemici lasciano qualcosa).
+func bottino_nemico(tabella: StringName) -> Array:
+	if not TabelleBottino.esiste(tabella):
+		return []
+	var rischio: int = rischio_zona() if zona != &"" else 1
+	var nome_tabella: String = String(tabella)
+	var esito: Dictionary = TabelleBottino.estrai(tabella, rischio, _rng, int(sfortuna.get(nome_tabella, 0)))
+	if TabelleBottino.ha_rari(tabella, rischio):
+		sfortuna[nome_tabella] = 0 if esito["raro"] else int(sfortuna.get(nome_tabella, 0)) + 1
 	return esito["oggetti"]
 
 

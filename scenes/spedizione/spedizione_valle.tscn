@@ -1,0 +1,43 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/spedizione/spedizione_zona.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://scenes/spedizione/contenitore_bottino.tscn" id="2_contenitore"]
+[ext_resource type="PackedScene" path="res://scenes/spedizione/punto_estrazione.tscn" id="3_uscita"]
+
+[node name="SpedizioneValle" type="Node3D"]
+script = ExtResource("1_script")
+
+[node name="SaccoOvest" parent="." instance=ExtResource("2_contenitore")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0, -2)
+
+[node name="SaccoEst" parent="." instance=ExtResource("2_contenitore")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 0, 4.5)
+
+[node name="SaccoSud" parent="." instance=ExtResource("2_contenitore")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0, 12)
+
+[node name="Sarcofago" parent="." instance=ExtResource("2_contenitore")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22, 0, -12)
+tipo = &"sarcofago"
+rischio = 2
+
+[node name="ForziereDelloJarl" parent="." instance=ExtResource("2_contenitore")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27, 0, 7)
+tipo = &"forziere_dello_jarl"
+rischio = 2
+
+[node name="CassaNord" parent="." instance=ExtResource("2_contenitore")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 0, -10)
+tipo = &"cassa_di_legno"
+
+[node name="CassaOvest" parent="." instance=ExtResource("2_contenitore")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17, 0, 6)
+tipo = &"cassa_di_legno"
+
+[node name="ScrignoRunico" parent="." instance=ExtResource("2_contenitore")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25.5, 0, -9)
+tipo = &"scrigno_runico"
+rischio = 2
+
+[node name="PietraDelCorno" parent="." instance=ExtResource("3_uscita")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19, 0, 12)

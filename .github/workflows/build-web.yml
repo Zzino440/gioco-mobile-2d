@@ -83,6 +83,12 @@ jobs:
       - name: Test della spedizione (partenza, corno, caduta, sacco, magazzino, bottino, smontaggio)
         run: godot --headless res://tests/test_spedizione.tscn
 
+      - name: Test della spedizione nella valle (contenitori, corno, ondata, sacco a terra)
+        run: godot --headless res://tests/test_spedizione_valle.tscn
+
+      - name: Test degli incarichi (obiettivi, consegna, reputazione)
+        run: godot --headless res://tests/test_incarichi.tscn
+
       - name: Test della raccolta (alberi, rocce, vene, attrezzi, colpo a tempo)
         run: godot --headless res://tests/test_raccolta.tscn
 
@@ -126,6 +132,11 @@ jobs:
         if: always() && hashFiles('build/web/index.pck') != ''
         run: |
           cp tools/demo_sistemi_test.mjs /tmp/pw/ && node /tmp/pw/demo_sistemi_test.mjs "$GITHUB_WORKSPACE/build/web" "$GITHUB_WORKSPACE/screenshots"
+
+      - name: Prova la spedizione (sacco, corno, ritorno)
+        if: always() && hashFiles('build/web/index.pck') != ''
+        run: |
+          cp tools/demo_spedizione_test.mjs /tmp/pw/ && node /tmp/pw/demo_spedizione_test.mjs "$GITHUB_WORKSPACE/build/web" "$GITHUB_WORKSPACE/screenshots"
 
       - name: Prova la raccolta (abbattere un albero con il pulsante d'attacco)
         if: always() && hashFiles('build/web/index.pck') != ''
