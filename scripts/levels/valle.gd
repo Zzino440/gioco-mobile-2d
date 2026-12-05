@@ -34,6 +34,19 @@ const LATO_GRUPPO: float = 24.0
 const VISTA_MASSIMA: float = 85.0
 const SHADER_TERRENO: Shader = preload("res://assets/shaders/terreno_neve.gdshader")
 const SHADER_LAGO: Shader = preload("res://assets/shaders/lago_ghiacciato.gdshader")
+## Sentieri di neve battuta che partono dall'accampamento verso i punti d'interesse (x, z).
+const SENTIERI: Array[Array] = [
+	[Vector2(-1.0, -2.0), Vector2(-7.0, -2.2), Vector2(-14.0, -4.5), Vector2(-19.0, -9.0), Vector2(-22.5, -11.5)],
+	[Vector2(-14.0, -4.5), Vector2(-20.0, -6.5), Vector2(-25.0, -8.5)],
+	[Vector2(3.0, 0.0), Vector2(9.5, 2.8), Vector2(17.0, 5.0), Vector2(26.5, 7.0)],
+	[Vector2(0.5, 1.5), Vector2(-2.0, 7.0), Vector2(-5.0, 10.5), Vector2(-9.0, 12.0)],
+	[Vector2(-0.5, -2.0), Vector2(-0.5, -7.4)],
+	[Vector2(-1.5, 2.5), Vector2(-6.2, 5.0), Vector2(-6.6, 9.6), Vector2(-8.5, 10.6)],
+]
+## Spiazzo calpestato attorno al falò (x, z, raggio).
+const SPIAZZO: Vector3 = Vector3(-1.0, -2.5, 6.5)
+## Risoluzione della mappa dei sentieri: un texel ogni mezzo metro circa su tutto il terreno.
+const LATO_MAPPA_SENTIERI: int = 256
 
 var _altezze: PackedFloat32Array = PackedFloat32Array()
 var _rumore: FastNoiseLite
@@ -46,6 +59,7 @@ var _tempo: float = 0.0
 var _fps_segnalati: bool = false
 var _materiali_neve: Dictionary = {}
 var _mesh_innevate: Dictionary = {}
+var _piazzole: Array[Rect2] = Accampamento.piazzole()
 
 
 func _enter_tree() -> void:
@@ -163,6 +177,10 @@ func _altezza_teorica(x: float, z: float) -> float:
 	var h: float = _rumore.get_noise_2d(x, z) * 1.1 + _rumore_fine.get_noise_2d(x, z) * 0.18
 	# Il campo di partenza è piatto.
 	h = lerpf(0.0, h, smoothstep(RAGGIO_CAMPO * 0.5, RAGGIO_CAMPO * 1.6, Vector2(x, z).length()))
+	# Dove sorgono le case dell'accampamento il suolo è piano.
+	for piazzola: Rect2 in _piazzole:
+		var fuori_piazzola: float = Vector2(maxf(absf(x - piazzola.get_center().x) - piazzola.size.x * 0.5, 0.0), maxf(absf(z - piazzola.get_center().y) - piazzola.size.y * 0.5, 0.0)).length()
+		h = lerpf(0.0, h, smoothstep(0.0, 4.0, fuori_piazzola))
 	# Conca del lago.
 	h = lerpf(h, -1.6, _profondita_lago(x, z))
 	# Fuori dalla valle il terreno sale e diventa montagna.
@@ -212,6 +230,8 @@ func _crea_terreno() -> void:
 	materiale.set_shader_parameter(&"neve_pulita", load(TEXTURE_TERRENO + "snow_02_diff_1k.jpg"))
 	materiale.set_shader_parameter(&"neve_sporca", load(TEXTURE_TERRENO + "snow_field_aerial_col_1k.jpg"))
 	materiale.set_shader_parameter(&"roccia_foto", load(TEXTURE_TERRENO + "rock_face_04_diff_1k.jpg"))
+	materiale.set_shader_parameter(&"sentieri", _mappa_sentieri())
+	materiale.set_shader_parameter(&"lato_terreno", CELLE * CELLA)
 	mesh.surface_set_material(0, materiale)
 	var suolo: MeshInstance3D = MeshInstance3D.new()
 	suolo.name = "Suolo"
@@ -219,6 +239,38 @@ func _crea_terreno() -> void:
 	# Il suolo riceve le ombre ma non serve che ne faccia: così il sole costa meno.
 	suolo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(suolo)
+
+
+## Maschera in scala di grigi dei sentieri e dello spiazzo del campo, su tutto il terreno.
+## Si calcolano solo i texel vicini ai tratti: pochi millisecondi anche sul telefono.
+func _mappa_sentieri() -> ImageTexture:
+	var lato: int = LATO_MAPPA_SENTIERI
+	var meta: float = CELLE * CELLA * 0.5
+	var passo: float = CELLE * CELLA / lato
+	var valori: PackedByteArray = PackedByteArray()
+	valori.resize(lato * lato)
+	for sentiero: Array in SENTIERI:
+		for k: int in sentiero.size() - 1:
+			var a: Vector2 = sentiero[k]
+			var b: Vector2 = sentiero[k + 1]
+			var minimo: Vector2i = Vector2i(((a.min(b) - Vector2(3.0, 3.0) + Vector2(meta, meta)) / passo).floor())
+			var massimo: Vector2i = Vector2i(((a.max(b) + Vector2(3.0, 3.0) + Vector2(meta, meta)) / passo).ceil())
+			for j: int in range(maxi(minimo.y, 0), mini(massimo.y, lato)):
+				for i: int in range(maxi(minimo.x, 0), mini(massimo.x, lato)):
+					var punto: Vector2 = Vector2((i + 0.5) * passo - meta, (j + 0.5) * passo - meta)
+					var vicino: Vector2 = Geometry2D.get_closest_point_to_segment(punto, a, b)
+					var valore: int = roundi(255.0 * (1.0 - smoothstep(0.4, 1.7, punto.distance_to(vicino))))
+					valori[j * lato + i] = maxi(valori[j * lato + i], valore)
+	var centro: Vector2 = Vector2(SPIAZZO.x, SPIAZZO.y)
+	for j: int in lato:
+		for i: int in lato:
+			var punto: Vector2 = Vector2((i + 0.5) * passo - meta, (j + 0.5) * passo - meta)
+			var distanza: float = punto.distance_to(centro)
+			if distanza < SPIAZZO.z:
+				var valore: int = roundi(150.0 * (1.0 - smoothstep(SPIAZZO.z * 0.4, SPIAZZO.z, distanza)))
+				valori[j * lato + i] = maxi(valori[j * lato + i], valore)
+	var immagine: Image = Image.create_from_data(lato, lato, false, Image.FORMAT_L8, valori)
+	return ImageTexture.create_from_image(immagine)
 
 
 ## Maschere per lo shader del terreno: R = roccia (pareti ripide), G = riva bagnata, B = macchie di neve.
@@ -242,6 +294,7 @@ func _crea_lago() -> void:
 	piano.size = area.size
 	var materiale: ShaderMaterial = ShaderMaterial.new()
 	materiale.shader = SHADER_LAGO
+	materiale.set_shader_parameter(&"laghi", PackedVector3Array(LAGHI))
 	piano.material = materiale
 	var acqua: MeshInstance3D = MeshInstance3D.new()
 	acqua.name = "Lago"
@@ -252,6 +305,21 @@ func _crea_lago() -> void:
 
 
 # ---------------------------------------------------------------- oggetti
+
+## Ostacolo rotondo per chi costruisce pezzi della valle da fuori (es. Accampamento).
+func aggiungi_ostacolo(posizione: Vector3, raggio: float) -> void:
+	_aggiungi_ostacolo(posizione, raggio)
+
+
+## Ostacolo a scatola (muri, steccati): `posa` è il centro, `dimensioni` i lati.
+func aggiungi_muro(posa: Transform3D, dimensioni: Vector3) -> void:
+	var forma: BoxShape3D = BoxShape3D.new()
+	forma.size = dimensioni
+	var collisione: CollisionShape3D = CollisionShape3D.new()
+	collisione.shape = forma
+	collisione.transform = posa.orthonormalized()
+	_ostacoli.add_child(collisione)
+
 
 func _aggiungi_ostacolo(posizione: Vector3, raggio: float) -> void:
 	var forma: CylinderShape3D = CylinderShape3D.new()
@@ -286,7 +354,10 @@ func _mesh_innevata(percorso: String, quantita: float, tinta: Color = Color.WHIT
 	return mesh
 
 
-func _materiale_neve(originale: BaseMaterial3D, quantita: float, tinta: Color, brina: float, tinta_foglie: Color) -> ShaderMaterial:
+func _materiale_neve(originale: BaseMaterial3D, quantita: float, tinta: Color, brina: float, tinta_foglie: Color) -> Material:
+	if originale != null and originale.resource_name.contains("WindowGlass"):
+		# Vetri di porte e finestre: luce calda di casa, senza luci vere (non costano niente).
+		return _vetro_caldo()
 	var foglie: bool = originale != null and originale.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED and originale.resource_name.contains("Lea")
 	var texture: Texture2D = originale.albedo_texture if originale != null else null
 	var chiave: String = "%s|%.2f|%s|%.2f|%s" % [texture.get_rid() if texture != null else RID(), quantita, tinta_foglie if foglie else tinta, brina, foglie]
@@ -300,6 +371,15 @@ func _materiale_neve(originale: BaseMaterial3D, quantita: float, tinta: Color, b
 	materiale.set_shader_parameter(&"brina", brina)
 	_materiali_neve[chiave] = materiale
 	return materiale
+
+
+func _vetro_caldo() -> StandardMaterial3D:
+	if not _materiali_neve.has(&"vetro"):
+		var vetro: StandardMaterial3D = StandardMaterial3D.new()
+		vetro.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		vetro.albedo_color = Color(1.0, 0.62, 0.28)
+		_materiali_neve[&"vetro"] = vetro
+	return _materiali_neve[&"vetro"]
 
 
 ## Disegna tante copie dello stesso modello in pochi colpi (leggero per il telefono).
@@ -338,6 +418,13 @@ func _posa(x: float, z: float, scala: Vector3, giro: float, affonda: float = 0.0
 	return Transform3D(base, Vector3(x, altezza_in(Vector3(x, 0.0, z)) - affonda, z))
 
 
+func _su_piazzola(punto: Vector2, margine: float) -> bool:
+	for piazzola: Rect2 in _piazzole:
+		if piazzola.grow(margine).has_point(punto):
+			return true
+	return false
+
+
 func _troppo_vicino(punto: Vector2, altri: Array[Vector2], distanza: float) -> bool:
 	for altro: Vector2 in altri:
 		if punto.distance_squared_to(altro) < distanza * distanza:
@@ -373,7 +460,7 @@ func _spargi_natura() -> void:
 		var z: float = _casuale.randf_range(-limite, limite)
 		var bordo: float = distanza_dal_bordo(x, z)
 		var punto: Vector2 = Vector2(x, z)
-		if bordo > 30.0 or punto.length() < RAGGIO_CAMPO + 2.5:
+		if bordo > 30.0 or punto.length() < RAGGIO_CAMPO + 2.5 or _su_piazzola(punto, 1.5):
 			continue
 		if altezza_in(Vector3(x, 0.0, z)) < LIVELLO_ACQUA + 0.5:
 			continue
@@ -413,7 +500,7 @@ func _spargi_natura() -> void:
 		var z: float = _casuale.randf_range(-limite, limite)
 		var bordo: float = distanza_dal_bordo(x, z)
 		var punto: Vector2 = Vector2(x, z)
-		if bordo > 26.0 or punto.length() < RAGGIO_CAMPO + 2.5 or _casuale.randf() > (0.28 if bordo < -3.0 else 0.8):
+		if bordo > 26.0 or punto.length() < RAGGIO_CAMPO + 2.5 or _su_piazzola(punto, 2.0) or _casuale.randf() > (0.28 if bordo < -3.0 else 0.8):
 			continue
 		var scala: float = _casuale.randf_range(0.45, 1.3) if bordo < 2.0 else _casuale.randf_range(1.6, 3.4)
 		if _troppo_vicino(punto, occupati, 2.2 + scala * 1.6) or _troppo_vicino(punto, liberi, 4.5):
@@ -434,6 +521,8 @@ func _spargi_natura() -> void:
 		["natura/Pebble_Round_3.gltf", 45, 0.6, 1.3, Color(0.5, 0.52, 0.58), 0.15],
 		["natura/Pebble_Square_1.gltf", 45, 0.6, 1.3, Color(0.5, 0.52, 0.58), 0.15],
 		["natura/Pebble_Square_4.gltf", 45, 0.6, 1.3, Color(0.5, 0.52, 0.58), 0.15],
+		# Cespugli bassi coperti di neve: rompono le distese bianche senza bloccare il passo.
+		["natura/Bush_Common.gltf", 70, 0.55, 1.0, Color(0.8, 0.85, 0.8), 0.45],
 	]
 	for dati: Array in minuzie:
 		var mesh: Mesh = _mesh_innevata(dati[0], dati[5], dati[4], 0.0, dati[4])
@@ -441,10 +530,13 @@ func _spargi_natura() -> void:
 		for tentativo: int in int(dati[1]):
 			var x: float = _casuale.randf_range(-META_VALLE.x - 4.0, META_VALLE.x + 4.0)
 			var z: float = _casuale.randf_range(-META_VALLE.y - 4.0, META_VALLE.y + 4.0)
-			if Vector2(x, z).distance_to(FUOCO) < 2.5 or altezza_in(Vector3(x, 0.0, z)) < LIVELLO_ACQUA + 0.35:
+			if Vector2(x, z).distance_to(FUOCO) < 2.5 or _su_piazzola(Vector2(x, z), -1.0) or altezza_in(Vector3(x, 0.0, z)) < LIVELLO_ACQUA + 0.35:
 				continue
 			# L'erba cresce a macchie, dove la neve è più rada.
 			if String(dati[0]).contains("Grass") and _rumore_fine.get_noise_2d(x * 0.5 + 40.0, z * 0.5) < 0.0:
+				continue
+			# I cespugli restano fuori dal campo, dove si cammina di più.
+			if String(dati[0]).contains("Bush") and Vector2(x, z).length() < RAGGIO_CAMPO + 1.5:
 				continue
 			var scala: float = _casuale.randf_range(dati[2], dati[3])
 			pose.append(_posa(x, z, Vector3.ONE * scala, _casuale.randf() * TAU, 0.03))
@@ -452,34 +544,11 @@ func _spargi_natura() -> void:
 	print("[gioco] natura: %d alberi" % quanti_alberi)
 
 
-func _metti_oggetto(percorso: String, posizione: Vector2, scala: float, giro_gradi: float, raggio_ostacolo: float = 0.0, neve: float = 0.25) -> Node3D:
-	var oggetto: MeshInstance3D = MeshInstance3D.new()
-	oggetto.name = percorso.get_file().get_basename()
-	oggetto.mesh = _mesh_innevata(percorso, neve)
-	oggetto.transform = _posa(posizione.x, posizione.y, Vector3.ONE * scala, deg_to_rad(giro_gradi))
-	add_child(oggetto)
-	if raggio_ostacolo > 0.0:
-		_aggiungi_ostacolo(oggetto.position, raggio_ostacolo)
-	return oggetto
-
-
 func _crea_accampamento() -> void:
-	# Riparo con il telo, carro, scorte e armi attorno al fuoco. I modelli sono a grandezza naturale.
-	_metti_oggetto("oggetti/Stall_Empty.gltf", Vector2(-4.4, -4.8), 1.7, 40.0, 1.7, 0.3)
-	_metti_oggetto("oggetti/Stall_Cart_Empty.gltf", Vector2(-6.6, 0.6), 1.2, 115.0, 1.6, 0.3)
-	_metti_oggetto("oggetti/WeaponStand.gltf", Vector2(-0.4, -5.8), 1.1, 8.0, 0.8)
-	_metti_oggetto("oggetti/Banner_1.gltf", Vector2(-2.0, -6.6), 1.5, -20.0, 0.3, 0.0)
-	_metti_oggetto("oggetti/Barrel.gltf", Vector2(-5.9, -2.2), 1.1, 0.0, 0.5)
-	_metti_oggetto("oggetti/Barrel.gltf", Vector2(-6.5, -3.0), 1.1, 70.0, 0.5)
-	_metti_oggetto("oggetti/Crate_Wooden.gltf", Vector2(-5.5, -1.1), 1.0, 20.0, 0.6)
-	_metti_oggetto("oggetti/Bag.gltf", Vector2(-4.7, -0.5), 1.0, 60.0)
-	_metti_oggetto("oggetti/Bucket_Wooden_1.gltf", Vector2(-4.4, -1.6), 1.0, 0.0)
-	_metti_oggetto("oggetti/Anvil_Log.gltf", Vector2(1.6, -6.2), 1.0, -30.0, 0.5)
-	_metti_oggetto("oggetti/Bench.gltf", Vector2(FUOCO.x + 0.3, FUOCO.y - 2.3), 1.0, 5.0, 0.0, 0.2)
-	_metti_oggetto("oggetti/Stool.gltf", Vector2(FUOCO.x - 2.1, FUOCO.y + 0.4), 1.0, 0.0, 0.0, 0.1)
-	# Falò: braciere di pietre, fiamme e una luce calda che trema.
+	# Case, steccati e oggetti attorno al fuoco: tutti in una mesh sola (vedi Accampamento).
+	Accampamento.new(self).costruisci(self)
+	# Fiamme e una luce calda che trema sopra il braciere.
 	var fuoco: Vector2 = FUOCO
-	_metti_oggetto("oggetti/stone_fire_pit.gltf", fuoco, 1.0, 30.0, 0.9, 0.0)
 	var suolo: float = altezza_in(Vector3(fuoco.x, 0.0, fuoco.y))
 	var fiamme: CPUParticles3D = Effetti.fiamme()
 	fiamme.position = Vector3(fuoco.x, suolo + 0.3, fuoco.y)

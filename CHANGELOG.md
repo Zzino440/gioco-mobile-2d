@@ -22,7 +22,7 @@
 
 ## Storia
 
-## [0.18.1] 2026-12-05 — Economia della valle: l'osso di draugr serve, prezzi delle ricette sulla resa reale
+## [0.20.1] 2026-12-05 — Economia della valle: l'osso di draugr serve, prezzi delle ricette sulla resa reale
 
 **Autore**: Lorenzo Belli con Claude Code
 
@@ -35,7 +35,7 @@
 
 ### Test eseguiti
 - Godot 4.7.2 in locale, senza grafica: `test_bilanciamento` 148 controlli, `test_sistemi` 159, `test_tutorial` 25, `test_combattimento` 52, `test_spedizione` 223, `test_spedizione_valle` 65, `test_incarichi` 60, `test_raccolta` 133, tutti ok.
-- Bot playtest (180 s per stile, `--severo`), prima (main 0.18.0):
+- Bot playtest (180 s per stile, `--severo`), prima (main 0.18.0, stessi numeri di gioco):
 
 | Stile | Uccisioni | Tempo per uccisione | Colpi subiti | Danni al minuto (% vita) | Morti | Risorse al minuto | Primo crafting | Zona vista | Incastrato |
 |---|---|---|---|---|---|---|---|---|---|
@@ -52,6 +52,45 @@
 | schiva | 8 | 5.09 s | 0 | 0.0 | 0 | 3.0 | n/d | 90.0% | 28 |
 | raccoglitore | 6 | 4.21 s | 1 | 3.3 | 0 | 21.3 | 9.1 s (pozione_cura) | 84.0% | 29 |
 | esploratore | 9 | 4.73 s | 0 | 0.0 | 0 | 13.0 | 38.4 s (bende) | 90.0% | 27 |
+
+## [0.20.0] 2026-12-05 — Valle più bella: accampamento con case, sentieri, lago gelato, rovine
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- Accampamento (`scripts/levels/accampamento.gd`): una casa lunga a nord e una casetta a sud-ovest, fatte con i pezzi modulari del Medieval Village MegaKit (Quaternius, CC0): muri in pietra e intonaco, travi d'angolo, tetti innevati con il colmo da nord a sud (dall'alto si vedono le due falde), comignoli con un filo di fumo, finestre e porte con una luce calda finta (materiale non illuminato, nessuna luce vera). Attorno: banco da lavoro, torce, stendardi, carro, tavolo con scorte, uno steccato. Le case hanno muri veri per giocatore e nemici e il terreno sotto è piano.
+- Tutto l'accampamento sta in 2 mesh unite (una superficie per materiale, con i LOD generati all'avvio): una fa ombra (case, carri, steccati), l'altra no (oggetti bassi). Prima ogni oggetto era una mesh a sé.
+- Sentieri di neve battuta dal campo verso i forzieri e le zone dei nemici, e uno spiazzo calpestato attorno al falò, con la terra che affiora qua e là: una mappa 256x256 creata all'avvio e un solo campione in più nello shader del terreno.
+- Lago gelato rifatto: ghiaccio compatto lungo la riva che segue la forma del lago, crepe sottili, neve portata dal vento, lastre alla deriva col bordo bianco, riflesso del cielo sull'acqua.
+- Cespugli sempreverdi innevati (Stylized Nature MegaKit, foglie ritinte di verde da `tools/prepara_asset.py`), lontani dal campo.
+- Tre piccoli luoghi abbandonati, ognuno una mesh sua: rovine di pietra tra il sarcofago e lo scrigno runico, un campo saccheggiato vicino al forziere dello jarl, uno steccato rotto vicino al sacco a sud.
+- Spostati per fare spazio alle case: cespuglio di erbe "ErbeNord" da (-3, -11) a (-6, -13,5); tavolo e scorte dietro la casa lunga (davanti c'è la bacheca degli incarichi); rastrelliera, incudine e stendardo fuori dalla porta della casa lunga.
+- `tools/prepara_asset.py <cartella> campo` copia solo i pezzi nuovi (Medieval Village, Fantasy Props, Stylized Nature).
+- Misure (`tests/misura_prestazioni.gd`): se un livello dell'interfaccia temporaneo si chiude durante la misura non si blocca più (prima l'errore di script lasciava il job `misure` acceso per mezz'ora); il job ha ora un limite di 10 minuti.
+- Peso: circa +2,3 MB di modelli e texture nei sorgenti (texture a 512 px, compresse in VRAM).
+
+### Test eseguiti
+- Test headless: sistemi 157, combattimento 52, spedizione 223, spedizione valle 65, incarichi 60, raccolta 133, bilanciamento 93, tutorial 25 controlli, 0 falliti.
+- Misure (`tests/misura_prestazioni.tscn`, 1280x720), main 0.18.0 → questa versione: Alta 227 → 220 draw call (264k → 289k triangoli), Media 129 → 129 (102k → 125k), Bassa 66 → 66 (47k → 67k), interfaccia 43 → 42. Nessun budget superato.
+- Bot playtest (180 s per stile), main 0.18.0:
+
+| Stile | Uccisioni | Tempo per uccisione | Colpi subiti | Danni al minuto (% vita) | Morti | Risorse al minuto | Primo crafting | Zona vista | Incastrato |
+|---|---|---|---|---|---|---|---|---|---|
+| attacco | 8 | 2.14 s | 4 | 16.7 | 0 | 4.0 | n/d | 86.0% | 27 |
+| schiva | 8 | 3.5 s | 0 | 0.0 | 0 | 4.3 | n/d | 93.0% | 29 |
+| raccoglitore | 6 | 4.24 s | 1 | 3.3 | 0 | 23.7 | 8.1 s (accetta_di_rame) | 85.0% | 33 |
+| esploratore | 8 | 6.12 s | 1 | 3.3 | 0 | 14.7 | 18.2 s (pozione_cura) | 93.0% | 27 |
+
+- Bot playtest, questa versione (tutte le soglie rispettate; una prima disposizione con le case sulla via dei nemici faceva incastrare i bot fino a 102 volte, corretta):
+
+| Stile | Uccisioni | Tempo per uccisione | Colpi subiti | Danni al minuto (% vita) | Morti | Risorse al minuto | Primo crafting | Zona vista | Incastrato |
+|---|---|---|---|---|---|---|---|---|---|
+| attacco | 8 | 2.0 s | 6 | 25.0 | 0 | 4.3 | n/d | 90.0% | 36 |
+| schiva | 8 | 4.56 s | 0 | 0.0 | 0 | 2.0 | n/d | 101.0% | 26 |
+| raccoglitore | 8 | 3.26 s | 0 | 0.0 | 0 | 23.7 | 8.1 s (accetta_di_rame) | 90.0% | 21 |
+| esploratore | 9 | 3.06 s | 1 | 5.0 | 0 | 11.7 | 23.2 s (pozione_cura) | 85.0% | 28 |
+
+- Screenshot prima/dopo dall'alto (accampamento, lago, ovest) controllati a occhio.
 
 ## [0.18.0] 2026-12-05 — Tutorial nella prima zona con obiettivo a schermo
 

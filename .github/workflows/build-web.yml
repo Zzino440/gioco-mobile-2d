@@ -220,6 +220,8 @@ jobs:
     # Budget di draw call e triangoli (tests/misura_prestazioni.tscn), in parallelo al job web.
     needs: decidi
     runs-on: ubuntu-latest
+    # Se la misura si blocca (errore di script prima di quit) non deve girare per ore.
+    timeout-minutes: 10
     concurrency:
       group: misure-${{ github.ref }}
       cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}

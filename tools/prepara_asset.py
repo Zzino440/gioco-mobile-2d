@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """Copia nel progetto i modelli scelti dai pacchetti scaricati, alleggerendoli per il telefono.
 
-Uso:  python3 tools/prepara_asset.py <cartella con i pacchetti scompattati>
+Uso:  python3 tools/prepara_asset.py <cartella con i pacchetti scompattati> [campo]
+      (con "campo" copia solo i pezzi dell'accampamento e i cespugli: Medieval Village, Fantasy Props, Stylized Nature)
 
 La cartella deve contenere (nomi delle sottocartelle liberi, vengono cercati i file):
   - Quaternius: Universal Base Characters, Modular Character Outfits - Fantasy,
-    Stylized Nature MegaKit, Fantasy Props MegaKit  (versioni "Standard", gratuite, CC0)
+    Stylized Nature MegaKit, Fantasy Props MegaKit, Medieval Village MegaKit  (versioni "Standard", gratuite, CC0)
   - Poly Haven: stone_fire_pit (glTF 1k) e le texture snow_02, snow_field_aerial, rock_face_04 (jpg 1k)
 Fonti e licenze: CREDITS.md.
 
@@ -33,6 +34,15 @@ NATURA = ["Pine_1", "Pine_2", "Pine_3", "Pine_4", "Pine_5",
 OGGETTI = ["Sword_Bronze", "Axe_Bronze", "Shield_Wooden",
            "Barrel", "Crate_Wooden", "WeaponStand", "Banner_1", "Bag", "Bench", "Cauldron",
            "Dummy", "Stall_Empty", "Stall_Cart_Empty", "Anvil_Log", "Bucket_Wooden_1", "Stool"]
+# Medieval Village MegaKit: pezzi delle case dell'accampamento (muri a graticcio, tetto, porta, comignolo, steccati).
+VILLAGGIO = ["Wall_Plaster_Straight", "Wall_Plaster_Door_Flat", "Wall_Plaster_Window_Wide_Flat", "Wall_UnevenBrick_Straight",
+             "Door_1_Flat", "Window_Wide_Flat1", "WindowShutters_Wide_Flat_Open", "Corner_Exterior_Wood",
+             "Roof_RoundTiles_4x4", "Roof_RoundTiles_4x8", "Prop_Chimney2", "Prop_WoodenFence_Single",
+             "Prop_WoodenFence_Extension1", "Prop_Wagon", "Prop_Crate"]
+# Fantasy Props MegaKit: altri oggetti dell'accampamento, oltre a quelli in OGGETTI.
+# Stylized Nature MegaKit: piante in più per la valle.
+NATURA_CAMPO = ["Bush_Common"]
+OGGETTI_CAMPO = ["Workbench", "Torch_Metal", "Banner_2", "Table_Large"]
 ARMI = ["Sword_Bronze", "Axe_Bronze", "Shield_Wooden"]
 # Texture dei personaggi: nome del file -> lato in pixel.
 TEXTURE_PERSONAGGI = {
@@ -117,9 +127,13 @@ def copia_modello(origine: Path, nome: str, cartella: Path, metallo: bool = Fals
 
 
 def main() -> None:
-    if len(sys.argv) != 2:
+    if len(sys.argv) not in (2, 3):
         sys.exit(__doc__)
     origine = Path(sys.argv[1])
+    copia_campo(origine)
+    if len(sys.argv) == 3 and sys.argv[2] == "campo":
+        # Solo Medieval Village, Fantasy Props e Stylized Nature: basta avere scompattati quei tre pacchetti.
+        return
     for nome in NATURA:
         copia_modello(origine, nome, MODELLI / "natura")
     for nome in OGGETTI:
@@ -131,6 +145,26 @@ def main() -> None:
     for nome, lato in TEXTURE_TERRENO.items():
         rimpicciolisci(trova(origine, nome), RADICE / "assets" / "textures" / "terreno" / nome, lato)
     print("Fatto. Ora: godot --headless --import, poi tools/crea_personaggi.gd")
+
+
+def copia_campo(origine: Path) -> None:
+    """Pezzi di case e oggetti dell'accampamento (Medieval Village MegaKit, Fantasy Props MegaKit)."""
+    for nome in VILLAGGIO:
+        copia_modello(origine, nome, MODELLI / "villaggio")
+    for nome in OGGETTI_CAMPO:
+        copia_modello(origine, nome, MODELLI / "oggetti", nome in ARMI)
+    for nome in NATURA_CAMPO:
+        copia_modello(origine, nome, MODELLI / "natura")
+    # Le foglie del cespuglio sono rosse (autunno): le ritingiamo di verde scuro, da sempreverde nordico.
+    ricolora(MODELLI / "natura" / "Leaves_TwistedTree_C.png", (0.42, 0.72, 0.5))
+
+
+def ricolora(percorso: Path, colore: tuple) -> None:
+    """Tiene la luminosità del canale rosso (dove sta il disegno) e la colora con `colore` (r, g, b da 0 a 1)."""
+    immagine = Image.open(percorso).convert("RGBA")
+    r, _g, _b, a = immagine.split()
+    canali = [r.point(lambda v, k=k: int(v * k)) for k in colore]
+    Image.merge("RGBA", (*canali, a)).save(percorso, optimize=True)
 
 
 if __name__ == "__main__":
