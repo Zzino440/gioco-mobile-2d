@@ -22,6 +22,17 @@
 
 ## Storia
 
+## [0.5.2] 2026-12-05 — Documento di design del ciclo di gioco
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- Documentazione: nuovo `docs/design.md` con pilastri, ciclo di gioco di 5-15 minuti e meta-loop, ritmo delle ricompense, progressione senza livelli (equipaggiamento, abilità, rune), 8-10 materiali e crafting istantaneo, struttura delle zone (punti di interesse, segreti, eventi), cosa prendere da Frostborn e cosa evitare, monetizzazione etica, roadmap e domande aperte.
+- Versione: PATCH perché cambia solo la documentazione, il gioco è identico.
+
+### Test eseguiti
+- Build web e prova automatica su due telefoni in CI (nessuna modifica al gioco); screenshot controllati.
+
 ## [0.5.1] 2026-12-05 — Atmosfera più cupa e neve morbida
 
 **Autore**: Lorenzo Belli con Claude Code
