@@ -27,9 +27,11 @@ const server = http.createServer((req, res) => {
 }).listen(8060);
 
 // Telefoni di prova: uno molto allungato (come il tuo) e uno classico 16:9.
+// La densità dei pixel è più bassa di quella vera: il 3D qui è disegnato dal processore e a piena
+// definizione il browser di prova non riesce nemmeno a fare gli screenshot.
 const phones = [
-	{ name: "telefono-allungato", width: 920, height: 412, scale: 2.625 },
-	{ name: "telefono-16-9", width: 640, height: 360, scale: 3 },
+	{ name: "telefono-allungato", width: 920, height: 412, scale: 1.5 },
+	{ name: "telefono-16-9", width: 640, height: 360, scale: 2 },
 ];
 
 // Dimensioni di base del gioco (project.godot) e distanza dei comandi dai bordi (scripts/ui/hud.gd).
@@ -67,6 +69,7 @@ const moved = {};
 for (const p of phones) {
 	const ctx = await browser.newContext({ viewport: { width: p.width, height: p.height }, deviceScaleFactor: p.scale, hasTouch: true, isMobile: true });
 	const page = await ctx.newPage();
+	page.setDefaultTimeout(120000);
 	hits[p.name] = 0;
 	moved[p.name] = false;
 	page.on("console", (m) => {
