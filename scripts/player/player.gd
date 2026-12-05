@@ -1,42 +1,83 @@
 class_name Player
 extends Personaggio
-## Giocatore: si muove con le azioni move_* (joystick virtuale o tastiera)
-## e attacca con l'azione "attack" (pulsante sullo schermo, Spazio o J).
+## Giocatore: si muove con le azioni move_* (joystick virtuale o tastiera), attacca con "attack",
+## schiva rotolando con "dodge" e beve una pozione con "use_potion".
 ##
-## Funziona a stati: per aggiungere schivata, parata o altro basta un nuovo valore di `Stato`
-## e il suo ramo in `_physics_process()`. Le animazioni pronte nel modello sono tante
-## (Dodge_Forward, Block, Death_A...): vedi CREDITS.md.
+## Funziona a stati (`Stato`): ogni stato ha il suo ramo in `_physics_process()`.
+## I nomi delle animazioni sono campi esportati: cambiando modello basta impostarli nella scena.
+## Quando la vita finisce il personaggio cade ed emette `sconfitto`; chi mostra la schermata
+## di sconfitta chiama poi `rinasci()`, che lo riporta all'accampamento.
 
 signal attacked
+signal schivata
+signal rinato
 
-enum Stato { LIBERO, ATTACCO, COLPITO, MORTO }
+enum Stato { LIBERO, ATTACCO, SCHIVATA, COLPITO, MORTO }
 
+@export_group("Attacco")
 ## Tempo minimo tra due attacchi, in secondi.
 @export var attack_cooldown: float = 0.45
 @export var attack_damage: int = 1
+## Il terzo colpo di fila è un fendente pesante: fa più danno e spinge più lontano.
+@export var danno_colpo_pesante: int = 2
+## Probabilità (0..1) che un colpo sia critico e faccia il doppio.
+@export_range(0.0, 1.0) var probabilita_critico: float = 0.12
 ## Distanza entro cui il colpo si gira da solo verso il nemico più vicino.
 @export var auto_aim_range: float = 4.5
 ## Il colpo arriva in un cerchio di raggio `attack_radius` davanti al personaggio, a distanza `attack_reach`.
 @export var attack_reach: float = 1.3
 @export var attack_radius: float = 1.7
+@export_group("Difesa")
+## Velocità e durata della rotolata.
+@export var velocita_schivata: float = 12.5
+@export var durata_schivata: float = 0.42
+## Secondi di invulnerabilità all'inizio della rotolata.
+@export var invulnerabilita_schivata: float = 0.34
+## Tempo minimo tra due schivate.
+@export var pausa_schivata: float = 0.5
+## Secondi di invulnerabilità dopo un colpo subito (per non essere colpiti a raffica).
+@export var invulnerabilita_dopo_colpo: float = 0.8
+## Secondi di invulnerabilità quando si torna all'accampamento.
+@export var invulnerabilita_rinascita: float = 3.0
+@export_group("Animazioni")
+@export var animazione_attesa: StringName = &"Idle"
+@export var animazione_corsa: StringName = &"Running_A"
+## Si alternano a ogni colpo; l'ultima è quella del colpo pesante.
+@export var animazioni_attacco: Array[StringName] = [&"1H_Melee_Attack_Slice_Diagonal", &"1H_Melee_Attack_Slice_Horizontal", &"1H_Melee_Attack_Chop"]
+@export var animazione_colpito: StringName = &"Hit_A"
+@export var animazione_morte: StringName = &"Death_A"
+@export var animazione_schivata: StringName = &"Dodge_Forward"
+## Se c'è, viene riprodotta quando si torna all'accampamento.
+@export var animazione_rinascita: StringName = &""
 
-const ANIMAZIONI_ATTACCO: Array[StringName] = [&"1H_Melee_Attack_Slice_Diagonal", &"1H_Melee_Attack_Slice_Horizontal", &"1H_Melee_Attack_Chop"]
-const VELOCITA_ATTACCO: float = 1.6
-## Secondi dall'inizio dell'attacco al momento in cui l'ascia colpisce, e durata totale.
-const MOMENTO_COLPO: float = 0.24
-const DURATA_ATTACCO: float = 0.5
-const DURATA_STORDIMENTO: float = 0.3
+## Velocità di riproduzione delle animazioni d'attacco.
+@export var velocita_attacco: float = 1.6
+## Secondi dall'inizio dell'attacco al momento in cui l'arma colpisce, e durata totale del colpo.
+@export var momento_colpo: float = 0.24
+@export var durata_attacco: float = 0.5
+
+const DURATA_STORDIMENTO: float = 0.25
+## Oltre questa pausa tra due attacchi la serie ricomincia dal primo colpo.
+const PAUSA_SERIE: float = 0.9
 
 ## Chiave unica nel salvataggio (gruppo "salvabile" del SaveManager).
 var save_key: String = "giocatore"
 var stato: Stato = Stato.LIBERO
 
 var _cooldown_left: float = 0.0
+var _pausa_schivata_left: float = 0.0
 var _tempo_stato: float = 0.0
+var _dall_ultimo_attacco: float = 99.0
 var _colpo_fatto: bool = false
 var _attacco_richiesto: bool = false
+var _schivata_richiesta: bool = false
 var _prossimo_attacco: int = 0
+var _attacco_pesante: bool = false
+var _direzione_schivata: Vector3 = Vector3.BACK
+var _schivata_annunciata: bool = false
 var _partenza: Vector3
+## Dove si torna dopo essere caduti: l'accampamento, cioè il punto in cui il giocatore sta nella scena.
+var _punto_rinascita: Vector3
 var _movimento_segnalato: bool = false
 var _scia: CPUParticles3D
 var _fendente: MeshInstance3D
@@ -49,6 +90,7 @@ func _ready() -> void:
 	add_to_group(&"salvabile")
 	super()
 	_partenza = global_position
+	_punto_rinascita = global_position
 	_scia = Effetti.scia_di_neve()
 	add_child(_scia)
 	_crea_fendente()
@@ -67,32 +109,48 @@ func _input(event: InputEvent) -> void:
 	# Anche un tocco brevissimo sul pulsante viene ricordato fino al prossimo passo di gioco.
 	if event.is_action_pressed(&"attack"):
 		_attacco_richiesto = true
+	elif event.is_action_pressed(&"dodge"):
+		_schivata_richiesta = true
+	elif event.is_action_pressed(&"use_potion"):
+		usa_pozione()
 
 
 func _physics_process(delta: float) -> void:
 	var leva: Vector2 = Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down")
 	var spinta: Vector3 = Vector3(leva.x, 0.0, leva.y)
 	_cooldown_left = maxf(_cooldown_left - delta, 0.0)
+	_pausa_schivata_left = maxf(_pausa_schivata_left - delta, 0.0)
+	_dall_ultimo_attacco += delta
 	_tempo_stato += delta
 	var in_corsa: bool = false
+	if _schivata_richiesta and _puo_schivare():
+		_inizia_schivata(spinta)
 	match stato:
 		Stato.LIBERO:
 			if spinta.length() > 0.1:
 				direzione = spinta.normalized()
 				in_corsa = true
-				modello.riproduci(&"Running_A", 0.12, clampf(spinta.length(), 0.6, 1.0) * 1.15)
+				modello.riproduci(animazione_corsa, 0.12, clampf(spinta.length(), 0.6, 1.0) * 1.15)
 			else:
-				modello.riproduci(&"Idle", 0.2)
+				modello.riproduci(animazione_attesa, 0.2)
 			_muovi(spinta * move_speed, delta)
 			if _attacco_richiesto and _cooldown_left == 0.0:
 				attack()
 		Stato.ATTACCO:
 			# Durante il colpo ci si muove appena.
 			_muovi(spinta * move_speed * 0.2, delta)
-			if not _colpo_fatto and _tempo_stato >= MOMENTO_COLPO:
+			if not _colpo_fatto and _tempo_stato >= momento_colpo:
 				_colpo_fatto = true
 				_colpisci()
-			if _tempo_stato >= DURATA_ATTACCO:
+			if _tempo_stato >= durata_attacco:
+				_cambia_stato(Stato.LIBERO)
+		Stato.SCHIVATA:
+			# Parte veloce e rallenta verso la fine della rotolata.
+			var avanzamento: float = clampf(_tempo_stato / durata_schivata, 0.0, 1.0)
+			var velocita: float = velocita_schivata * lerpf(1.15, 0.35, avanzamento * avanzamento)
+			_muovi(_direzione_schivata * velocita, delta)
+			in_corsa = true
+			if _tempo_stato >= durata_schivata:
 				_cambia_stato(Stato.LIBERO)
 		Stato.COLPITO:
 			_muovi(Vector3.ZERO, delta)
@@ -102,8 +160,12 @@ func _physics_process(delta: float) -> void:
 			_muovi(Vector3.ZERO, delta)
 	if stato != Stato.ATTACCO:
 		_attacco_richiesto = false
+	_schivata_richiesta = false
 	_scia.emitting = in_corsa
-	_gira(delta)
+	if stato == Stato.SCHIVATA:
+		modello.rotation.y = atan2(direzione.x, direzione.z)
+	else:
+		_gira(delta)
 	if not _movimento_segnalato and global_position.distance_to(_partenza) > 2.5:
 		_movimento_segnalato = true
 		print("[gioco] il giocatore si è mosso")
@@ -118,10 +180,15 @@ func attack() -> void:
 	_attacco_richiesto = false
 	_cooldown_left = attack_cooldown
 	_colpo_fatto = false
+	if _dall_ultimo_attacco > PAUSA_SERIE:
+		_prossimo_attacco = 0
+	_dall_ultimo_attacco = 0.0
+	_attacco_pesante = _prossimo_attacco == animazioni_attacco.size() - 1 and animazioni_attacco.size() > 1
 	_cambia_stato(Stato.ATTACCO)
 	_mira_al_nemico_vicino()
-	modello.riproduci(ANIMAZIONI_ATTACCO[_prossimo_attacco], 0.08, VELOCITA_ATTACCO, true)
-	_prossimo_attacco = (_prossimo_attacco + 1) % ANIMAZIONI_ATTACCO.size()
+	if not animazioni_attacco.is_empty():
+		modello.riproduci(animazioni_attacco[_prossimo_attacco], 0.08, velocita_attacco, true)
+		_prossimo_attacco = (_prossimo_attacco + 1) % animazioni_attacco.size()
 	_mostra_fendente()
 	attacked.emit()
 
@@ -130,6 +197,7 @@ func attack() -> void:
 func _colpisci() -> void:
 	var punto: Vector3 = global_position + direzione * attack_reach
 	var a_segno: bool = false
+	var critico_fatto: bool = false
 	for nemico: Node in get_tree().get_nodes_in_group(&"enemies"):
 		var corpo: Node3D = nemico as Node3D
 		if corpo == null or not corpo.has_method(&"take_damage"):
@@ -139,11 +207,18 @@ func _colpisci() -> void:
 		var distanza: Vector3 = corpo.global_position - punto
 		distanza.y = 0.0
 		if distanza.length() <= attack_radius:
-			corpo.take_damage(attack_damage, global_position)
+			var danno: int = danno_colpo_pesante if _attacco_pesante else attack_damage
+			var critico: bool = randf() < probabilita_critico
+			if critico:
+				danno *= 2
+			corpo.take_damage(danno, global_position, critico or _attacco_pesante)
 			a_segno = true
+			critico_fatto = critico_fatto or critico
 	if a_segno:
-		camera.scossa(0.16)
-		Impostazioni.vibra(25)
+		var forte: bool = _attacco_pesante or critico_fatto
+		camera.scossa(0.32 if forte else 0.16)
+		Combattimento.fermo_immagine(get_tree(), 0.075 if forte else 0.04)
+		Impostazioni.vibra(45 if forte else 25)
 
 
 func _mira_al_nemico_vicino() -> void:
@@ -161,18 +236,123 @@ func _mira_al_nemico_vicino() -> void:
 		_guarda_verso(migliore.global_position)
 
 
+# ---------------------------------------------------------------- schivata
+
+func _puo_schivare() -> bool:
+	if _pausa_schivata_left > 0.0:
+		return false
+	match stato:
+		Stato.LIBERO, Stato.ATTACCO:
+			return true
+		Stato.COLPITO:
+			# Si può rotolare via subito dopo un colpo, per uscire dai guai.
+			return _tempo_stato >= 0.08
+	return false
+
+
+## Rotola nella direzione del joystick (o in avanti se è fermo) senza subire danni per un attimo.
+func _inizia_schivata(spinta: Vector3) -> void:
+	_direzione_schivata = spinta.normalized() if spinta.length() > 0.2 else direzione
+	direzione = _direzione_schivata
+	_pausa_schivata_left = pausa_schivata + durata_schivata
+	_attacco_richiesto = false
+	_schivata_annunciata = false
+	_cambia_stato(Stato.SCHIVATA)
+	rendi_invulnerabile(invulnerabilita_schivata)
+	var velocita_anim: float = 1.0
+	if modello.ha_animazione(animazione_schivata):
+		velocita_anim = clampf(modello.durata(animazione_schivata) / durata_schivata, 1.0, 2.6)
+	modello.riproduci(animazione_schivata, 0.05, velocita_anim, true)
+	Effetti.sbuffo(get_parent(), global_position + Vector3.UP * 0.2, Color(1, 1, 1, 0.85), 12, 2.5)
+	Impostazioni.vibra(15)
+	schivata.emit()
+	print("[gioco] schivata")
+
+
+func take_damage(amount: int, from_position: Vector3, critico: bool = false) -> void:
+	# Un colpo evitato rotolando merita una scritta: è la cosa più bella da riuscire a fare.
+	if is_alive() and is_invulnerabile() and stato == Stato.SCHIVATA and not _schivata_annunciata:
+		_schivata_annunciata = true
+		Combattimento.scritta(get_parent(), centro() + Vector3.UP * 1.2, "Schivato!", Color(0.7, 0.92, 1.0), true)
+		Combattimento.fermo_immagine(get_tree(), 0.06, 0.25)
+		print("[gioco] colpo schivato")
+		return
+	super(amount, from_position, critico)
+
+
+# ---------------------------------------------------------------- colpi subiti, caduta, ritorno
+
+func _colore_numero(_critico: bool) -> Color:
+	return Combattimento.COLORE_DANNO_GIOCATORE
+
+
+func _colore_lampo() -> Color:
+	return Color(1.0, 0.1, 0.05)
+
+
 func _dopo_il_colpo(_amount: int, _from_position: Vector3) -> void:
 	_cambia_stato(Stato.COLPITO)
-	modello.riproduci(&"Hit_A", 0.05, 1.3, true)
-	camera.scossa(0.25)
-	Impostazioni.vibra(40)
+	rendi_invulnerabile(invulnerabilita_dopo_colpo)
+	modello.riproduci(animazione_colpito, 0.05, 1.3, true)
+	camera.scossa(0.35)
+	Combattimento.fermo_immagine(get_tree(), 0.07)
+	Impostazioni.vibra(60)
+	print("[gioco] il giocatore è stato colpito, vita %d/%d" % [health.current, health.max_health])
 
 
 func _alla_sconfitta() -> void:
-	# Per ora il personaggio cade e basta: ritorno in vita e schermata arrivano con il combattimento.
 	_cambia_stato(Stato.MORTO)
-	modello.riproduci(&"Death_A", 0.1, 1.0, true)
+	_scia.emitting = false
+	modello.riproduci(animazione_morte, 0.1, 1.0, true)
+	camera.scossa(0.45)
+	Impostazioni.vibra(200)
 	print("[gioco] il giocatore è caduto")
+
+
+func is_morto() -> bool:
+	return stato == Stato.MORTO
+
+
+## Torna all'accampamento con la vita piena e qualche secondo di protezione.
+## Non si perde niente: zaino e oggetti restano come sono.
+func rinasci() -> void:
+	if stato != Stato.MORTO:
+		return
+	global_position = _punto_rinascita
+	velocity = Vector3.ZERO
+	_spinta = Vector3.ZERO
+	_appoggia()
+	health.reset()
+	_cambia_stato(Stato.LIBERO)
+	_cooldown_left = 0.0
+	_pausa_schivata_left = 0.0
+	rendi_invulnerabile(invulnerabilita_rinascita)
+	if modello.ha_animazione(animazione_rinascita):
+		modello.riproduci(animazione_rinascita, 0.0, 1.0, true)
+	else:
+		modello.riproduci(animazione_attesa, 0.0, 1.0, true)
+	modello.lampeggia(Color(1.0, 0.85, 0.5), 0.8)
+	camera.riallinea()
+	Effetti.sbuffo(get_parent(), global_position + Vector3.UP * 0.3, Color(1.0, 0.85, 0.55, 0.9), 18, 3.0)
+	# I nemici lasciano respirare: per qualche secondo non inseguono e tornano al loro posto.
+	get_tree().call_group(&"enemies", &"calma", invulnerabilita_rinascita)
+	rinato.emit()
+	print("[gioco] il giocatore è tornato all'accampamento")
+
+
+## Beve una pozione di cura dallo zaino, se c'è e se serve.
+func usa_pozione() -> void:
+	if not is_alive():
+		return
+	if GameState.inventory.count(&"pozione_cura") == 0:
+		Combattimento.scritta(get_parent(), centro() + Vector3.UP * 1.1, "Nessuna pozione", Color(0.8, 0.82, 0.88))
+		return
+	if health.current >= health.max_health:
+		Combattimento.scritta(get_parent(), centro() + Vector3.UP * 1.1, "Vita piena", Color(0.8, 0.82, 0.88))
+		return
+	if GameState.inventory.use_item(&"pozione_cura", self):
+		Impostazioni.vibra(20)
+		print("[gioco] pozione bevuta, vita %d/%d" % [health.current, health.max_health])
 
 
 # ---------------------------------------------------------------- oggetti e salvataggio
@@ -180,8 +360,11 @@ func _alla_sconfitta() -> void:
 ## Chiamato dallo zaino quando si usa un oggetto. Ritorna false per rifiutarlo (vita già piena).
 func apply_item_effect(effect: StringName, value: float, _item: Resource = null) -> bool:
 	if effect == &"cura" and is_alive() and health.current < health.max_health:
+		var prima: int = health.current
 		health.heal(int(value))
 		modello.lampeggia(Color(0.4, 1.0, 0.5), 0.5)
+		Combattimento.scritta(get_parent(), centro() + Vector3.UP * 1.1, "+%d" % (health.current - prima), Combattimento.COLORE_CURA, true)
+		Effetti.sbuffo(get_parent(), centro(), Color(0.5, 1.0, 0.6, 0.9), 12, 2.0)
 		return true
 	return false
 
@@ -261,7 +444,7 @@ func _mostra_fendente() -> void:
 	_fendente.rotation.y = angolo + 0.9
 	materiale.albedo_color.a = 0.0
 	var tween: Tween = create_tween()
-	tween.tween_interval(MOMENTO_COLPO - 0.1)
+	tween.tween_interval(momento_colpo - 0.1)
 	tween.tween_property(materiale, "albedo_color:a", 0.9, 0.05)
 	tween.parallel().tween_property(_fendente, "rotation:y", angolo - 0.5, 0.22)
 	tween.tween_property(materiale, "albedo_color:a", 0.0, 0.16)

@@ -22,6 +22,43 @@
 
 ## Storia
 
+## [0.7.0] 2026-12-05 — Ciclo della spedizione: stato, magazzino, posti sicuri e caduta
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- Gameplay (sistemi, ancora senza schermate): nuovo autoload `Spedizione` con il cuore del ciclo di gioco. Tiene la fase (accampamento, in spedizione, corno suonato), la zona, lo zaino della spedizione a posti limitati, il magazzino dell'accampamento, l'equipaggiamento indossato e i posti sicuri.
+- Caduta: fuori dalle zone protette si perdono zaino e pezzi indossati, tranne la sacca sicura e i pezzi protetti. Tutto finisce in un sacco da recuperare tornando sul posto; una nuova caduta lo sostituisce. La valle innevata, prima zona, resta protetta.
+- Posti sicuri: uno dall'inizio, altri con le sacche indossate (nuova "Sacca di pelle"). Un posto protegge uno slot della sacca oppure un pezzo indossato.
+- Corredo base: chi resta senza arma riceve gratis l'"Ascia del viandante", che non vale niente e non si perde.
+- Ritorno: completata l'estrazione i materiali passano da soli in magazzino e si ottiene il riepilogo del bottino della spedizione.
+- Dati: zone in `data/zone/*.json` (rischio, protezione dalla perdita), regole in `data/spedizione/regole.json`. Gli oggetti hanno i nuovi campi `equip_slot` e `posti_sicuri`.
+- Salvataggi: il nuovo stato si salva con il resto (formato 2); i salvataggi precedenti si caricano e partono dallo stato iniziale della spedizione.
+- Documentazione: `docs/spedizione.md` con comandi e segnali per interfaccia e scene.
+- MINOR perché aggiunge una meccanica; nessun salvataggio si rompe.
+
+### Test eseguiti
+- `tests/test_spedizione.tscn` (116 controlli, in CI): partenza, corno, ritorno con deposito, magazzino, equipaggiamento, posti sicuri, caduta e recupero del sacco, zona protetta, salvataggio e salvataggio vecchio.
+- `tests/test_sistemi.tscn` e `tests/test_combattimento.tscn` ancora verdi; prova nel browser della CI.
+
+## [0.6.0] 2026-12-05 — Combattimento vero: danni, schivata, caduta e bottino
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- Gameplay: i nemici feriscono. Prima di colpire si fermano, lampeggiano e mostrano una zona rossa a terra che si riempie: uscendone o rotolando il colpo va a vuoto. Colpiti mentre caricano si interrompono, poi per un po' incassano senza fermarsi.
+- Gameplay: schivata con rotolata (pulsante a sinistra dell'attacco, Shift/K su PC) e breve invulnerabilità; un colpo evitato mostra "Schivato!".
+- Gameplay: il terzo fendente di fila è un colpo pesante (doppio danno); colpi critici casuali.
+- Gameplay: dopo un colpo subito il giocatore è protetto per un attimo; a vita zero compare "Sei caduto" e si torna al falò con la vita piena, senza perdere niente, mentre i nemici tornano al loro posto per qualche secondo.
+- Gameplay: i nemici sconfitti lasciano bottino (ferro grezzo, a volte una pozione) che vola nello zaino passandoci vicino; pulsante di pozione rapida (Q su PC) con il numero di pozioni.
+- Feedback: numeri di danno, lampi colorati, breve fermo immagine e scossa della telecamera sui colpi, vibrazione.
+- Codice: nomi delle animazioni e tempi del giocatore e dei nemici diventano campi esportati, così i modelli nuovi si configurano nelle scene; nuovi file in `scripts/combattimento/` e `scenes/combattimento/`; azioni `dodge` e `use_potion`.
+- Versione: MINOR perché è una nuova meccanica di gioco; i salvataggi vecchi restano validi.
+
+### Test eseguiti
+- Godot 4.7.2 in locale: import, `tests/test_sistemi.tscn` (48 controlli ok) e nuovo `tests/test_combattimento.tscn` (31 controlli ok: danni, invulnerabilità, schivata, preavviso e colpo nemico, interruzione, bottino, pozione, caduta e ritorno).
+- Export web e `tools/smoke_test.mjs` esteso con il pulsante di schivata, su telefono allungato e 16:9: nessun errore, nemico colpito e sconfitto, schivata partita, bottino raccolto; screenshot controllati, schermata "Sei caduto" guardata con il renderer Compatibility.
+
 ## [0.5.2] 2026-12-05 — Documento di design del ciclo di gioco
 
 **Autore**: Lorenzo Belli con Claude Code
