@@ -19,9 +19,13 @@ func _ready() -> void:
 	var nemici: Array[Node] = get_tree().get_nodes_in_group(&"enemies")
 	check(giocatore != null and nemici.size() > 1, "valle caricata con giocatore e nemici")
 	# Resta un solo nemico, lontano, per avere prove ripetibili.
-	var nemico: Enemy = nemici[0] as Enemy
-	for altro: Node in nemici.slice(1):
-		altro.queue_free()
+	# Un draugr comune (non il mini-boss, che ha numeri suoi).
+	var nemico: Enemy = null
+	for candidato: Node in nemici:
+		if nemico == null and (candidato as Enemy).tipo() == &"draugr":
+			nemico = candidato as Enemy
+		else:
+			candidato.queue_free()
 	nemico.global_position = Vector3(-20, 0, 15)
 	nemico.calma(1.0)
 	await _attendi(0.1)
