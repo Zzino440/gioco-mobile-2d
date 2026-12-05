@@ -25,17 +25,18 @@ Accampamento ──► scegli una zona sulla mappa ──► esplora e combatti 
      └──── crafta, migliora, sblocca ◄──── torna (a piedi, falò o fuga) ◄───────┘
 ```
 
-1. **Preparazione (30 s - 1 min)**: all'accampamento scegli equipaggiamento e 1-2 consumabili, guardi la mappa e un obiettivo suggerito ("Nella Gola di Frassino c'è un tumulo non esplorato").
-2. **Spedizione (4-12 min)**: una zona di dimensione contenuta, con 3-5 punti di interesse, 2-4 gruppi di nemici, raccolta lungo il percorso (non a parte) e un piccolo boss o un tesoro in fondo.
-3. **Ritorno (immediato)**: si torna al falò più vicino o con l'uscita della zona. Se muori perdi solo il **bottino non ancora messo al sicuro di quella spedizione** (non l'equipaggiamento, non la base), e puoi recuperarne una parte tornando dove sei caduto.
-4. **Investimento (1-2 min)**: crafti o migliori un pezzo, costruisci/potenzi una struttura dell'accampamento, leggi cosa hai sbloccato.
+1. **Preparazione (30 s - 1 min)**: all'accampamento scegli equipaggiamento e 1-2 consumabili, prendi fino a 3 **incarichi** dagli abitanti (vedi Gray Zone Warfare più sotto) e guardi la mappa ("Hjalda vuole 4 ossa di draugr dal tumulo della Gola di Frassino").
+2. **Spedizione (4-12 min)**: una zona di dimensione contenuta, con 3-5 punti di interesse, 2-4 gruppi di nemici, raccolta lungo il percorso (non a parte) e un luogo più pericoloso con il bottino migliore in fondo. Lo **zaino della spedizione** ha posti limitati: decidi cosa vale la pena portare a casa.
+3. **Uscita (scelta del giocatore)**: in ogni momento puoi tornare da un'uscita della zona (falò o pietra runica) suonando il **corno**: arriva la barca, ma il suono attira i nemici e devi resistere qualche secondo. Più ti spingi in fondo, più bottino rischi e guadagni. Se muori lo zaino della spedizione resta dove sei caduto, recuperabile nella spedizione successiva; **l'equipaggiamento indossato e la sacca runica (pochi posti sicuri) non si perdono mai**.
+4. **Investimento (1-2 min)**: consegni gli incarichi, crafti o migliori un pezzo, smonti quello che non serve, potenzi una struttura dell'accampamento, leggi cosa hai sbloccato.
 
 Una sessione corta sul bus = una spedizione. Una sessione lunga = più spedizioni concatenate, perché la
 zona successiva è già sbloccata e la ricompensa successiva è sempre in vista.
 
 ## Meta-loop (giorni e settimane)
 
-- **Aprire la mappa**: le zone si sbloccano in ordine di difficoltà (bosco → lago ghiacciato → cripte → montagna). Ogni zona richiede un oggetto o un livello di equipaggiamento, non tempo.
+- **Aprire la mappa**: le zone si sbloccano in ordine di difficoltà (bosco → lago ghiacciato → cripte → montagna). Ogni zona richiede un incarico completato, un oggetto o un livello di equipaggiamento, non tempo.
+- **Guadagnare la fiducia degli abitanti**: incarichi brevi e reputazione con 3-4 abitanti dell'accampamento sbloccano ricette, merce e zone (idea presa da Gray Zone Warfare).
 - **Far crescere l'accampamento**: da un falò con tenda a un piccolo insediamento con fucina, conciatore, altare delle rune, magazzino, recinto. Ogni struttura sblocca una categoria di oggetti o un servizio, non una produzione passiva da raccogliere ogni ora.
 - **Completare la collezione**: armi con un effetto unico, armature a set, rune rare, trofei dei boss esposti all'accampamento.
 - **Sfide ripetibili opzionali** (più avanti): una cripta generata a piani per chi vuole giocare di più, con ricompense cosmetiche e rune rare. Mai obbligatorie per andare avanti nella mappa.
@@ -46,6 +47,7 @@ zona successiva è già sbloccata e la ricompensa successiva è sempre in vista.
 |---|---|---|
 | Ogni 20-40 s | Piccolo bottino o risorsa raccolta lungo la strada | 2 pelli, ferro grezzo, bacche |
 | Ogni 1-3 min | Punto di interesse o combattimento con bottino migliore | Cassa in un rudere, gruppo di draugr |
+| Ogni 1-2 spedizioni | Incarico consegnato: monete, reputazione, a volte una ricetta | "Ossa per la fucina" → ricetta ascia d'osso |
 | Ogni spedizione | Una cosa nuova: oggetto raro, ricetta, segreto o boss | Ricetta "Ascia runica", mappa del tesoro |
 | Ogni 2-4 spedizioni | Un salto di potenza: nuovo pezzo craftato o struttura potenziata | Fucina livello 2: armi d'acciaio |
 | Ogni zona completata | Sblocco grosso: zona nuova, abilità nuova, boss | La spada si carica di gelo |
@@ -85,7 +87,8 @@ Regole del crafting:
 - **Ricette, non elenchi infiniti**: ogni zona sblocca poche ricette chiare. Si sa sempre cosa manca e dove trovarlo (tocchi il materiale mancante e la mappa indica la zona).
 - **Raccolta dentro l'esplorazione**: i materiali si trovano lungo il percorso o sono il premio di un punto di interesse. Niente "abbatti 200 alberi".
 - **Tempi di crafting istantanei**: nessuna coda di produzione con timer.
-- **Zaino generoso**: 24 posti all'inizio (già così in `GameState`), si allarga con le borse craftate; i materiali vanno nel magazzino dell'accampamento senza occupare posti.
+- **Zaino della spedizione**: 24 posti all'inizio (già così in `GameState`), si allarga con le borse craftate; le risorse comuni si impilano tanto, così si sceglie solo tra gli oggetti di valore. A casa tutto va nel magazzino dell'accampamento, che non si riempie mai di materiali.
+- **Tutto si smonta**: ogni oggetto che non serve diventa materiali, quindi nessun bottino è inutile.
 
 ## Zone ed esplorazione
 
@@ -113,6 +116,34 @@ cambiano contenuto e gli eventi variano; i segreti e i forzieri unici restano pr
 - In alto: vita, (eventuale) resistenza, obiettivo corrente. Bottino raccolto che scorre di lato.
 - Accampamento e menu con pannelli in legno e pietra, icone grandi, tutto raggiungibile con i pollici.
 - Mappa delle zone come pergamena: zone sbloccate, livello di equipaggiamento consigliato, segreti trovati.
+
+## Ispirazioni da Gray Zone Warfare
+
+Gray Zone Warfare (Madfinger Games, PC) è uno sparatutto tattico a estrazione, molto lontano da noi come genere,
+ma con una raccolta che dà soddisfazione perché **ogni oggetto ha uno scopo** (incarico, vendita, potenziamento) e
+**ogni uscita è una scelta di rischio**. Le sue partite durano però 30-60 minuti e punire la morte con la perdita
+di tutto è parte del suo fascino: su telefono, in 5-15 minuti, va addolcito. Valutazione meccanica per meccanica:
+
+| Meccanica di GZW | Da noi | Come la adattiamo |
+|---|---|---|
+| **Incarichi dei venditori** come progressione principale (centinaia di task, aprono zone e livelli di equipaggiamento) | **Sì, è il cuore del meta-loop** | 3-4 abitanti dell'accampamento (fabbra, cacciatrice, veggente, mercante) danno incarichi brevi, completabili in 1-2 spedizioni e legati a un luogo ("apri il tumulo", "porta 3 pelli di lupo bianco"). Massimo 3 attivi. Niente "uccidi 50 lupi". Gli incarichi della storia arriveranno poi con lo stesso sistema. |
+| **Reputazione** con ogni venditore che sblocca merce e ricette migliori | **Sì** | Ogni abitante ha 5 livelli di fiducia: sbloccano ricette, merce nuova e potenziamenti della sua struttura. Si sale con gli incarichi, non col tempo. |
+| **Bottino legato al luogo**, punti caldi ad alto rischio, contenitori diversi | **Sì** | Il tipo di contenitore dice cosa c'è dentro: sacco del viandante (materiali comuni), forziere dello jarl (equipaggiamento), sarcofago (ossa e rune), altare (frammenti runici). I luoghi più pericolosi, in fondo alla zona, hanno i contenitori migliori. |
+| **Chiavi rare** e stanze chiuse con bottino migliore | **Sì** | Chiavi trovate su boss e segreti (la `chiave_della_cripta` esiste già) aprono stanze e scorciatoie. A differenza di GZW le chiavi non si consumano. |
+| **Ricette/progetti** trovati solo in zone pericolose che sbloccano per sempre un'arma | **Sì** | Pergamene di ricetta nei luoghi più rischiosi: una volta lette la ricetta resta sbloccata per sempre. |
+| **Smontare oggetti** in materiali per i potenziamenti (Rifugio, 0.5) | **Sì** | Ogni oggetto si smonta in materiali: nessun bottino è inutile e lo zaino si svuota senza pensarci. |
+| **Rifugio con stazioni a 3 livelli** potenziate con materiali trovati in missione | **Sì, è l'accampamento** | Fucina, conciatore, altare delle rune, magazzino a 3 livelli. Potenziamento istantaneo, senza timer. |
+| **Mappa che si scopre** esplorando, obiettivi degli incarichi segnati | **Sì** | La mappa della zona parte coperta e si scopre camminando; gli incarichi segnano un'area, non un punto esatto; i segreti trovati restano segnati. |
+| **Estrazione** da punti precisi, chiamata dell'elicottero rumorosa e pericolosa | **Sì, addolcita** | Il corno: si esce da falò e pietre runiche, il richiamo attira un'ondata breve. Tensione alla fine della spedizione senza punizione. |
+| **Perdita dell'equipaggiamento alla morte**, contenitore sicuro, recupero del corpo | **Addolcita** | Si perde solo lo zaino della spedizione, recuperabile tornando sul posto; equipaggiamento e sacca runica sono sempre salvi. |
+| **Peso e capienza** che rallentano e fanno scegliere | **In parte** | Zaino della spedizione a posti limitati (le risorse comuni si impilano tanto). Niente peso che rallenta: su touch è solo fastidio. |
+| **Economia a soldi**: la corsa serve a guadagnare per comprare equipaggiamento | **In parte** | Le monete d'argento comprano consumabili, ricette base e servizi; l'equipaggiamento migliore viene da crafting, boss e segreti, così l'obiettivo non diventa farmare soldi. |
+| **Consegna sotto pressione** di un carico riconoscibile verso un punto (contrabbando, 0.5) | **Sì, come evento facoltativo** | Ogni tanto una reliquia pesante da portare all'uscita: si cammina più lenti e senza attacco pesante, ma il premio è grande. Niente giocatori avversari, solo nemici. |
+| **Ferite per parti del corpo**, medicine dettagliate, sopravvivenza realistica | **No** | Troppo complesse da gestire con i pollici. Al massimo uno stato semplice (gelo, sanguinamento) che si cura con una benda. |
+| **PvP**, wipe periodici che azzerano soldi e magazzino | **No** | Contrari al pilastro "rispetto del tempo": niente perdite che non dipendono da te. |
+
+In pratica GZW ci dà **il perché raccogliere** (incarichi, reputazione, smontaggio, ricette rare) e **la tensione
+dell'uscita** (zaino limitato, corno, luoghi rischiosi); Frostborn ci dà il **come appare e si controlla**.
 
 ## Cosa prendere da Frostborn e cosa evitare
 
@@ -142,8 +173,8 @@ Principio: **etica e senza vantaggi di gioco**. Opzioni da valutare quando il gi
 Ogni passo è un thread e un rilascio su itch.io, provabile sul telefono.
 
 1. **Combattimento base completo** (thread già avviato): schivata, attacco pesante, danni al giocatore, morte e ritorno al falò, 2 tipi di nemico con segnale prima del colpo.
-2. **Bottino e zaino a schermo**: drop dai nemici e dalle casse con rarità, schermata zaino ed equipaggiamento con confronto statistiche (si appoggia a `Inventory` e `ItemData`).
-3. **Accampamento e crafting**: l'accampamento come scena hub con fucina e magazzino; 6-8 ricette; potenziamento +1/+3.
+2. **Bottino, zaino ed estrazione**: drop dai nemici e da contenitori con rarità, schermata zaino ed equipaggiamento con confronto statistiche (si appoggia a `Inventory` e `ItemData`), sacca runica sicura, uscita col corno e zaino recuperabile dopo la morte.
+3. **Accampamento, crafting e incarichi**: l'accampamento come scena hub con fucina e magazzino; 6-8 ricette, smontaggio, potenziamento +1/+3; 2 abitanti con incarichi e reputazione (usa già `DialogueManager` e i flag di `GameState`).
 4. **Prima zona completa (vertical slice)**: la valle diventa una spedizione vera con 4 punti di interesse, 2 segreti, un mini-boss e il ritorno all'accampamento. Obiettivo: **15 minuti di gioco divertenti dall'inizio alla fine**, da far provare a 3-5 persone.
 5. **Mappa del mondo e seconda zona**: selezione zona, sblocco tramite oggetto, nuovo bioma e 2 nemici nuovi.
 6. **Abilità e rune**: 2 abilità attive per lo stile ascia e scudo, alberello di passive, incastonare rune.
@@ -152,7 +183,7 @@ Ogni passo è un thread e un rilascio su itch.io, provabile sul telefono.
 ## Domande aperte per Lorenzo
 
 1. Va bene **niente livelli del personaggio** (forza solo da equipaggiamento e abilità)?
-2. Penalità di morte: perdere **solo il bottino della spedizione** (recuperabile) è il giusto equilibrio?
+2. Penalità di morte: perdere **solo lo zaino della spedizione** (recuperabile, equipaggiamento sempre salvo) è il giusto equilibrio, o vuoi più rischio alla Gray Zone Warfare?
 3. Il gioco resta **solo in singolo**, o vuoi una modalità cooperativa in futuro (cambia molto il codice)?
 4. Monetizzazione preferita da subito come direzione: **premium**, **gratis + sblocco completo**, o cosmetici?
 5. Quanto conta la **costruzione libera** della base (posizionare i pezzi dove vuoi) rispetto a strutture fisse da potenziare?

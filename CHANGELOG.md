@@ -27,7 +27,7 @@
 **Autore**: Lorenzo Belli con Claude Code
 
 ### Cosa è cambiato
-- Documentazione: nuovo `docs/design.md` con pilastri, ciclo di gioco di 5-15 minuti e meta-loop, ritmo delle ricompense, progressione senza livelli (equipaggiamento, abilità, rune), 8-10 materiali e crafting istantaneo, struttura delle zone (punti di interesse, segreti, eventi), cosa prendere da Frostborn e cosa evitare, monetizzazione etica, roadmap e domande aperte.
+- Documentazione: nuovo `docs/design.md` con pilastri, ciclo di gioco di 5-15 minuti e meta-loop, ritmo delle ricompense, progressione senza livelli (equipaggiamento, abilità, rune), 8-10 materiali e crafting istantaneo, struttura delle zone (punti di interesse, segreti, eventi), meccaniche prese e scartate da Gray Zone Warfare (incarichi e reputazione, bottino per luogo, chiavi, smontaggio, uscita col corno, zaino recuperabile), cosa prendere da Frostborn e cosa evitare, monetizzazione etica, roadmap e domande aperte.
 - Versione: PATCH perché cambia solo la documentazione, il gioco è identico.
 
 ### Test eseguiti
