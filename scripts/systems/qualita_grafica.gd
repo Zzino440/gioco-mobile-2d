@@ -64,6 +64,9 @@ static var _mesh_ombra_finta: PlaneMesh
 
 var livello: int = Livello.MEDIA
 var scala_dinamica: float = 1.0
+## Ultima scala dinamica trovata per ogni preset: tornando a un preset si riparte da lì, non dal 100%
+## (ripartire dal 100% voleva dire una decina di secondi lenti, un passo ogni 3 s).
+var _scala_per_livello: Dictionary = {}
 ## Oggetti che fanno ombra (gruppi di alberi, rocce, personaggi, armi): per ombre_raggio e ombre_minime.
 var _con_ombra: Array[GeometryInstance3D] = []
 var _attesa_ombre: float = 0.0
@@ -164,8 +167,12 @@ func _aggiorna_ombre() -> void:
 
 ## Cambia preset e lo riapplica a tutto quello che è già in scena.
 func imposta(nuovo: int) -> void:
+	_scala_per_livello[livello] = scala_dinamica
+	var vecchio: int = livello
 	livello = clampi(nuovo, Livello.BASSA, Livello.ALTA)
-	scala_dinamica = 1.0
+	# Preset mai provato: se è più pesante si parte dalla scala attuale (al più si risale dopo), se è
+	# più leggero dal 100% (il margine c'è).
+	scala_dinamica = float(_scala_per_livello.get(livello, scala_dinamica if livello > vecchio else 1.0))
 	_pausa_salita = 20.0
 	_aspetta_assestamento()
 	_applica_globali()

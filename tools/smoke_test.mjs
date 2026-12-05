@@ -83,6 +83,7 @@ for (const p of phones) {
 	dodged[p.name] = false;
 	grafica[p.name] = false;
 	const pos = {}; // nome -> { x, y } in pixel CSS
+	let graficaPronta = false; // la copertura "Preparo la grafica…" è stata tolta
 	page.on("console", (m) => {
 		const text = m.text();
 		if (m.type() === "error") errors.push(`[${p.name}] ${text}`);
@@ -97,6 +98,7 @@ for (const p of phones) {
 			if (text.includes("si è mosso")) moved[p.name] = true;
 			if (text.includes("[gioco] schivata")) dodged[p.name] = true;
 			if (text.includes("[gioco] grafica ")) grafica[p.name] = true;
+			if (text.includes("[gioco] grafica pronta")) graficaPronta = true;
 		}
 	});
 	// Tocca un pulsante comunicato dal gioco; se non è mai arrivato la prova fallisce.
@@ -121,6 +123,8 @@ for (const p of phones) {
 	await page.screenshot({ path: `${outDir}/${p.name}-2-opzioni.png` });
 	await premi("opzioni_indietro");
 	await premi("nuova_partita", 4000); // caricamento della valle 3D
+	// Entrando la zona è coperta da "Preparo la grafica…" (al massimo 3 s): si aspetta che sparisca.
+	for (let t = 0; !graficaPronta && t < 30; t++) await page.waitForTimeout(500);
 
 	// Un nemico parte accanto al giocatore e lo raggiunge subito: si attacca prima di muoversi.
 	for (let i = 0; i < 4; i++) {
