@@ -44,6 +44,10 @@ var _scintille: CPUParticles3D
 var _ostacolo: StaticBody3D
 var _audio: AudioStreamPlayer3D
 var _materiale_vena: StandardMaterial3D
+var _cristalli: MeshInstance3D
+
+## Mesh e materiali costruiti una volta e condivisi tra tutti i nodi uguali.
+static var _mesh_unite: Dictionary = {}
 var _tempo: float = 0.0
 
 
@@ -197,7 +201,7 @@ func _rimetti() -> void:
 		_modello.scale = Vector3.ONE * float(_dati.get("scala", 1.0))
 		_modello.rotation = Vector3(0.0, deg_to_rad(giro), 0.0)
 		_modello.position = Vector3.ZERO
-	_luminosa = vivo and _materiale_vena != null and (sempre_luminosa or Raccolta.e_luminosa(tipo, _chiave))
+	_luminosa = vivo and _cristalli != null and (sempre_luminosa or Raccolta.e_luminosa(tipo, _chiave))
 	set_process(_luminosa)
 	_aggiorna_luce()
 	_aggiorna_testo()
@@ -365,65 +369,99 @@ func _ingombro(nodo: Node3D, trasformazione: Transform3D) -> AABB:
 
 
 ## Forme di riserva fatte di primitive: si vedono sempre, anche senza modelli.
+## Ogni forma è UNA mesh con i colori nei vertici e un materiale condiviso: una sola chiamata di disegno.
 func _forma_semplice(forma: String) -> void:
-	match forma:
-		"albero":
-			_primitiva(_cilindro(0.18, 0.28, 1.6), Vector3(0, 0.8, 0), Color(0.36, 0.26, 0.2))
-			for i: int in 3:
-				var cono: CylinderMesh = _cilindro(0.0, 1.3 - i * 0.3, 1.5)
-				_primitiva(cono, Vector3(0, 1.8 + i * 0.85, 0), Color(0.22, 0.33, 0.3).lerp(Color(0.85, 0.9, 0.95), i * 0.15))
-		"cespuglio":
-			var rng: RandomNumberGenerator = RandomNumberGenerator.new()
-			rng.seed = hash(name)
-			for i: int in 5:
-				var foglia: SphereMesh = SphereMesh.new()
-				foglia.radius = rng.randf_range(0.22, 0.32)
-				foglia.height = foglia.radius * 1.6
-				foglia.radial_segments = 8
-				foglia.rings = 4
-				var a: float = TAU * i / 5.0
-				_primitiva(foglia, Vector3(cos(a) * 0.25, 0.25, sin(a) * 0.25), Color(0.36, 0.5, 0.36))
-			for i: int in 6:
-				var fiore: SphereMesh = SphereMesh.new()
-				fiore.radius = 0.07
-				fiore.height = 0.14
-				fiore.radial_segments = 6
-				fiore.rings = 3
-				var a: float = TAU * i / 6.0 + 0.4
-				var m: MeshInstance3D = _primitiva(fiore, Vector3(cos(a) * 0.32, 0.5, sin(a) * 0.32), Color(0.75, 0.88, 1.0))
-				(m.material_override as StandardMaterial3D).emission_enabled = true
-				(m.material_override as StandardMaterial3D).emission = Color(0.5, 0.75, 1.0)
-		_:
-			var sasso: SphereMesh = SphereMesh.new()
-			sasso.radius = 0.9
-			sasso.height = 1.2
-			sasso.radial_segments = 7
-			sasso.rings = 4
-			_primitiva(sasso, Vector3(0, 0.35, 0), Color(0.5, 0.52, 0.58))
+	var chiave: String = "forma|" + forma
+	if not _mesh_unite.has(chiave):
+		var parti: Array = []
+		match forma:
+			"albero":
+				parti.append([_cilindro(0.18, 0.28, 1.6), Transform3D(Basis(), Vector3(0, 0.8, 0)), Color(0.36, 0.26, 0.2)])
+				for i: int in 3:
+					parti.append([_cilindro(0.0, 1.3 - i * 0.3, 1.5), Transform3D(Basis(), Vector3(0, 1.8 + i * 0.85, 0)), Color(0.22, 0.33, 0.3).lerp(Color(0.85, 0.9, 0.95), i * 0.15)])
+			"cespuglio":
+				var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+				rng.seed = 7
+				for i: int in 5:
+					var foglia: SphereMesh = SphereMesh.new()
+					foglia.radius = rng.randf_range(0.22, 0.32)
+					foglia.height = foglia.radius * 1.6
+					foglia.radial_segments = 8
+					foglia.rings = 4
+					var a: float = TAU * i / 5.0
+					parti.append([foglia, Transform3D(Basis(), Vector3(cos(a) * 0.25, 0.25, sin(a) * 0.25)), Color(0.36, 0.5, 0.36)])
+				for i: int in 6:
+					var fiore: SphereMesh = SphereMesh.new()
+					fiore.radius = 0.07
+					fiore.height = 0.14
+					fiore.radial_segments = 6
+					fiore.rings = 3
+					var a: float = TAU * i / 6.0 + 0.4
+					parti.append([fiore, Transform3D(Basis(), Vector3(cos(a) * 0.32, 0.5, sin(a) * 0.32)), Color(0.8, 0.92, 1.0)])
+			_:
+				var sasso: SphereMesh = SphereMesh.new()
+				sasso.radius = 0.9
+				sasso.height = 1.2
+				sasso.radial_segments = 7
+				sasso.rings = 4
+				parti.append([sasso, Transform3D(Basis(), Vector3(0, 0.35, 0)), Color(0.5, 0.52, 0.58)])
+		var materiale: StandardMaterial3D = StandardMaterial3D.new()
+		materiale.vertex_color_use_as_albedo = true
+		materiale.roughness = 0.9
+		_mesh_unite[chiave] = _unisci(parti, materiale)
+	var istanza: MeshInstance3D = MeshInstance3D.new()
+	istanza.mesh = _mesh_unite[chiave]
+	_modello.add_child(istanza)
+
+
+## Unisce più mesh (con posizione e colore) in una sola, con il colore nei vertici.
+static func _unisci(parti: Array, materiale: Material) -> ArrayMesh:
+	var st: SurfaceTool = SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for parte: Array in parti:
+		var arrays: Array = (parte[0] as Mesh).surface_get_arrays(0)
+		var n: int = (arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
+		var colori: PackedColorArray = PackedColorArray()
+		colori.resize(n)
+		colori.fill(parte[2])
+		arrays[Mesh.ARRAY_COLOR] = colori
+		var tmp: ArrayMesh = ArrayMesh.new()
+		tmp.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+		st.append_from(tmp, 0, parte[1])
+	st.set_material(materiale)
+	return st.commit()
 
 
 ## Cristalli colorati che spuntano dalla roccia: dicono a colpo d'occhio che minerale c'è dentro.
+## Una mesh sola per tipo di vena, con due materiali condivisi (spenta e luminosa): due chiamate di disegno in tutto
+## per tutte le vene uguali, invece di cinque per vena.
 func _crea_cristalli() -> void:
-	_materiale_vena = StandardMaterial3D.new()
-	_materiale_vena.albedo_color = _colore(&"colore_vena", Color(0.8, 0.5, 0.3))
-	_materiale_vena.roughness = 0.35
-	_materiale_vena.metallic = 0.0
-	_materiale_vena.emission_enabled = true
-	_materiale_vena.emission = _materiale_vena.albedo_color
-	_materiale_vena.emission_energy_multiplier = 0.25
-	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
-	rng.seed = hash(String(tipo) + name)
-	for i: int in 5:
-		var cristallo: CylinderMesh = _cilindro(0.0, rng.randf_range(0.13, 0.2), rng.randf_range(0.6, 0.95))
-		cristallo.radial_segments = 5
-		var istanza: MeshInstance3D = MeshInstance3D.new()
-		istanza.mesh = cristallo
-		istanza.material_override = _materiale_vena
-		istanza.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		var a: float = TAU * i / 5.0 + rng.randf_range(-0.3, 0.3)
-		istanza.position = Vector3(cos(a) * 0.5, rng.randf_range(0.55, 0.9), sin(a) * 0.5) * float(_dati.get("altezza", 1.2)) / 1.2
-		istanza.rotation = Vector3(rng.randf_range(-0.6, 0.6), rng.randf() * TAU, rng.randf_range(-0.6, 0.6)) + Vector3(sin(a) * 0.5, 0, -cos(a) * 0.5)
-		_modello.add_child(istanza)
+	var chiave: String = "cristalli|" + String(tipo)
+	if not _mesh_unite.has(chiave):
+		var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+		rng.seed = hash(String(tipo))
+		var parti: Array = []
+		var misura: float = float(_dati.get("altezza", 1.2)) / 1.2
+		for i: int in 5:
+			var cristallo: CylinderMesh = _cilindro(0.0, rng.randf_range(0.13, 0.2), rng.randf_range(0.6, 0.95))
+			cristallo.radial_segments = 5
+			var a: float = TAU * i / 5.0 + rng.randf_range(-0.3, 0.3)
+			var giro_cristallo: Vector3 = Vector3(rng.randf_range(-0.6, 0.6), rng.randf() * TAU, rng.randf_range(-0.6, 0.6)) + Vector3(sin(a) * 0.5, 0, -cos(a) * 0.5)
+			parti.append([cristallo, Transform3D(Basis.from_euler(giro_cristallo), Vector3(cos(a) * 0.5, rng.randf_range(0.55, 0.9), sin(a) * 0.5) * misura), Color.WHITE])
+		_mesh_unite[chiave] = _unisci(parti, null)
+		var colore: Color = _colore(&"colore_vena", Color(0.8, 0.5, 0.3))
+		for luce: bool in [false, true]:
+			var materiale: StandardMaterial3D = StandardMaterial3D.new()
+			materiale.albedo_color = colore
+			materiale.roughness = 0.35
+			materiale.emission_enabled = true
+			materiale.emission = colore
+			materiale.emission_energy_multiplier = 1.3 if luce else 0.25
+			_mesh_unite[chiave + ("|luce" if luce else "|spenta")] = materiale
+	_cristalli = MeshInstance3D.new()
+	_cristalli.mesh = _mesh_unite[chiave]
+	_cristalli.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_modello.add_child(_cristalli)
 	_scintille = CPUParticles3D.new()
 	_scintille.amount = 10
 	_scintille.lifetime = 1.4
@@ -446,8 +484,9 @@ func _crea_cristalli() -> void:
 
 
 func _aggiorna_luce() -> void:
-	if _materiale_vena != null:
-		_materiale_vena.emission_energy_multiplier = 1.3 if _luminosa else 0.25
+	if _cristalli != null:
+		_materiale_vena = _mesh_unite["cristalli|%s|%s" % [tipo, "luce" if _luminosa else "spenta"]]
+		_cristalli.material_override = _materiale_vena
 	if _scintille != null:
 		_scintille.emitting = _luminosa
 
@@ -479,18 +518,6 @@ func _crea_ostacolo() -> void:
 	collisione.position = Vector3.UP * 2.0
 	_ostacolo.add_child(collisione)
 	add_child(_ostacolo)
-
-
-func _primitiva(mesh: Mesh, posizione: Vector3, colore: Color) -> MeshInstance3D:
-	var materiale: StandardMaterial3D = StandardMaterial3D.new()
-	materiale.albedo_color = colore
-	materiale.roughness = 0.9
-	var istanza: MeshInstance3D = MeshInstance3D.new()
-	istanza.mesh = mesh
-	istanza.material_override = materiale
-	istanza.position = posizione
-	_modello.add_child(istanza)
-	return istanza
 
 
 func _cilindro(sopra: float, sotto: float, altezza: float) -> CylinderMesh:
