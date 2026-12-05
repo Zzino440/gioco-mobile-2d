@@ -4,6 +4,9 @@ extends Node3D
 ## senza rischi (la zona attorno al falò è sicura). Non muore mai: barcolla e mostra il danno.
 ## Sta nel gruppo "bersagli", che il giocatore colpisce come i nemici ma che l'IA dei nemici ignora.
 
+## Emesso a ogni colpo ricevuto (lo ascolta il tutorial).
+signal colpito
+
 @onready var sagoma: Node3D = $Sagoma
 
 var _barcollo: Tween
@@ -26,6 +29,7 @@ func centro() -> Vector3:
 
 func take_damage(amount: int, from_position: Vector3, critico: bool = false) -> void:
 	print("[gioco] %s colpito" % name)
+	colpito.emit()
 	Combattimento.scritta(get_parent(), centro() + Vector3.UP * 0.9, str(amount) + ("!" if critico else ""), Combattimento.COLORE_CRITICO if critico else Combattimento.COLORE_DANNO_NEMICO, critico)
 	Effetti.sbuffo(get_parent(), centro(), Color(0.85, 0.75, 0.55), 10, 3.0)
 	# Barcolla all'indietro, lontano da chi colpisce, e torna dritto.
