@@ -42,6 +42,20 @@ jobs:
           ls -la build/web
           test -f build/web/index.pck
 
+      - name: Budget di peso della build web
+        run: |
+          echo "### Budget (tools/budget.json)" >> "$GITHUB_STEP_SUMMARY"
+          tools/controlla_peso.sh web_totale_mb build/web/*
+          tools/controlla_peso.sh web_pck_mb build/web/index.pck
+
+      - name: Budget di draw call e triangoli della scena di gioco
+        run: |
+          command -v xvfb-run >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri; }
+          xvfb-run -a godot --audio-driver Dummy --rendering-method gl_compatibility --rendering-driver opengl3 \
+            --resolution 1280x720 res://tests/misura_prestazioni.tscn 2>&1 | tee /tmp/misura.log
+          grep -q "budget superati: 0" /tmp/misura.log
+          grep "^\[prestazioni\] [a-z]*:" /tmp/misura.log | sed 's/^\[prestazioni\] /- grafica /' >> "$GITHUB_STEP_SUMMARY"
+
       - uses: actions/upload-artifact@v4
         with:
           name: anteprima-web
@@ -84,10 +98,55 @@ jobs:
           chmod +x butler/butler
           ./butler/butler push build/web zzino440/gioco-mobile-2d:html5 --userversion "$(sed -n 's/^config\/version="\(.*\)"/\1/p' project.godot)+${GITHUB_SHA::7}"
 
+  android:
+    # Pacchetto Android (solo arm64) per controllarne il peso a ogni push. È firmato con una chiave
+    # usa e getta creata qui: si può installare per provare, non va sul Play Store.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Installa Godot e i modelli di esportazione
+        run: |
+          base="https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable"
+          wget -q "$base/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+          wget -q "$base/Godot_v${GODOT_VERSION}-stable_export_templates.tpz"
+          unzip -q "Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+          sudo mv "Godot_v${GODOT_VERSION}-stable_linux.x86_64" /usr/local/bin/godot
+          tpl_dir="$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.stable"
+          mkdir -p "$tpl_dir" /tmp/tpl
+          unzip -q "Godot_v${GODOT_VERSION}-stable_export_templates.tpz" -d /tmp/tpl
+          mv /tmp/tpl/templates/* "$tpl_dir/"
+          rm -f Godot_v*.zip Godot_v*.tpz
+
+      - name: Importa il progetto
+        run: godot --headless --import
+
+      - name: Esporta l'APK
+        run: |
+          impostazioni=$(ls "$HOME"/.config/godot/editor_settings-4*.tres | head -1)
+          printf 'export/android/android_sdk_path = "%s"\nexport/android/java_sdk_path = "%s"\n' "$ANDROID_HOME" "$JAVA_HOME_17_X64" >> "$impostazioni"
+          keytool -genkeypair -keystore /tmp/prova.keystore -storepass prova123 -keypass prova123 -alias prova \
+            -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Prova" >/dev/null
+          mkdir -p build/android
+          GODOT_ANDROID_KEYSTORE_RELEASE_PATH=/tmp/prova.keystore GODOT_ANDROID_KEYSTORE_RELEASE_USER=prova \
+            GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD=prova123 \
+            godot --headless --export-release "Android" build/android/gioco.apk
+          test -f build/android/gioco.apk
+
+      - name: Budget di peso dell'APK
+        run: |
+          echo "### Budget Android (tools/budget.json)" >> "$GITHUB_STEP_SUMMARY"
+          tools/controlla_peso.sh android_apk_mb build/android/gioco.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apk-android
+          path: build/android/gioco.apk
+
   rilascio:
     # Dopo una build riuscita su main: crea tag e Release per ogni versione del
     # CHANGELOG che non ne ha ancora una, poi cancella i branch già uniti in main.
-    needs: web
+    needs: [web, android]
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     env:

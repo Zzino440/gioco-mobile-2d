@@ -1,5 +1,5 @@
 extends Node
-## Impostazioni del giocatore: volume di musica ed effetti e vibrazione.
+## Impostazioni del giocatore: volume di musica ed effetti, vibrazione, grafica e limite FPS.
 ## È un autoload: da qualsiasi script si usa come `Impostazioni`.
 ## I valori sono salvati in user://impostazioni.cfg e ricaricati all'avvio.
 
@@ -13,11 +13,56 @@ const BUS_EFFETTI: StringName = &"Effetti"
 var volume_musica: float = 0.8
 var volume_effetti: float = 0.8
 var vibrazione: bool = true
+## Preset grafico: QualitaGrafica.Livello (0 bassa, 1 media, 2 alta).
+var qualita: int = QualitaGrafica.Livello.MEDIA
+## Fotogrammi al secondo massimi: 30 consuma meno batteria, 60 è più fluido.
+var limite_fps: int = 60
+## Mostra in alto il contatore di FPS e draw call (per misurare sul telefono).
+var mostra_fps: bool = false
+
+var _qualita_grafica: QualitaGrafica
+var _contatore_fps: ContatoreFps
 
 
 func _ready() -> void:
 	carica()
 	_applica_audio()
+	_qualita_grafica = QualitaGrafica.new()
+	_qualita_grafica.name = "QualitaGrafica"
+	add_child(_qualita_grafica)
+	_qualita_grafica.imposta(qualita)
+	_contatore_fps = ContatoreFps.new()
+	_contatore_fps.name = "ContatoreFps"
+	add_child(_contatore_fps)
+	_applica_prestazioni()
+
+
+func imposta_qualita(livello: int) -> void:
+	qualita = clampi(livello, QualitaGrafica.Livello.BASSA, QualitaGrafica.Livello.ALTA)
+	_qualita_grafica.imposta(qualita)
+	cambiate.emit()
+
+
+func imposta_limite_fps(valore: int) -> void:
+	limite_fps = 30 if valore <= 30 else 60
+	_applica_prestazioni()
+	cambiate.emit()
+
+
+func imposta_mostra_fps(attivo: bool) -> void:
+	mostra_fps = attivo
+	_applica_prestazioni()
+	cambiate.emit()
+
+
+func nome_qualita() -> String:
+	return QualitaGrafica.NOMI[qualita]
+
+
+func _applica_prestazioni() -> void:
+	Engine.max_fps = limite_fps
+	if _contatore_fps != null:
+		_contatore_fps.visible = mostra_fps
 
 
 func imposta_volume_musica(valore: float) -> void:
@@ -49,6 +94,9 @@ func salva() -> void:
 	file.set_value("audio", "volume_musica", volume_musica)
 	file.set_value("audio", "volume_effetti", volume_effetti)
 	file.set_value("controlli", "vibrazione", vibrazione)
+	file.set_value("grafica", "qualita", qualita)
+	file.set_value("grafica", "limite_fps", limite_fps)
+	file.set_value("grafica", "mostra_fps", mostra_fps)
 	var errore: Error = file.save(PERCORSO)
 	if errore != OK:
 		push_warning("Impossibile salvare le impostazioni (errore %d)" % errore)
@@ -61,6 +109,9 @@ func carica() -> void:
 	volume_musica = clampf(float(file.get_value("audio", "volume_musica", volume_musica)), 0.0, 1.0)
 	volume_effetti = clampf(float(file.get_value("audio", "volume_effetti", volume_effetti)), 0.0, 1.0)
 	vibrazione = bool(file.get_value("controlli", "vibrazione", vibrazione))
+	qualita = clampi(int(file.get_value("grafica", "qualita", qualita)), QualitaGrafica.Livello.BASSA, QualitaGrafica.Livello.ALTA)
+	limite_fps = 30 if int(file.get_value("grafica", "limite_fps", limite_fps)) <= 30 else 60
+	mostra_fps = bool(file.get_value("grafica", "mostra_fps", mostra_fps))
 
 
 func _applica_audio() -> void:

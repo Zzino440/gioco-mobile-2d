@@ -23,9 +23,6 @@ const RAGGIO_CAMPO: float = 8.0
 const SEME: int = 7
 ## Dove sta il falò dell'accampamento (x, z).
 const FUOCO: Vector2 = Vector2(3.2, -2.6)
-## Oltre questa altezza in pixel la scena 3D viene disegnata più piccola e ingrandita: sui telefoni
-## con schermo molto definito si risparmia tanta batteria senza differenze visibili.
-const ALTEZZA_3D_MASSIMA: float = 900.0
 
 const MODELLI: String = "res://assets/models/"
 const SHADER_NEVE: Shader = preload("res://assets/shaders/neve_sopra.gdshader")
@@ -62,8 +59,8 @@ func _ready() -> void:
 	_spargi_natura()
 	_nevicata = Effetti.nevicata(Vector3(40.0, 1.0, 30.0), 300)
 	add_child(_nevicata)
-	get_viewport().size_changed.connect(_adatta_risoluzione)
-	_adatta_risoluzione()
+	# Scala della scena 3D, ombre, distanza di disegno e densità dell'erba: le regola il preset
+	# di qualità (Impostazioni > QualitaGrafica) sui nodi creati qui.
 
 
 func _process(delta: float) -> void:
@@ -435,10 +432,3 @@ func _crea_accampamento() -> void:
 	_luce_fuoco.position = Vector3(fuoco.x, suolo + 1.3, fuoco.y)
 	add_child(_luce_fuoco)
 
-
-# ---------------------------------------------------------------- prestazioni
-
-func _adatta_risoluzione() -> void:
-	var altezza: float = float(DisplayServer.window_get_size().y)
-	if altezza > 0.0:
-		get_viewport().scaling_3d_scale = clampf(ALTEZZA_3D_MASSIMA / altezza, 0.5, 1.0)
