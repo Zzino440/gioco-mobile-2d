@@ -21,7 +21,8 @@
 		"finestra_critico": [0.7, 1.15],
 		"danno_critico": 2,
 		"bonus_critico": 1,
-		"bonus_per_livello_in_piu": 1
+		"bonus_per_livello_in_piu": 1,
+		"ricrescita_secondi": 240
 	},
 	"nodi": {
 		"pino": {
