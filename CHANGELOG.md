@@ -22,6 +22,23 @@
 
 ## Storia
 
+## [0.12.0] 2026-12-05 — Prestazioni: grafica regolabile, contatore FPS, gioco più leggero
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- Opzioni: nuove voci Grafica (Bassa/Media/Alta), Limite FPS (30/60) e Mostra FPS, salvate. Al primo avvio su telefono (app o browser) la grafica parte da Bassa, sul computer da Media.
+- Grafica: i preset (`scripts/systems/qualita_grafica.gd`, figlio di `Impostazioni`) regolano da soli ombre del sole (spente, una fascia, due fasce morbide), ombre degli alberi solo vicino al giocatore con Media, distanza di disegno, densità di erba e sassi, particelle, risoluzione della scena 3D, antialiasing, livelli di dettaglio e bagliore. La scala 3D non la decide più `valle.gd`.
+- Contatore FPS in alto (FPS, millisecondi, draw call, triangoli e preset) per misurare sul telefono.
+- Peso del web: Godot alleggerito, compilato in CI senza i moduli che il gioco non usa (`tools/template/`, job `template-web`, in cache): il motore passa da 39,5 a circa 30,5 MB. Le texture si esportano solo nei formati per telefono (ETC2/ASTC): il pacchetto dei dati scende di circa 8 MB.
+- Build: nuovo job `android` che crea a ogni push un APK arm64 di prova (firmato con chiave usa e getta, scaricabile dagli artifact) e ne controlla il peso.
+- Budget in CI (`tools/budget.json`): peso della build web, del pacchetto dati e dell'APK; draw call e triangoli della valle per ogni preset (`tests/misura_prestazioni.tscn`). Sopra la soglia di avviso compare un avviso, sopra il massimo la build fallisce. Regole per tutti in AGENTS.md.
+
+### Test eseguiti
+- Test di sistemi, combattimento, spedizione e raccolta: verdi in locale.
+- `tests/misura_prestazioni.tscn` in locale (1280x720): alta 343 draw call / 295k triangoli, media 314 / 195k, bassa 147 / 60k.
+- Prova automatica in locale con il Godot alleggerito: verde; ora accende il contatore e cambia la grafica dalle Opzioni. Screenshot controllati (testi, valle, personaggi).
+
 ## [0.11.0] 2026-12-05 — Interfaccia nordica: HUD, zaino con equipaggiamento e banco da lavoro
 - Interfaccia: nuovo stile nordico invernale su tutte le schermate, con cornici di ferro e filo d'oro, borchie a rombo, pulsanti in rilievo e due caratteri con licenza OFL (Cinzel per i titoli, Alegreya Sans per i testi). Cornici e 38 icone sono disegnate dal progetto (`tools/genera_ui.py`, `tools/genera_icone.py`).
 - HUD: medaglione con vita (e barra del vigore che compare quando il combattimento la aggiunge), minimappa rotonda con nord, nemici e punti d'interesse, pulsanti zaino e menu in alto a destra; in basso a destra attacco grande con schivata (se c'è l'azione `dodge`), pozione rapida con il numero di pozioni e "interagisci", che compare solo vicino a qualcosa con cui interagire. Joystick ridisegnato nello stesso stile.

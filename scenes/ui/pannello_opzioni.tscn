@@ -31,12 +31,12 @@ grow_horizontal = 2
 grow_vertical = 2
 
 [node name="Pannello" type="PanelContainer" parent="Centro"]
-custom_minimum_size = Vector2(760, 0)
+custom_minimum_size = Vector2(900, 0)
 layout_mode = 2
 
 [node name="Voci" type="VBoxContainer" parent="Centro/Pannello"]
 layout_mode = 2
-theme_override_constants/separation = 18
+theme_override_constants/separation = 12
 
 [node name="Titolo" type="Label" parent="Centro/Pannello/Voci"]
 layout_mode = 2
@@ -99,22 +99,82 @@ theme_override_colors/font_color = Color(0.94, 0.8, 0.52, 1)
 text = "80%"
 horizontal_alignment = 2
 
-[node name="RigaVibrazione" type="HBoxContainer" parent="Centro/Pannello/Voci"]
+[node name="Interruttori" type="GridContainer" parent="Centro/Pannello/Voci"]
 layout_mode = 2
+theme_override_constants/h_separation = 40
+theme_override_constants/v_separation = 10
+columns = 2
 
-[node name="Etichetta" type="Label" parent="Centro/Pannello/Voci/RigaVibrazione"]
+[node name="RigaVibrazione" type="HBoxContainer" parent="Centro/Pannello/Voci/Interruttori"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 12
+
+[node name="Etichetta" type="Label" parent="Centro/Pannello/Voci/Interruttori/RigaVibrazione"]
 layout_mode = 2
 size_flags_horizontal = 3
 text = "Vibrazione"
 
-[node name="Vibrazione" type="Button" parent="Centro/Pannello/Voci/RigaVibrazione"]
+[node name="Vibrazione" type="Button" parent="Centro/Pannello/Voci/Interruttori/RigaVibrazione"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(170, 76)
+custom_minimum_size = Vector2(170, 68)
 layout_mode = 2
 theme_type_variation = &"PulsanteOro"
 toggle_mode = true
 button_pressed = true
 text = "Sì"
+
+[node name="RigaGrafica" type="HBoxContainer" parent="Centro/Pannello/Voci/Interruttori"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 12
+
+[node name="Etichetta" type="Label" parent="Centro/Pannello/Voci/Interruttori/RigaGrafica"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Grafica"
+
+[node name="Grafica" type="Button" parent="Centro/Pannello/Voci/Interruttori/RigaGrafica"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(170, 68)
+layout_mode = 2
+theme_type_variation = &"PulsanteOro"
+text = "Media"
+
+[node name="RigaLimiteFps" type="HBoxContainer" parent="Centro/Pannello/Voci/Interruttori"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 12
+
+[node name="Etichetta" type="Label" parent="Centro/Pannello/Voci/Interruttori/RigaLimiteFps"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Limite FPS"
+
+[node name="LimiteFps" type="Button" parent="Centro/Pannello/Voci/Interruttori/RigaLimiteFps"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(170, 68)
+layout_mode = 2
+theme_type_variation = &"PulsanteOro"
+text = "60"
+
+[node name="RigaMostraFps" type="HBoxContainer" parent="Centro/Pannello/Voci/Interruttori"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 12
+
+[node name="Etichetta" type="Label" parent="Centro/Pannello/Voci/Interruttori/RigaMostraFps"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Mostra FPS"
+
+[node name="MostraFps" type="Button" parent="Centro/Pannello/Voci/Interruttori/RigaMostraFps"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(170, 68)
+layout_mode = 2
+theme_type_variation = &"PulsanteOro"
+toggle_mode = true
+text = "No"
 
 [node name="Indietro" type="Button" parent="Centro/Pannello/Voci"]
 unique_name_in_owner = true
