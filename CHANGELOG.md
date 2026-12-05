@@ -41,6 +41,18 @@
   punti raggiungibili, modello della cassa; tutte le altre prove verdi in locale.
 - Schermate guardate in locale: schermata degli incarichi, stendardo, cassa e resti nella valle.
 
+## [0.16.2] 2026-12-05 — APK più leggero: Godot alleggerito anche per Android
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- Build: l'APK Android usa un Godot compilato su misura, come la build web. È solo arm64 e solo OpenGL, perché dalla 0.15.1 Android usa il renderer Compatibility e Vulkan non serve più. Sono spenti gli stessi moduli inutili del web. Le opzioni sono in `tools/template_android/custom.py`, la compilazione in `tools/template_android/compila_android.sh`.
+- CI: nuovo job `template-android`. Compila il motore una volta (circa 40 minuti) e lo salva nella pre-release `template-android-<versioni>-<hash>`; poi lo scaricano tutti i branch e main. Il job `android` esporta l'APK su quel motore.
+- AGENTS.md: il job nuovo è nella tabella della CI.
+
+### Test eseguiti
+- Run della PR: template compilato, APK esportato e misurato dal budget di peso (numeri nel riepilogo della CI).
+
 ## [0.16.1] 2026-12-05 — Prestazioni: niente scatti al primo incontro, ombre finte, fisica al ritmo dei fotogrammi
 
 **Autore**: Lorenzo Belli con Claude Code
