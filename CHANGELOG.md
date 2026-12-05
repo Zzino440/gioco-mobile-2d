@@ -27,6 +27,7 @@
 **Autore**: Lorenzo Belli con Claude Code
 
 ### Cosa è cambiato
+- Impostazioni: il gioco passa in orizzontale, 1280×720 (landscape su entrambi i lati su Android/iOS).
 - Gameplay: joystick virtuale flottante (su PC WASD/frecce), telecamera che segue il giocatore entro i bordi della mappa.
 - Gameplay: pulsante d'attacco (su PC Spazio/J) con fendente e mira automatica sul nemico vicino.
 - Nemici: predoni del gelo che vagano, inseguono, subiscono contraccolpo, mostrano la vita e ricompaiono dopo la sconfitta.
@@ -37,7 +38,7 @@
 
 ### Test eseguiti
 - Godot 4.7.2 in locale: import, avvio senza errori, export web.
-- `tools/smoke_test.mjs`: nessun errore, nemico colpito e sconfitto su telefono allungato e 16:9; screenshot controllati.
+- `tools/smoke_test.mjs`: nessun errore, nemico colpito e sconfitto su telefono allungato e 16:9 in orizzontale; screenshot controllati.
 
 ## [0.1.0] 2026-12-05 — Base del progetto e anteprime sul telefono
 
