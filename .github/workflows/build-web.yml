@@ -9,12 +9,54 @@ permissions:
 
 env:
   GODOT_VERSION: 4.7.2
+  # Versione di emscripten usata da Godot per le sue build web (platform/web, .github/workflows/web_builds.yml).
+  EM_VERSION: 4.0.11
 
 jobs:
-  web:
+  template-web:
+    # Godot alleggerito per il web: si compila dai sorgenti con le opzioni di tools/template/custom.py.
+    # Ci vogliono circa 15 minuti, ma solo quando cambiano la versione di Godot o le opzioni: poi resta in cache.
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
+      - name: Cerca il template in cache
+        id: cache
+        uses: actions/cache@v4
+        with:
+          path: build/template
+          key: template-web-${{ env.GODOT_VERSION }}-${{ env.EM_VERSION }}-${{ hashFiles('tools/template/**') }}
+
+      - name: Installa emscripten
+        if: steps.cache.outputs.cache-hit != 'true'
+        uses: emscripten-core/setup-emsdk@v16
+        with:
+          version: ${{ env.EM_VERSION }}
+
+      - name: Compila il template web
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          pip install -q scons
+          curl -sSL -o /tmp/godot.tar.xz "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/godot-${GODOT_VERSION}-stable.tar.xz"
+          tar -xf /tmp/godot.tar.xz -C /tmp
+          mkdir -p build/template
+          tools/template/compila_web.sh "/tmp/godot-${GODOT_VERSION}-stable" "$GITHUB_WORKSPACE/build/template/web_leggero.zip"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: template-web
+          path: build/template/web_leggero.zip
+
+  web:
+    needs: template-web
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: template-web
+          path: /tmp/template
 
       - name: Installa Godot e i modelli di esportazione
         run: |
@@ -43,6 +85,9 @@ jobs:
 
       - name: Esporta per il web
         run: |
+          # Il preset Web usa il Godot alleggerito compilato dal job template-web.
+          sed -i '0,/^custom_template\/release=""/s||custom_template/release="/tmp/template/web_leggero.zip"|' export_presets.cfg
+          grep -q 'release="/tmp/template/web_leggero.zip"' export_presets.cfg
           mkdir -p build/web
           godot --headless --export-release "Web" build/web/index.html
           ls -la build/web
