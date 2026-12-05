@@ -82,5 +82,5 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13, 0, -11)
 tipo = &"cespuglio_di_erbe"
 
 [node name="ErbeLago" parent="." instance=ExtResource("2_nodo")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0, -11)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, -13.5)
 tipo = &"cespuglio_di_erbe"

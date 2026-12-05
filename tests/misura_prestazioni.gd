@@ -34,7 +34,7 @@ func _ready() -> void:
 		var totale: int = RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)
 		_salva_foto(nome)
 		# Poi senza interfaccia: si separa il costo della scena 3D da quello di HUD e menu.
-		var livelli: Array[CanvasLayer] = []
+		var livelli: Array = []
 		for nodo: Node in get_tree().root.find_children("*", "CanvasLayer", true, false):
 			if (nodo as CanvasLayer).visible:
 				livelli.append(nodo as CanvasLayer)
@@ -43,8 +43,10 @@ func _ready() -> void:
 		var draw: int = RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)
 		var triangoli: int = RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)
 		var oggetti: int = RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_OBJECTS_IN_FRAME)
-		for livello_ui: CanvasLayer in livelli:
-			livello_ui.visible = true
+		for livello_ui: Variant in livelli:
+			# Un livello temporaneo (copertura "Preparo la grafica", messaggi) può essersi chiuso nel frattempo.
+			if is_instance_valid(livello_ui):
+				(livello_ui as CanvasLayer).visible = true
 		interfaccia = mini(interfaccia, totale - draw)
 		print("[prestazioni] %s: %d draw call della scena 3D (%d con l'interfaccia), %.1fk triangoli, %d oggetti" % [nome, draw, totale, triangoli / 1000.0, oggetti])
 		_controlla("draw_call", nome, float(draw), budget)
