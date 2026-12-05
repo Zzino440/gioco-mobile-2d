@@ -241,11 +241,16 @@ func _test_tabelle_bottino() -> void:
 	check(tabelle.size() >= 4, "almeno 4 tipi di contenitore")
 	for tipo: String in tabelle:
 		var dati: Dictionary = tabelle[tipo]
-		var valida: bool = dati.has("nome") and not (dati.get("garantiti", []) as Array).is_empty()
+		# I contenitori (hanno un "aspetto") non sono mai vuoti; un nemico può anche non lasciare niente.
+		var contenitore: bool = dati.has("aspetto")
+		var valida: bool = dati.has("nome") and (not contenitore or not (dati.get("garantiti", []) as Array).is_empty())
+		valida = valida and (TabelleBottino.chiave(StringName(tipo)) == &"" or ItemDatabase.has_item(TabelleBottino.chiave(StringName(tipo))))
 		var tiri: Array = dati.get("tiri", [])
 		valida = valida and tiri.size() == 2 and int(tiri[0]) >= 0 and int(tiri[1]) >= int(tiri[0])
 		for voce: Dictionary in (dati.get("garantiti", []) as Array) + (dati.get("voci", []) as Array):
 			var quanti: Array = voce.get("quantita", [])
+			if str(voce.get("oggetto", "")) == "" and not contenitore:
+				continue
 			if not ItemDatabase.has_item(StringName(str(voce.get("oggetto", "")))):
 				valida = false
 				printerr("    %s: oggetto sconosciuto '%s'" % [tipo, voce.get("oggetto")])
@@ -307,6 +312,33 @@ func _test_contenitori() -> void:
 	Spedizione.completa_estrazione()
 	Spedizione.parti(ZONA_VERA)
 	check(not Spedizione.apri_contenitore(&"sarcofago", "cripta/sarcofago1").is_empty(), "alla spedizione successiva è di nuovo pieno")
+	# Chiavi e bottino dei nemici.
+	GameState.new_game()
+	Spedizione.parti(&"gola_di_frassino")
+	check(TabelleBottino.chiave(&"scrigno_runico") == &"chiave_della_cripta" and TabelleBottino.chiave(&"cassa_di_legno") == &"", "solo lo scrigno runico vuole la chiave")
+	check(Spedizione.chiave_mancante(&"scrigno_runico") != null and Spedizione.apri_contenitore(&"scrigno_runico", "cripta/scrigno").is_empty(), "senza chiave lo scrigno runico non si apre")
+	GameState.inventory.add_item(_ogg(&"chiave_della_cripta"), 1)
+	check(Spedizione.chiave_mancante(&"scrigno_runico") == null and not Spedizione.apri_contenitore(&"scrigno_runico", "cripta/scrigno").is_empty(), "con la chiave si apre")
+	check(GameState.inventory.count(&"chiave_della_cripta") == 1, "la chiave non si consuma")
+	for tipo: StringName in [&"cassa_di_legno", &"scrigno_runico", &"forziere_del_boss"]:
+		var aspetto: Dictionary = TabelleBottino.aspetto(tipo)
+		check((aspetto.get("dimensioni", []) as Array).size() == 3 and aspetto.has("colore_luce") and float(aspetto.get("altezza_luce", 0)) > 0.0, "%s ha un aspetto suo" % tipo)
+	check(float(TabelleBottino.aspetto(&"forziere_del_boss")["altezza_luce"]) > float(TabelleBottino.aspetto(&"cassa_di_legno")["altezza_luce"]), "il forziere del boss brilla più della cassa")
+	Spedizione.imposta_seme(11)
+	var qualcosa: int = 0
+	var niente: int = 0
+	for i: int in 60:
+		var lasciato: Array = Spedizione.bottino_nemico(&"draugr_minore")
+		if lasciato.is_empty():
+			niente += 1
+		else:
+			qualcosa += 1
+			for voce: Array in lasciato:
+				if not ItemDatabase.has_item(StringName(voce[0])) or int(voce[1]) < 1:
+					qualcosa = -1000
+	check(qualcosa > 30 and niente > 0, "un draugr minore lascia spesso qualcosa, non sempre (%d su 60)" % qualcosa)
+	check(Spedizione.bottino_nemico(&"nemico_inventato").is_empty(), "un nemico senza tabella non lascia niente da qui")
+	Spedizione.completa_estrazione()
 
 
 func _test_smontaggio() -> void:

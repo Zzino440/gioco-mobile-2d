@@ -10,7 +10,12 @@ le regole ed emette segnali. Scene e schermate chiamano i suoi comandi e ascolta
 | Zone (rischio, protezione dalla perdita) | `data/zone/<id>.json` |
 | Regole (posti sicuri di partenza, corredo base, cosa va in magazzino da solo) | `data/spedizione/regole.json` |
 | Tabelle di bottino dei contenitori | `data/bottino/contenitori.json`, `scripts/spedizione/tabelle_bottino.gd` |
-| Test | `tests/test_spedizione.tscn` |
+| Scene del mondo: contenitore, pietra del corno, sacco a terra | `scenes/spedizione/` |
+| Collegamento tra una zona e il ciclo (`SpedizioneZona`) | `scripts/spedizione/spedizione_zona.gd`, `scenes/spedizione/spedizione_valle.tscn` |
+| Comandi e messaggi provvisori | `scenes/spedizione/comandi_spedizione.tscn` |
+| Demo (`?scena=demo_spedizione` nella build web) | `scenes/demo/demo_spedizione.tscn` |
+| Autoload `Incarichi`, incarichi e abitanti | `scripts/spedizione/incarichi.gd`, `data/incarichi/` |
+| Test | `tests/test_spedizione.tscn`, `tests/test_spedizione_valle.tscn`, `tests/test_incarichi.tscn`, `tools/demo_spedizione_test.mjs` |
 
 ## Stato
 
@@ -36,7 +41,8 @@ Ogni comando controlla le regole e ritorna l'esito (`bool`, quantità spostata o
 Spedizione.parti(&"valle_innevata")        # dall'accampamento verso una zona
 Spedizione.suona_corno()                   # in spedizione: comincia l'estrazione
 Spedizione.interrompi_estrazione()         # ci si è allontanati dall'uscita
-Spedizione.completa_estrazione()           # ritorno: materiali in magazzino, ritorna il riepilogo
+Spedizione.completa_estrazione()           # ritorno col corno: materiali in magazzino, ritorna il riepilogo
+Spedizione.rientra_a_piedi()               # ritorno camminando fino all'accampamento: stesso riepilogo
 Spedizione.cadi(posizione)                 # caduta: ritorna { protetta, perso, salvato, sacco }
 Spedizione.recupera_sacco()                # sul posto: ritorna { recuperati, rimasti }
 Spedizione.valore_a_rischio()              # quanto si perderebbe cadendo adesso
@@ -88,6 +94,45 @@ Spedizione.smonta(oggetto, 1)                               # nei materiali di I
 `apri_contenitore()` non mette niente nello zaino: chi lo chiama fa uscire gli oggetti nel mondo (scena `Bottino`).
 `TabelleBottino.estrai(tipo, rischio, rng, sfortuna)` è una funzione pura: stesso seme, stesso bottino.
 
+### Aspetto, chiavi e nemici
+
+- Ogni tipo di contenitore ha un `"aspetto"`: `dimensioni` [x, y, z], `colore_corpo`, `colore_coperchio`,
+  `colore_luce`, `altezza_luce` e `ricerca` (secondi in cui si fruga prima che esca il contenuto).
+  `ContenitoreBottino` lo applica al modello segnaposto (figli `Modello/Corpo` e `Modello/Coperchio/Asse`);
+  con un modello vero restano luce e tempi. `TabelleBottino.aspetto(tipo)` lo dà anche all'interfaccia.
+- `"chiave": "<id oggetto>"` chiude il contenitore: `Spedizione.chiave_mancante(tipo)` ritorna l'oggetto
+  che manca (zaino o sacca sicura) o null; la chiave non si consuma. Il pulsante mostra "Serve: <nome>".
+- `data/bottino/nemici.json` ha una tabella per nemico, col nome del file della scena (`draugr.tscn` →
+  `draugr`) o quello scritto in `Enemy.tabella_bottino`. Una voce con `"oggetto": ""` vuol dire "niente".
+  `Spedizione.bottino_nemico(tabella)` fa l'estrazione; `Enemy.lascia_bottino = false` la spegne.
+
+## Bottino a terra (`MucchioBottino`)
+
+Regola di Lorenzo (05/12): **niente entra nello zaino da solo**. Nemici, contenitori e raccolta lasciano
+un mucchio a terra e il giocatore lo prende con "interagisci". È il contratto comune per chiunque
+faccia cadere oggetti: non creare altri sistemi di bottino.
+
+```gdscript
+# contenuto = [[id, quantità]...]; ritorna il mucchio (null se non c'è niente da lasciare)
+MucchioBottino.crea(genitore, posizione, contenuto, "Resti di Draugr")
+```
+
+- Scena `scenes/spedizione/mucchio_bottino.tscn`, script `scripts/spedizione/mucchio_bottino.gd`; estende
+  `Interagibile` (gruppo `interagibili`, testo "Saccheggia"), quindi il pulsante dell'Hud lo trova da solo.
+- Un mucchio creato entro 1,5 m da un altro si aggiunge a quello (ultimo argomento `unisci = false` per
+  tenerli separati). Sparisce da solo dopo `durata` secondi (240; 0 = mai) o quando è vuoto.
+- `contenuto`, `nome`, `rarita_massima()`, `prendi(indice) -> int`, `prendi_tutto() -> Array`,
+  segnali `cambiato` e `svuotato`. Ciò che non entra nello zaino resta nel mucchio.
+- La luce prende colore e altezza dall'oggetto più raro (`ItemData.COLORI_RARITA`).
+- Schermata di loot: `SchermataBottino` (`scenes/spedizione/schermata_bottino.tscn`, in `main.tscn`), nello
+  stile dell'interfaccia: sta nel gruppo `ui_bottino` e riceve `apri_bottino(mucchio)` a ogni "interagisci".
+  Mette il gioco in pausa, un tocco su una cella prende quell'oggetto, "Prendi tutto" svuota il mucchio,
+  "Lascia" chiude. In una scena senza quella schermata interagire prende tutto subito.
+  Per le prove nel browser scrive `[ui] pos bottino_prendi_tutto x y larghezza`.
+- Chi lo usa: `Enemy._lascia_bottino()` (resti del nemico), `ContenitoreBottino` (il contenuto esce davanti
+  al contenitore e si apre subito), la raccolta di legna e minerali.
+- Il vecchio `Bottino` (gemma che vola nello zaino) non va più usato per oggetti nuovi.
+
 ## Segnali
 
 | Segnale | Quando |
@@ -95,13 +140,35 @@ Spedizione.smonta(oggetto, 1)                               # nei materiali di I
 | `fase_cambiata(fase)` | A ogni cambio di fase |
 | `partita(zona)` | Si lascia l'accampamento |
 | `corno_suonato(zona)` / `corno_interrotto(zona)` | Inizio e interruzione dell'estrazione |
-| `rientrata(riepilogo)` | Ritorno riuscito: `{ zona, bottino: [[id, q]...], valore, durata, depositati }`, dal più prezioso |
+| `estrazione_in_corso(rimasti, totale, vicino)` | A ogni fotogramma dell'estrazione: secondi mancanti, durata, se si è vicini all'uscita |
+| `rientrata(riepilogo)` | Ritorno riuscito: `{ zona, bottino: [[id, q]...], valore, durata, col_corno, depositati }`, dal più prezioso |
 | `caduta(esito)` | Il giocatore è caduto: `{ protetta, perso: [[id, q]...], salvato: [[id, q]...], sacco }` |
 | `sacco_cambiato` | Il sacco a terra è nato, cambiato o sparito |
 | `equipaggiamento_cambiato(slot)` | Un pezzo è stato messo, tolto o perso (`&""` = tutti) |
 | `posti_sicuri_cambiati` | Numero di posti, contenuto della sacca o pezzi protetti |
 | `contenitore_aperto(tipo, contenuto, raro)` | Un contenitore è stato aperto |
 | `smontato(oggetto, quantita, materiali)` | Un oggetto è stato smontato |
+
+## Nel mondo
+
+Le scene stanno in `scenes/spedizione/` e non toccano la scena del paesaggio: `spedizione_valle.tscn`
+(script `SpedizioneZona`) è un nodo accanto alla valle in `scenes/main.tscn` e contiene contenitori e uscita.
+
+- **`SpedizioneZona`**: uscire dal raggio dell'accampamento fa partire la spedizione, rientrarci a piedi la conclude.
+  Quando il giocatore cade chiama `Spedizione.cadi()` e fa comparire il sacco; dopo il corno riporta il giocatore al campo.
+- **`contenitore_bottino.tscn`**: campi `tipo` (chiave di `contenitori.json`) e `rischio` (0 = quello della zona).
+  Aperto, fa uscire il bottino (scena `Bottino` del combattimento) e resta vuoto fino alla spedizione successiva.
+- **`punto_estrazione.tscn`**: la pietra del corno. Campi: `durata_resistenza`, `raggio_resistenza`, `tolleranza_fuori`,
+  `scena_nemico`, `nemici_ondata`, `distanza_ondata`. I nemici dell'ondata non lasciano bottino e spariscono alla fine.
+- **`sacco_caduto.tscn`**: compare dove si è caduti quando `Spedizione.ha_sacco(zona)`.
+
+Tutti estendono **`Interagibile`**: finché sono utilizzabili stanno nel gruppo `interagibili` e hanno
+`interagisci(giocatore)`, `raggio_interazione` e `testo_interazione`. È l'accordo con l'Hud, che mostra il pulsante
+vicino al più vicino. Finché l'Hud non ha quel pulsante lo mostra `comandi_spedizione.tscn`, che si fa da parte da solo:
+il pulsante sparisce se esiste un `TouchScreenButton` con l'azione `interagisci`, i messaggi se esiste un nodo nel gruppo `ui_spedizione`.
+
+Contenitori e pietra sono nel gruppo `punti_liberi`: la valle non ci fa crescere alberi e rocce sopra.
+Il figlio `Modello` di ogni scena è un segnaposto da sostituire con un modello vero (per i contenitori, con un figlio `Coperchio` da far ruotare).
 
 ## Regole della caduta
 
@@ -121,6 +188,49 @@ Spedizione.smonta(oggetto, 1)                               # nei materiali di I
 
 - **Tipo di contenitore**: una voce in `data/bottino/contenitori.json`. I test controllano che oggetti, pesi e quantità siano validi.
 - **Smontaggio**: nel `.tres` dell'oggetto, `smontaggio = { "ferro_grezzo": 3 }`.
+
+## Incarichi e reputazione
+
+Autoload **`Incarichi`** (`scripts/spedizione/incarichi.gd`), dati in `data/incarichi/`.
+
+```json
+"cosa_dorme_nel_sarcofago": {
+	"abitante": "hjalda",
+	"titolo": "Cosa dorme nel sarcofago",
+	"descrizione": "...",
+	"richiede": { "incarichi": ["legna_e_ferro"], "reputazione": 1 },
+	"obiettivi": [
+		{ "tipo": "apri", "contenitore": "sarcofago", "quantita": 1 },
+		{ "tipo": "consegna", "oggetto": "osso_di_draugr", "quantita": 3 }
+	],
+	"ricompense": { "reputazione": 3, "oggetti": [["elmo_di_ferro", 1]] }
+}
+```
+
+- Obiettivi: `consegna` (oggetti tra zaino e magazzino, ceduti alla consegna), `apri` (un tipo di contenitore),
+  `rientra` (tornare da una spedizione; facoltativi `zona` e `col_corno`). Gli incarichi devono restare brevi:
+  i test rifiutano più di 10 oggetti o 3 ripetizioni.
+- Al massimo `incarichi_attivi_massimi` (regole.json, 3) insieme. Si consegna solo all'accampamento.
+- Abitanti (`abitanti.json`): 5 `soglie` di punti per i livelli di fiducia e `sblocchi` per livello (`flag` o `oggetto`).
+
+```gdscript
+Incarichi.disponibili(&"hjalda")     # incarichi che si possono prendere ora
+Incarichi.in_corso()                 # presi, in corso o pronti
+Incarichi.stato(id)                  # Stato.BLOCCATO, DISPONIBILE, ATTIVO, PRONTO, FATTO
+Incarichi.avanzamento(id)            # [{ testo, fatti, richiesti }...]
+Incarichi.accetta(id)                # false se non disponibile o se sono già 3
+Incarichi.abbandona(id)
+Incarichi.consegna(id)               # ritorna { reputazione, oggetti, abitante }
+Incarichi.livello(&"hjalda")         # 1-5
+Incarichi.punti_al_prossimo_livello(&"hjalda")
+```
+
+Segnali: `incarico_accettato`, `incarico_abbandonato`, `incarico_aggiornato`, `incarico_pronto`,
+`incarico_completato(id, ricompense)`, `reputazione_cambiata(abitante, punti, livello)`, `livello_raggiunto(abitante, livello, sblocchi)`.
+
+Nei dialoghi: lo stato è nel flag `incarico:<id>` (`"attivo"`, `"pronto"`, `"fatto"`; assente se non preso) e
+le azioni `{ "event": "incarico_accetta", "data": "<id>" }` e `{ "event": "incarico_consegna", "data": "<id>" }`
+accettano e consegnano. Esempio: `data/dialogues/sigrun_cacciatrice.json`.
 
 ## Pronto per l'online
 

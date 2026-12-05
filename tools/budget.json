@@ -1,0 +1,49 @@
+{
+  "_nota": "Budget di peso e prestazioni. Li controlla la CI (build-web.yml): sopra 'avviso' compare un avviso, sopra 'massimo' la build fallisce. Alzarli solo con il consenso di Lorenzo e scrivendo il perché nel CHANGELOG.",
+  "web_totale_mb": {
+    "avviso": 65,
+    "massimo": 80
+  },
+  "web_pck_mb": {
+    "avviso": 25,
+    "massimo": 40
+  },
+  "android_apk_mb": {
+    "avviso": 60,
+    "massimo": 80
+  },
+  "scena": "res://scenes/main.tscn",
+  "draw_call": {
+    "alta": {
+      "avviso": 280,
+      "massimo": 400
+    },
+    "media": {
+      "avviso": 220,
+      "massimo": 320
+    },
+    "bassa": {
+      "avviso": 120,
+      "massimo": 200
+    }
+  },
+  "triangoli_k": {
+    "alta": {
+      "avviso": 300,
+      "massimo": 450
+    },
+    "media": {
+      "avviso": 200,
+      "massimo": 320
+    },
+    "bassa": {
+      "avviso": 80,
+      "massimo": 150
+    }
+  },
+  "draw_call_interfaccia": {
+    "avviso": 80,
+    "massimo": 160
+  },
+  "_nota_draw_call": "draw_call = solo la scena 3D (interfaccia nascosta); draw_call_interfaccia = differenza con l'interfaccia visibile, uguale per tutti i preset."
+}

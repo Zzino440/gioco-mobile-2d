@@ -1,5 +1,6 @@
 {
 	"posti_sicuri_base": 1,
 	"corredo_base": { "arma": "ascia_del_viandante" },
-	"deposito_automatico": ["MATERIALE"]
+	"deposito_automatico": ["MATERIALE"],
+	"incarichi_attivi_massimi": 3
 }
