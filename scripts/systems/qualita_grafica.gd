@@ -19,16 +19,18 @@ const NOMI: PackedStringArray = ["Bassa", "Media", "Alta"]
 ## ombre: ombre del sole; ombre_atlante: lato in pixel della mappa delle ombre; ombre_morbide: filtro
 ## dei bordi (0 = netti); ombre_divise: false =
 ## una sola mappa delle ombre invece di 2 fasce (metà degli oggetti da ridisegnare per le ombre);
+## ombre_raggio: se > 0, i gruppi di alberi e rocce fanno ombra solo entro questi metri dal punto inquadrato
+## (le ombre lontane costano quanto tutto il resto della scena e si vedono appena);
 ## distanza: moltiplica distanza di disegno e foschia; densita: frazione di erba e sassi disegnati;
 ## particelle: frazione delle particelle; altezza_3d: oltre questa altezza in pixel la scena 3D
 ## viene disegnata più piccola e ingrandita; lod: soglia dei livelli di dettaglio delle mesh (più alta =
 ## modelli semplificati prima); msaa: antialiasing; bagliore: glow dell'ambiente.
 const PRESET: Array[Dictionary] = [
-	{"ombre": false, "ombre_atlante": 1024, "ombre_morbide": 0, "ombre_divise": false, "distanza": 0.65, "densita": 0.3,
+	{"ombre": false, "ombre_atlante": 1024, "ombre_morbide": 0, "ombre_divise": false, "ombre_raggio": 0.0, "distanza": 0.65, "densita": 0.3,
 		"particelle": 0.5, "altezza_3d": 540.0, "lod": 4.0, "msaa": Viewport.MSAA_DISABLED, "bagliore": false},
-	{"ombre": true, "ombre_atlante": 1024, "ombre_morbide": 0, "ombre_divise": false, "distanza": 0.85, "densita": 0.6,
+	{"ombre": true, "ombre_atlante": 1024, "ombre_morbide": 0, "ombre_divise": false, "ombre_raggio": 38.0, "distanza": 0.85, "densita": 0.6,
 		"particelle": 0.75, "altezza_3d": 720.0, "lod": 2.0, "msaa": Viewport.MSAA_DISABLED, "bagliore": false},
-	{"ombre": true, "ombre_atlante": 2048, "ombre_morbide": 1, "ombre_divise": true, "distanza": 1.0, "densita": 1.0,
+	{"ombre": true, "ombre_atlante": 2048, "ombre_morbide": 1, "ombre_divise": true, "ombre_raggio": 0.0, "distanza": 1.0, "densita": 1.0,
 		"particelle": 1.0, "altezza_3d": 900.0, "lod": 1.0, "msaa": Viewport.MSAA_2X, "bagliore": true},
 ]
 
@@ -36,11 +38,43 @@ const PRESET: Array[Dictionary] = [
 const PARTICELLE_MINIME: int = 60
 
 var livello: int = Livello.MEDIA
+## Gruppi di oggetti (MultiMesh) che fanno ombra: per ombre_raggio.
+var _con_ombra: Array[MultiMeshInstance3D] = []
+var _attesa_ombre: float = 0.0
+const OGNI_OMBRE: float = 0.3
 
 
 func _ready() -> void:
 	get_tree().node_added.connect(_su_nodo_aggiunto)
 	get_tree().root.size_changed.connect(_applica_finestra)
+
+
+func _process(delta: float) -> void:
+	_attesa_ombre -= delta
+	if _attesa_ombre > 0.0 or _con_ombra.is_empty():
+		return
+	_attesa_ombre = OGNI_OMBRE
+	var raggio: float = float(preset()["ombre_raggio"])
+	var camera: Camera3D = get_viewport().get_camera_3d()
+	var centro: Vector3 = Vector3.ZERO
+	if camera != null:
+		# Punto del suolo (circa y = 0) al centro dell'inquadratura.
+		var avanti: Vector3 = -camera.global_basis.z
+		var t: float = -camera.global_position.y / avanti.y if avanti.y < -0.05 else 20.0
+		centro = camera.global_position + avanti * t
+	for i: int in range(_con_ombra.size() - 1, -1, -1):
+		var gruppo: MultiMeshInstance3D = _con_ombra[i]
+		if not is_instance_valid(gruppo):
+			_con_ombra.remove_at(i)
+			continue
+		var vicino: bool = raggio <= 0.0 or camera == null
+		if not vicino:
+			var dx: float = gruppo.global_position.x - centro.x
+			var dz: float = gruppo.global_position.z - centro.z
+			vicino = dx * dx + dz * dz < raggio * raggio
+		var voluto: int = int(_originale(gruppo, &"cast_shadow")) if vicino else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		if gruppo.cast_shadow != voluto:
+			gruppo.cast_shadow = voluto as GeometryInstance3D.ShadowCastingSetting
 
 
 ## Cambia preset e lo riapplica a tutto quello che è già in scena.
@@ -99,8 +133,12 @@ func _applica_geometria(nodo: GeometryInstance3D) -> void:
 		nodo.visibility_range_end = fine * float(p["distanza"])
 	if nodo is MultiMeshInstance3D:
 		var multi: MultiMesh = (nodo as MultiMeshInstance3D).multimesh
+		if int(_originale(nodo, &"cast_shadow")) != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
+			if not _con_ombra.has(nodo):
+				_con_ombra.append(nodo as MultiMeshInstance3D)
+			_attesa_ombre = 0.0
 		# Solo le copie che non fanno ombra sono minuzie (erba, sassi) senza ostacoli: si possono diradare.
-		if multi != null and nodo.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
+		if multi != null and int(_originale(nodo, &"cast_shadow")) == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
 			multi.visible_instance_count = -1 if float(p["densita"]) >= 1.0 else ceili(multi.instance_count * float(p["densita"]))
 	elif nodo is CPUParticles3D:
 		var particelle: CPUParticles3D = nodo as CPUParticles3D
