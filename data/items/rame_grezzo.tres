@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/inventory/item_data.gd" id="1_item"]
+
+[resource]
+script = ExtResource("1_item")
+id = &"rame_grezzo"
+display_name = "Rame grezzo"
+description = "Minerale rossiccio delle vene di rame. Il primo metallo degli attrezzi."
+category = 1
+max_stack = 50
+value = 2
+rarita = 0
+usable = false
+effect = &""
+effect_value = 0.0

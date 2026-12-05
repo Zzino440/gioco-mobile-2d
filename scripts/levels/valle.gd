@@ -266,6 +266,12 @@ func _aggiungi_ostacolo(posizione: Vector3, raggio: float) -> void:
 
 ## Mesh di un modello con i materiali "con la neve sopra" al posto di quelli del pacchetto.
 ## `tinta` colora tronchi, roccia e legno; `tinta_foglie` le parti ritagliate (fronde, ciuffi).
+## Come _mesh_innevata, per chi mette oggetti nella valle da fuori (es. NodoRaccolta): stessa cache,
+## quindi lo stesso modello con la stessa neve è una mesh sola anche per gli alberi sparsi.
+func mesh_innevata(percorso: String, quantita: float, tinta: Color = Color.WHITE, brina: float = 0.0, tinta_foglie: Color = Color.WHITE) -> Mesh:
+	return _mesh_innevata(percorso, quantita, tinta, brina, tinta_foglie)
+
+
 func _mesh_innevata(percorso: String, quantita: float, tinta: Color = Color.WHITE, brina: float = 0.0, tinta_foglie: Color = Color.WHITE) -> Mesh:
 	var chiave: String = "%s|%.2f|%s|%.2f|%s" % [percorso, quantita, tinta, brina, tinta_foglie]
 	if _mesh_innevate.has(chiave):

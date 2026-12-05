@@ -22,7 +22,7 @@
 
 ## Storia
 
-## [0.10.0] 2026-12-05 — La spedizione nella valle: forzieri, corno, bottino da saccheggiare e incarichi
+## [0.11.0] 2026-12-05 — La spedizione nella valle: forzieri, corno, bottino da saccheggiare e incarichi
 
 **Autore**: Lorenzo Belli con Claude Code
 
@@ -64,7 +64,7 @@ Incarichi e reputazione:
 - MINOR perché aggiunge meccaniche visibili; i salvataggi precedenti si caricano (formato 3 con migrazione).
 
 ### Test eseguiti
-- `tests/test_spedizione.tscn` (189 controlli), `test_spedizione_valle.tscn` (47), `test_combattimento.tscn`
+- `tests/test_spedizione.tscn` (207 controlli), `test_spedizione_valle.tscn` (47), `test_combattimento.tscn`
   (32), `test_incarichi.tscn` (60), `test_sistemi.tscn` (50): tutti verdi in locale.
 - Immagine di prova con i sette contenitori e tre rarità di bottino affiancati, guardata a mano.
 - `tests/test_incarichi.tscn` (in CI): dati validi, consegna, obiettivi di spedizione, limite di 3, abbandono, reputazione e livelli, aggancio ai dialoghi, salvataggio.
@@ -72,6 +72,27 @@ Incarichi e reputazione:
 - `tests/test_spedizione_valle.tscn` (36 controlli, in CI) nella valle vera: partenza, contenitore, corno con ondata e interruzione, ritorno a piedi, caduta in zona protetta e non, sacco da riprendere.
 - `tools/demo_spedizione_test.mjs` (in CI) su due telefoni simulati: apre un sacco, suona il corno, resiste e torna; cinque screenshot per telefono.
 - `tests/test_spedizione.tscn`, `test_sistemi` e `test_combattimento` verdi; prova nel browser della CI.
+
+## [0.10.0] 2026-12-05 — Raccolta: alberi, rocce, vene di minerale ed erbe
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- Gameplay: nella valle ci sono 17 nodi da raccogliere (pini, un pino antico, rocce, vene di rame e di ferro, erbe di brina). Si colpiscono con il pulsante d'attacco: il personaggio si gira da solo verso il nodo vicino. Pochi colpi (3 per albero o roccia, 1 per le erbe), resa generosa, i materiali schizzano fuori e volano nello zaino.
+- Gameplay: colpo a tempo. Dopo ogni colpo si accende un punto dorato sul nodo; colpendo mentre brilla il colpo è critico (doppio) e il nodo dà un pezzo in più.
+- Gameplay: vene luminose (circa una su quattro a ogni spedizione) che rendono il doppio e possono dare un frammento runico. I nodi ricrescono a ogni partenza e ritorno.
+- Gameplay: attrezzi a livelli (pietra, rame, ferro) per accetta e piccone. Servono per i nodi più duri (la vena di ferro vuole il piccone di rame, "Serve: ..." sul nodo) e fanno abbattere tutto con meno colpi. Un attrezzo creato diventa un livello permanente e non occupa lo zaino.
+- Dati: `data/raccolta/nodi.json` (tipi di nodo, attrezzi, regole), nuovi oggetti `pietra`, `rame_grezzo`, `accetta_di_rame`, `accetta_di_ferro`, `piccone_di_rame`, `piccone_di_ferro`.
+- Audio: primi suoni del gioco (colpi d'accetta e di piccone, erbe, crolli, critico), sintetizzati da `tools/genera_suoni.py` (nessuna licenza di terzi), Ogg Vorbis, 44 KB in tutto.
+- Grafica: i nodi usano i modelli realistici della 0.9.0 (pini e rocce) con la stessa neve della valle (`Valle.mesh_innevata()`, nuova funzione pubblica) e cristalli colorati sulle vene.
+- Documentazione: `docs/raccolta.md`. Demo `?scena=demo_raccolta`.
+- Scelta di versione: MINOR perché è una meccanica nuova (0.9.0 è dei modelli realistici); i salvataggi vecchi si caricano (gli attrezzi partono dal livello 1).
+
+### Test eseguiti
+- `tests/test_raccolta.tscn` (nuovo, 109 controlli): dati validi, livelli e danno, attrezzi creati che diventano livelli, resa con critico e vene luminose, ricrescita alla partenza, nodo in scena (colpo a raffica senza critico, colpo a tempo critico, abbattimento, attrezzo insufficiente), scene delle zone: tutti verdi.
+- `test_sistemi`, `test_combattimento`, `test_spedizione`: verdi.
+- Screenshot locali della demo (xvfb, renderer Compatibility): pino colpito, critico, abbattuto, legno raccolto.
+- CI: nuovo `tools/demo_raccolta_test.mjs` (abbatte il pino con il pulsante d'attacco su due telefoni simulati).
 
 ## [0.9.1] 2026-12-05 — Personaggi più leggeri da disegnare
 

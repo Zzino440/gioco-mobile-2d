@@ -1,0 +1,145 @@
+{
+	"attrezzi": {
+		"ascia": {
+			"nome": "Accetta",
+			"livelli": ["", "Accetta di pietra", "Accetta di rame", "Accetta di ferro"],
+			"oggetti": { "accetta_di_rame": 2, "accetta_di_ferro": 3 }
+		},
+		"piccone": {
+			"nome": "Piccone",
+			"livelli": ["", "Piccone di pietra", "Piccone di rame", "Piccone di ferro"],
+			"oggetti": { "piccone_di_rame": 2, "piccone_di_ferro": 3 }
+		},
+		"mano": {
+			"nome": "Mani",
+			"livelli": ["", "Mani"],
+			"oggetti": {}
+		}
+	},
+	"regole": {
+		"livello_iniziale": 1,
+		"finestra_critico": [0.7, 1.15],
+		"danno_critico": 2,
+		"bonus_critico": 1,
+		"bonus_per_livello_in_piu": 1
+	},
+	"nodi": {
+		"pino": {
+			"nome": "Pino",
+			"altezza": 6.5,
+			"testo": "Abbatti",
+			"attrezzo": "ascia",
+			"livello": 1,
+			"colpi": 3,
+			"resa": [["legno", 3, 4]],
+			"suono": "legno",
+			"colore_scaglie": [0.55, 0.38, 0.22],
+			"forma": "albero",
+			"neve": { "quantita": 0.5, "tinta": [0.62, 0.58, 0.58], "brina": 0.42, "tinta_foglie": [0.5, 0.66, 0.62] },
+			"modelli": ["natura/Pine_3.gltf"],
+			"scala": 1.0,
+			"raggio": 0.8
+		},
+		"pino_antico": {
+			"nome": "Pino antico",
+			"altezza": 8.5,
+			"testo": "Abbatti",
+			"attrezzo": "ascia",
+			"livello": 2,
+			"colpi": 4,
+			"resa": [["legno", 7, 8]],
+			"suono": "legno",
+			"colore_scaglie": [0.5, 0.34, 0.2],
+			"forma": "albero",
+			"neve": { "quantita": 0.5, "tinta": [0.62, 0.58, 0.58], "brina": 0.42, "tinta_foglie": [0.5, 0.66, 0.62] },
+			"modelli": ["natura/Pine_1.gltf"],
+			"scala": 1.45,
+			"raggio": 1.1
+		},
+		"roccia": {
+			"nome": "Roccia",
+			"altezza": 2.2,
+			"testo": "Spacca",
+			"attrezzo": "piccone",
+			"livello": 1,
+			"colpi": 3,
+			"resa": [["pietra", 3, 4]],
+			"suono": "pietra",
+			"colore_scaglie": [0.6, 0.62, 0.68],
+			"forma": "roccia",
+			"neve": { "quantita": 0.2, "tinta": [0.5, 0.53, 0.6] },
+			"modelli": ["natura/Rock_Medium_1.gltf"],
+			"scala": 1.0,
+			"raggio": 1.0
+		},
+		"vena_di_rame": {
+			"nome": "Vena di rame",
+			"altezza": 2.0,
+			"testo": "Spacca",
+			"attrezzo": "piccone",
+			"livello": 1,
+			"colpi": 3,
+			"resa": [["rame_grezzo", 2, 3], ["pietra", 1, 1]],
+			"luminosa": { "probabilita": 0.25, "moltiplica": 2, "extra": [["frammento_runico", 1, 1, 0.35]] },
+			"suono": "pietra",
+			"colore_scaglie": [0.95, 0.55, 0.3],
+			"colore_vena": [0.8, 0.33, 0.12],
+			"forma": "vena",
+			"neve": { "quantita": 0.2, "tinta": [0.5, 0.53, 0.6] },
+			"modelli": ["natura/Rock_Medium_2.gltf"],
+			"scala": 0.9,
+			"raggio": 1.0
+		},
+		"vena_di_ferro": {
+			"nome": "Vena di ferro",
+			"altezza": 2.2,
+			"testo": "Spacca",
+			"attrezzo": "piccone",
+			"livello": 2,
+			"colpi": 4,
+			"resa": [["ferro_grezzo", 2, 3], ["pietra", 1, 1]],
+			"luminosa": { "probabilita": 0.25, "moltiplica": 2, "extra": [["frammento_runico", 1, 1, 0.35]] },
+			"suono": "pietra",
+			"colore_scaglie": [0.7, 0.72, 0.78],
+			"colore_vena": [0.62, 0.66, 0.74],
+			"forma": "vena",
+			"neve": { "quantita": 0.2, "tinta": [0.5, 0.53, 0.6] },
+			"modelli": ["natura/Rock_Medium_3.gltf"],
+			"scala": 1.0,
+			"raggio": 1.0
+		},
+		"vena_stellare": {
+			"nome": "Vena stellare",
+			"altezza": 2.3,
+			"testo": "Spacca",
+			"attrezzo": "piccone",
+			"livello": 3,
+			"colpi": 5,
+			"resa": [["acciaio_stellare", 1, 2]],
+			"luminosa": { "probabilita": 0.2, "moltiplica": 2, "extra": [["frammento_runico", 1, 1, 0.6]] },
+			"suono": "pietra",
+			"colore_scaglie": [0.6, 0.8, 1.0],
+			"colore_vena": [0.45, 0.7, 1.0],
+			"forma": "vena",
+			"neve": { "quantita": 0.2, "tinta": [0.5, 0.53, 0.6] },
+			"modelli": ["natura/Rock_Medium_1.gltf"],
+			"scala": 1.1,
+			"raggio": 1.0
+		},
+		"cespuglio_di_erbe": {
+			"nome": "Erbe di brina",
+			"altezza": 0.6,
+			"testo": "Raccogli",
+			"attrezzo": "mano",
+			"livello": 1,
+			"colpi": 1,
+			"resa": [["erbe", 2, 3]],
+			"suono": "foglie",
+			"colore_scaglie": [0.55, 0.75, 0.5],
+			"forma": "cespuglio",
+			"modelli": [],
+			"scala": 1.0,
+			"raggio": 0.6
+		}
+	}
+}
