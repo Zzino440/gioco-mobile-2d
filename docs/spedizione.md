@@ -9,6 +9,7 @@ le regole ed emette segnali. Scene e schermate chiamano i suoi comandi e ascolta
 | Autoload `Spedizione` | `scripts/spedizione/spedizione.gd` |
 | Zone (rischio, protezione dalla perdita) | `data/zone/<id>.json` |
 | Regole (posti sicuri di partenza, corredo base, cosa va in magazzino da solo) | `data/spedizione/regole.json` |
+| Tabelle di bottino dei contenitori | `data/bottino/contenitori.json`, `scripts/spedizione/tabelle_bottino.gd` |
 | Test | `tests/test_spedizione.tscn` |
 
 ## Stato
@@ -55,6 +56,38 @@ Spedizione.togli_dal_sicuro(oggetto, 2)
 Spedizione.proteggi_equip(&"arma")         # proteggi_equip(&"arma", false) per togliere la protezione
 ```
 
+## Contenitori e bottino
+
+Ogni tipo di contenitore è una voce di `data/bottino/contenitori.json`:
+
+```json
+"forziere_dello_jarl": {
+	"nome": "Forziere dello jarl",
+	"tiri": [2, 3],
+	"garantiti": [ { "oggetto": "ferro_grezzo", "quantita": [3, 5] } ],
+	"voci": [
+		{ "oggetto": "pozione_cura", "peso": 8, "quantita": [1, 2] },
+		{ "oggetto": "ascia_runica", "peso": 2, "quantita": [1, 1], "raro": true },
+		{ "oggetto": "acciaio_stellare", "peso": 1, "quantita": [1, 1], "raro": true, "rischio_min": 2 }
+	],
+	"raro_garantito_dopo": 4
+}
+```
+
+- `garantiti` escono sempre; poi si fanno da `tiri[0]` a `tiri[1]` estrazioni tra le `voci`, in base al `peso`.
+- Una voce `raro` pesa di più a ogni livello di rischio oltre il primo e a ogni apertura andata male;
+  `rischio_min` la esclude dalle zone più tranquille; dopo `raro_garantito_dopo` aperture senza raro, il raro è sicuro.
+- Il rischio è quello della zona (`data/zone`), oppure quello del singolo contenitore se è in un luogo più pericoloso.
+
+```gdscript
+Spedizione.apri_contenitore(&"sarcofago", chiave, rischio)  # ritorna [[id, quantità]...]; chiave = nome unico del contenitore
+Spedizione.contenitore_gia_aperto(chiave)                   # aperto in questa spedizione: si riempie alla prossima partenza
+Spedizione.smonta(oggetto, 1)                               # nei materiali di ItemData.smontaggio; ritorna [[id, quantità]...]
+```
+
+`apri_contenitore()` non mette niente nello zaino: chi lo chiama fa uscire gli oggetti nel mondo (scena `Bottino`).
+`TabelleBottino.estrai(tipo, rischio, rng, sfortuna)` è una funzione pura: stesso seme, stesso bottino.
+
 ## Segnali
 
 | Segnale | Quando |
@@ -67,6 +100,8 @@ Spedizione.proteggi_equip(&"arma")         # proteggi_equip(&"arma", false) per 
 | `sacco_cambiato` | Il sacco a terra è nato, cambiato o sparito |
 | `equipaggiamento_cambiato(slot)` | Un pezzo è stato messo, tolto o perso (`&""` = tutti) |
 | `posti_sicuri_cambiati` | Numero di posti, contenuto della sacca o pezzi protetti |
+| `contenitore_aperto(tipo, contenuto, raro)` | Un contenitore è stato aperto |
+| `smontato(oggetto, quantita, materiali)` | Un oggetto è stato smontato |
 
 ## Regole della caduta
 
@@ -78,11 +113,14 @@ Spedizione.proteggi_equip(&"arma")         # proteggi_equip(&"arma", false) per 
 - Corredo base: all'accampamento chi non ha più niente da mettere in uno slot del corredo (`regole.json`)
   riceve gratis il pezzo base. Non vale niente, non si perde e sparisce quando lo si sostituisce.
 
-## Aggiungere una zona o un pezzo da indossare
+## Aggiungere una zona, un pezzo da indossare o un contenitore
 
 - **Zona**: un file `data/zone/<id>.json` con `nome`, `rischio` (1-3, sceglie il bottino) e `morte_protetta`.
 - **Pezzo da indossare**: nel `.tres` dell'oggetto impostare `equip_slot` e `max_stack = 1`.
   Per una sacca: `equip_slot = &"sacca"` e `posti_sicuri` (quanti ne aggiunge, fino a 3 in tutto con quello di partenza).
+
+- **Tipo di contenitore**: una voce in `data/bottino/contenitori.json`. I test controllano che oggetti, pesi e quantità siano validi.
+- **Smontaggio**: nel `.tres` dell'oggetto, `smontaggio = { "ferro_grezzo": 3 }`.
 
 ## Pronto per l'online
 
