@@ -144,6 +144,25 @@ func delete_save(slot: int = 0) -> void:
 		DirAccess.remove_absolute(get_save_path(slot))
 
 
+# --- Agganci per la schermata iniziale (pulsanti "Continua" e "Nuova partita") ---
+
+## true se c'è almeno un salvataggio: il menu abilita "Continua".
+func esiste_salvataggio() -> bool:
+	return get_latest_slot() >= 0
+
+
+## Azzera lo stato per una nuova partita (non cancella i file di salvataggio).
+func nuova_partita() -> void:
+	GameState.new_game()
+
+
+## Carica il salvataggio più recente. Il menu poi apre la scena:
+## quella salvata è in get_save_info(current_slot)["scena"].
+func carica_partita() -> bool:
+	var slot: int = get_latest_slot()
+	return slot >= 0 and load_game(slot)
+
+
 ## Dimentica i dati in attesa (da chiamare quando si inizia una nuova partita).
 func clear_pending() -> void:
 	_pending_nodes.clear()
