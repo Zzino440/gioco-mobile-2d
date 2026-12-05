@@ -15,6 +15,8 @@ const ERRORI: Dictionary = {1: [6, 10], 2: [4, 7], 3: [3, 5]}
 ## Nella valle il nemico più forte deve stendere in 6-7 colpi (deciso da Lorenzo il 05/12/2026).
 const ERRORI_VALLE_PEGGIORE: Array[int] = [6, 7]
 const CARTELLA_NEMICI: String = "res://scenes/enemies"
+## Materiali che per ora non hanno ricette: serviranno nelle zone successive (rune, acciaio stellare).
+const MATERIALI_PER_DOPO: Array[StringName] = [&"acciaio_stellare", &"frammento_runico"]
 
 var _failures: int = 0
 var _checks: int = 0
@@ -28,6 +30,7 @@ func _ready() -> void:
 	_test_equipaggiamento()
 	_test_scene()
 	_test_cure()
+	_test_fonti_e_usi()
 	print("\n%d controlli, %d falliti" % [_checks, _failures])
 	get_tree().quit(1 if _failures > 0 else 0)
 
@@ -181,3 +184,41 @@ func _test_cure() -> void:
 			continue
 		var pct: float = oggetto.effect_value * 100.0 / vita
 		check(pct >= 5.0 and pct <= 50.0, "%s cura il %d%% della vita (tra 5 e 50: utile ma non un pieno)" % [id, int(pct)])
+
+
+## Ogni materiale ha almeno una fonte e un uso; ogni ingrediente di una ricetta si può trovare o creare.
+func _test_fonti_e_usi() -> void:
+	print("Fonti e usi dei materiali")
+	var fonti: Dictionary = {}
+	var nodi: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/raccolta/nodi.json")).get("nodi", {})
+	for tipo: String in nodi:
+		for resa: Array in nodi[tipo].get("resa", []):
+			fonti[StringName(str(resa[0]))] = true
+	for file: String in ["res://data/bottino/contenitori.json", "res://data/bottino/nemici.json"]:
+		var tabelle: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(file))
+		for tipo: String in tabelle:
+			if not (tabelle[tipo] is Dictionary):
+				continue
+			for voce: Dictionary in tabelle[tipo].get("voci", []) + tabelle[tipo].get("garantiti", []):
+				if str(voce.get("oggetto", "")) != "":
+					fonti[StringName(str(voce["oggetto"]))] = true
+	var usi: Dictionary = {}
+	var ricette: Array[Resource] = []
+	for file: String in DirAccess.get_files_at("res://data/recipes"):
+		if file.ends_with(".tres"):
+			ricette.append(load("res://data/recipes".path_join(file)))
+	check(ricette.size() >= 8, "almeno 8 ricette")
+	for ricetta: Resource in ricette:
+		fonti[StringName(str(ricetta.get(&"result")))] = true
+		for id: StringName in (ricetta.get(&"ingredients") as Dictionary):
+			usi[id] = true
+	for ricetta: Resource in ricette:
+		check(ItemDatabase.has_item(ricetta.get(&"result")), "ricetta %s: l'oggetto esiste" % ricetta.get(&"result"))
+		for id: StringName in (ricetta.get(&"ingredients") as Dictionary):
+			check(ItemDatabase.has_item(id) and fonti.has(id), "ricetta %s: '%s' esiste e si può trovare o creare" % [ricetta.get(&"result"), id])
+	for id: StringName in ItemDatabase.all_ids():
+		var oggetto: ItemData = ItemDatabase.get_item(id)
+		if oggetto == null or oggetto.category != ItemData.Category.MATERIALE:
+			continue
+		check(fonti.has(id), "materiale %s: ha almeno una fonte" % id)
+		check(usi.has(id) or MATERIALI_PER_DOPO.has(id), "materiale %s: serve in almeno una ricetta" % id)
