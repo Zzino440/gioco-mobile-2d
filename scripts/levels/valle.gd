@@ -341,11 +341,11 @@ func _troppo_vicino(punto: Vector2, altri: Array[Vector2], distanza: float) -> b
 
 
 func _spargi_natura() -> void:
-	# Punti da lasciare liberi: dove partono i nemici.
+	# Punti da lasciare liberi: dove partono i nemici e i nodi del gruppo "punti_liberi" (contenitori, punti d'uscita...).
 	var liberi: Array[Vector2] = []
-	for nemico: Node in get_tree().get_nodes_in_group(&"enemies"):
-		if nemico is Node3D:
-			liberi.append(Vector2((nemico as Node3D).global_position.x, (nemico as Node3D).global_position.z))
+	for nodo: Node in get_tree().get_nodes_in_group(&"enemies") + get_tree().get_nodes_in_group(&"punti_liberi"):
+		if nodo is Node3D:
+			liberi.append(Vector2((nodo as Node3D).global_position.x, (nodo as Node3D).global_position.z))
 	var limite: float = CELLE * CELLA * 0.5 - 4.0
 	var occupati: Array[Vector2] = []
 
