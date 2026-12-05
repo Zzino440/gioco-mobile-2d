@@ -38,6 +38,33 @@
 - Godot 4.7.2 in locale: `tests/test_combattimento.tscn` (52 controlli ok, nuovi: aggiramento di un ostacolo, rinuncia, allerta, accampamento sicuro, manichino, carica interrotta solo dai colpi forti, ricomparsa), `test_sistemi` 135, `test_spedizione` 222, `test_raccolta` 109, tutti ok.
 - `tests/misura_prestazioni.tscn`: nessun budget superato. Prove web su due telefoni (smoke, demo sistemi, demo raccolta) ok; screenshot controllati.
 
+## [0.13.3] 2026-12-05 — Pubblicazione subito dopo il merge e APK di prova dai branch
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+Build e prove (`.github/workflows/build-web.yml`):
+- Main riusa la build del branch: se il merge ha lo stesso contenuto del branch già provato, il job `pubblica-veloce`
+  carica su itch.io la sua build web e il suo APK circa un minuto dopo il merge, senza aspettare quella di main.
+  Altrimenti main pubblica la sua build dopo test headless, budget e APK. Le prove nel browser su main girano
+  dopo e non bloccano più la pubblicazione (scelta di Lorenzo).
+- APK di prova dai branch: con `[prova-telefono]` nel messaggio del commit (o a mano) l'APK va su itch.io nel canale
+  `prova-android`, firmato con la stessa chiave di anteprima, così si installa sopra quello pubblicato.
+- Godot alleggerito per il web: dopo la prima compilazione va in una pre-release della repo
+  (`template-web-<versioni>-<hash>`) e tutti i branch e main lo scaricano da lì invece di ricompilarlo.
+- La prova della spedizione nel browser gira un telefono per job (era la più lunga: da 6 a circa 3 minuti).
+- Per consumare meno minuti di Actions la CI non gira più a ogni push: solo sulle PR non in bozza, su main e a mano.
+  La misura di draw call e triangoli ha un job suo, in parallelo all'export web, che non scarica più i modelli
+  ufficiali di Godot (1 GB): il controllo di una PR dura circa 2 minuti.
+
+AGENTS.md: tabella aggiornata, PR in bozza mentre si lavora e prove in locale, merge di branch allineati a main,
+come chiedere l'APK di prova.
+
+### Test eseguiti
+- Run del branch con `[prova-browser]` e `[prova-telefono]`: tutti i job verdi in 8 minuti (19:45-19:53), spedizione
+  divisa in due job da 3 minuti, APK pubblicato nel canale `prova-android`.
+- Run della PR con i nuovi trigger: vedi la PR.
+
 ## [0.13.2] 2026-12-05 — CI più veloce e APK da installare sul telefono
 
 **Autore**: Lorenzo Belli con Claude Code
