@@ -195,6 +195,9 @@ jobs:
       - name: Test dell'interfaccia (avvisi, notifiche degli oggetti, ricetta pronta)
         run: godot --headless res://tests/test_interfaccia.tscn
 
+      - name: Test del tutorial della prima zona
+        run: godot --headless res://tests/test_tutorial.tscn
+
       - name: Esporta per il web
         run: |
           # Il preset Web usa il Godot alleggerito compilato dal job template-web.

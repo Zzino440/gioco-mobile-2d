@@ -14,6 +14,11 @@ extends CanvasLayer
 ## così si fermano quando il gioco è in pausa.
 
 signal pausa_cambiata(in_pausa: bool)
+## Il giocatore ha scelto "Salta il tutorial" dal menu di pausa.
+signal obiettivo_saltato
+
+## Testo dell'obiettivo a schermo, vuoto se non c'è.
+var obiettivo: String = ""
 
 const GRUPPO_MENU: StringName = &"schermata_menu"
 const SCENA_MENU: String = "res://scenes/ui/schermata_iniziale.tscn"
@@ -36,6 +41,7 @@ func _ready() -> void:
 	zaino.chiusa.connect(riprendi)
 	menu_pausa.riprendi_richiesto.connect(riprendi)
 	menu_pausa.menu_richiesto.connect(torna_al_menu)
+	menu_pausa.salta_richiesto.connect(_salta_obiettivo)
 	menu_pausa.hide()
 	visible = false
 
@@ -104,6 +110,24 @@ func _collega_salute_giocatore() -> void:
 			var massima: float = float(figlio.get(&"max_health"))
 			hud.imposta_salute(float(attuale) if attuale != null else massima, massima, false)
 			return
+
+
+## Mostra un obiettivo sotto le barre in alto a sinistra (tutorial, incarico seguito).
+## Con `saltabile` il menu di pausa offre "Salta il tutorial", che emette `obiettivo_saltato`.
+func mostra_obiettivo(testo: String, saltabile: bool = false) -> void:
+	obiettivo = testo
+	hud.imposta_obiettivo(testo)
+	menu_pausa.imposta_salta(saltabile and not testo.is_empty())
+
+
+func nascondi_obiettivo() -> void:
+	mostra_obiettivo("")
+
+
+func _salta_obiettivo() -> void:
+	nascondi_obiettivo()
+	riprendi()
+	obiettivo_saltato.emit()
 
 
 func in_pausa() -> bool:

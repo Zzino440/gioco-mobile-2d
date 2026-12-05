@@ -93,6 +93,13 @@ I test controllano che ogni ricetta usi oggetti esistenti, che ogni oggetto abbi
 - **Avvisi**: `Interfaccia.avviso("Testo", secondi, "riga piccola")` mostra un banner in alto al centro (in coda se
   ce n'è già uno). Le notifiche "+N oggetto", "Ora puoi creare" e i messaggi della spedizione sono automatici
   (`scripts/ui/avvisi.gd`): non serve chiamarli.
+- **Obiettivo a schermo**: `Interfaccia.mostra_obiettivo("testo")` scrive una riga sotto le barre in alto a
+  sinistra, `Interfaccia.nascondi_obiettivo()` la toglie, `Interfaccia.obiettivo` è il testo corrente. Lo usa il
+  tutorial; un incarico seguito può usarlo quando il tutorial è finito (flag `tutorial_fatto` di `GameState`).
+- **Tutorial** (`scripts/systems/tutorial.gd`, nodo `Tutorial` in `scenes/main.tscn`, gruppo `tutorial`): i passi sono
+  in `data/tutorial/prima_zona.json` (`evento`: `cammina`, `vicino_a`, `colpi_a_bersaglio`, `schivata`,
+  `nodo_raccolto`, `bottino_preso`, `rientro`). L'avanzamento sta nei flag `tutorial_passo` e `tutorial_fatto`; si
+  salta dal menu di pausa. Segnali `passo_cambiato(indice)` e `finito(saltato)`.
 - **Zaino**: pulsante in alto a destra, tasto I o Tab su PC, oppure `Interfaccia.apri_zaino()`.
 - Grafica: tema `assets/ui/tema_invernale.tres` con le varianti `Titolo`, `Sottotitolo`, `PulsanteOro`, `Slot`,
   `Scheda` e `PannelloSemplice`. Cornici e icone si rigenerano con `tools/genera_ui.py` e `tools/genera_icone.py`.
