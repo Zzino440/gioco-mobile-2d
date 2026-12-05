@@ -31,6 +31,8 @@ On `main` the same run publishes to https://zzino440.itch.io/gioco-mobile-2d (se
 ## Branches, versions and changelog
 
 Work on a `feat/` (or `fix/`) branch; merging into `main` is a release, because `main` publishes to itch.io.
+The owner allows the agent to merge into `main` by itself, without asking, once the branch run is green and
+the screenshots are checked (rules below satisfied). Prefer a fast-forward merge.
 
 Semver, same rules as the owner's other projects. The only source is `config/version` in `project.godot`
 (Godot uses it for the Android/iOS version name).
