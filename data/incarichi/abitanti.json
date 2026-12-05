@@ -1,0 +1,19 @@
+{
+	"hjalda": {
+		"nome": "Hjalda",
+		"ruolo": "Fabbra",
+		"soglie": [0, 2, 5, 9, 14],
+		"sblocchi": {
+			"2": [ { "flag": "ricetta:ascia_d_osso" } ],
+			"3": [ { "flag": "fucina:potenziamenti" } ]
+		}
+	},
+	"sigrun": {
+		"nome": "Sigrun",
+		"ruolo": "Cacciatrice",
+		"soglie": [0, 2, 5, 9, 14],
+		"sblocchi": {
+			"2": [ { "flag": "ricetta:sacca_del_cacciatore" } ]
+		}
+	}
+}
