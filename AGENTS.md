@@ -32,6 +32,30 @@ A change is done only when that run is green **and** you have looked at the scre
 When a change adds something visible or interactive, extend the smoke test to cover it.
 On `main` the same run publishes to https://zzino440.itch.io/gioco-mobile-2d (secret `BUTLER_API_KEY`).
 
+## Bot playtest: run it when you touch gameplay or balance
+
+`tools/bot_playtest/` is a bot that plays the first zone by itself through the same input actions as the
+player, in four styles (`attacco` button masher, `schiva` dodges and drinks potions, `raccoglitore` gathers,
+`esploratore` crosses the whole zone), and reports time per kill, damage taken, deaths, resources per minute,
+time to the first craftable recipe, share of the zone seen and how often it got stuck.
+
+```
+godot --headless --import
+godot --headless --fixed-fps 60 res://tools/bot_playtest/bot_playtest.tscn -- --secondi=180 --report=build/bot
+```
+
+It simulates 12 minutes of play in about 30 seconds. Options: `--stili=attacco,schiva`, `--seme=N`, `--severo`
+(exit code 1 when a threshold is broken).
+
+- Any change to combat, enemies, loot, gathering, recipes, the zone layout or the numbers in `data/` must run it
+  before and after, and put the two tables in the pull request and the "tests run" of the CHANGELOG entry.
+- Thresholds live in `tools/bot_playtest/soglie.json` and follow the curve in `docs/bilanciamento.md`. A value out
+  of range is a balance bug: fix the game, or change the threshold in the same commit and explain why.
+- A style that gets stuck often (column "Incastrato") or sees little of the zone points to a layout or obstacle problem.
+- New mechanics the player must use (a new button, a new kind of interactable) need the bot to use them too.
+- CI: `.github/workflows/bot-playtest.yml` runs on every push that touches `scripts/`, `scenes/` or `data/` and
+  writes the table in the run summary; it can also be started by hand (Actions > Bot playtest > Run workflow).
+
 ## Branches, versions and changelog
 
 Work on a `feat/` (or `fix/`) branch; merging into `main` is a release, because `main` publishes to itch.io.

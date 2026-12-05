@@ -1,0 +1,72 @@
+name: Bot playtest
+
+# Un bot gioca la prima zona con quattro stili e misura il bilanciamento (vedi tools/bot_playtest/).
+# Parte da solo quando cambiano gameplay o dati, e a mano da Actions > Bot playtest > Run workflow.
+on:
+  push:
+    paths:
+      - "scripts/**"
+      - "scenes/**"
+      - "data/**"
+      - "tools/bot_playtest/**"
+      - ".github/workflows/bot-playtest.yml"
+  workflow_dispatch:
+    inputs:
+      secondi:
+        description: "Secondi di gioco per ogni stile"
+        default: "180"
+      stili:
+        description: "Stili da provare, separati da virgola"
+        default: "attacco,schiva,raccoglitore,esploratore"
+      severo:
+        description: "Fallisce se una soglia non è rispettata"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+env:
+  GODOT_VERSION: 4.7.2
+  # Finché il bilanciamento centralizzato non è su main le soglie sono solo un avviso.
+  # Poi va messo a true: da quel momento un numero fuori curva blocca la build.
+  SEVERO_PREDEFINITO: "false"
+
+jobs:
+  bot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Installa Godot
+        run: |
+          wget -q "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+          unzip -q "Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+          sudo mv "Godot_v${GODOT_VERSION}-stable_linux.x86_64" /usr/local/bin/godot
+          rm -f Godot_v*.zip
+
+      - name: Importa il progetto
+        run: godot --headless --import
+
+      - name: Il bot gioca
+        env:
+          SECONDI: ${{ inputs.secondi || '180' }}
+          STILI: ${{ inputs.stili || 'attacco,schiva,raccoglitore,esploratore' }}
+          SEVERO: ${{ inputs.severo || env.SEVERO_PREDEFINITO }}
+        run: |
+          severo=""
+          [ "$SEVERO" = "true" ] && severo="--severo"
+          esito=0
+          godot --headless --fixed-fps 60 res://tools/bot_playtest/bot_playtest.tscn -- \
+            "--stili=$STILI" "--secondi=$SECONDI" --report=build/bot $severo | grep -v '^\[gioco\]' || esito=${PIPESTATUS[0]}
+          test -f build/bot/bot_playtest.md
+          cat build/bot/bot_playtest.md >> "$GITHUB_STEP_SUMMARY"
+          grep '^- ' build/bot/bot_playtest.md | sed 's/^- /::warning title=Bilanciamento fuori soglia::/' || true
+          exit $esito
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bot-playtest
+          path: build/bot
