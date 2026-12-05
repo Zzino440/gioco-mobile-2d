@@ -1,0 +1,44 @@
+# Gioco Mobile 2D — agent rules
+
+2D RPG for Android and iOS (top-down, Nordic fantasy), made with **Godot 4.7 + GDScript**.
+Portrait 720×1280 with stretch `canvas_items`/`expand`: the visible area is taller on long phones,
+so lay out from `get_viewport_rect()`, never from fixed 1280 px.
+The owner speaks Italian: game text, code comments, commit messages and CHANGELOG in Italian.
+
+## Conventions
+
+- Scenes in `scenes/`, scripts in `scripts/`, art and audio in `assets/`.
+- Files `snake_case` (`player.gd`, `main_menu.tscn`); nodes and classes `PascalCase`.
+- GDScript with static types (`var speed: float`, `-> void`), tab indentation.
+- Input: handle touch (`InputEventScreenTouch` / `InputEventScreenDrag`); mouse already emulates it.
+  Full-screen `Control` nodes (backgrounds, panels) must not swallow touches: `mouse_filter = IGNORE`
+  unless they are meant to.
+- Editing `.tscn` by hand: format 3, `load_steps` = ext/sub resources + 1, unique `id`s, `uid` may be
+  omitted. Never commit `.godot/`, signing keys (`*.keystore`, `*.jks`) or `export_credentials.cfg`.
+- Characters, world and assets are original: inspiration from the genre, no copies of existing games.
+
+## Test before saying "done"
+
+Every push runs `.github/workflows/build-web.yml`: Godot import, web export, then
+`tools/smoke_test.mjs` opens the game on two simulated phones (tall and 16:9), takes screenshots
+before and after a tap and fails on console errors. Screenshots go to the `anteprime` branch.
+
+A change is done only when that run is green **and** you have looked at the screenshots
+(`git clone --depth 1 -b anteprime <repo>`) and they show what the change should do.
+When a change adds something visible or interactive, extend the smoke test to cover it.
+On `main` the same run publishes to https://zzino440.itch.io/gioco-mobile-2d (secret `BUTLER_API_KEY`).
+
+## Branches, versions and changelog
+
+Work on a `feat/` (or `fix/`) branch; merging into `main` is a release, because `main` publishes to itch.io.
+
+Semver, same rules as the owner's other projects. The only source is `config/version` in `project.godot`
+(Godot uses it for the Android/iOS version name).
+
+- `PATCH`: fixes and text corrections. `MINOR`: new features (a mechanic, a screen, an area, music).
+  `MAJOR`: breaking changes (e.g. old save files no longer load).
+- While `MAJOR` is `0`, a breaking change bumps `MINOR`. `1.0.0` only on an explicit decision of the
+  owner (first store release). When in doubt pick the lower level and say why in the changelog.
+- Before merging into `main`: bump `config/version`, add an entry at the top of `CHANGELOG.md`
+  (Italian, format in the file, with the tests run), then tag `X.Y.Z` on `main`.
+  A released version is never reused.
