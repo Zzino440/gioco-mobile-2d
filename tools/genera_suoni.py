@@ -2,12 +2,15 @@
 """Genera i suoni della raccolta (colpi d'accetta e di piccone, erbe, crolli, critico).
 
 Sono sintetizzati da zero (rumore filtrato e toni smorzati): niente file di terzi, niente licenze.
-Uso: python3 tools/genera_suoni.py  -> scrive assets/audio/raccolta/*.wav (mono, 22050 Hz, 16 bit).
+Uso: python3 tools/genera_suoni.py  -> scrive assets/audio/raccolta/*.ogg (Ogg Vorbis mono, 22050 Hz).
+Serve ffmpeg per l'Ogg (circa 10 volte più leggero); senza ffmpeg restano i .wav, che il gioco legge lo stesso.
 Si possono sostituire con suoni registrati con lo stesso nome quando ci saranno.
 """
 import math
 import os
 import random
+import shutil
+import subprocess
 import struct
 import wave
 
@@ -23,6 +26,10 @@ def scrivi(nome, campioni):
         f.setsampwidth(2)
         f.setframerate(FREQ)
         f.writeframes(b"".join(struct.pack("<h", int(c / picco * 0.85 * 32767)) for c in campioni))
+    wav = os.path.join(CARTELLA, nome + ".wav")
+    if shutil.which("ffmpeg"):
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", wav, "-c:a", "libvorbis", "-q:a", "3", os.path.join(CARTELLA, nome + ".ogg")], check=True)
+        os.remove(wav)
 
 
 def rumore_filtrato(n, taglio, seme):

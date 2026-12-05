@@ -1,13 +1,18 @@
 class_name ModelloPersonaggio
 extends Node3D
-## Involucro di un modello 3D animato (i .glb dei pacchetti KayKit).
-## Il modello vero è il figlio istanziato; da qui si comandano le animazioni per nome,
-## si nascondono gli accessori che non servono e si attaccano armi alle mani.
+## Involucro di un modello 3D animato (le scene di `assets/models/personaggi/`, montate da
+## `tools/crea_personaggi.gd`). Il modello vero è il figlio istanziato; da qui si comandano le animazioni
+## per nome, si nascondono i pezzi che non servono e si attaccano oggetti alle ossa.
 
 ## Nomi dei pezzi del modello da nascondere (es. armi alternative comprese nel file).
 @export var nascondi: PackedStringArray = PackedStringArray()
-## Animazioni che devono ripetersi all'infinito.
-@export var cicliche: PackedStringArray = PackedStringArray(["Idle", "Idle_Combat", "Running_A", "Running_B", "Walking_A", "Walking_D_Skeletons"])
+## Animazioni da far ripetere all'infinito, oltre a quelle che nel modello sono già cicliche (nomi che finiscono in "_Loop").
+@export var cicliche: PackedStringArray = PackedStringArray()
+## Traduce i nomi chiesti dal codice in quelli del modello, es. { "Idle": "Idle_Loop" }.
+## Così gli script non cambiano quando si cambia modello: basta questa tabella nella scena.
+@export var alias: Dictionary = {}
+## Velocità propria di un'animazione del modello (nome vero -> moltiplicatore), per adattarne la durata ai tempi del gioco.
+@export var ritmo: Dictionary = {}
 
 var _animazioni: AnimationPlayer
 var _scheletro: Skeleton3D
@@ -39,7 +44,12 @@ func _ready() -> void:
 
 
 func ha_animazione(nome: StringName) -> bool:
-	return _animazioni != null and _animazioni.has_animation(nome)
+	return _animazioni != null and _animazioni.has_animation(_vero(nome))
+
+
+## Nome dell'animazione nel modello.
+func _vero(nome: StringName) -> StringName:
+	return StringName(alias.get(String(nome), nome))
 
 
 ## Avvia un'animazione sfumando da quella in corso. Se è già in corso non la fa ripartire,
@@ -47,6 +57,8 @@ func ha_animazione(nome: StringName) -> bool:
 func riproduci(nome: StringName, sfumatura: float = 0.15, velocita: float = 1.0, da_capo: bool = false) -> void:
 	if not ha_animazione(nome):
 		return
+	nome = _vero(nome)
+	velocita *= float(ritmo.get(String(nome), 1.0))
 	if _animazioni.current_animation == nome and _animazioni.is_playing() and not da_capo:
 		_animazioni.speed_scale = velocita
 		return
@@ -57,10 +69,13 @@ func riproduci(nome: StringName, sfumatura: float = 0.15, velocita: float = 1.0,
 
 
 func durata(nome: StringName) -> float:
-	return _animazioni.get_animation(nome).length if ha_animazione(nome) else 0.0
+	if not ha_animazione(nome):
+		return 0.0
+	nome = _vero(nome)
+	return _animazioni.get_animation(nome).length / float(ritmo.get(String(nome), 1.0))
 
 
-## Attacca un oggetto (arma, scudo) a un osso, per esempio "handslot.r".
+## Attacca un oggetto a un osso, per esempio "hand_r" (le armi di base sono già nelle scene dei personaggi).
 func attacca(osso: String, scena: PackedScene) -> Node3D:
 	if _scheletro == null or scena == null or _scheletro.find_bone(osso) < 0:
 		return null

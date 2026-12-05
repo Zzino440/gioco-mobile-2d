@@ -84,7 +84,7 @@ func _process(delta: float) -> void:
 			_punto_debole.scale = Vector3.ONE * (1.0 + 0.25 * sin(_tempo * 18.0))
 			_punto_debole.global_position = _posizione_punto_debole()
 	if _luminosa and _materiale_vena != null:
-		_materiale_vena.emission_energy_multiplier = 1.6 + 0.8 * sin(_tempo * 3.0)
+		_materiale_vena.emission_energy_multiplier = 1.1 + 0.5 * sin(_tempo * 3.0)
 
 
 # ---------------------------------------------------------------- interazione
@@ -304,26 +304,41 @@ func _crea_modello() -> void:
 	_modello = Node3D.new()
 	_modello.name = "Modello"
 	add_child(_modello)
-	var scena: PackedScene = null
-	for percorso: String in _dati.get("modelli", []):
-		if ResourceLoader.exists(MODELLI + percorso):
-			scena = load(MODELLI + percorso) as PackedScene
-			if scena != null:
-				break
 	var forma: String = str(_dati.get("forma", ""))
-	if scena != null:
-		var istanza: Node3D = scena.instantiate() as Node3D
-		_modello.add_child(istanza)
+	var modello: Node3D = _modello_dai_dati()
+	if modello != null:
+		_modello.add_child(modello)
 		# I pacchetti hanno scale diverse: il modello si porta alla misura scritta nei dati
 		# (altezza per alberi e cespugli, lato più lungo per rocce e vene, che sono più larghe che alte).
-		var ingombro: AABB = _ingombro(istanza, Transform3D.IDENTITY)
+		var ingombro: AABB = _ingombro(modello, Transform3D.IDENTITY)
 		var misura: float = ingombro.size.y if forma == "albero" or forma == "cespuglio" else maxf(ingombro.size.y, maxf(ingombro.size.x, ingombro.size.z))
 		if misura > 0.01:
-			istanza.scale = Vector3.ONE * float(_dati.get("altezza", misura)) / misura
+			modello.scale = Vector3.ONE * float(_dati.get("altezza", misura)) / misura
 	else:
 		_forma_semplice(forma)
 	if forma == "vena":
 		_crea_cristalli()
+
+
+## Il primo dei `modelli` che esiste. Nella valle la mesh arriva da Valle.mesh_innevata() con la neve sopra
+## (stessa cache degli alberi sparsi: una mesh sola, materiali condivisi); altrove si istanzia la scena del modello.
+func _modello_dai_dati() -> Node3D:
+	var terreno: Node = get_tree().get_first_node_in_group(&"terreno")
+	var neve: Dictionary = _dati.get("neve", {})
+	for percorso: String in _dati.get("modelli", []):
+		if not ResourceLoader.exists(MODELLI + percorso):
+			continue
+		if terreno != null and terreno.has_method(&"mesh_innevata") and not neve.is_empty():
+			var mesh: Mesh = terreno.call(&"mesh_innevata", percorso, float(neve.get("quantita", 0.3)), _colore_da(neve.get("tinta", []), Color.WHITE),
+				float(neve.get("brina", 0.0)), _colore_da(neve.get("tinta_foglie", []), Color.WHITE)) as Mesh
+			if mesh != null:
+				var istanza: MeshInstance3D = MeshInstance3D.new()
+				istanza.mesh = mesh
+				return istanza
+		var scena: PackedScene = load(MODELLI + percorso) as PackedScene
+		if scena != null:
+			return scena.instantiate() as Node3D
+	return null
 
 
 ## Ingombro di tutte le mesh sotto `nodo`, nello spazio di chi chiama.
@@ -426,7 +441,7 @@ func _crea_cristalli() -> void:
 
 func _aggiorna_luce() -> void:
 	if _materiale_vena != null:
-		_materiale_vena.emission_energy_multiplier = 1.8 if _luminosa else 0.25
+		_materiale_vena.emission_energy_multiplier = 1.3 if _luminosa else 0.25
 	if _scintille != null:
 		_scintille.emitting = _luminosa
 
@@ -491,8 +506,11 @@ func _altezza_colpo() -> float:
 
 
 func _colore(chiave: StringName, predefinito: Color) -> Color:
-	var c: Array = _dati.get(String(chiave), [])
-	return Color(float(c[0]), float(c[1]), float(c[2])) if c.size() >= 3 else predefinito
+	return _colore_da(_dati.get(String(chiave), []), predefinito)
+
+
+func _colore_da(c: Variant, predefinito: Color) -> Color:
+	return Color(float(c[0]), float(c[1]), float(c[2])) if c is Array and (c as Array).size() >= 3 else predefinito
 
 
 # ---------------------------------------------------------------- suoni
@@ -520,5 +538,8 @@ func _suona_extra(nome: String) -> void:
 
 
 func _suono(nome: String) -> AudioStream:
-	var percorso: String = SUONI + nome + ".wav"
-	return load(percorso) as AudioStream if ResourceLoader.exists(percorso) else null
+	for estensione: String in [".ogg", ".wav"]:
+		var percorso: String = SUONI + nome + estensione
+		if ResourceLoader.exists(percorso):
+			return load(percorso) as AudioStream
+	return null

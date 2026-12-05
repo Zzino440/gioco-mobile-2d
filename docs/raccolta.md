@@ -10,7 +10,7 @@ e un piccolo gesto di abilità (il colpo a tempo) per chi vuole fare prima.
 | Nodo da raccogliere (`NodoRaccolta`) | `scenes/raccolta/nodo_raccolta.tscn`, `scripts/raccolta/nodo_raccolta.gd` |
 | Nodi della valle | `scenes/raccolta/raccolta_valle.tscn` (in `scenes/main.tscn`, accanto alla valle) |
 | Materiali e attrezzi | `data/items/` (`pietra`, `rame_grezzo`, `accetta_di_*`, `piccone_di_*`) |
-| Suoni (sintetizzati, nessuna licenza) | `assets/audio/raccolta/`, rigenerabili con `python3 tools/genera_suoni.py` |
+| Suoni (sintetizzati, nessuna licenza, Ogg Vorbis) | `assets/audio/raccolta/`, rigenerabili con `python3 tools/genera_suoni.py` (serve ffmpeg) |
 | Demo | `?scena=demo_raccolta` (`scenes/demo/demo_raccolta.tscn`) |
 | Test | `tests/test_raccolta.tscn`, `tools/demo_raccolta_test.mjs` |
 
@@ -56,12 +56,13 @@ Una voce in `nodi.json` → `nodi`:
 	"resa": [["rame_grezzo", 2, 3], ["pietra", 1, 1]],
 	"luminosa": { "probabilita": 0.25, "moltiplica": 2, "extra": [["frammento_runico", 1, 1, 0.35]] },
 	"suono": "pietra", "colore_scaglie": [0.95, 0.55, 0.3], "colore_vena": [0.85, 0.45, 0.2],
-	"forma": "vena", "modelli": ["natura/Rock_Medium_2.gltf", "natura/rock_single_B.gltf"], "scala": 0.9, "raggio": 1.0
+	"forma": "vena", "neve": { "quantita": 0.2, "tinta": [0.5, 0.53, 0.6] }, "modelli": ["natura/Rock_Medium_2.gltf"], "scala": 0.9, "raggio": 1.0
 }
 ```
 
 - `resa`: `[id, minimo, massimo]`; `extra` delle vene luminose ha anche la probabilità.
-- `modelli`: si usa il primo che esiste in `assets/models/`, portato a `altezza` metri (alberi, cespugli) o con il lato
+- `modelli`: si usa il primo che esiste in `assets/models/`; nella valle la mesh arriva da `Valle.mesh_innevata()` con la neve
+  descritta in `neve` (stessi parametri degli alberi sparsi: stessa mesh in cache). Il modello è portato a `altezza` metri (alberi, cespugli) o con il lato
   più lungo di `altezza` metri (rocce, vene). Se non ne esiste nessuno si costruisce una forma semplice per `forma`
   (`albero`, `roccia`, `vena` con cristalli colorati, `cespuglio`): il nodo si vede sempre.
 - `suono`: `legno`, `pietra` o `foglie` (file `<suono>_colpo.wav` e `crollo_<suono>.wav`).
@@ -69,6 +70,7 @@ Una voce in `nodi.json` → `nodi`:
 Poi si mette `scenes/raccolta/nodo_raccolta.tscn` in una scena con `tipo` (e `giro` per variare). I nodi sono nel
 gruppo `punti_liberi`, quindi la valle non ci mette sopra alberi e rocce sparsi. I test controllano che ogni tipo usato
 nelle scene esista e che ogni oggetto della resa esista in `data/items/`.
+I nodi sono in `scenes/raccolta/raccolta_valle.tscn`: la valle li evita grazie al gruppo `punti_liberi`.
 
 **Zone**: le zone più difficili usano gli stessi tipi con livello più alto (vena stellare nelle rosse); una scena di
 raccolta per zona, come `raccolta_valle.tscn`, accanto alla scena della zona.

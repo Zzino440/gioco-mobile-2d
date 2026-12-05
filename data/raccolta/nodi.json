@@ -26,7 +26,7 @@
 	"nodi": {
 		"pino": {
 			"nome": "Pino",
-			"altezza": 5.0,
+			"altezza": 6.5,
 			"testo": "Abbatti",
 			"attrezzo": "ascia",
 			"livello": 1,
@@ -35,13 +35,14 @@
 			"suono": "legno",
 			"colore_scaglie": [0.55, 0.38, 0.22],
 			"forma": "albero",
-			"modelli": ["natura/Pine_3.gltf", "natura/tree_single_A.gltf"],
+			"neve": { "quantita": 0.5, "tinta": [0.62, 0.58, 0.58], "brina": 0.42, "tinta_foglie": [0.5, 0.66, 0.62] },
+			"modelli": ["natura/Pine_3.gltf"],
 			"scala": 1.0,
 			"raggio": 0.8
 		},
 		"pino_antico": {
 			"nome": "Pino antico",
-			"altezza": 5.5,
+			"altezza": 8.5,
 			"testo": "Abbatti",
 			"attrezzo": "ascia",
 			"livello": 2,
@@ -50,7 +51,8 @@
 			"suono": "legno",
 			"colore_scaglie": [0.5, 0.34, 0.2],
 			"forma": "albero",
-			"modelli": ["natura/Pine_1.gltf", "natura/tree_single_B.gltf"],
+			"neve": { "quantita": 0.5, "tinta": [0.62, 0.58, 0.58], "brina": 0.42, "tinta_foglie": [0.5, 0.66, 0.62] },
+			"modelli": ["natura/Pine_1.gltf"],
 			"scala": 1.45,
 			"raggio": 1.1
 		},
@@ -65,7 +67,8 @@
 			"suono": "pietra",
 			"colore_scaglie": [0.6, 0.62, 0.68],
 			"forma": "roccia",
-			"modelli": ["natura/Rock_Medium_1.gltf", "natura/rock_single_A.gltf"],
+			"neve": { "quantita": 0.2, "tinta": [0.5, 0.53, 0.6] },
+			"modelli": ["natura/Rock_Medium_1.gltf"],
 			"scala": 1.0,
 			"raggio": 1.0
 		},
@@ -80,9 +83,10 @@
 			"luminosa": { "probabilita": 0.25, "moltiplica": 2, "extra": [["frammento_runico", 1, 1, 0.35]] },
 			"suono": "pietra",
 			"colore_scaglie": [0.95, 0.55, 0.3],
-			"colore_vena": [0.85, 0.45, 0.2],
+			"colore_vena": [0.8, 0.33, 0.12],
 			"forma": "vena",
-			"modelli": ["natura/Rock_Medium_2.gltf", "natura/rock_single_B.gltf"],
+			"neve": { "quantita": 0.2, "tinta": [0.5, 0.53, 0.6] },
+			"modelli": ["natura/Rock_Medium_2.gltf"],
 			"scala": 0.9,
 			"raggio": 1.0
 		},
@@ -99,7 +103,8 @@
 			"colore_scaglie": [0.7, 0.72, 0.78],
 			"colore_vena": [0.62, 0.66, 0.74],
 			"forma": "vena",
-			"modelli": ["natura/Rock_Medium_3.gltf", "natura/rock_single_C.gltf"],
+			"neve": { "quantita": 0.2, "tinta": [0.5, 0.53, 0.6] },
+			"modelli": ["natura/Rock_Medium_3.gltf"],
 			"scala": 1.0,
 			"raggio": 1.0
 		},
@@ -116,7 +121,8 @@
 			"colore_scaglie": [0.6, 0.8, 1.0],
 			"colore_vena": [0.45, 0.7, 1.0],
 			"forma": "vena",
-			"modelli": ["natura/Rock_Medium_1.gltf", "natura/rock_single_D.gltf"],
+			"neve": { "quantita": 0.2, "tinta": [0.5, 0.53, 0.6] },
+			"modelli": ["natura/Rock_Medium_1.gltf"],
 			"scala": 1.1,
 			"raggio": 1.0
 		},

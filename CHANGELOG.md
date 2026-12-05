@@ -22,7 +22,7 @@
 
 ## Storia
 
-## [0.9.0] 2026-12-05 — Raccolta: alberi, rocce, vene di minerale ed erbe
+## [0.10.0] 2026-12-05 — Raccolta: alberi, rocce, vene di minerale ed erbe
 
 **Autore**: Lorenzo Belli con Claude Code
 
@@ -32,15 +32,36 @@
 - Gameplay: vene luminose (circa una su quattro a ogni spedizione) che rendono il doppio e possono dare un frammento runico. I nodi ricrescono a ogni partenza e ritorno.
 - Gameplay: attrezzi a livelli (pietra, rame, ferro) per accetta e piccone. Servono per i nodi più duri (la vena di ferro vuole il piccone di rame, "Serve: ..." sul nodo) e fanno abbattere tutto con meno colpi. Un attrezzo creato diventa un livello permanente e non occupa lo zaino.
 - Dati: `data/raccolta/nodi.json` (tipi di nodo, attrezzi, regole), nuovi oggetti `pietra`, `rame_grezzo`, `accetta_di_rame`, `accetta_di_ferro`, `piccone_di_rame`, `piccone_di_ferro`.
-- Audio: primi suoni del gioco (colpi d'accetta e di piccone, erbe, crolli, critico), sintetizzati da `tools/genera_suoni.py` (nessuna licenza di terzi).
+- Audio: primi suoni del gioco (colpi d'accetta e di piccone, erbe, crolli, critico), sintetizzati da `tools/genera_suoni.py` (nessuna licenza di terzi), Ogg Vorbis, 44 KB in tutto.
+- Grafica: i nodi usano i modelli realistici della 0.9.0 (pini e rocce) con la stessa neve della valle (`Valle.mesh_innevata()`, nuova funzione pubblica) e cristalli colorati sulle vene.
 - Documentazione: `docs/raccolta.md`. Demo `?scena=demo_raccolta`.
-- Scelta di versione: MINOR perché è una meccanica nuova; i salvataggi vecchi si caricano (gli attrezzi partono dal livello 1).
+- Scelta di versione: MINOR perché è una meccanica nuova (0.9.0 è dei modelli realistici); i salvataggi vecchi si caricano (gli attrezzi partono dal livello 1).
 
 ### Test eseguiti
 - `tests/test_raccolta.tscn` (nuovo, 109 controlli): dati validi, livelli e danno, attrezzi creati che diventano livelli, resa con critico e vene luminose, ricrescita alla partenza, nodo in scena (colpo a raffica senza critico, colpo a tempo critico, abbattimento, attrezzo insufficiente), scene delle zone: tutti verdi.
 - `test_sistemi`, `test_combattimento`, `test_spedizione`: verdi.
 - Screenshot locali della demo (xvfb, renderer Compatibility): pino colpito, critico, abbattuto, legno raccolto.
 - CI: nuovo `tools/demo_raccolta_test.mjs` (abbatte il pino con il pulsante d'attacco su due telefoni simulati).
+
+## [0.9.0] 2026-12-05 — Personaggi e ambiente realistici
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- Grafica: via i modelli cartoon a testa grossa. Il protagonista è un guerriero nordico con proporzioni reali (cuoio, spallaccio, capelli lunghi e barba, spada e scudo); i nemici sono draugr dalla pelle livida e dagli occhi accesi, uno con ascia e scudo e uno incappucciato più svelto. Modelli Quaternius (CC0): Universal Base Characters + Modular Character Outfits - Fantasy.
+- Animazioni: 36 animazioni condivise da tutti i personaggi (Universal Animation Library 1 e 2): corsa, tre fendenti, colpo subito, caduta, camminata da non morto, rialzarsi dalla neve, più schivata, parata e uso oggetti pronte per il combattimento.
+- Ambiente: pini e alberi spogli a grandezza naturale con neve sulle fronde, massi, sassi e ciuffi d'erba secca (Stylized Nature MegaKit); accampamento rifatto con riparo, carro, botti, rastrelliera, stendardo, incudine, fantoccio e braciere di pietre (Fantasy Props MegaKit, Poly Haven).
+- Terreno: neve e roccia con texture fotografiche di Poly Haven al posto dei colori calcolati.
+- Telecamera più vicina, perché i personaggi ora sono alti come una persona vera.
+- Codice: `ModelloPersonaggio` ha le tabelle `alias` e `ritmo`, così gli script di gioco non cambiano quando cambia il modello. Nuovi `tools/prepara_asset.py` e `tools/crea_personaggi.gd` per rifare i modelli dai pacchetti scaricati.
+- Prestazioni: alberi e rocce divisi in riquadri (quelli fuori schermo non vengono disegnati), texture ridotte a 512-1024 px e compresse per la scheda grafica. Il download della build web passa da circa 45 a circa 63 MB (40 sono il motore).
+- Con il combattimento della 0.6.0: i nomi delle nuove animazioni sono impostati nei campi esportati di giocatore e nemici (schivata `Roll`, rialzata `LayToIdle`), tempi dei colpi tarati sulle nuove animazioni.
+- Versione: MINOR perché cambia tutto l'aspetto del gioco; regole e salvataggi sono gli stessi.
+
+### Test eseguiti
+- Godot 4.7.2 in locale: import, export web, scena guardata con il renderer Compatibility prima e dopo.
+- `tools/smoke_test.mjs` su telefono allungato e 16:9: nessun errore, nemico colpito, personaggio che si sposta; screenshot controllati.
+- Non verificato: i fotogrammi al secondo su un telefono vero (da provare sulla pagina itch.io).
 
 ## [0.8.1] 2026-12-05 — Design: struttura del mondo ibrida
 
