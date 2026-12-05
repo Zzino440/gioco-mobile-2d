@@ -22,6 +22,16 @@
 
 ## Storia
 
+## [0.4.2] 2026-12-05 — Il job di rilascio non si blocca sulle versioni vecchie
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- Build: se GitHub non permette alla CI di creare la Release di una versione vecchia (è il caso della 0.4.0, il cui commit ha un workflow diverso da quello attuale), il job `rilascio` lo segnala con un avviso e continua invece di fallire. La 0.4.0 resta descritta solo qui nel CHANGELOG; le nuove versioni ricevono la Release sul commit appena unito.
+
+### Test eseguiti
+- CI verde sul branch; dopo il merge, job `rilascio` verde su `main` con la Release 0.4.2 creata.
+
 ## [0.4.1] 2026-12-05 — Release automatica anche per le versioni unite con un merge
 
 **Autore**: Lorenzo Belli con Claude Code
