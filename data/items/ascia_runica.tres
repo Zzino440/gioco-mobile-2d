@@ -13,3 +13,4 @@ value = 120
 usable = false
 effect = &""
 effect_value = 0.0
+equip_slot = &"arma"

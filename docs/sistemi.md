@@ -14,6 +14,7 @@ Tre sistemi indipendenti dalle scene, pensati perché player, NPC e menu ci si a
 | Dialoghi (`.json`) | `data/dialogues/` |
 | Demo | `scenes/demo/demo_sistemi.tscn` |
 | Test | `tests/test_sistemi.tscn`, `tools/demo_sistemi_test.mjs` |
+| Ciclo della spedizione (magazzino, equipaggiamento, caduta) | [`spedizione.md`](spedizione.md) |
 
 ## Provare la demo
 

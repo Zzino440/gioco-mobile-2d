@@ -6,6 +6,8 @@ extends Node
 ## Si salva da solo tramite SaveManager con la chiave "game_state".
 
 signal flag_changed(flag_name: String, value: Variant)
+## Emesso da new_game(): gli altri sistemi (es. Spedizione) azzerano il proprio stato.
+signal new_game_started
 
 const STARTING_SLOTS: int = 24
 
@@ -37,6 +39,7 @@ func new_game() -> void:
 	inventory.max_slots = STARTING_SLOTS
 	inventory.clear()
 	SaveManager.clear_pending()
+	new_game_started.emit()
 
 
 func set_flag(flag_name: String, value: Variant = true) -> void:
