@@ -126,6 +126,11 @@ func dati_zona(id: StringName) -> Dictionary:
 	return _zone[id]
 
 
+## Una regola di data/spedizione/regole.json (es. "incarichi_attivi_massimi").
+func regola(nome: String, predefinito: Variant = null) -> Variant:
+	return _regole.get(nome, predefinito)
+
+
 func esiste_zona(id: StringName) -> bool:
 	return not dati_zona(id).is_empty()
 

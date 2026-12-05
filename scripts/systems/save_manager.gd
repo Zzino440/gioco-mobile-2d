@@ -19,7 +19,7 @@ signal save_failed(slot: int, reason: String)
 
 ## Versione del formato del file. Se cambia in modo incompatibile, aggiungere
 ## una migrazione in _migrate() invece di rompere i salvataggi dei giocatori.
-const FORMAT_VERSION: int = 2
+const FORMAT_VERSION: int = 3
 const SAVE_DIR: String = "user://salvataggi"
 const SAVE_GROUP: StringName = &"salvabile"
 const MAX_SLOTS: int = 3
@@ -220,5 +220,12 @@ func _migrate(data: Dictionary) -> Dictionary:
 			sistemi["spedizione"] = {}
 		data["sistemi"] = sistemi
 		version = 2
+	if version < 3:
+		# Nasce il sistema "incarichi" (incarichi degli abitanti e reputazione).
+		var sistemi: Dictionary = data.get("sistemi", {})
+		if not sistemi.has("incarichi"):
+			sistemi["incarichi"] = {}
+		data["sistemi"] = sistemi
+		version = 3
 	data["versione_formato"] = maxi(version, int(data.get("versione_formato", 1)))
 	return data
