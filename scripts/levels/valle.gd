@@ -474,7 +474,6 @@ func _crea_accampamento() -> void:
 	_metti_oggetto("oggetti/Bag.gltf", Vector2(-4.7, -0.5), 1.0, 60.0)
 	_metti_oggetto("oggetti/Bucket_Wooden_1.gltf", Vector2(-4.4, -1.6), 1.0, 0.0)
 	_metti_oggetto("oggetti/Anvil_Log.gltf", Vector2(1.6, -6.2), 1.0, -30.0, 0.5)
-	_metti_oggetto("oggetti/Dummy.gltf", Vector2(6.2, 1.8), 1.0, -120.0, 0.4, 0.15)
 	_metti_oggetto("oggetti/Bench.gltf", Vector2(FUOCO.x + 0.3, FUOCO.y - 2.3), 1.0, 5.0, 0.0, 0.2)
 	_metti_oggetto("oggetti/Stool.gltf", Vector2(FUOCO.x - 2.1, FUOCO.y + 0.4), 1.0, 0.0, 0.0, 0.1)
 	# Falò: braciere di pietre, fiamme e una luce calda che trema.

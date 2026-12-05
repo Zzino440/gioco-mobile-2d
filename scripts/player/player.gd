@@ -198,7 +198,7 @@ func _colpisci() -> void:
 	var punto: Vector3 = global_position + direzione * attack_reach
 	var a_segno: bool = false
 	var critico_fatto: bool = false
-	for nemico: Node in get_tree().get_nodes_in_group(&"enemies"):
+	for nemico: Node in get_tree().get_nodes_in_group(&"enemies") + get_tree().get_nodes_in_group(&"bersagli"):
 		var corpo: Node3D = nemico as Node3D
 		if corpo == null or not corpo.has_method(&"take_damage"):
 			continue
@@ -229,7 +229,7 @@ func _colpisci() -> void:
 func _mira_al_nemico_vicino() -> void:
 	var migliore: Node3D = null
 	var distanza_migliore: float = auto_aim_range
-	for nemico: Node in get_tree().get_nodes_in_group(&"enemies"):
+	for nemico: Node in get_tree().get_nodes_in_group(&"enemies") + get_tree().get_nodes_in_group(&"bersagli"):
 		var corpo: Node3D = nemico as Node3D
 		if corpo == null or (corpo.has_method(&"is_alive") and not corpo.is_alive()):
 			continue

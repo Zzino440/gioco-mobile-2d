@@ -19,6 +19,8 @@ extends Node3D
 const SCENA_GIOCO: String = "res://scenes/main.tscn"
 const FILE_SOGLIE: String = "res://tools/bot_playtest/soglie.json"
 const CARTELLA_RICETTE: String = "res://data/recipes"
+## Secondi dopo cui l'esplorazione salta una tappa che non riesce a raggiungere.
+const TEMPO_MASSIMO_TAPPA: float = 8.0
 const STILI: PackedStringArray = ["attacco", "schiva", "raccoglitore", "esploratore"]
 const AZIONI_MOVIMENTO: PackedStringArray = ["move_left", "move_right", "move_up", "move_down"]
 ## Lato delle celle con cui si misura quanta zona è stata vista.
@@ -42,6 +44,8 @@ var _m: Dictionary = {}
 var _primo_colpo: Dictionary = {}
 var _tempi_uccisione: Array[float] = []
 var _celle_viste: Dictionary = {}
+var _tappa_corrente: Vector3 = Vector3.INF
+var _tappa_da: float = 0.0
 var _celle_totali: int = 0
 var _tappe: Array[Vector3] = []
 var _ignorati: Dictionary = {}
@@ -142,6 +146,7 @@ func _gioca(stile: String) -> Dictionary:
 
 func _azzera() -> void:
 	_t = 0.0
+	_tappa_corrente = Vector3.INF
 	_m = {"uccisioni": 0, "colpi_subiti": 0, "danni_subiti": 0, "morti": 0, "schivate": 0, "pozioni_usate": 0,
 		"nodi_abbattuti": 0, "contenitori_aperti": 0, "distanza": 0.0, "vita_minima_pct": 100.0, "volte_bloccato": 0, "schermate_aperte": 0, "bottini_presi": 0,
 		"tempo_primo_crafting": null, "prima_ricetta": ""}
@@ -424,7 +429,12 @@ func _esplora() -> void:
 		if _tappe.is_empty():
 			return
 	var tappa: Vector3 = _tappe[0]
-	if _piano(tappa - _g.global_position).length() < 2.0:
+	if tappa != _tappa_corrente:
+		_tappa_corrente = tappa
+		_tappa_da = _t
+	# Una tappa dietro un ostacolo (tende, bancarelle dell'accampamento) si salta dopo un po':
+	# lo scarto laterale in _vai_verso fa sembrare il bot in movimento e non basta a sbloccarlo.
+	if _piano(tappa - _g.global_position).length() < 2.0 or _t - _tappa_da > TEMPO_MASSIMO_TAPPA:
 		_tappe.pop_front()
 		return
 	_vai_verso(tappa, null)
