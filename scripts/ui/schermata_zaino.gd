@@ -46,6 +46,8 @@ var scheda: Scheda = Scheda.ZAINO
 var _indice_scelto: int = -1
 var _equip_scelto: StringName = &""
 var _categoria: String = "Pozioni"
+var _foto_valle: TextureRect
+var _3d_fermo: bool = false
 var _ricetta_scelta: RecipeData
 
 var _margini: MarginContainer
@@ -82,6 +84,10 @@ func _ready() -> void:
 	GameState.inventory.changed.connect(_aggiorna)
 	Spedizione.equipaggiamento_cambiato.connect(func(_slot: StringName) -> void: _aggiorna())
 	get_viewport().size_changed.connect(_adatta)
+	# Qualunque modo di nasconderlo (chiudi, Interfaccia.riprendi, cambio scena) riaccende il 3D.
+	visibility_changed.connect(func() -> void:
+		if not visible:
+			_riprendi_3d())
 	hide()
 
 
@@ -90,6 +96,7 @@ func apri(quale: Scheda = Scheda.ZAINO) -> void:
 	_equip_scelto = &""
 	_ric_messaggio.text = ""
 	mostra_scheda(quale)
+	_ferma_3d()
 	show()
 	await _adatta()
 	_segnala_posizioni()
@@ -172,7 +179,35 @@ func _bonus(stat: StringName) -> int:
 
 # ---------------------------------------------------------------- costruzione
 
+## Lo zaino copre tutto lo schermo: dietro si mostra una foto della valle e la scena 3D smette di
+## essere disegnata (con lo zaino aperto si passava da circa 40 a oltre 400 draw call).
+func _ferma_3d() -> void:
+	var vista: Viewport = get_viewport()
+	if _3d_fermo or vista.disable_3d:
+		return
+	_3d_fermo = true
+	_foto_valle.texture = ImageTexture.create_from_image(vista.get_texture().get_image())
+	_foto_valle.visible = true
+	vista.disable_3d = true
+
+
+func _riprendi_3d() -> void:
+	if not _3d_fermo:
+		return
+	_3d_fermo = false
+	get_viewport().disable_3d = false
+	_foto_valle.visible = false
+	_foto_valle.texture = null
+
+
 func _costruisci() -> void:
+	_foto_valle = TextureRect.new()
+	_foto_valle.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_foto_valle.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_foto_valle.stretch_mode = TextureRect.STRETCH_SCALE
+	_foto_valle.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_foto_valle.visible = false
+	add_child(_foto_valle)
 	var fondo: ColorRect = ColorRect.new()
 	fondo.color = Color(0.01, 0.02, 0.04, 0.78)
 	fondo.set_anchors_preset(Control.PRESET_FULL_RECT)

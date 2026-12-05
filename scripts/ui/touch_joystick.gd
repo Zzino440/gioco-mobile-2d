@@ -6,6 +6,9 @@ extends Node2D
 
 ## Raggio entro cui si muove la levetta.
 @export var radius: float = 90.0
+
+const ANELLO: Texture2D = preload("res://assets/ui/cornici/joystick_anello.png")
+const LEVA: Texture2D = preload("res://assets/ui/cornici/joystick_leva.png")
 ## Sotto questa frazione del raggio il joystick non conta (zona morta).
 @export_range(0.0, 0.5) var dead_zone: float = 0.15
 
@@ -76,17 +79,8 @@ func _notification(what: int) -> void:
 
 func _draw() -> void:
 	# Anello di ferro con filo d'oro e levetta di metallo, come i pulsanti d'azione.
-	var active := _touch_index != -1
-	var a: float = 1.0 if active else 0.6
-	draw_circle(Vector2.ZERO, radius + 16.0, Color(0.04, 0.06, 0.09, 0.45 * a))
-	draw_arc(Vector2.ZERO, radius + 16.0, 0.0, TAU, 64, Color(0.08, 0.09, 0.11, 0.9 * a), 9.0, true)
-	draw_arc(Vector2.ZERO, radius + 16.0, 0.0, TAU, 64, Color(0.36, 0.4, 0.46, 0.9 * a), 5.0, true)
-	draw_arc(Vector2.ZERO, radius + 10.0, 0.0, TAU, 64, Color(0.78, 0.63, 0.38, 0.8 * a), 2.0, true)
-	for i: int in 4:
-		var p: Vector2 = Vector2.from_angle(i * TAU / 4.0 - PI / 2.0) * (radius + 16.0)
-		draw_colored_polygon(PackedVector2Array([p + Vector2(0, -7), p + Vector2(7, 0), p + Vector2(0, 7), p + Vector2(-7, 0)]), Color(0.86, 0.7, 0.42, a))
-	draw_circle(_knob + Vector2(0, 4), 40.0, Color(0, 0, 0, 0.35 * a))
-	draw_circle(_knob, 40.0, Color(0.08, 0.09, 0.11, 0.95 * a))
-	draw_circle(_knob, 36.0, Color(0.42, 0.47, 0.54, 0.95 * a))
-	draw_circle(_knob + Vector2(-6, -8), 22.0, Color(0.62, 0.68, 0.75, 0.6 * a))
-	draw_arc(_knob, 30.0, 0.0, TAU, 40, Color(0.78, 0.63, 0.38, 0.9 * a), 2.0, true)
+	# Due immagini già disegnate (tools/genera_ui.py): costano due draw call invece di una ventina.
+	var a: float = 1.0 if _touch_index != -1 else 0.6
+	var lato: float = 2.0 * (radius + 22.0)
+	draw_texture_rect(ANELLO, Rect2(-Vector2(lato, lato) / 2.0, Vector2(lato, lato)), false, Color(1, 1, 1, a))
+	draw_texture_rect(LEVA, Rect2(_knob - Vector2(48, 48), Vector2(96, 96)), false, Color(1, 1, 1, a))
