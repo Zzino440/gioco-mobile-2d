@@ -34,6 +34,19 @@ const LATO_GRUPPO: float = 24.0
 const VISTA_MASSIMA: float = 85.0
 const SHADER_TERRENO: Shader = preload("res://assets/shaders/terreno_neve.gdshader")
 const SHADER_LAGO: Shader = preload("res://assets/shaders/lago_ghiacciato.gdshader")
+## Sentieri di neve battuta che partono dall'accampamento verso i punti d'interesse (x, z).
+const SENTIERI: Array[Array] = [
+	[Vector2(-1.0, -2.0), Vector2(-7.0, -2.2), Vector2(-14.0, -4.5), Vector2(-19.0, -9.0), Vector2(-22.5, -11.5)],
+	[Vector2(-14.0, -4.5), Vector2(-20.0, -6.5), Vector2(-25.0, -8.5)],
+	[Vector2(3.0, 0.0), Vector2(9.5, 2.8), Vector2(17.0, 5.0), Vector2(26.5, 7.0)],
+	[Vector2(0.5, 1.5), Vector2(-2.0, 7.0), Vector2(-5.0, 10.5), Vector2(-9.0, 12.0)],
+	[Vector2(-0.5, -2.0), Vector2(-0.5, -7.4)],
+	[Vector2(-7.0, -2.2), Vector2(-10.0, 1.0), Vector2(-10.0, 3.8)],
+]
+## Spiazzo calpestato attorno al falò (x, z, raggio).
+const SPIAZZO: Vector3 = Vector3(-1.0, -2.5, 6.5)
+## Risoluzione della mappa dei sentieri: un texel ogni metro circa su tutto il terreno.
+const LATO_MAPPA_SENTIERI: int = 128
 
 var _altezze: PackedFloat32Array = PackedFloat32Array()
 var _rumore: FastNoiseLite
@@ -216,6 +229,8 @@ func _crea_terreno() -> void:
 	materiale.set_shader_parameter(&"neve_pulita", load(TEXTURE_TERRENO + "snow_02_diff_1k.jpg"))
 	materiale.set_shader_parameter(&"neve_sporca", load(TEXTURE_TERRENO + "snow_field_aerial_col_1k.jpg"))
 	materiale.set_shader_parameter(&"roccia_foto", load(TEXTURE_TERRENO + "rock_face_04_diff_1k.jpg"))
+	materiale.set_shader_parameter(&"sentieri", _mappa_sentieri())
+	materiale.set_shader_parameter(&"lato_terreno", CELLE * CELLA)
 	mesh.surface_set_material(0, materiale)
 	var suolo: MeshInstance3D = MeshInstance3D.new()
 	suolo.name = "Suolo"
@@ -223,6 +238,38 @@ func _crea_terreno() -> void:
 	# Il suolo riceve le ombre ma non serve che ne faccia: così il sole costa meno.
 	suolo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(suolo)
+
+
+## Maschera in scala di grigi dei sentieri e dello spiazzo del campo, su tutto il terreno.
+## Si calcolano solo i texel vicini ai tratti: pochi millisecondi anche sul telefono.
+func _mappa_sentieri() -> ImageTexture:
+	var lato: int = LATO_MAPPA_SENTIERI
+	var meta: float = CELLE * CELLA * 0.5
+	var passo: float = CELLE * CELLA / lato
+	var valori: PackedByteArray = PackedByteArray()
+	valori.resize(lato * lato)
+	for sentiero: Array in SENTIERI:
+		for k: int in sentiero.size() - 1:
+			var a: Vector2 = sentiero[k]
+			var b: Vector2 = sentiero[k + 1]
+			var minimo: Vector2i = Vector2i(((a.min(b) - Vector2(3.0, 3.0) + Vector2(meta, meta)) / passo).floor())
+			var massimo: Vector2i = Vector2i(((a.max(b) + Vector2(3.0, 3.0) + Vector2(meta, meta)) / passo).ceil())
+			for j: int in range(maxi(minimo.y, 0), mini(massimo.y, lato)):
+				for i: int in range(maxi(minimo.x, 0), mini(massimo.x, lato)):
+					var punto: Vector2 = Vector2((i + 0.5) * passo - meta, (j + 0.5) * passo - meta)
+					var vicino: Vector2 = Geometry2D.get_closest_point_to_segment(punto, a, b)
+					var valore: int = roundi(255.0 * (1.0 - smoothstep(0.4, 1.7, punto.distance_to(vicino))))
+					valori[j * lato + i] = maxi(valori[j * lato + i], valore)
+	var centro: Vector2 = Vector2(SPIAZZO.x, SPIAZZO.y)
+	for j: int in lato:
+		for i: int in lato:
+			var punto: Vector2 = Vector2((i + 0.5) * passo - meta, (j + 0.5) * passo - meta)
+			var distanza: float = punto.distance_to(centro)
+			if distanza < SPIAZZO.z:
+				var valore: int = roundi(150.0 * (1.0 - smoothstep(SPIAZZO.z * 0.4, SPIAZZO.z, distanza)))
+				valori[j * lato + i] = maxi(valori[j * lato + i], valore)
+	var immagine: Image = Image.create_from_data(lato, lato, false, Image.FORMAT_L8, valori)
+	return ImageTexture.create_from_image(immagine)
 
 
 ## Maschere per lo shader del terreno: R = roccia (pareti ripide), G = riva bagnata, B = macchie di neve.
