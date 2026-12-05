@@ -7,6 +7,8 @@ extends CanvasLayer
 
 ## Caratteri al secondo dell'effetto macchina da scrivere. 0 = testo subito intero.
 @export var chars_per_second: float = 45.0
+## Larghezza massima del riquadro: sugli schermi orizzontali resta centrato e non va da bordo a bordo.
+@export var max_width: float = 1000.0
 
 var _typing: bool = false
 var _visible_chars: float = 0.0
@@ -15,16 +17,42 @@ var _visible_chars: float = 0.0
 @onready var panel: PanelContainer = $Blocker/Panel
 @onready var speaker_label: Label = $Blocker/Panel/Margin/VBox/Speaker
 @onready var text_label: RichTextLabel = $Blocker/Panel/Margin/VBox/Text
-@onready var choices_box: VBoxContainer = $Blocker/Panel/Margin/VBox/Choices
+@onready var choices_box: GridContainer = $Blocker/Panel/Margin/VBox/Choices
 @onready var continue_hint: Label = $Blocker/Panel/Margin/VBox/ContinueHint
 
 
 func _ready() -> void:
 	blocker.visible = false
 	blocker.gui_input.connect(_on_blocker_input)
+	get_viewport().size_changed.connect(_layout)
+	_layout()
 	DialogueManager.dialogue_started.connect(_on_dialogue_started)
 	DialogueManager.line_shown.connect(_on_line_shown)
 	DialogueManager.dialogue_ended.connect(_on_dialogue_ended)
+
+
+## Verticale: riquadro largo quanto lo schermo, scelte una sotto l'altra.
+## Orizzontale (schermo basso): riquadro centrato, testo più compatto, scelte su due colonne.
+func _layout() -> void:
+	var view: Vector2 = get_viewport().get_visible_rect().size
+	var landscape: bool = view.x > view.y
+	var width: float = minf(view.x - 48.0, max_width)
+	panel.anchor_left = 0.5
+	panel.anchor_right = 0.5
+	panel.offset_left = -width / 2.0
+	panel.offset_right = width / 2.0
+	panel.offset_bottom = -24.0 if landscape else -40.0
+	panel.offset_top = panel.offset_bottom - (200.0 if landscape else 280.0)
+	text_label.custom_minimum_size.y = 70.0 if landscape else 150.0
+	choices_box.columns = 2 if landscape else 1
+	for button: Node in choices_box.get_children():
+		if button is Button:
+			button.custom_minimum_size.y = _choice_height()
+
+
+func _choice_height() -> float:
+	var view: Vector2 = get_viewport().get_visible_rect().size
+	return 68.0 if view.x > view.y else 84.0
 
 
 func _process(delta: float) -> void:
@@ -57,7 +85,8 @@ func _on_line_shown(line: Dictionary) -> void:
 	for i in choices.size():
 		var button: Button = Button.new()
 		button.text = choices[i]
-		button.custom_minimum_size = Vector2(0, 84)
+		button.custom_minimum_size = Vector2(0, _choice_height())
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		button.add_theme_font_size_override(&"font_size", 28)
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

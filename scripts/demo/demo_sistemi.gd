@@ -4,7 +4,10 @@ extends Node2D
 ## Scrive in console righe "[demo] ..." che il test automatico (tools/smoke_test.mjs) legge.
 
 const SAVE_SLOT: int = 0
-const BUTTON_SIZE: Vector2 = Vector2(310, 90)
+## Posizione dei pulsanti: [colonna, riga].
+const BUTTON_GRID: Dictionary = {
+	"parla": [0, 0], "usa": [1, 0], "salva": [0, 1], "carica": [1, 1], "nuova": [0, 2], "cancella": [1, 2],
+}
 
 var _buttons: Dictionary = {}
 var _status: Label
@@ -17,6 +20,8 @@ var _log: Label
 
 func _ready() -> void:
 	_build_ui()
+	get_viewport().size_changed.connect(_layout)
+	_layout()
 	player.health_changed.connect(func(_v: int) -> void: _refresh())
 	GameState.inventory.changed.connect(_refresh)
 	DialogueManager.line_shown.connect(_on_line_shown)
@@ -25,7 +30,6 @@ func _ready() -> void:
 	for pickup: Pickup in pickups.get_children():
 		pickup.picked.connect(_on_picked)
 	_refresh()
-	_report_positions.call_deferred()
 
 
 func _exit_tree() -> void:
@@ -45,32 +49,44 @@ func _build_ui() -> void:
 	hint.modulate = Color(1, 1, 1, 0.6)
 	ui.add_child(hint)
 
-	var specs: Array = [
-		["parla", "Parla con Hjalda", 0, 400], ["usa", "Usa una cura", 1, 400],
-		["salva", "Salva", 0, 505], ["carica", "Carica", 1, 505],
-		["nuova", "Nuova partita", 0, 610], ["cancella", "Cancella salvataggio", 1, 610],
-	]
-	for spec: Array in specs:
+	var labels: Dictionary = {
+		"parla": "Parla con Hjalda", "usa": "Usa una cura", "salva": "Salva",
+		"carica": "Carica", "nuova": "Nuova partita", "cancella": "Cancella salvataggio",
+	}
+	for key: String in BUTTON_GRID:
 		var button: Button = Button.new()
-		button.text = spec[1]
-		button.position = Vector2(40 + spec[2] * (BUTTON_SIZE.x + 20), spec[3])
-		button.size = BUTTON_SIZE
+		button.text = labels[key]
 		button.add_theme_font_size_override(&"font_size", 26)
-		button.pressed.connect(_on_button.bind(spec[0]))
+		button.pressed.connect(_on_button.bind(key))
 		ui.add_child(button)
-		_buttons[spec[0]] = button
+		_buttons[key] = button
 
-	_log = _label("", 24, 715)
+	_log = _label("", 24, 0)
 	_log.add_theme_color_override(&"font_color", Color(0.62, 0.85, 0.7))
 	ui.add_child(_log)
 	_inventory_label = RichTextLabel.new()
-	_inventory_label.position = Vector2(40, 770)
-	_inventory_label.size = Vector2(640, 440)
 	_inventory_label.bbcode_enabled = true
 	_inventory_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_inventory_label.add_theme_font_size_override(&"normal_font_size", 26)
 	_inventory_label.add_theme_font_size_override(&"bold_font_size", 28)
 	ui.add_child(_inventory_label)
+
+
+## Verticale: tutto in colonna. Orizzontale: oggetti e zaino a sinistra, pulsanti a destra.
+func _layout() -> void:
+	var view: Vector2 = get_viewport_rect().size
+	var landscape: bool = view.x > view.y
+	var button_size: Vector2 = Vector2(270, 80) if landscape else Vector2(310, 90)
+	var origin: Vector2 = Vector2(680, 140) if landscape else Vector2(40, 400)
+	for key: String in _buttons:
+		var cell: Array = BUTTON_GRID[key]
+		_buttons[key].size = button_size
+		_buttons[key].position = origin + Vector2(cell[0] * (button_size.x + 20), cell[1] * (button_size.y + 15))
+	_log.position = Vector2(680, 450) if landscape else Vector2(40, 715)
+	_log.size.x = 560 if landscape else 640
+	_inventory_label.position = Vector2(40, 390) if landscape else Vector2(40, 770)
+	_inventory_label.size = Vector2(600, maxf(view.y - 410, 200)) if landscape else Vector2(640, maxf(view.y - 790, 200))
+	_report_positions.call_deferred()
 
 
 func _label(text: String, font_size: int, y: float) -> Label:

@@ -25,10 +25,14 @@ const server = http.createServer((req, res) => {
 	});
 }).listen(8061);
 
+// Telefoni in verticale; se il gioco è orizzontale (project.godot) si girano.
+const project = fs.existsSync("project.godot") ? fs.readFileSync("project.godot", "utf8") : "";
+const baseW = Number(project.match(/viewport_width=(\d+)/)?.[1] ?? 720);
+const baseH = Number(project.match(/viewport_height=(\d+)/)?.[1] ?? 1280);
 const phones = [
 	{ name: "telefono-allungato", width: 412, height: 920, scale: 2.625 },
 	{ name: "telefono-16-9", width: 360, height: 640, scale: 3 },
-];
+].map((p) => (baseW > baseH ? { ...p, width: p.height, height: p.width } : p));
 
 // Tempo per far scorrere una battuta (effetto macchina da scrivere a 45 caratteri/s).
 const LINE_WAIT = 2800;
@@ -48,7 +52,7 @@ for (const p of phones) {
 		console.log(`[${p.name}] ${text}`);
 		const mp = text.match(/^\[demo\] pos (\S+) (-?\d+) (-?\d+) (\d+)$/);
 		if (mp) {
-			const k = p.width / Number(mp[4]); // da pixel di gioco a pixel CSS
+			const k = p.width / Number(mp[4]); // da pixel di gioco a pixel CSS (larghezza vista dal gioco)
 			pos[mp[1]] = { x: Number(mp[2]) * k, y: Number(mp[3]) * k };
 		}
 		const ms = text.match(/^\[demo\] stato: (.*)$/);
