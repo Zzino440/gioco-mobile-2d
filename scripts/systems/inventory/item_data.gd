@@ -6,6 +6,7 @@ extends Resource
 ## tasto destro su data/items -> Nuova risorsa -> ItemData.
 
 enum Category { CONSUMABILE, MATERIALE, EQUIPAGGIAMENTO, MISSIONE }
+enum Rarita { COMUNE, RARO, EPICO, LEGGENDARIO }
 
 ## Identificativo stabile usato nei salvataggi e nei dialoghi: non cambiarlo dopo l'uscita del gioco.
 @export var id: StringName
@@ -17,6 +18,10 @@ enum Category { CONSUMABILE, MATERIALE, EQUIPAGGIAMENTO, MISSIONE }
 @export_range(1, 999) var max_stack: int = 99
 ## Valore in monete per i mercanti.
 @export var value: int = 0
+## Rarità: decide il colore con cui il bottino si mostra (vedi colore_rarita()).
+@export var rarita: Rarita = Rarita.COMUNE
+## Materiali che si ottengono smontandolo: { "ferro_grezzo": 2 }. Vuoto = non si smonta.
+@export var smontaggio: Dictionary = {}
 
 @export_group("Uso")
 ## Se true l'oggetto si può usare dallo zaino.
@@ -33,6 +38,21 @@ enum Category { CONSUMABILE, MATERIALE, EQUIPAGGIAMENTO, MISSIONE }
 @export var equip_slot: StringName
 ## Solo per le sacche: quanti posti sicuri aggiunge quando è indossata (vedi Spedizione).
 @export_range(0, 3) var posti_sicuri: int = 0
+## Bonus dati quando è indossato (li mostra lo zaino; il combattimento può sommarli).
+@export var attack_bonus: int = 0
+@export var defense_bonus: int = 0
+
+
+func is_equippable() -> bool:
+	return equip_slot != &""
+
+
+## Colori del bottino per rarità: comune, raro, epico, leggendario.
+const COLORI_RARITA: Array[Color] = [Color(0.86, 0.87, 0.9), Color(0.4, 0.68, 1.0), Color(0.78, 0.5, 1.0), Color(1.0, 0.72, 0.25)]
+
+
+func colore_rarita() -> Color:
+	return COLORI_RARITA[clampi(rarita, 0, COLORI_RARITA.size() - 1)]
 
 
 func is_stackable() -> bool:

@@ -1,12 +1,15 @@
 extends CanvasLayer
-## Interfaccia di gioco sempre presente (autoload `Interfaccia`): barra della vita,
-## pulsante e menu di pausa. I comandi touch (joystick, attacco) restano nell'Hud della scena di gioco.
+## Interfaccia di gioco sempre presente (autoload `Interfaccia`): vita, vigore e minimappa in alto,
+## pulsanti e menu di pausa, schermata dello zaino con il banco da lavoro. I comandi touch (joystick, attacco) restano nell'Hud della scena di gioco.
 ## Si mostra da sola durante il gioco e si nasconde quando la scena corrente
 ## è un menu, cioè un nodo nel gruppo "schermata_menu".
 ##
 ## La barra della vita si collega da sola al componente Health (segnale `changed`)
 ## del nodo nel gruppo "player". In alternativa si può chiamare a mano:
 ##     Interfaccia.imposta_salute(vita_attuale, vita_massima)
+## La barra del vigore compare se il giocatore ha un figlio con `max_stamina` e segnale
+## `changed(attuale, massimo)`, oppure chiamando Interfaccia.imposta_vigore(attuale, massimo).
+## Lo zaino si apre dal pulsante in alto o con Interfaccia.apri_zaino() / apri_banco().
 ## Il giocatore e il resto del mondo devono avere process_mode "Inherit" (predefinito),
 ## così si fermano quando il gioco è in pausa.
 
@@ -18,14 +21,18 @@ const GRUPPO_GIOCATORE: StringName = &"player"
 
 var _in_gioco: bool = false
 var _salute_collegata: Node = null
+var _vigore_collegato: Node = null
 
 @onready var hud: BarraStato = $BarraStato
 @onready var menu_pausa: MenuPausa = $MenuPausa
+@onready var zaino: SchermataZaino = $SchermataZaino
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	hud.pausa_richiesta.connect(metti_in_pausa)
+	hud.zaino_richiesto.connect(apri_zaino)
+	zaino.chiusa.connect(riprendi)
 	menu_pausa.riprendi_richiesto.connect(riprendi)
 	menu_pausa.menu_richiesto.connect(torna_al_menu)
 	menu_pausa.hide()
@@ -40,14 +47,39 @@ func _process(_delta: float) -> void:
 	if in_gioco != _in_gioco:
 		_in_gioco = in_gioco
 		visible = in_gioco
+		if in_gioco:
+			hud.segnala_pulsanti()
 		if not in_gioco and get_tree().paused:
 			riprendi()
 	if _in_gioco and not is_instance_valid(_salute_collegata):
 		_collega_salute_giocatore()
+	if _in_gioco and not is_instance_valid(_vigore_collegato):
+		_collega_vigore_giocatore()
 
 
 func imposta_salute(attuale: Variant, massima: Variant) -> void:
 	hud.imposta_salute(float(attuale), float(massima))
+
+
+func imposta_vigore(attuale: Variant, massimo: Variant) -> void:
+	hud.imposta_vigore(float(attuale), float(massimo))
+
+
+## Cerca un figlio del giocatore con `max_stamina` e segnale `changed`. Se non c'è, la barra resta nascosta.
+func _collega_vigore_giocatore() -> void:
+	var giocatore: Node = get_tree().get_first_node_in_group(GRUPPO_GIOCATORE)
+	if giocatore == null:
+		return
+	for figlio: Node in giocatore.get_children():
+		if figlio.has_signal(&"changed") and &"max_stamina" in figlio:
+			_vigore_collegato = figlio
+			figlio.connect(&"changed", imposta_vigore)
+			var attuale: Variant = figlio.get(&"current")
+			var massimo: float = float(figlio.get(&"max_stamina"))
+			hud.imposta_vigore(float(attuale) if attuale != null else massimo, massimo, false)
+			return
+	_vigore_collegato = giocatore # nessun vigore: non si ricontrolla a ogni frame
+	hud.nascondi_vigore()
 
 
 ## Cerca il componente Health del giocatore e ne segue il segnale `changed(attuale, massima)`.
@@ -79,8 +111,29 @@ func metti_in_pausa() -> void:
 	pausa_cambiata.emit(true)
 
 
+## Apre lo zaino (equipaggiamento e oggetti). Il gioco resta in pausa finché è aperto.
+func apri_zaino() -> void:
+	_apri_schermata_zaino(SchermataZaino.Scheda.ZAINO)
+
+
+## Apre direttamente il banco da lavoro (es. toccando un'incudine nel mondo).
+func apri_banco() -> void:
+	_apri_schermata_zaino(SchermataZaino.Scheda.BANCO)
+
+
+func _apri_schermata_zaino(scheda: SchermataZaino.Scheda) -> void:
+	if not _in_gioco or get_tree().paused:
+		return
+	get_tree().paused = true
+	hud.hide()
+	zaino.apri(scheda)
+	Impostazioni.vibra(15)
+	pausa_cambiata.emit(true)
+
+
 func riprendi() -> void:
 	menu_pausa.hide()
+	zaino.hide()
 	hud.show()
 	if get_tree().paused:
 		get_tree().paused = false
@@ -98,7 +151,9 @@ func torna_al_menu() -> void:
 
 ## Tasto Indietro di Android o Esc su PC: chiude le opzioni, poi la pausa, oppure mette in pausa.
 func _indietro() -> void:
-	if menu_pausa.opzioni_aperte():
+	if zaino.visible:
+		zaino.chiudi()
+	elif menu_pausa.opzioni_aperte():
 		menu_pausa.opzioni.chiudi()
 	elif get_tree().paused:
 		riprendi()
@@ -110,6 +165,12 @@ func _unhandled_input(event: InputEvent) -> void:
 	if _in_gioco and event.is_action_pressed(&"ui_cancel"):
 		get_viewport().set_input_as_handled()
 		_indietro()
+	elif _in_gioco and InputMap.has_action(&"inventory") and event.is_action_pressed(&"inventory"):
+		get_viewport().set_input_as_handled()
+		if zaino.visible:
+			zaino.chiudi()
+		elif not get_tree().paused:
+			apri_zaino()
 
 
 func _notification(what: int) -> void:

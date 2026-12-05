@@ -1,48 +1,15 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/barra_stato.gd" id="1_hud"]
 [ext_resource type="Theme" path="res://assets/ui/tema_invernale.tres" id="2_tema"]
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_riquadro"]
-content_margin_left = 18.0
-content_margin_top = 10.0
-content_margin_right = 18.0
-content_margin_bottom = 14.0
-bg_color = Color(0.04, 0.07, 0.12, 0.72)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.55, 0.74, 0.86, 0.6)
-corner_radius_top_left = 14
-corner_radius_top_right = 14
-corner_radius_bottom_right = 14
-corner_radius_bottom_left = 14
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_fondo_barra"]
-bg_color = Color(0.16, 0.06, 0.08, 1)
-corner_radius_top_left = 8
-corner_radius_top_right = 8
-corner_radius_bottom_right = 8
-corner_radius_bottom_left = 8
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_danno"]
-bg_color = Color(0.96, 0.86, 0.74, 1)
-corner_radius_top_left = 8
-corner_radius_top_right = 8
-corner_radius_bottom_right = 8
-corner_radius_bottom_left = 8
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_vita"]
-bg_color = Color(0.8, 0.18, 0.22, 1)
-border_width_bottom = 4
-border_color = Color(0.55, 0.08, 0.12, 1)
-corner_radius_top_left = 8
-corner_radius_top_right = 8
-corner_radius_bottom_right = 8
-corner_radius_bottom_left = 8
-
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_vuoto"]
+[ext_resource type="Script" path="res://scripts/ui/componenti/barra_risorsa.gd" id="3_barra"]
+[ext_resource type="Script" path="res://scripts/ui/componenti/minimappa.gd" id="4_mappa"]
+[ext_resource type="Script" path="res://scripts/ui/componenti/pulsante_icona.gd" id="5_pulsante"]
+[ext_resource type="Texture2D" path="res://assets/ui/cornici/medaglione.png" id="6_medaglione"]
+[ext_resource type="Texture2D" path="res://assets/ui/icone/elmo.svg" id="7_ritratto"]
+[ext_resource type="Texture2D" path="res://assets/ui/icone/zaino.svg" id="8_zaino"]
+[ext_resource type="Texture2D" path="res://assets/ui/icone/menu.svg" id="9_menu"]
+[ext_resource type="Texture2D" path="res://assets/ui/icone/cuore.svg" id="10_cuore"]
 
 [node name="BarraStato" type="Control"]
 layout_mode = 3
@@ -61,87 +28,112 @@ anchors_preset = 10
 anchor_right = 1.0
 grow_horizontal = 2
 mouse_filter = 2
-theme_override_constants/margin_left = 24
-theme_override_constants/margin_top = 24
-theme_override_constants/margin_right = 24
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 20
+theme_override_constants/margin_right = 20
 
 [node name="BarraSuperiore" type="HBoxContainer" parent="Margini"]
 layout_mode = 2
 mouse_filter = 2
+theme_override_constants/separation = 12
 
-[node name="Vita" type="PanelContainer" parent="Margini/BarraSuperiore"]
+[node name="Ritratto" type="TextureRect" parent="Margini/BarraSuperiore"]
+custom_minimum_size = Vector2(112, 112)
 layout_mode = 2
 size_flags_vertical = 0
 mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_riquadro")
+texture = ExtResource("6_medaglione")
+expand_mode = 1
+stretch_mode = 5
 
-[node name="Colonna" type="VBoxContainer" parent="Margini/BarraSuperiore/Vita"]
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = 4
-
-[node name="Titolo" type="Label" parent="Margini/BarraSuperiore/Vita/Colonna"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.78, 0.9, 0.97, 1)
-theme_override_font_sizes/font_size = 20
-text = "VITA"
-
-[node name="Barre" type="Control" parent="Margini/BarraSuperiore/Vita/Colonna"]
-custom_minimum_size = Vector2(320, 32)
-layout_mode = 2
-mouse_filter = 2
-
-[node name="BarraDanno" type="ProgressBar" parent="Margini/BarraSuperiore/Vita/Colonna/Barre"]
-unique_name_in_owner = true
+[node name="Volto" type="TextureRect" parent="Margini/BarraSuperiore/Ritratto"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+offset_left = 30.0
+offset_top = 28.0
+offset_right = -30.0
+offset_bottom = -32.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-theme_override_styles/background = SubResource("StyleBoxFlat_fondo_barra")
-theme_override_styles/fill = SubResource("StyleBoxFlat_danno")
-value = 100.0
-show_percentage = false
+texture = ExtResource("7_ritratto")
+expand_mode = 1
+stretch_mode = 5
 
-[node name="BarraVita" type="ProgressBar" parent="Margini/BarraSuperiore/Vita/Colonna/Barre"]
-unique_name_in_owner = true
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
+[node name="Barre" type="VBoxContainer" parent="Margini/BarraSuperiore"]
+layout_mode = 2
+size_flags_vertical = 0
 mouse_filter = 2
-theme_override_styles/background = SubResource("StyleBoxEmpty_vuoto")
-theme_override_styles/fill = SubResource("StyleBoxFlat_vita")
-value = 100.0
-show_percentage = false
+theme_override_constants/separation = 6
 
-[node name="Valore" type="Label" parent="Margini/BarraSuperiore/Vita/Colonna/Barre"]
+[node name="Nome" type="Label" parent="Margini/BarraSuperiore/Barre"]
+layout_mode = 2
+theme_type_variation = &"Titolo"
+theme_override_font_sizes/font_size = 24
+text = "Viandante"
+
+[node name="RigaVita" type="HBoxContainer" parent="Margini/BarraSuperiore/Barre"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="Cuore" type="TextureRect" parent="Margini/BarraSuperiore/Barre/RigaVita"]
+custom_minimum_size = Vector2(34, 34)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("10_cuore")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="BarraVita" type="Control" parent="Margini/BarraSuperiore/Barre/RigaVita"]
 unique_name_in_owner = true
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-theme_override_constants/outline_size = 6
-theme_override_font_sizes/font_size = 20
-text = "100 / 100"
-horizontal_alignment = 1
-vertical_alignment = 1
+custom_minimum_size = Vector2(300, 36)
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("3_barra")
+
+[node name="BarraVigore" type="Control" parent="Margini/BarraSuperiore/Barre"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(240, 22)
+layout_mode = 2
+size_flags_horizontal = 0
+mouse_filter = 2
+script = ExtResource("3_barra")
+colore_alto = Color(0.98, 0.82, 0.38, 1)
+colore_basso = Color(0.72, 0.5, 0.12, 1)
+mostra_numeri = false
 
 [node name="Spazio" type="Control" parent="Margini/BarraSuperiore"]
 layout_mode = 2
 size_flags_horizontal = 3
 mouse_filter = 2
 
-[node name="Pausa" type="Button" parent="Margini/BarraSuperiore"]
+[node name="Pulsanti" type="HBoxContainer" parent="Margini/BarraSuperiore"]
+layout_mode = 2
+size_flags_vertical = 0
+theme_override_constants/separation = 6
+
+[node name="Zaino" type="TextureButton" parent="Margini/BarraSuperiore/Pulsanti"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(96, 96)
 layout_mode = 2
+script = ExtResource("5_pulsante")
+icona = ExtResource("8_zaino")
+scala_icona = 0.56
+
+[node name="Pausa" type="TextureButton" parent="Margini/BarraSuperiore/Pulsanti"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(96, 96)
+layout_mode = 2
+script = ExtResource("5_pulsante")
+icona = ExtResource("9_menu")
+scala_icona = 0.42
+
+[node name="Minimappa" type="Control" parent="Margini/BarraSuperiore"]
+custom_minimum_size = Vector2(176, 176)
+layout_mode = 2
 size_flags_vertical = 0
-theme_override_font_sizes/font_size = 40
-text = "II"
+mouse_filter = 2
+script = ExtResource("4_mappa")

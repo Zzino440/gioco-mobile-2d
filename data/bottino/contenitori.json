@@ -1,0 +1,53 @@
+{
+	"sacco_del_viandante": {
+		"nome": "Sacco del viandante",
+		"tiri": [2, 3],
+		"garantiti": [ { "oggetto": "legno", "quantita": [2, 4] } ],
+		"voci": [
+			{ "oggetto": "ferro_grezzo", "peso": 10, "quantita": [1, 3] },
+			{ "oggetto": "erbe", "peso": 10, "quantita": [2, 4] },
+			{ "oggetto": "pelle_di_lupo", "peso": 7, "quantita": [1, 2] },
+			{ "oggetto": "pozione_cura", "peso": 4, "quantita": [1, 1] },
+			{ "oggetto": "sacca_di_pelle", "peso": 1, "quantita": [1, 1], "raro": true }
+		],
+		"raro_garantito_dopo": 6
+	},
+	"forziere_dello_jarl": {
+		"nome": "Forziere dello jarl",
+		"tiri": [2, 3],
+		"garantiti": [ { "oggetto": "ferro_grezzo", "quantita": [3, 5] } ],
+		"voci": [
+			{ "oggetto": "pozione_cura", "peso": 8, "quantita": [1, 2] },
+			{ "oggetto": "idromele", "peso": 6, "quantita": [1, 2] },
+			{ "oggetto": "scudo_di_legno", "peso": 5, "quantita": [1, 1] },
+			{ "oggetto": "elmo_di_ferro", "peso": 4, "quantita": [1, 1] },
+			{ "oggetto": "ascia_runica", "peso": 2, "quantita": [1, 1], "raro": true },
+			{ "oggetto": "acciaio_stellare", "peso": 1, "quantita": [1, 1], "raro": true, "rischio_min": 2 },
+			{ "oggetto": "amuleto_del_corvo", "peso": 1, "quantita": [1, 1], "raro": true, "rischio_min": 3 }
+		],
+		"raro_garantito_dopo": 4
+	},
+	"sarcofago": {
+		"nome": "Sarcofago",
+		"tiri": [1, 2],
+		"garantiti": [ { "oggetto": "osso_di_draugr", "quantita": [2, 4] } ],
+		"voci": [
+			{ "oggetto": "osso_di_draugr", "peso": 8, "quantita": [1, 3] },
+			{ "oggetto": "ferro_grezzo", "peso": 6, "quantita": [1, 3] },
+			{ "oggetto": "frammento_runico", "peso": 2, "quantita": [1, 1], "raro": true },
+			{ "oggetto": "amuleto_del_corvo", "peso": 1, "quantita": [1, 1], "raro": true, "rischio_min": 2 }
+		],
+		"raro_garantito_dopo": 4
+	},
+	"altare_runico": {
+		"nome": "Altare runico",
+		"tiri": [1, 1],
+		"garantiti": [ { "oggetto": "frammento_runico", "quantita": [1, 2] } ],
+		"voci": [
+			{ "oggetto": "erbe", "peso": 6, "quantita": [2, 3] },
+			{ "oggetto": "osso_di_draugr", "peso": 4, "quantita": [1, 2] },
+			{ "oggetto": "acciaio_stellare", "peso": 1, "quantita": [1, 1], "raro": true, "rischio_min": 2 }
+		],
+		"raro_garantito_dopo": 5
+	}
+}

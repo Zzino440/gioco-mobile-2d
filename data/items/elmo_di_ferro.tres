@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/inventory/item_data.gd" id="1_item"]
+[ext_resource type="Texture2D" path="res://assets/ui/icone/elmo.svg" id="2_icona"]
+
+[resource]
+script = ExtResource("1_item")
+id = &"elmo_di_ferro"
+display_name = "Elmo di ferro"
+description = "Un elmo ammaccato ma solido, con il paranaso."
+icon = ExtResource("2_icona")
+category = 2
+max_stack = 1
+value = 40
+usable = false
+effect = &""
+effect_value = 0.0
+equip_slot = &"elmo"
+attack_bonus = 0
+defense_bonus = 1
+smontaggio = {
+"ferro_grezzo": 3
+}
