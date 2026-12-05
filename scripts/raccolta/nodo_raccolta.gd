@@ -85,6 +85,10 @@ func _process(delta: float) -> void:
 			_punto_debole.global_position = _posizione_punto_debole()
 	if _luminosa and _materiale_vena != null:
 		_materiale_vena.emission_energy_multiplier = 1.1 + 0.5 * sin(_tempo * 3.0)
+	# Leggero sul telefono: il nodo lavora a ogni fotogramma solo subito dopo un colpo o se brilla.
+	if not _luminosa and _dall_ultimo_colpo > Raccolta.finestra_critico().y + 0.1:
+		_punto_debole.visible = false
+		set_process(false)
 
 
 # ---------------------------------------------------------------- interazione
@@ -118,6 +122,7 @@ func ricevi_colpo(giocatore: Node3D) -> Dictionary:
 	_vita -= danno
 	_colpito = true
 	_dall_ultimo_colpo = 0.0
+	set_process(true)
 	_critico_fatto = _critico_fatto or critico
 	esito.danno = danno
 	esito.critico = critico
@@ -193,6 +198,7 @@ func _rimetti() -> void:
 		_modello.rotation = Vector3(0.0, deg_to_rad(giro), 0.0)
 		_modello.position = Vector3.ZERO
 	_luminosa = vivo and _materiale_vena != null and (sempre_luminosa or Raccolta.e_luminosa(tipo, _chiave))
+	set_process(_luminosa)
 	_aggiorna_luce()
 	_aggiorna_testo()
 
