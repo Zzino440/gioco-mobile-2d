@@ -22,6 +22,36 @@
 
 ## Storia
 
+## [0.13.5] 2026-12-05 — Bot playtest: un bot gioca la valle e misura il bilanciamento
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+Strumenti (nessun file di gioco toccato, PATCH):
+- `tools/bot_playtest/`: un bot gioca la prima zona con gli stessi comandi del giocatore, in quattro stili
+  (`attacco` preme solo attacco, `schiva` rotola via dalle zone rosse e beve pozioni, `raccoglitore` abbatte i nodi,
+  `esploratore` attraversa la zona e apre quello che trova). Fruga il bottino a terra con "Prendi tutto" e chiude le
+  schermate che aprono una pausa. Simula 12 minuti di gioco in circa 40 secondi.
+- Report in Markdown e JSON: uccisioni, tempo per uccisione, colpi e danni subiti, morti, risorse al minuto,
+  tempo per avere i materiali della prima ricetta, parte di zona vista, volte in cui resta incastrato.
+- Soglie di bilanciamento in `tools/bot_playtest/soglie.json`. Per ora sono avvisi: diventano bloccanti quando il
+  bilanciamento centralizzato sarà su main.
+- CI: workflow `Bot playtest` a ogni push che tocca `scripts/`, `scenes/` o `data/`, avviabile anche a mano.
+- `AGENTS.md`: chi tocca gameplay o bilanciamento esegue il bot prima e dopo e riporta le due tabelle.
+
+### Test eseguiti
+- Bot sulla 0.13.0, 180 secondi per stile, stesso risultato in locale a ogni esecuzione con lo stesso seme:
+
+| Stile | Uccisioni | Tempo per uccisione | Colpi subiti | Danni al minuto (% vita) | Morti | Risorse al minuto | Primo crafting | Zona vista |
+|---|---|---|---|---|---|---|---|---|
+| attacco | 55 | 0,79 s | 1 | 6,7 | 0 | 25,0 | 30 s | 34% |
+| schiva | 32 | 2,0 s | 2 | 13,3 | 0 | 19,3 | 48 s | 25% |
+| raccoglitore | 36 | 1,82 s | 1 | 6,7 | 0 | 52,7 | 10 s | 44% |
+| esploratore | 32 | 1,64 s | 3 | 20,0 | 0 | 18,0 | 31 s | 67% |
+
+- Fuori soglia, come atteso prima del bilanciamento: chi preme solo attacco uccide in meno di un secondo e non
+  subisce quasi niente; il raccoglitore incassa troppe risorse al minuto.
+- Test headless del gioco invariati e verdi in CI.
 ## [0.13.4] 2026-12-05 — Prestazioni: 30 FPS stabili sul telefono
 
 **Autore**: Lorenzo Belli con Claude Code
