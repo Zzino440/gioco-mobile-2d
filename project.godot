@@ -12,7 +12,7 @@ config_version=5
 
 config/name="Gioco Mobile 2D"
 config/description="RPG nordico in 3D con vista dall'alto, per Android e iOS"
-config/version="0.12.0"
+config/version="0.14.0"
 run/main_scene="res://scenes/ui/schermata_iniziale.tscn"
 config/quit_on_go_back=false
 config/features=PackedStringArray("4.7", "Mobile")
@@ -25,6 +25,7 @@ GameState="*res://scripts/systems/game_state.gd"
 Spedizione="*res://scripts/spedizione/spedizione.gd"
 Raccolta="*res://scripts/raccolta/raccolta.gd"
 DialogueManager="*res://scripts/systems/dialogue/dialogue_manager.gd"
+Incarichi="*res://scripts/spedizione/incarichi.gd"
 UrlSceneLoader="*res://scripts/systems/url_scene_loader.gd"
 Impostazioni="*res://scripts/ui/impostazioni.gd"
 Interfaccia="*res://scenes/ui/interfaccia.tscn"

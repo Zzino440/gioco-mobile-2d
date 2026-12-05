@@ -44,7 +44,12 @@ enum Stato { VAGA, ALLERTA, INSEGUE, CARICA, ATTACCA, COLPITO, RITORNA, MORTO, R
 ## così non si può bloccarlo all'infinito e prima o poi attacca.
 @export var resistenza_dopo_stordimento: float = 1.4
 @export_group("Bottino")
-## Oggetti che può lasciare cadere (id dei file in data/items) e probabilità di ciascuno (0..1).
+## Tabella di data/bottino/nemici.json. Vuoto = quella col nome della scena (draugr.tscn -> "draugr").
+@export var tabella_bottino: StringName
+## Se false il nemico non lascia niente (es. i nemici richiamati dal corno).
+@export var lascia_bottino: bool = true
+## Usati solo se non esiste una tabella per questo nemico: oggetti che può lasciare cadere
+## (id dei file in data/items) e probabilità di ciascuno (0..1).
 @export var bottino: PackedStringArray = PackedStringArray(["ferro_grezzo", "pozione_cura"])
 @export var probabilita_bottino: PackedFloat32Array = PackedFloat32Array([0.7, 0.3])
 @export_group("Aspetto")
@@ -74,7 +79,6 @@ const RAGGIO_GRUPPO: float = 8.0
 const DISTANZA_SONNO: float = 38.0
 ## Ogni quanto si ricalcola il percorso mentre si insegue.
 const OGNI_PERCORSO: float = 0.4
-const SCENA_BOTTINO: PackedScene = preload("res://scenes/combattimento/bottino.tscn")
 
 var stato: Stato = Stato.VAGA
 
@@ -479,16 +483,23 @@ func _alla_sconfitta() -> void:
 	tween.tween_callback(modello.hide)
 
 
-## Fa cadere a terra gli oggetti vinti: schizzano fuori dal corpo e si raccolgono passandoci vicino.
+## Lascia a terra i resti da saccheggiare (MucchioBottino): niente finisce nello zaino da solo.
 func _lascia_bottino() -> void:
-	for i: int in bottino.size():
-		var probabilita: float = probabilita_bottino[i] if i < probabilita_bottino.size() else 0.5
-		if randf() >= probabilita or not ItemDatabase.has_item(StringName(bottino[i])):
-			continue
-		var oggetto: Bottino = SCENA_BOTTINO.instantiate() as Bottino
-		oggetto.item = ItemDatabase.get_item(StringName(bottino[i]))
-		get_parent().add_child(oggetto)
-		oggetto.lancia(global_position + Vector3.UP * 0.8, Vector3.BACK.rotated(Vector3.UP, randf() * TAU))
+	if not lascia_bottino:
+		return
+	# Se c'è una tabella per questo nemico (data/bottino/nemici.json) decide lei, con il rischio della zona.
+	var tabella: StringName = tabella_bottino if tabella_bottino != &"" else StringName(scene_file_path.get_file().get_basename())
+	var oggetti: Array = []
+	var nome_resti: String = "Resti"
+	if TabelleBottino.esiste(tabella):
+		oggetti = Spedizione.bottino_nemico(tabella)
+		nome_resti = "Resti di %s" % TabelleBottino.nome(tabella)
+	else:
+		for i: int in bottino.size():
+			var probabilita: float = probabilita_bottino[i] if i < probabilita_bottino.size() else 0.5
+			if randf() < probabilita and ItemDatabase.has_item(StringName(bottino[i])):
+				oggetti.append([bottino[i], 1])
+	MucchioBottino.crea(get_parent(), global_position, oggetti, nome_resti)
 
 
 # ---------------------------------------------------------------- ricomparsa
