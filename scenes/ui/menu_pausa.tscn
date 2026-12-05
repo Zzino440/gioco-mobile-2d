@@ -1,0 +1,76 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/menu_pausa.gd" id="1_pausa"]
+[ext_resource type="Theme" path="res://assets/ui/tema_invernale.tres" id="2_tema"]
+[ext_resource type="PackedScene" path="res://scenes/ui/pannello_opzioni.tscn" id="3_opzioni"]
+
+[node name="MenuPausa" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("2_tema")
+script = ExtResource("1_pausa")
+
+[node name="Oscuramento" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.01, 0.02, 0.05, 0.65)
+
+[node name="Centro" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Pannello" type="PanelContainer" parent="Centro"]
+custom_minimum_size = Vector2(540, 0)
+layout_mode = 2
+
+[node name="Voci" type="VBoxContainer" parent="Centro/Pannello"]
+layout_mode = 2
+theme_override_constants/separation = 18
+
+[node name="Titolo" type="Label" parent="Centro/Pannello/Voci"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 52
+text = "Pausa"
+horizontal_alignment = 1
+
+[node name="Riprendi" type="Button" parent="Centro/Pannello/Voci"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 84)
+layout_mode = 2
+text = "Riprendi"
+
+[node name="Opzioni" type="Button" parent="Centro/Pannello/Voci"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 84)
+layout_mode = 2
+text = "Opzioni"
+
+[node name="TornaAlMenu" type="Button" parent="Centro/Pannello/Voci"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 84)
+layout_mode = 2
+text = "Torna al menu"
+
+[node name="Avviso" type="Label" parent="Centro/Pannello/Voci"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.62, 0.72, 0.8, 1)
+theme_override_font_sizes/font_size = 22
+text = "I progressi non salvati andranno persi"
+horizontal_alignment = 1
+
+[node name="PannelloOpzioni" parent="." instance=ExtResource("3_opzioni")]
+visible = false
+layout_mode = 1

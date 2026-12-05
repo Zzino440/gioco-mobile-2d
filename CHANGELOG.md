@@ -22,6 +22,22 @@
 
 ## Storia
 
+## [0.3.0] 2026-12-05 — Menu, opzioni, barra della vita e pausa
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- Interfaccia: schermata iniziale invernale (Nuova partita, Continua, Opzioni) come scena di avvio.
+- Interfaccia: opzioni con volume di musica ed effetti e vibrazione, salvate in `user://impostazioni.cfg` (autoload `Impostazioni`, bus audio `Musica` ed `Effetti`).
+- Interfaccia: barra della vita e pulsante di pausa in partita (autoload `Interfaccia`), collegata da sola al componente `Health` del giocatore.
+- Interfaccia: menu di pausa (Riprendi, Opzioni, Torna al menu); tasto Indietro di Android/Esc e pausa automatica uscendo dall'app.
+- Salvataggio: "Continua" e il salvataggio su "Torna al menu" si agganciano all'autoload `SaveManager` quando c'è.
+- Build: la prova automatica passa da schermata iniziale e opzioni prima del gioco e apre la pausa alla fine.
+
+### Test eseguiti
+- Godot 4.7.2 in locale: import, export web, interfaccia provata a 1280×720 e 1600×720.
+- `tools/smoke_test.mjs` su telefono allungato e 16:9 in orizzontale: nessun errore, nemici colpiti; screenshot controllati.
+
 ## [0.2.0] 2026-12-05 — Prototipo giocabile: joystick, mappa innevata, attacco e nemici
 
 **Autore**: Lorenzo Belli con Claude Code

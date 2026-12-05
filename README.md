@@ -59,6 +59,22 @@ Quando arriveranno gli asset definitivi basterà sostituire i PNG e ridisegnare 
 Comandi (`move_left`, `move_right`, `move_up`, `move_down`, `attack`) e layer di collisione
 (`mondo`, `giocatore`, `nemici`) sono definiti in `project.godot`.
 
+### Interfaccia (`scenes/ui/`, `scripts/ui/`, `assets/ui/`)
+
+- `schermata_iniziale.tscn` è la scena di avvio: Nuova partita, Continua, Opzioni. "Nuova partita" apre `scenes/main.tscn`.
+- Autoload `Impostazioni`: volume di musica ed effetti (bus audio `Musica` ed `Effetti` in `default_bus_layout.tres`)
+  e vibrazione, salvati in `user://impostazioni.cfg`. Per far vibrare: `Impostazioni.vibra(40)`.
+- Autoload `Interfaccia`: barra della vita e pulsante di pausa in alto, menu di pausa
+  (i comandi touch restano nell'`Hud` di `scenes/main.tscn`).
+  Compare da solo in ogni scena di gioco e si nasconde nelle scene del gruppo `schermata_menu`.
+  La barra si collega da sola al componente `Health` del nodo nel gruppo `player`;
+  in alternativa si può chiamare `Interfaccia.imposta_salute(vita_attuale, vita_massima)`.
+- "Continua" si attiva se esiste un autoload `Salvataggio` con `esiste_salvataggio() -> bool`;
+  se ha anche `nuova_partita()` e `carica_partita()`, la schermata iniziale li chiama prima di entrare in gioco.
+- Tasto Indietro di Android ed Esc su PC: chiudono le opzioni, mettono o tolgono la pausa. Uscendo dall'app il gioco va in pausa.
+- Tema invernale segnaposto in `assets/ui/tema_invernale.tres`, da sostituire con la grafica definitiva.
+
+
 ## Provare sul telefono
 
 **Android** (da Windows, macOS o Linux)
@@ -88,8 +104,9 @@ Serve il secret `BUTLER_API_KEY` nelle impostazioni della repo.
 ## Verifica automatica
 
 Dopo l'esportazione, `tools/smoke_test.mjs` apre il gioco con Playwright su due telefoni simulati
-(uno allungato e uno 16:9, tenuti in orizzontale), muove il joystick, preme il pulsante d'attacco vicino a un nemico, fa gli screenshot
-e fallisce se ci sono errori nella console o se nessun nemico viene colpito.
+(uno allungato e uno 16:9, tenuti in orizzontale): schermata iniziale, opzioni, poi in partita muove il joystick,
+preme il pulsante d'attacco vicino a un nemico e apre la pausa. Fa uno screenshot per passo e fallisce se ci sono errori
+nella console o se nessun nemico viene colpito. Se cambi la posizione dei pulsanti in `scenes/ui/`, aggiorna anche le coordinate nel test.
 Gli screenshot dell'ultima build finiscono nel branch [`anteprime`](../../tree/anteprime).
 
 ## Anteprima veloce
