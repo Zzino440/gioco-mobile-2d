@@ -22,6 +22,10 @@ func _ready() -> void:
 	%Versione.text = "Anteprima · v%s" % (versione if not versione.is_empty() else "0.1.0")
 	continua.disabled = not bool(_chiama_salvataggio(&"esiste_salvataggio", false))
 	_animazione_ingresso()
+	# Mentre il giocatore guarda il menu, la zona si carica in sottofondo: entrando non si aspetta.
+	# Nel browser non ci sono thread (si caricherebbe tutto adesso, bloccando il menu): lì niente.
+	if not OS.has_feature("web"):
+		ResourceLoader.load_threaded_request(SCENA_GIOCO)
 	PuntiProva.segnala_dopo("nuova_partita", %NuovaPartita)
 	PuntiProva.segnala_dopo("continua", continua)
 	PuntiProva.segnala_dopo("opzioni", %Opzioni)
@@ -31,7 +35,7 @@ func _on_nuova_partita() -> void:
 	Impostazioni.vibra(30)
 	_chiama_salvataggio(&"nuova_partita")
 	GameState.give_starting_items()
-	get_tree().change_scene_to_file(SCENA_GIOCO)
+	_entra(SCENA_GIOCO)
 
 
 func _on_continua() -> void:
@@ -39,6 +43,16 @@ func _on_continua() -> void:
 	var scena: String = SCENA_GIOCO
 	if _chiama_salvataggio(&"carica_partita", false):
 		scena = _scena_salvata()
+	_entra(scena)
+
+
+## Apre la scena di gioco, usando quella già caricata in sottofondo se è lei.
+func _entra(scena: String) -> void:
+	if scena == SCENA_GIOCO and not OS.has_feature("web"):
+		var pronta: PackedScene = ResourceLoader.load_threaded_get(SCENA_GIOCO) as PackedScene
+		if pronta != null:
+			get_tree().change_scene_to_packed(pronta)
+			return
 	get_tree().change_scene_to_file(scena)
 
 

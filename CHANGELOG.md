@@ -22,6 +22,21 @@
 
 ## Storia
 
+## [0.16.3] 2026-12-05 — Meno picchi entrando in gioco e cambiando grafica
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- Cambio di grafica: la risoluzione dinamica non riparte più dal 100%. Prima scendeva di un 10% ogni 3 secondi, quindi per una decina di secondi il gioco andava lento. Ora riparte dall'ultimo valore trovato per quel preset; per un preset mai provato parte dal valore attuale se è più pesante, dal 100% se è più leggero (`QualitaGrafica.imposta`).
+- La schermata "Preparo la grafica…" compare anche all'entrata nella zona, non solo al cambio di grafica. Resta finché il gioco non gira regolare: 12 fotogrammi di fila entro 1,6 volte il tempo previsto, al massimo 3 secondi (`RiscaldamentoShader`). Il gioco sotto continua e i tocchi passano.
+- Su telefono e PC la zona si carica in sottofondo mentre si è nel menu, quindi "Nuova partita" entra subito. Nel browser no, perché lì non ci sono thread (`schermata_iniziale.gd`).
+- Prova nel browser (`tools/smoke_test.mjs`): dopo "Nuova partita" aspetta che la copertura sparisca prima di attaccare e fare gli screenshot.
+
+### Test eseguiti
+- Test headless (7 scene): verdi.
+- Valle in locale (xvfb, OpenGL): copertura tolta dopo 3 s (il rendering software gira a 10 FPS, quindi scatta il limite massimo).
+- Export web e `tools/smoke_test.mjs` in locale (telefono 16:9): verde, screenshot controllati (attacco senza copertura).
+
 ## [0.16.1] 2026-12-05 — Prestazioni: niente scatti al primo incontro, ombre finte, fisica al ritmo dei fotogrammi
 
 **Autore**: Lorenzo Belli con Claude Code
