@@ -75,3 +75,34 @@ jobs:
           unzip -q butler.zip -d butler
           chmod +x butler/butler
           ./butler/butler push build/web zzino440/gioco-mobile-2d:html5 --userversion "$(sed -n 's/^config\/version="\(.*\)"/\1/p' project.godot)+${GITHUB_SHA::7}"
+
+  rilascio:
+    # Dopo una build riuscita su main: crea tag e Release per ogni versione del
+    # CHANGELOG che non ne ha ancora una, poi cancella i branch già uniti in main.
+    needs: web
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Crea tag e Release mancanti
+        run: |
+          for v in $(sed -n 's/^## \[\([0-9][0-9.]*\)\].*/\1/p' CHANGELOG.md); do
+            if gh release view "$v" >/dev/null 2>&1; then continue; fi
+            # Il commit del rilascio è il primo che porta config/version a quel valore.
+            sha=$(git log --reverse --format=%H -S"config/version=\"$v\"" -- project.godot | head -1)
+            [ -n "$sha" ] || { echo "::warning::Nessun commit con config/version=$v"; continue; }
+            awk -v v="$v" 'index($0, "## [" v "]") == 1 {f=1; next} f && /^## \[/ {exit} f' CHANGELOG.md > note.md
+            title=$(sed -n "s/^## \[$v\] [0-9-]* — //p" CHANGELOG.md)
+            gh release create "$v" --target "$sha" --title "$v — $title" --notes-file note.md
+          done
+
+      - name: Cancella i branch già uniti in main
+        run: |
+          for b in $(git branch -r --merged origin/main | sed 's|^ *origin/||' | grep -E '^(feat|fix|ci|claude)/'); do
+            git push origin --delete "$b"
+          done
