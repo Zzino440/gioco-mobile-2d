@@ -28,6 +28,7 @@ SFUMATURE = {
 	"vetro": ("#d9f1ff", "#7fb4d6"),
 	"miele": ("#ffd36b", "#c27a12"),
 	"stoffa": ("#5f7fa6", "#2b3c57"),
+	"rame": ("#f2b48a", "#9a4b22"),
 }
 
 
@@ -269,11 +270,31 @@ ICONE: dict[str, tuple[str, tuple[str, ...]]] = {
 		'<path d="M54 56 L74 56 M64 46 L64 66" stroke="#c0302a" stroke-width="8"/>',
 		("pelo",),
 	),
+	"pietra": (
+		'<path d="M16 92 L30 58 L58 42 L92 46 L114 76 L104 104 L62 112 L26 108 Z" fill="url(#pietra)"/><path d="M30 58 L54 74 L92 46 M54 74 L62 112 M54 74 L114 76" fill="none" stroke-width="4" opacity="0.5"/>',
+		('pietra',),
+	),
+	"rame_grezzo": (
+		'<path d="M18 86 L34 46 L62 30 L96 38 L114 70 L100 104 L60 114 L28 106 Z" fill="url(#pietra)"/><path d="M34 46 L56 66 L96 38 M56 66 L60 114 M56 66 L114 70" fill="none" stroke-width="4" opacity="0.6"/><path d="M66 46 L86 42 L90 60 Z M36 78 L52 70 L54 90 Z M80 80 L98 76 L96 96 Z" fill="url(#rame)" stroke-width="3"/>',
+		('pietra', 'rame'),
+	),
+	"piccone": (
+		'<path d="M40 118 L76 30" stroke-width="16"/><path d="M40 118 L76 30" stroke="url(#legno)" stroke-width="8"/><path d="M22 40 C40 22 66 14 92 18 C108 22 118 30 122 40 C104 32 88 30 74 34 C58 38 40 46 26 58 Z" fill="url(#ferro)"/><path d="M60 26 C72 22 88 22 102 26" fill="none" stroke="#ffffff" stroke-width="3" opacity="0.6"/>',
+		('legno', 'ferro'),
+	),
+	"piccone_rame": (
+		'<path d="M40 118 L76 30" stroke-width="16"/><path d="M40 118 L76 30" stroke="url(#legno)" stroke-width="8"/><path d="M22 40 C40 22 66 14 92 18 C108 22 118 30 122 40 C104 32 88 30 74 34 C58 38 40 46 26 58 Z" fill="url(#rame)"/><path d="M60 26 C72 22 88 22 102 26" fill="none" stroke="#ffffff" stroke-width="3" opacity="0.6"/>',
+		('legno', 'rame'),
+	),
+	"accetta_rame": (
+		'<path d="M38 116 L84 24" stroke-width="16"/><path d="M38 116 L84 24" stroke="url(#legno)" stroke-width="8"/><path d="M70 18 C82 8 104 8 118 20 C116 40 108 58 92 66 L82 54 L90 38 L76 32 Z" fill="url(#rame)"/><path d="M98 18 C106 22 110 28 112 34" fill="none" stroke="#ffffff" stroke-width="4" opacity="0.6"/>',
+		('legno', 'rame'),
+	),
 }
 
 
 # Icone da spostare un po' perché non tocchino il bordo.
-SPOSTAMENTI: dict[str, str] = {"ascia": "translate(-6 8) scale(0.94)", "ascia_runica": "translate(-6 8) scale(0.94)", "corno": "translate(4 8) scale(0.92)"}
+SPOSTAMENTI: dict[str, str] = {"ascia": "translate(-6 8) scale(0.94)", "ascia_runica": "translate(-6 8) scale(0.94)", "corno": "translate(4 8) scale(0.92)", "accetta_rame": "translate(-6 8) scale(0.94)"}
 
 
 def main() -> None:

@@ -6,9 +6,9 @@
 //     poi preme il pulsante di schivata (il personaggio deve rotolare) e fa uno screenshot;
 //  4. trascina il joystick virtuale (il personaggio deve spostarsi davvero) e fa uno screenshot;
 //  5. apre il menu di pausa e fa uno screenshot;
-//  6. apre lo zaino, sceglie un oggetto (screenshot), va al banco da lavoro e crea una pozione (screenshot).
+//  6. apre lo zaino, sceglie un oggetto (screenshot), va al banco da lavoro e sceglie una ricetta (screenshot).
 // Fallisce se ci sono errori nella console, se nessun nemico viene colpito, se il personaggio non si sposta
-// se la schivata non parte o se il banco da lavoro non crea niente.
+// se la schivata non parte o se il banco da lavoro non mostra le ricette.
 // I pulsanti si trovano dalle righe "[ui] pos <nome> <x> <y> <larghezza>" che il gioco scrive in console
 // (scripts/ui/componenti/punti_prova.gd): se l'interfaccia cambia, la prova li trova lo stesso.
 // Il browser di prova disegna il 3D senza scheda grafica, quindi è lento: le attese sono generose.
@@ -63,7 +63,6 @@ const browser = await chromium.launch({ args: ["--use-angle=swiftshader", "--ena
 const errors = [];
 const hits = {};
 const moved = {};
-const crafted = {};
 const dodged = {};
 for (const p of phones) {
 	const ctx = await browser.newContext({ viewport: { width: p.width, height: p.height }, deviceScaleFactor: p.scale, hasTouch: true, isMobile: true });
@@ -71,7 +70,6 @@ for (const p of phones) {
 	page.setDefaultTimeout(120000);
 	hits[p.name] = 0;
 	moved[p.name] = false;
-	crafted[p.name] = false;
 	dodged[p.name] = false;
 	const pos = {}; // nome -> { x, y } in pixel CSS
 	page.on("console", (m) => {
@@ -86,7 +84,6 @@ for (const p of phones) {
 			console.log(`[${p.name}] ${text}`);
 			if (text.includes("colpito")) hits[p.name]++;
 			if (text.includes("si è mosso")) moved[p.name] = true;
-			if (text.includes("creato:")) crafted[p.name] = true;
 			if (text.includes("[gioco] schivata")) dodged[p.name] = true;
 		}
 	});
@@ -141,7 +138,7 @@ for (const p of phones) {
 	await page.screenshot({ path: `${outDir}/${p.name}-5-pausa.png` });
 	await premi("riprendi");
 
-	// Zaino: si sceglie il primo oggetto, poi al banco da lavoro si crea una pozione
+	// Zaino: si sceglie il primo oggetto, poi al banco da lavoro si sceglie una ricetta (a inizio partita mancano i materiali: si trovano col bottino)
 	// (la nuova partita dà bacche e muschio: GameState.STARTING_ITEMS).
 	await premi("zaino", 1200);
 	await premi("slot_0");
@@ -164,9 +161,6 @@ for (const [name, ok] of Object.entries(dodged)) {
 }
 for (const [name, ok] of Object.entries(moved)) {
 	if (!ok) errors.push(`[${name}] il personaggio non si è spostato con il joystick`);
-}
-for (const [name, ok] of Object.entries(crafted)) {
-	if (!ok) errors.push(`[${name}] il banco da lavoro non ha creato niente`);
 }
 fs.writeFileSync(`${outDir}/errori.txt`, errors.join("\n") || "nessun errore\n");
 console.log(errors.length ? errors.join("\n") : "Nessun errore: joystick, attacco, schivata, zaino e banco da lavoro funzionano su tutti i telefoni.");

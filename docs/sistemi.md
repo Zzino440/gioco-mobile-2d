@@ -17,6 +17,7 @@ Tre sistemi indipendenti dalle scene, pensati perché player, NPC e menu ci si a
 | Demo | `scenes/demo/demo_sistemi.tscn` |
 | Test | `tests/test_sistemi.tscn`, `tools/demo_sistemi_test.mjs` |
 | Ciclo della spedizione (magazzino, equipaggiamento, caduta) | [`spedizione.md`](spedizione.md) |
+| Raccolta: alberi, rocce, vene, erbe e attrezzi | [`raccolta.md`](raccolta.md) |
 
 ## Provare la demo
 
