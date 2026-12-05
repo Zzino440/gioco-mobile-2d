@@ -11,7 +11,7 @@ e un piccolo gesto di abilità (il colpo a tempo) per chi vuole fare prima.
 | Nodi della valle | `scenes/raccolta/raccolta_valle.tscn` (in `scenes/main.tscn`, accanto alla valle) |
 | Materiali e attrezzi | `data/items/` (`pietra`, `rame_grezzo`, `accetta_di_*`, `piccone_di_*`) |
 | Suoni (sintetizzati, nessuna licenza, Ogg Vorbis) | `assets/audio/raccolta/`, rigenerabili con `python3 tools/genera_suoni.py` (serve ffmpeg) |
-| Demo | `?scena=demo_raccolta` (`scenes/demo/demo_raccolta.tscn`) |
+| Demo | `?scena=demo_raccolta` (`scenes/demo/demo_raccolta.tscn`, con la schermata di loot) |
 | Test | `tests/test_raccolta.tscn`, `tools/demo_raccolta_test.mjs` |
 
 ## Come si gioca
@@ -28,8 +28,12 @@ e un piccolo gesto di abilità (il colpo a tempo) per chi vuole fare prima.
 - **Attrezzo insufficiente**: il colpo rimbalza e compare "Serve: Piccone di rame". Il nodo resta come obiettivo da
   ricordare: la vena di ferro della valle insegna che il piccone di rame vale la pena.
 - **Ricrescita**: i nodi tornano a ogni partenza e a ogni ritorno della spedizione (e a ogni nuova partita).
-- Abbattuto, il nodo cade (l'albero dalla parte opposta al giocatore), i materiali schizzano fuori come bottino
-  e volano nello zaino passandoci vicino (stesso `Bottino` dei nemici, rispetta i posti dello zaino).
+- Abbattuto, il nodo cade (l'albero dalla parte opposta al giocatore) e i materiali restano a terra in un
+  **mucchio** (`MucchioBottino.crea()`, docs/spedizione.md "Bottino a terra"): niente entra nello zaino da solo.
+  Si prende con "interagisci" → schermata di loot → "Prendi tutto" (o un oggetto alla volta).
+- **Leggerezza**: alberi e rocce usano la mesh in cache della valle; i cristalli delle vene e le forme di riserva sono
+  una mesh sola condivisa per tipo (materiali condivisi); `_process` gira solo subito dopo un colpo o sulle vene luminose;
+  i nodi abbattuti sono nascosti finché non ricrescono.
 
 ## Attrezzi
 

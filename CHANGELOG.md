@@ -22,6 +22,23 @@
 
 ## Storia
 
+## [0.14.0] 2026-12-05 — Raccolta: materiali a terra e attrezzi al banco
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- Gameplay (regola di Lorenzo): alberi, rocce, vene ed erbe non mettono più i materiali nello zaino da soli. Abbattuti, lasciano un mucchio a terra (`MucchioBottino`, lo stesso di nemici e contenitori) da prendere con "interagisci" e "Prendi tutto".
+- Gameplay: ricette degli attrezzi nel banco, nuova scheda "Attrezzi": accetta e piccone di rame (6 rame grezzo + 3 legno), poi di ferro (4 lingotti di ferro + 4 legno + 6 pietra; prezzi dal thread di bilanciamento). Si vede solo il prossimo livello di ogni attrezzo, quindi niente doppioni.
+- Prestazioni: i cristalli delle vene (5 mesh per vena) e le forme di riserva (11 mesh per cespuglio) sono una mesh sola condivisa per tipo con materiali condivisi; i nodi lavorano a ogni fotogramma solo subito dopo un colpo o se brillano.
+- Interfaccia: `Crafting.CATEGORIES` ha "Attrezzi" (icona piccone); `Crafting.available_recipes()` chiede a `Raccolta.ricetta_utile()` quali ricette di attrezzi mostrare.
+- Scelta di versione: MINOR (cambia come si ottengono i materiali e c'è una scheda nuova nel banco); i salvataggi si caricano.
+
+### Test eseguiti
+- `tests/test_raccolta.tscn` (131 controlli): in più il mucchio a terra dopo l'abbattimento (niente nello zaino finché non si prende), ricette visibili un livello alla volta, creazione del piccone di rame dal banco che diventa livello 2.
+- `test_sistemi`, `test_combattimento`, `test_spedizione`: verdi.
+- `tools/demo_raccolta_test.mjs`: abbatte il pino, controlla che il legno non entri da solo, tocca "interagisci" e "Prendi tutto" nella schermata di loot.
+- Screenshot locali: banco con la scheda Attrezzi, mucchio di legna con il pulsante "Saccheggia".
+
 ## [0.13.0] 2026-12-05 — La spedizione nella valle: forzieri, corno, bottino da saccheggiare e incarichi
 
 **Autore**: Lorenzo Belli con Claude Code

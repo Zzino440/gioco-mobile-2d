@@ -149,6 +149,14 @@ func _test_nodo_in_scena() -> void:
 	check(a_tempo.critico and a_tempo.abbattuto, "a tempo: critico e abbattuto (3 colpi)")
 	check(raccolti.size() == 1 and int(raccolti[0][1][0][1]) >= 4, "resa con il pezzo del critico")
 	check(not nodo.attivo() and not nodo.is_in_group(&"interagibili"), "abbattuto esce dall'Hud")
+	var legno_prima: int = GameState.inventory.count(&"legno")
+	await get_tree().create_timer(0.6).timeout
+	var mucchi: Array[Node] = find_children("*", "MucchioBottino", true, false)
+	check(mucchi.size() == 1, "il legno resta a terra in un mucchio")
+	check(GameState.inventory.count(&"legno") == legno_prima, "e non entra nello zaino da solo")
+	if mucchi.size() == 1:
+		(mucchi[0] as MucchioBottino).prendi_tutto()
+		check(GameState.inventory.count(&"legno") >= legno_prima + 4, "preso il mucchio, il legno è nello zaino")
 	Raccolta.ricresci()
 	check(nodo.attivo() and nodo.vita() == 3 and nodo.is_in_group(&"interagibili"), "ricresce intero")
 	var ferro: NodoRaccolta = SCENA_NODO.instantiate() as NodoRaccolta

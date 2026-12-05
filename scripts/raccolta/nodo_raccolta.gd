@@ -6,19 +6,19 @@ extends Node3D
 ## Si colpisce con l'attacco del giocatore (player.gd chiama `ricevi_colpo()` sul nodo davanti a sé)
 ## oppure con il pulsante "interagisci" dell'Hud (gruppo "interagibili"), che fa partire lo stesso attacco.
 ## Dopo ogni colpo si accende il punto debole: colpendo mentre brilla il colpo è critico.
-## Abbattuto, i materiali schizzano fuori come bottino; ricresce alla spedizione successiva.
+## Abbattuto, i materiali restano a terra in un MucchioBottino da prendere con "interagisci";
+## il nodo ricresce alla spedizione successiva.
 ##
 ## Il modello è il primo dei `modelli` del tipo che esiste nel progetto; se non ce n'è nessuno
 ## si costruisce una forma semplice (albero, roccia, vena, cespuglio) così il nodo si vede sempre.
 
 const GRUPPO: StringName = &"nodi_raccolta"
-const SCENA_BOTTINO: PackedScene = preload("res://scenes/combattimento/bottino.tscn")
 const MODELLI: String = "res://assets/models/"
 const SUONI: String = "res://assets/audio/raccolta/"
 const COLORE_ORO: Color = Color(1.0, 0.8, 0.3)
 const COLORE_BLOCCATO: Color = Color(0.8, 0.82, 0.9)
-## Secondi tra un pezzo e l'altro quando i materiali escono.
-const PAUSA_TRA_PEZZI: float = 0.12
+## Secondi tra l'abbattimento e il mucchio di materiali a terra.
+const PAUSA_MUCCHIO: float = 0.3
 
 ## Tipo di nodo: chiave di data/raccolta/nodi.json.
 @export var tipo: StringName = &"pino"
@@ -231,17 +231,13 @@ func _abbatti(giocatore: Node3D) -> void:
 	Effetti.sbuffo(get_parent(), global_position + Vector3.UP * 0.3, Color(0.92, 0.95, 1.0, 0.85), 14, 2.5)
 	Combattimento.fermo_immagine(get_tree(), 0.06)
 	Impostazioni.vibra(60)
-	# I materiali escono a ventaglio verso il giocatore, uno dopo l'altro.
+	# I materiali restano a terra in un mucchio tra il nodo e il giocatore: si prendono con "interagisci"
+	# (regola di Lorenzo: niente entra nello zaino da solo). Vedi docs/spedizione.md, "Bottino a terra".
 	var verso_giocatore: Vector3 = (giocatore.global_position - global_position) if giocatore != null else Vector3.BACK
 	verso_giocatore.y = 0.0
 	var base: float = atan2(verso_giocatore.x, verso_giocatore.z)
-	var pezzi: Array = []
-	for voce: Array in resa:
-		pezzi.append(voce)
-	for i: int in pezzi.size():
-		var angolo: float = base + lerpf(-0.8, 0.8, (i + 0.5) / pezzi.size())
-		get_tree().create_timer(0.15 + PAUSA_TRA_PEZZI * i, false).timeout.connect(
-			_lancia.bind(StringName(pezzi[i][0]), int(pezzi[i][1]), Vector3(sin(angolo), 0.0, cos(angolo))))
+	var punto_mucchio: Vector3 = global_position + Vector3(sin(base), 0.0, cos(base)) * (_raggio() * 0.5 + 0.3)
+	get_tree().create_timer(PAUSA_MUCCHIO, false).timeout.connect(_lascia_mucchio.bind(resa, punto_mucchio))
 	# Animazione di caduta secondo la forma.
 	var tween: Tween = create_tween()
 	match str(_dati.get("forma", "")):
@@ -258,15 +254,11 @@ func _abbatti(giocatore: Node3D) -> void:
 	tween.tween_callback(func() -> void: visible = false)
 
 
-func _lancia(id: StringName, quantita: int, verso: Vector3) -> void:
-	var oggetto: ItemData = ItemDatabase.get_item(id)
-	if oggetto == null or not is_inside_tree():
+func _lascia_mucchio(resa: Array, punto: Vector3) -> void:
+	if resa.is_empty() or not is_inside_tree():
 		return
-	var bottino: Bottino = SCENA_BOTTINO.instantiate() as Bottino
-	bottino.item = oggetto
-	bottino.amount = quantita
-	get_parent().add_child(bottino)
-	bottino.lancia(global_position + Vector3.UP * 1.0, verso)
+	Effetti.sbuffo(get_parent(), punto + Vector3.UP * 0.3, Color(_colore(&"colore_scaglie", Color(0.6, 0.6, 0.6)), 0.9), 10, 2.5)
+	MucchioBottino.crea(get_parent(), punto, resa, str(_dati.get("nome", "Raccolta")))
 
 
 func _traballa(forza: float) -> void:
