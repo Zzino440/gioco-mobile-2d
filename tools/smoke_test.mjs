@@ -2,10 +2,12 @@
 // Uso: node tools/smoke_test.mjs <cartella_build_web> <cartella_screenshot>
 // Avvia un piccolo server locale, apre il gioco e su ogni telefono simulato:
 //  1. screenshot della schermata iniziale, poi apre e chiude le opzioni (screenshot) ed entra in partita;
-//  3. nella valle 3D preme più volte il pulsante d'attacco vicino al nemico e fa uno screenshot;
+//  3. nella valle 3D preme più volte il pulsante d'attacco vicino al nemico e fa uno screenshot,
+//     poi preme il pulsante di schivata (il personaggio deve rotolare) e fa uno screenshot;
 //  4. trascina il joystick virtuale (il personaggio deve spostarsi davvero) e fa uno screenshot;
 //  5. apre il menu di pausa e fa uno screenshot.
-// Fallisce se ci sono errori nella console, se nessun nemico viene colpito o se il personaggio non si sposta.
+// Fallisce se ci sono errori nella console, se nessun nemico viene colpito, se la schivata non parte
+// o se il personaggio non si sposta.
 // Il browser di prova disegna il 3D senza scheda grafica, quindi è lento: le attese sono generose.
 import { chromium } from "playwright";
 import http from "node:http";
@@ -42,7 +44,10 @@ const HUD_MARGIN = { x: 190, y: 170 };
 function hudPoints(p) {
 	const s = Math.min(p.width / BASE.w, p.height / BASE.h);
 	const y = p.height - HUD_MARGIN.y * s;
-	return { s, joystick: { x: HUD_MARGIN.x * s, y }, attack: { x: p.width - HUD_MARGIN.x * s, y } };
+	const attack = { x: p.width - HUD_MARGIN.x * s, y };
+	// Pulsante di schivata accanto a quello d'attacco (scripts/combattimento/comandi_combattimento.gd).
+	const dodge = { x: attack.x - 178 * s, y: attack.y + 52 * s };
+	return { s, joystick: { x: HUD_MARGIN.x * s, y }, attack, dodge };
 }
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -66,18 +71,21 @@ const browser = await chromium.launch({ args: ["--use-angle=swiftshader", "--ena
 const errors = [];
 const hits = {};
 const moved = {};
+const dodged = {};
 for (const p of phones) {
 	const ctx = await browser.newContext({ viewport: { width: p.width, height: p.height }, deviceScaleFactor: p.scale, hasTouch: true, isMobile: true });
 	const page = await ctx.newPage();
 	page.setDefaultTimeout(120000);
 	hits[p.name] = 0;
 	moved[p.name] = false;
+	dodged[p.name] = false;
 	page.on("console", (m) => {
 		if (m.type() === "error") errors.push(`[${p.name}] ${m.text()}`);
 		if (m.text().includes("[gioco]")) {
 			console.log(`[${p.name}] ${m.text()}`);
 			if (m.text().includes("colpito")) hits[p.name]++;
 			if (m.text().includes("si è mosso")) moved[p.name] = true;
+			if (m.text().includes("[gioco] schivata")) dodged[p.name] = true;
 		}
 	});
 	page.on("pageerror", (e) => errors.push(`[${p.name}] ${e.message}`));
@@ -109,6 +117,12 @@ for (const p of phones) {
 		}
 	}
 
+	// Schivata: il personaggio rotola in avanti.
+	await page.touchscreen.tap(Math.round(hud.dodge.x), Math.round(hud.dodge.y));
+	await page.waitForTimeout(250);
+	await page.screenshot({ path: `${outDir}/${p.name}-3b-schivata.png` });
+	await page.waitForTimeout(900);
+
 	// Joystick verso destra e in basso: il personaggio deve spostarsi e la telecamera seguirlo.
 	const cdp = await ctx.newCDPSession(page);
 	await dragAndHold(cdp, hud.joystick, 80 * hud.s, 40 * hud.s, 3500);
@@ -125,9 +139,12 @@ server.close();
 for (const [name, n] of Object.entries(hits)) {
 	if (n === 0) errors.push(`[${name}] nessun nemico colpito con il pulsante d'attacco`);
 }
+for (const [name, ok] of Object.entries(dodged)) {
+	if (!ok) errors.push(`[${name}] la schivata non è partita con il suo pulsante`);
+}
 for (const [name, ok] of Object.entries(moved)) {
 	if (!ok) errors.push(`[${name}] il personaggio non si è spostato con il joystick`);
 }
 fs.writeFileSync(`${outDir}/errori.txt`, errors.join("\n") || "nessun errore\n");
-console.log(errors.length ? errors.join("\n") : "Nessun errore: joystick e attacco funzionano su tutti i telefoni.");
+console.log(errors.length ? errors.join("\n") : "Nessun errore: joystick, attacco e schivata funzionano su tutti i telefoni.");
 process.exit(errors.length ? 1 : 0);

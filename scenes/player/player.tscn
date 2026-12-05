@@ -15,6 +15,14 @@ collision_layer = 2
 collision_mask = 1
 motion_mode = 1
 script = ExtResource("1_script")
+animazione_attesa = &"Idle_Loop"
+animazione_corsa = &"Jog_Fwd_Loop"
+animazioni_attacco = Array[StringName]([&"Sword_Regular_A", &"Sword_Regular_B", &"Shield_OneShot"])
+animazione_colpito = &"Hit_Chest"
+animazione_morte = &"Death01"
+animazione_schivata = &"Roll"
+animazione_rinascita = &"LayToIdle"
+velocita_attacco = 1.0
 
 [node name="Modello" type="Node3D" parent="."]
 script = ExtResource("2_modello")
@@ -38,8 +46,9 @@ alias = {
 "Walking_A": "Walk_Loop"
 }
 ritmo = {
-"Sword_Regular_A": 0.6,
-"Sword_Regular_B": 0.7
+"Roll": 2.6,
+"Shield_OneShot": 1.5,
+"Sword_Regular_A": 0.9
 }
 
 [node name="Guerriero" parent="Modello" instance=ExtResource("3_modello")]

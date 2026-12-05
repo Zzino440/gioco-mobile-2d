@@ -21,6 +21,8 @@ animazione_attesa = &"Zombie_Idle_Loop"
 animazione_cammino = &"Zombie_Walk_Fwd_Loop"
 animazione_corsa = &"Jog_Fwd_Loop"
 animazione_attacco = &"Sword_Regular_B"
+animazione_colpito = &"Hit_Chest"
+momento_impatto_animazione = 0.28
 animazione_morte = &"Death01"
 animazione_rinascita = &"LayToIdle"
 
@@ -31,8 +33,7 @@ alias = {
 "Hit_B": "Hit_Head"
 }
 ritmo = {
-"Jog_Fwd_Loop": 0.9,
-"Sword_Regular_B": 0.55
+"Jog_Fwd_Loop": 0.9
 }
 
 [node name="Draugr" parent="Modello" instance=ExtResource("3_modello")]

@@ -48,12 +48,21 @@ a schermi diversi, renderer "Mobile" (nel browser Godot usa da solo il renderer 
   nevicata, foschia in lontananza, lago in parte ghiacciato, accampamento con falò.
 - **Movimento**: joystick virtuale "flottante" nella metà sinistra dello schermo (su PC anche WASD o frecce).
 - **Attacco**: pulsante in basso a destra (su PC Spazio o J). Il colpo si gira da solo verso il nemico vicino
-  e arriva a metà del gesto; tre fendenti diversi si alternano.
+  e arriva a metà del gesto; tre fendenti si alternano e il terzo di fila è un colpo pesante (doppio danno, spinta più forte).
+  Ogni tanto un colpo è critico (numero giallo con "!").
+- **Schivata**: pulsante con le frecce a sinistra dell'attacco (su PC Shift o K). Rotolata nella direzione del joystick,
+  con un attimo di invulnerabilità: un colpo evitato così mostra "Schivato!". Si può usare anche per interrompere un attacco.
+- **Pozione rapida**: pulsante con la fiaschetta (su PC Q), con il numero di pozioni nello zaino.
 - **Ostacoli**: alberi, rocce, oggetti dell'accampamento e lago bloccano il passaggio; i bordi della valle sono chiusi dai pendii.
   Se un albero copre il personaggio, diventa trasparente in quel punto.
 - **Personaggi**: guerriero nordico con spada e scudo e draugr dagli occhi accesi, con proporzioni realistiche.
-- **Nemici**: draugr che vagano, inseguono il giocatore, gli si fermano davanti e menano un colpo (per ora senza danno);
-  colpiti arretrano, sconfitti crollano e si rialzano dalla neve dopo qualche secondo.
+- **Nemici**: draugr che vagano, inseguono il giocatore e attaccano. Prima del colpo si fermano, lampeggiano di arancione
+  e a terra compare una zona rossa che si riempie: chi ne esce (o rotola) non viene colpito. Colpiti mentre caricano
+  si interrompono, ma per un po' dopo incassano senza fermarsi. Sconfitti lasciano cadere bottino
+  (ferro grezzo, a volte una pozione) che vola nello zaino passandoci vicino, e si rialzano dalla neve dopo qualche secondo.
+- **Feedback**: numeri di danno, lampo sul modello, breve fermo immagine e scossa della telecamera sui colpi, vibrazione.
+- **Caduta**: a vita zero compare "Sei caduto" e si torna al falò dell'accampamento con la vita piena e 3 secondi
+  di protezione; i nemici per qualche secondo tornano al loro posto. Per ora non si perde niente.
 
 ### Come è fatta la valle
 Il paesaggio non è disegnato a mano: `scripts/levels/valle.gd` lo costruisce all'avvio, sempre uguale (stesso seme).
@@ -75,14 +84,22 @@ Per cambiare aspetto (colori, capelli, vestito, arma) o aggiungere un personaggi
 `tools/crea_personaggi.gd` e lo si rilancia; i pacchetti di partenza vanno riscaricati (link in `CREDITS.md`),
 perché nella repo ci sono solo i pezzi usati, alleggeriti da `tools/prepara_asset.py`.
 
-### Aggiungere il combattimento
-`scripts/components/personaggio.gd` è la base comune: chi colpisce chiama `take_damage(danno, da_dove)`,
-che toglie vita, spinge indietro e fa lampeggiare il modello. Il giocatore (`player.gd`) e i nemici (`enemy.gd`)
-funzionano a stati (`Stato`): una schivata o una parata sono un nuovo stato con la sua animazione
-(elenco in `CREDITS.md`). I nemici hanno già `attack_damage` (ora 0): mettendo un numero iniziano a ferire.
-La caduta del giocatore c'è (`_alla_sconfitta()`), mancano ritorno in vita e schermata.
+### Combattimento
+- `scripts/components/personaggio.gd` è la base comune: chi colpisce chiama `take_damage(danno, da_dove, critico)`,
+  che toglie vita (componente `Health`), spinge indietro, fa lampeggiare e mostra il numero; non fa niente durante
+  l'invulnerabilità (`rendi_invulnerabile(secondi)`).
+- Giocatore (`scripts/player/player.gd`) e nemici (`scripts/enemies/enemy.gd`) funzionano a stati (`Stato`).
+  Tutti i valori (danni, tempi, preavviso, raggio del colpo, schivata, bottino) e i **nomi delle animazioni**
+  sono campi esportati: per un modello nuovo si impostano nella sua scena, senza toccare gli script.
+- Morte e ritorno passano da un punto unico: il segnale `sconfitto` del giocatore e `Player.rinasci()`
+  (segnale `rinato`). Lì si agganceranno perdita degli oggetti e tumulo (vedi `docs/design.md`, "Morte e oggetti sicuri").
+- Effetti riutilizzabili in `scripts/combattimento/combattimento.gd` (scritte che salgono, fermo immagine,
+  zona rossa a terra con `assets/shaders/indicatore_attacco.gdshader`); bottino in `scenes/combattimento/bottino.tscn`.
+- `scenes/combattimento/comandi_combattimento.tscn` (istanziata in `scenes/main.tscn`): pulsanti di schivata e pozione
+  disegnati da codice, che si nascondono da soli se l'Hud ha già un pulsante con la stessa azione, e la schermata "Sei caduto".
+- Test senza grafica: `godot --headless res://tests/test_combattimento.tscn` (gira anche nella CI).
 
-Comandi (`move_left`, `move_right`, `move_up`, `move_down`, `attack`) e layer di collisione
+Comandi (`move_left`, `move_right`, `move_up`, `move_down`, `attack`, `dodge`, `use_potion`) e layer di collisione
 (`mondo`, `giocatore`, `nemici`) sono definiti in `project.godot`.
 
 ### Interfaccia (`scenes/ui/`, `scripts/ui/`, `assets/ui/`)

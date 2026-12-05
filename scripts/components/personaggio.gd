@@ -1,8 +1,8 @@
 class_name Personaggio
 extends CharacterBody3D
 ## Base comune a giocatore e nemici: vita, modello animato, movimento appoggiato al terreno,
-## contraccolpo e colpi subiti. Il combattimento (danni, schivata, morte) si costruisce qui sopra:
-## chi colpisce chiama `take_damage()`, chi estende ridefinisce `_dopo_il_colpo()` e `_alla_sconfitta()`.
+## contraccolpo, colpi subiti e invulnerabilità temporanea.
+## Chi colpisce chiama `take_damage()`, chi estende ridefinisce `_dopo_il_colpo()` e `_alla_sconfitta()`.
 
 signal colpito(quantita: int, da_dove: Vector3)
 signal sconfitto
@@ -16,6 +16,8 @@ signal sconfitto
 ## Direzione in cui guarda il personaggio (sul piano, lunghezza 1).
 var direzione: Vector3 = Vector3.BACK
 var _spinta: Vector3 = Vector3.ZERO
+## Secondi in cui i colpi non hanno effetto (schivata, appena colpito, appena tornato in vita).
+var _invulnerabile: float = 0.0
 var _terreno: Node = null
 
 @onready var health: Health = $Health
@@ -36,17 +38,38 @@ func centro() -> Vector3:
 	return global_position + Vector3.UP * 1.1
 
 
-func take_damage(amount: int, from_position: Vector3) -> void:
-	if not is_alive() or amount <= 0:
+func is_invulnerabile() -> bool:
+	return _invulnerabile > 0.0
+
+
+## Per `secondi` i colpi non hanno effetto. Non accorcia un'invulnerabilità già più lunga.
+func rendi_invulnerabile(secondi: float) -> void:
+	_invulnerabile = maxf(_invulnerabile, secondi)
+
+
+## Toglie vita, spinge indietro, fa lampeggiare e mostra il numero del danno.
+## `critico` raddoppia la spinta e mostra il numero più grande.
+func take_damage(amount: int, from_position: Vector3, critico: bool = false) -> void:
+	if not is_alive() or amount <= 0 or is_invulnerabile():
 		return
 	var via: Vector3 = global_position - from_position
 	via.y = 0.0
-	_spinta = via.normalized() * knockback_strength
-	modello.lampeggia()
+	_spinta = via.normalized() * knockback_strength * (1.8 if critico else 1.0)
+	modello.lampeggia(_colore_lampo())
+	Combattimento.scritta(get_parent(), centro() + Vector3.UP * 1.1, str(amount) + ("!" if critico else ""), _colore_numero(critico), critico)
 	health.damage(amount)
 	colpito.emit(amount, from_position)
 	if is_alive():
 		_dopo_il_colpo(amount, from_position)
+
+
+## Da ridefinire: colore del numero di danno e del lampo sul modello.
+func _colore_numero(critico: bool) -> Color:
+	return Combattimento.COLORE_CRITICO if critico else Combattimento.COLORE_DANNO_NEMICO
+
+
+func _colore_lampo() -> Color:
+	return Color(1.0, 0.25, 0.2)
 
 
 ## Da ridefinire: reazione a un colpo che non uccide.
@@ -66,6 +89,7 @@ func _on_died() -> void:
 
 ## Sposta il personaggio alla velocità data (sul piano), più l'eventuale contraccolpo.
 func _muovi(velocita_piana: Vector3, delta: float) -> void:
+	_invulnerabile = maxf(_invulnerabile - delta, 0.0)
 	_spinta = _spinta.move_toward(Vector3.ZERO, knockback_strength * 4.0 * delta)
 	velocity = Vector3(velocita_piana.x + _spinta.x, 0.0, velocita_piana.z + _spinta.z)
 	move_and_slide()

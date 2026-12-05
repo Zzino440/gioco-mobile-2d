@@ -21,6 +21,8 @@ animazione_attesa = &"Zombie_Idle_Loop"
 animazione_cammino = &"Zombie_Walk_Fwd_Loop"
 animazione_corsa = &"Sprint_Loop"
 animazione_attacco = &"Zombie_Scratch"
+animazione_colpito = &"Hit_Head"
+momento_impatto_animazione = 0.6
 animazione_morte = &"Death01"
 animazione_rinascita = &"LayToIdle"
 
@@ -33,7 +35,6 @@ alias = {
 }
 ritmo = {
 "Sprint_Loop": 0.85,
-"Zombie_Scratch": 1.6,
 "Zombie_Walk_Fwd_Loop": 1.2
 }
 
