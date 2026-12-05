@@ -1,9 +1,10 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://scripts/levels/valle.gd" id="1_script"]
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="2_player"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/draugr.tscn" id="3_draugr"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/draugr_minore.tscn" id="4_minore"]
+[ext_resource type="Script" path="res://scripts/enemies/navigazione_nemici.gd" id="20_navigazione"]
 
 [sub_resource type="Environment" id="Environment_valle"]
 background_mode = 1
@@ -73,3 +74,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 0, 13)
 
 [node name="DraugrMinore4" parent="." instance=ExtResource("4_minore")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25, 0, 4)
+
+[node name="NavigazioneNemici" type="Node" parent="."]
+script = ExtResource("20_navigazione")
