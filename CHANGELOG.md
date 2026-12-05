@@ -29,11 +29,12 @@
 ### Cosa è cambiato
 - Gameplay: al tumulo a nord-ovest della valle, accanto al sarcofago e allo scrigno runico, c'è ora un mini-boss, il Guardiano del tumulo (un draugr più grande, al posto di uno dei due draugr di guardia). Ha 180 punti vita, colpisce forte (25) e largo, ma con un preavviso lungo (0,9 s): va schivato, non preso a raffica. Torna dopo 10 minuti.
 - Bottino: il Guardiano lascia sempre la chiave della cripta, che apre lo scrigno runico lì accanto (prima la chiave usciva solo per fortuna dai sarcofagi), più ossa e ferro; ogni tre uccisioni al massimo esce un pezzo raro (elmo di ferro o frammento runico). Così la valle ha una meta: tumulo, guardiano, scrigno.
+- Incarichi: nuovo incarico di Hjalda, "Il guardiano del tumulo" (dopo quello del sarcofago): aprire lo scrigno runico, cioè battere il Guardiano per la chiave. Ricompensa: 3 lingotti di ferro e fiducia.
 - Dati: numeri in `data/bilanciamento/personaggi.json` con `"boss": true`, bottino in `data/bottino/nemici.json`, scena `scenes/enemies/guardiano_del_tumulo.tscn`. Regole dei mini-boss in `docs/bilanciamento.md` e in `test_bilanciamento` (10-16 colpi, 3-5 errori, bottino garantito).
 - Versione: MINOR, nemico nuovo.
 
 ### Test eseguiti
-- Godot 4.7.2 in locale, senza grafica: `test_bilanciamento` 171 controlli, `test_combattimento` 52 (ora sceglie un draugr comune), `test_sistemi` 159, `test_tutorial` 25, `test_spedizione` 224, `test_spedizione_valle` 65, `test_incarichi` 60, `test_raccolta` 133, tutti ok.
+- Godot 4.7.2 in locale, senza grafica: `test_bilanciamento` 171 controlli, `test_combattimento` 52 (ora sceglie un draugr comune), `test_sistemi` 159, `test_tutorial` 25, `test_spedizione` 224, `test_spedizione_valle` 65, `test_incarichi` 61, `test_raccolta` 133, tutti ok.
 - Bot playtest (180 s per stile), prima:
 
 | Stile | Uccisioni | Tempo per uccisione | Colpi subiti | Danni al minuto (% vita) | Morti | Risorse al minuto | Primo crafting | Zona vista | Incastrato |
