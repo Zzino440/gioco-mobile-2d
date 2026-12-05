@@ -45,14 +45,35 @@ per quality preset, and draw calls of the UI (HUD + menus) (`tests/misura_presta
 
 ## Test before saying "done"
 
-Every push runs `.github/workflows/build-web.yml`: Godot import, web export, then
-`tools/smoke_test.mjs` opens the game on two simulated phones (tall and 16:9), takes screenshots
-before and after a tap and fails on console errors. Screenshots go to the `anteprime` branch.
+`.github/workflows/build-web.yml` decides what runs where (a newer push on the same branch cancels the
+older run, except on `main`; pushes that touch only `docs/` or `*.md` do not build):
 
-A change is done only when that run is green **and** you have looked at the screenshots
-(`git clone --depth 1 -b anteprime <repo>`) and they show what the change should do.
-When a change adds something visible or interactive, extend the smoke test to cover it.
-On `main` the same run publishes to https://zzino440.itch.io/gioco-mobile-2d (secret `BUTLER_API_KEY`).
+| Job | Every push | `main` | Time |
+|---|---|---|---|
+| `template-web` (slim Godot, cached) | yes | yes | ~10 s, ~30 min when `tools/template/` changes |
+| `web`: import, headless `tests/`, web export, size and draw-call budgets | yes | yes | ~5 min |
+| `android`: APK and its size budget | yes | yes | ~1 min |
+| `browser`: Playwright tests (`tools/smoke_test.mjs` one job per phone, `tools/demo_*_test.mjs`), parallel | on request | yes | ~12 min |
+| `anteprime`: screenshots to the `anteprime` branch | with `browser` | yes | |
+| `pubblica`: itch.io, web (`html5`) and APK (`android`) | | yes | |
+
+The browser tests are slow (the CI browser draws 3D at 1-3 FPS) so on branches they run only on request:
+put `[prova-browser]` in the commit message, or start the workflow by hand
+(`gh api -X POST repos/zzino440/gioco-mobile-2d/actions/workflows/build-web.yml/dispatches -f ref=<branch>`,
+or Actions > Anteprima web > Run workflow). The bot playtest (`bot-playtest.yml`) runs on its own.
+
+A change is done only when the branch run is green. If it touches anything visible or interactive
+(scenes, UI, player, enemies, levels, effects, graphics presets), run the browser tests before merging,
+either in CI as above or locally (Godot and Playwright work in the container: export the web build, then
+`node tools/smoke_test.mjs build/web screenshots`; `TELEFONI=telefono-16-9` tests one phone only), and look
+at the screenshots (`git clone --depth 1 -b anteprime <repo>`, check that its README names your commit):
+they must show what the change should do. When a change adds something visible or interactive, extend
+the smoke test to cover it. Pure logic, data or CI changes can rely on the headless tests and `main`.
+
+On `main` the run publishes to https://zzino440.itch.io/gioco-mobile-2d (secret `BUTLER_API_KEY`) only if
+the browser tests and the APK pass. The APK (channel `android`) is signed with a preview key kept in the
+Actions cache, so a new one installs over the old one; it has the `anteprima` feature tag, which turns the
+FPS counter on by default (remove the tag, and use a real key, for store builds).
 
 ## Branches, versions and changelog
 

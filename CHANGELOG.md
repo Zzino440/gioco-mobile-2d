@@ -22,6 +22,29 @@
 
 ## Storia
 
+## [0.13.1] 2026-12-05 — CI più veloce e APK da installare sul telefono
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+Build e prove (`.github/workflows/build-web.yml`):
+- Sui branch la CI fa solo import, test headless, export web, budget di peso e draw call e APK: circa 5 minuti invece di 26.
+- Le prove nel browser (Playwright) girano in job paralleli, uno per prova e uno per telefono nello smoke test:
+  su main sempre, sui branch a mano o con `[prova-browser]` nel messaggio del commit. Su main la run passa da circa 26 a circa 12 minuti.
+- Un push nuovo sullo stesso branch cancella la run superata (non su main e mai a metà della compilazione del template).
+  I push di sola documentazione non lanciano la build. Cache per l'import di Godot e per Playwright.
+- Su main l'APK Android va su itch.io nel canale `android`, firmato con una chiave di anteprima sempre uguale
+  (in cache), così si installa sopra la versione precedente senza perdere i salvataggi.
+- `tools/smoke_test.mjs`: la variabile `TELEFONI` sceglie su quali telefoni provare.
+
+Gioco:
+- Nell'APK di anteprima il contatore FPS parte acceso (feature `anteprima` del preset Android); si spegne da Opzioni.
+
+AGENTS.md: tabella di cosa gira dove, come lanciare a mano le prove nel browser e quando sono obbligatorie prima del merge.
+
+### Test eseguiti
+- Run della CI sul branch con `[prova-browser]` (tutti i job tranne la pubblicazione) e run senza (prove nel browser saltate): vedi la PR.
+
 ## [0.13.0] 2026-12-05 — La spedizione nella valle: forzieri, corno, bottino da saccheggiare e incarichi
 
 **Autore**: Lorenzo Belli con Claude Code
