@@ -74,6 +74,7 @@ const hits = {};
 const moved = {};
 const dodged = {};
 const grafica = {};
+const tutorial = {};
 for (const p of phones) {
 	const ctx = await browser.newContext({ viewport: { width: p.width, height: p.height }, deviceScaleFactor: p.scale, hasTouch: true, isMobile: true });
 	const page = await ctx.newPage();
@@ -82,6 +83,7 @@ for (const p of phones) {
 	moved[p.name] = false;
 	dodged[p.name] = false;
 	grafica[p.name] = false;
+	tutorial[p.name] = false;
 	const pos = {}; // nome -> { x, y } in pixel CSS
 	page.on("console", (m) => {
 		const text = m.text();
@@ -97,6 +99,7 @@ for (const p of phones) {
 			if (text.includes("si è mosso")) moved[p.name] = true;
 			if (text.includes("[gioco] schivata")) dodged[p.name] = true;
 			if (text.includes("[gioco] grafica ")) grafica[p.name] = true;
+			if (text.includes("[gioco] tutorial passo 1")) tutorial[p.name] = true;
 		}
 	});
 	// Tocca un pulsante comunicato dal gioco; se non è mai arrivato la prova fallisce.
@@ -175,6 +178,9 @@ for (const [name, ok] of Object.entries(dodged)) {
 }
 for (const [name, ok] of Object.entries(grafica)) {
 	if (!ok) errors.push(`[${name}] il pulsante Grafica delle opzioni non ha cambiato preset`);
+}
+for (const [name, ok] of Object.entries(tutorial)) {
+	if (!ok) errors.push(`[${name}] alla nuova partita il tutorial non è partito`);
 }
 for (const [name, ok] of Object.entries(moved)) {
 	if (!ok) errors.push(`[${name}] il personaggio non si è spostato con il joystick`);

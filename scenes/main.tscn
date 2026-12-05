@@ -1,4 +1,4 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene load_steps=10 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/levels/snowy_valley.tscn" id="1_level"]
 [ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="2_hud"]
@@ -8,6 +8,7 @@
 [ext_resource type="PackedScene" path="res://scenes/spedizione/spedizione_valle.tscn" id="7_spedizione"]
 [ext_resource type="PackedScene" path="res://scenes/spedizione/comandi_spedizione.tscn" id="8_comandi_spedizione"]
 [ext_resource type="PackedScene" path="res://scenes/spedizione/schermata_bottino.tscn" id="9_schermata_bottino"]
+[ext_resource type="Script" path="res://scripts/systems/tutorial.gd" id="10_tutorial"]
 
 [node name="Main" type="Node"]
 
@@ -28,3 +29,6 @@ script = ExtResource("3_banco")
 [node name="ComandiSpedizione" parent="." instance=ExtResource("8_comandi_spedizione")]
 
 [node name="SchermataBottino" parent="." instance=ExtResource("9_schermata_bottino")]
+
+[node name="Tutorial" type="Node" parent="."]
+script = ExtResource("10_tutorial")

@@ -40,6 +40,12 @@ func imposta_vigore(attuale: float, massimo: float, animata: bool = true) -> voi
 	barra_vigore.imposta(attuale, massimo, animata)
 
 
+## Obiettivo corrente sotto le barre (tutorial, incarichi): una riga o due, vuoto per nasconderlo.
+func imposta_obiettivo(testo: String) -> void:
+	%Obiettivo.text = testo
+	%Obiettivo.visible = not testo.is_empty()
+
+
 func nascondi_vigore() -> void:
 	barra_vigore.visible = false
 
@@ -60,3 +66,4 @@ func _applica_area_sicura() -> void:
 	margini.add_theme_constant_override("margin_top", MARGINE + roundi(sopra))
 	margini.add_theme_constant_override("margin_left", MARGINE + roundi(sinistra))
 	margini.add_theme_constant_override("margin_right", MARGINE + roundi(destra))
+	%Obiettivo.position = Vector2(MARGINE + 4 + roundi(sinistra), 146 + roundi(sopra))
