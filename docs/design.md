@@ -15,7 +15,7 @@ Riferimento per UI, grafica e ritmo: Frostborn. Differenza di fondo: niente grin
 1. **Ogni uscita vale.** Nessuna sessione finisce a mani vuote: almeno un passo avanti visibile (oggetto nuovo, ricetta, zona sbloccata, segreto).
 2. **Combattimento che si impara.** Pochi nemici con attacchi leggibili, schivata e colpo pesante: vinci perché giochi meglio, non solo perché hai più numeri.
 3. **Il mondo nasconde cose.** Ogni zona ha segreti fatti a mano, non solo nodi di raccolta.
-4. **Rispetto del tempo.** Si gioca quando si vuole e quanto si vuole: niente energia, niente timer che bloccano, niente perdita della base mentre sei offline.
+4. **Rispetto del tempo.** Si gioca quando si vuole e quanto si vuole: niente energia, niente timer che bloccano, niente perdita della base mentre sei offline. Si può perdere solo ciò che hai rischiato tu, in spedizione.
 
 ## Core loop (5-15 minuti)
 
@@ -27,7 +27,7 @@ Accampamento ──► scegli una zona sulla mappa ──► esplora e combatti 
 
 1. **Preparazione (30 s - 1 min)**: all'accampamento scegli equipaggiamento e 1-2 consumabili, prendi fino a 3 **incarichi** dagli abitanti (vedi Gray Zone Warfare più sotto) e guardi la mappa ("Hjalda vuole 4 ossa di draugr dal tumulo della Gola di Frassino").
 2. **Spedizione (4-12 min)**: una zona di dimensione contenuta, con 3-5 punti di interesse, 2-4 gruppi di nemici, raccolta lungo il percorso (non a parte) e un luogo più pericoloso con il bottino migliore in fondo. Lo **zaino della spedizione** ha posti limitati: decidi cosa vale la pena portare a casa.
-3. **Uscita (scelta del giocatore)**: in ogni momento puoi tornare da un'uscita della zona (falò o pietra runica) suonando il **corno**: arriva la barca, ma il suono attira i nemici e devi resistere qualche secondo. Più ti spingi in fondo, più bottino rischi e guadagni. Se muori lo zaino della spedizione resta dove sei caduto, recuperabile nella spedizione successiva; **l'equipaggiamento indossato e la sacca runica (pochi posti sicuri) non si perdono mai**.
+3. **Uscita (scelta del giocatore)**: in ogni momento puoi tornare da un'uscita della zona (falò o pietra runica) suonando il **corno**: arriva la barca, ma il suono attira i nemici e devi resistere qualche secondo. Più ti spingi in fondo, più bottino rischi e guadagni. Se muori perdi quello che avevi addosso e nello zaino, tranne gli oggetti nella **sacca sicura**; tutto il resto resta in un tumulo dove sei caduto e si può recuperare (vedi "Morte e oggetti sicuri").
 4. **Investimento (1-2 min)**: consegni gli incarichi, crafti o migliori un pezzo, smonti quello che non serve, potenzi una struttura dell'accampamento, leggi cosa hai sbloccato.
 
 Una sessione corta sul bus = una spedizione. Una sessione lunga = più spedizioni concatenate, perché la
@@ -59,7 +59,7 @@ Regole:
 
 ## Progressione
 
-**Proposta: niente livelli del personaggio; la forza viene dall'equipaggiamento e dalle abilità.**
+**Deciso (05/12): per ora niente livelli del personaggio; la forza viene dall'equipaggiamento e dalle abilità.** Lorenzo vuole lasciare la porta aperta: se più avanti servisse, un livello leggero (es. punti abilità extra) si aggiunge senza rifare il resto.
 Così ogni potenziamento è una cosa che si vede (un'arma, un'armatura, una runa) e non un numero che sale da solo con il grind.
 Un "livello di equipaggiamento" (media degli oggetti indossati, come un punteggio) indica quali zone sono alla portata.
 
@@ -67,6 +67,19 @@ Un "livello di equipaggiamento" (media degli oggetti indossati, come un punteggi
 - **Stili d'arma**: ascia e scudo (equilibrato), ascia a due mani (lento e pesante), arco (distanza), doppia lama (veloce). Ogni stile ha 3 attacchi e un'abilità propria; si cambia stile cambiando arma, come in Frostborn.
 - **Abilità**: 2 abilità attive con tempo di ricarica (es. carica con lo scudo, urlo che stordisce) e 3-4 passive scelte da un piccolo albero per stile. Punti abilità dai boss e dai segreti, non dall'esperienza.
 - **Rune**: si incastonano nell'equipaggiamento per personalizzare (vita, critico, gelo, fuoco). Danno varietà senza aggiungere risorse.
+
+## Morte e oggetti sicuri
+
+**Deciso (05/12): alla morte si perde anche l'equipaggiamento indossato**, come in Gray Zone Warfare, tranne gli
+oggetti protetti dalla sacca sicura. Perché resti una tensione piacevole e non una punizione:
+
+- **Sacche sicure**: borse speciali con 1, 2 o 3 posti protetti. Qualunque oggetto ci metti dentro, anche l'arma o la corazza che indossi, torna a casa anche se muori. La prima (1 posto) si ha dall'inizio; le altre si craftano col conciatore o si trovano nei segreti. È la scelta prima di ogni spedizione: "cosa non posso permettermi di perdere?".
+- **Le ricette non si perdono mai**: un pezzo perso si può ricraftare. Si perde l'oggetto, non il progresso.
+- **Recupero**: dove muori resta un tumulo con tutto quello che avevi. Se ci torni nella spedizione successiva riprendi tutto; se muori di nuovo prima, il vecchio tumulo sparisce. Il tumulo è segnato sulla mappa.
+- **Corredo base sempre disponibile**: la fucina dà gratis (o quasi) un corredo semplice di ascia, scudo e pelli, così non si resta mai senza poter uscire.
+- **Prime zone protette**: nel tutorial e nella prima zona la morte non fa perdere l'equipaggiamento; la regola vera parte dalla seconda zona, quando il giocatore ha capito sacche e corno.
+- **Rischio scelto**: si sa sempre quanto si rischia (valore dello zaino mostrato prima dell'uscita col corno) e si può tornare in qualunque momento.
+- **Più copie dei pezzi utili**: il crafting è economico per i pezzi comuni e rari, caro solo per i leggendari, che è giusto proteggere con la sacca.
 
 ## Risorse e crafting
 
@@ -135,7 +148,7 @@ di tutto è parte del suo fascino: su telefono, in 5-15 minuti, va addolcito. Va
 | **Rifugio con stazioni a 3 livelli** potenziate con materiali trovati in missione | **Sì, è l'accampamento** | Fucina, conciatore, altare delle rune, magazzino a 3 livelli. Potenziamento istantaneo, senza timer. |
 | **Mappa che si scopre** esplorando, obiettivi degli incarichi segnati | **Sì** | La mappa della zona parte coperta e si scopre camminando; gli incarichi segnano un'area, non un punto esatto; i segreti trovati restano segnati. |
 | **Estrazione** da punti precisi, chiamata dell'elicottero rumorosa e pericolosa | **Sì, addolcita** | Il corno: si esce da falò e pietre runiche, il richiamo attira un'ondata breve. Tensione alla fine della spedizione senza punizione. |
-| **Perdita dell'equipaggiamento alla morte**, contenitore sicuro, recupero del corpo | **Addolcita** | Si perde solo lo zaino della spedizione, recuperabile tornando sul posto; equipaggiamento e sacca runica sono sempre salvi. |
+| **Perdita dell'equipaggiamento alla morte**, contenitore sicuro, recupero del corpo | **Sì, con paracadute** | Si perde equipaggiamento e zaino tranne la sacca sicura (1-3 posti); tumulo recuperabile, ricette permanenti, corredo base gratis, prime zone protette. |
 | **Peso e capienza** che rallentano e fanno scegliere | **In parte** | Zaino della spedizione a posti limitati (le risorse comuni si impilano tanto). Niente peso che rallenta: su touch è solo fastidio. |
 | **Economia a soldi**: la corsa serve a guadagnare per comprare equipaggiamento | **In parte** | Le monete d'argento comprano consumabili, ricette base e servizi; l'equipaggiamento migliore viene da crafting, boss e segreti, così l'obiettivo non diventa farmare soldi. |
 | **Consegna sotto pressione** di un carico riconoscibile verso un punto (contrabbando, 0.5) | **Sì, come evento facoltativo** | Ogni tanto una reliquia pesante da portare all'uscita: si cammina più lenti e senza attacco pesante, ma il premio è grande. Niente giocatori avversari, solo nemici. |
@@ -149,7 +162,7 @@ dell'uscita** (zaino limitato, corno, luoghi rischiosi); Frostborn ci dà il **c
 
 **Prendere**
 - Telecamera dall'alto ravvicinata, controlli touch semplici, combattimento action leggibile.
-- Struttura "base + spedizioni in zone" e la soddisfazione di costruire la propria base.
+- Struttura "base + spedizioni in zone" e la soddisfazione di far crescere la propria base (per ora edifici fissi da migliorare; la costruzione libera si valuterà più avanti).
 - Stili d'arma diversi legati all'equipaggiamento, rune, boss con premio.
 - Atmosfera nordica cupa con UI materica (legno, ferro, pergamena).
 
@@ -157,12 +170,12 @@ dell'uscita** (zaino limitato, corno, luoghi rischiosi); Frostborn ci dà il **c
 - **Energia o resistenza da ricaricare per viaggiare** e timer di produzione o costruzione da accelerare pagando.
 - **Raccolta ripetitiva** di grandi quantità di legno e pietra prima di poter giocare davvero.
 - **Pay-to-win**: niente potere acquistabile, niente casse a sorpresa a pagamento.
-- **Perdita dei progressi da offline** (incursioni alla base mentre non giochi) e penalità di morte che cancellano ore.
+- **Perdita dei progressi da offline** (incursioni alla base mentre non giochi) e penalità di morte che cancellano ore di progresso (ricette, reputazione e base non si perdono mai).
 - Zaino minuscolo che obbliga a tornare di continuo, menu pieni di notifiche e offerte a comparsa.
 
 ## Monetizzazione (da decidere più avanti)
 
-Principio: **etica e senza vantaggi di gioco**. Opzioni da valutare quando il gioco sarà vicino all'uscita:
+Principio: **niente pay-to-win** (deciso 05/12). Resta aperto se abbia senso un modo di pagare per **andare avanti più veloce** (es. più materiali per spedizione), purché non compri potenza che non si possa ottenere giocando. Opzioni da valutare quando il gioco sarà vicino all'uscita:
 - Prezzo unico (premium), oppure gratis con **un acquisto che sblocca il gioco completo** dopo le prime zone.
 - Cosmetici (aspetti di armi, armature, decorazioni dell'accampamento) venduti direttamente, con prezzo chiaro.
 - Eventuale espansione con nuove zone.
@@ -173,17 +186,24 @@ Principio: **etica e senza vantaggi di gioco**. Opzioni da valutare quando il gi
 Ogni passo è un thread e un rilascio su itch.io, provabile sul telefono.
 
 1. **Combattimento base completo** (thread già avviato): schivata, attacco pesante, danni al giocatore, morte e ritorno al falò, 2 tipi di nemico con segnale prima del colpo.
-2. **Bottino, zaino ed estrazione**: drop dai nemici e da contenitori con rarità, schermata zaino ed equipaggiamento con confronto statistiche (si appoggia a `Inventory` e `ItemData`), sacca runica sicura, uscita col corno e zaino recuperabile dopo la morte.
+2. **Bottino, zaino ed estrazione**: drop dai nemici e da contenitori con rarità, schermata zaino ed equipaggiamento con confronto statistiche (si appoggia a `Inventory` e `ItemData`), sacche sicure, uscita col corno, perdita dell'equipaggiamento alla morte con tumulo recuperabile e corredo base.
 3. **Accampamento, crafting e incarichi**: l'accampamento come scena hub con fucina e magazzino; 6-8 ricette, smontaggio, potenziamento +1/+3; 2 abitanti con incarichi e reputazione (usa già `DialogueManager` e i flag di `GameState`).
 4. **Prima zona completa (vertical slice)**: la valle diventa una spedizione vera con 4 punti di interesse, 2 segreti, un mini-boss e il ritorno all'accampamento. Obiettivo: **15 minuti di gioco divertenti dall'inizio alla fine**, da far provare a 3-5 persone.
 5. **Mappa del mondo e seconda zona**: selezione zona, sblocco tramite oggetto, nuovo bioma e 2 nemici nuovi.
 6. **Abilità e rune**: 2 abilità attive per lo stile ascia e scudo, alberello di passive, incastonare rune.
 7. **Rifinitura per il negozio**: tutorial in gioco, audio e musica, salvataggio su cloud, bilanciamento, poi storia e lore.
 
-## Domande aperte per Lorenzo
+## Decisioni prese (05/12)
 
-1. Va bene **niente livelli del personaggio** (forza solo da equipaggiamento e abilità)?
-2. Penalità di morte: perdere **solo lo zaino della spedizione** (recuperabile, equipaggiamento sempre salvo) è il giusto equilibrio, o vuoi più rischio alla Gray Zone Warfare?
-3. Il gioco resta **solo in singolo**, o vuoi una modalità cooperativa in futuro (cambia molto il codice)?
-4. Monetizzazione preferita da subito come direzione: **premium**, **gratis + sblocco completo**, o cosmetici?
-5. Quanto conta la **costruzione libera** della base (posizionare i pezzi dove vuoi) rispetto a strutture fisse da potenziare?
+1. **Livelli**: per ora no, porta aperta per il futuro.
+2. **Morte**: si perde anche l'equipaggiamento indossato, tranne gli oggetti nelle sacche sicure (sezione "Morte e oggetti sicuri").
+3. **Giocatori**: singolo per ora, ma potrebbe diventare online. Il codice tiene separati stato della partita (`GameState`, `SaveManager`) e scene, così un salvataggio su server o una modalità online restano possibili.
+4. **Monetizzazione**: niente pay-to-win.
+5. **Base**: edifici fissi da migliorare; la costruzione libera si penserà più avanti.
+
+## Domande ancora aperte
+
+1. Ha senso un acquisto per **andare avanti più veloce**, e dove sta il limite col pay-to-win?
+2. Modello di vendita: **premium**, **gratis + sblocco completo**, o gratis con cosmetici?
+3. Se arriva l'online: cooperativo con amici, mondo condiviso, o solo classifiche e salvataggio su cloud?
+4. Costruzione libera della base: quando e quanto libera?
