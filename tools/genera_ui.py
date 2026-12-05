@@ -276,6 +276,86 @@ def separatore(nome: str, w: int = 256, h: int = 24) -> None:
     img.save(os.path.join(CARTELLA, nome))
 
 
+def _riduci(img: Image.Image, lato: int, nome: str) -> None:
+    img.resize((lato, lato), Image.LANCZOS).save(os.path.join(CARTELLA, nome))
+
+
+def joystick(lato: int = 224) -> None:
+    """Anello del joystick e levetta: disegnati qui una volta, così il gioco li stampa come immagini
+    (due draw call) invece di ricalcolare cerchi e archi a ogni fotogramma."""
+    sc = 4
+    L = lato * sc
+    c = L / 2
+    img = Image.new("RGBA", (L, L), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    r = (lato / 2 - 4) * sc  # raggio esterno dell'anello (radius + 16 nel gioco, con lato = 2 * (radius + 22))
+    d.ellipse([c - r, c - r, c + r, c + r], fill=(10, 15, 23, 115))
+    d.ellipse([c - r, c - r, c + r, c + r], outline=(20, 23, 28, 230), width=int(4.5 * sc))
+    d.ellipse([c - r + 2 * sc, c - r + 2 * sc, c + r - 2 * sc, c + r - 2 * sc], outline=(92, 102, 117, 230), width=int(2.5 * sc))
+    ro = r - 6 * sc
+    d.ellipse([c - ro, c - ro, c + ro, c + ro], outline=(199, 161, 97, 205), width=2 * sc)
+    for i in range(4):
+        a = i * math.tau / 4 - math.pi / 2
+        rombo(d, c + math.cos(a) * r, c + math.sin(a) * r, 7 * sc, (219, 179, 107, 255))
+    _riduci(img, lato, "joystick_anello.png")
+
+    lato_l = 96
+    L = lato_l * sc
+    c = L / 2
+    img = Image.new("RGBA", (L, L), (0, 0, 0, 0))
+    ombra = Image.new("RGBA", (L, L), (0, 0, 0, 0))
+    ImageDraw.Draw(ombra).ellipse([c - 40 * sc, c - 36 * sc, c + 40 * sc, c + 44 * sc], fill=(0, 0, 0, 90))
+    img.alpha_composite(ombra.filter(ImageFilter.GaussianBlur(2 * sc)))
+    d = ImageDraw.Draw(img)
+    d.ellipse([c - 40 * sc, c - 40 * sc, c + 40 * sc, c + 40 * sc], fill=(20, 23, 28, 242))
+    d.ellipse([c - 36 * sc, c - 36 * sc, c + 36 * sc, c + 36 * sc], fill=(107, 120, 138, 242))
+    luce = Image.new("RGBA", (L, L), (0, 0, 0, 0))
+    ImageDraw.Draw(luce).ellipse([c - 28 * sc, c - 30 * sc, c + 16 * sc, c + 14 * sc], fill=(158, 173, 191, 150))
+    img.alpha_composite(luce.filter(ImageFilter.GaussianBlur(3 * sc)))
+    d = ImageDraw.Draw(img)
+    d.ellipse([c - 30 * sc, c - 30 * sc, c + 30 * sc, c + 30 * sc], outline=(199, 161, 97, 230), width=2 * sc)
+    _riduci(img, lato_l, "joystick_leva.png")
+
+
+def minimappa(lato: int = 256) -> None:
+    """Fondo della minimappa (disco con reticolo inciso), punto e freccia del giocatore."""
+    sc = 4
+    L = lato * sc
+    c = L / 2
+    r = L / 2 * 0.86
+    img = Image.new("RGBA", (L, L), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.ellipse([c - r, c - r, c + r, c + r], fill=(28, 41, 54, 209))
+    linea = (191, 217, 242, 34)
+    for k in (1, 2):
+        rk = r * k / 3
+        d.ellipse([c - rk, c - rk, c + rk, c + rk], outline=linea, width=2 * sc)
+    d.line([(c - r, c), (c + r, c)], fill=(191, 217, 242, 26), width=2 * sc)
+    d.line([(c, c - r), (c, c + r)], fill=(191, 217, 242, 26), width=2 * sc)
+    _riduci(img, lato, "mappa_fondo.png")
+
+    # Punto bianco con bordo scuro: il gioco lo tinge (rosso nemici, oro punti d'interesse).
+    lp = 32
+    L = lp * sc
+    c = L / 2
+    img = Image.new("RGBA", (L, L), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.ellipse([0, 0, L - 1, L - 1], fill=(5, 8, 13, 230))
+    m = L * 2 / 18
+    d.ellipse([m, m, L - 1 - m, L - 1 - m], fill=(255, 255, 255, 255))
+    _riduci(img, lp, "mappa_punto.png")
+
+    lf = 40
+    L = lf * sc
+    c = L / 2
+    img = Image.new("RGBA", (L, L), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    punti = [(0, -13), (10, 10), (0, 5), (-10, 10)]
+    poli = [(c + x * sc * 1.2, c + y * sc * 1.2) for x, y in punti]
+    d.polygon(poli, fill=(237, 247, 255, 255), outline=(5, 8, 13, 255), width=int(3 * sc))
+    _riduci(img, lf, "mappa_freccia.png")
+
+
 def main() -> None:
     os.makedirs(CARTELLA, exist_ok=True)
     pannello("pannello.png")
@@ -297,6 +377,8 @@ def main() -> None:
     scheda("scheda.png", False)
     scheda("scheda_attiva.png", True)
     separatore("separatore.png")
+    joystick()
+    minimappa()
 
 
 if __name__ == "__main__":
