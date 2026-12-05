@@ -8,6 +8,8 @@ sorgenti="$1"
 uscita="$2"
 profilo="$(cd "$(dirname "$0")" && pwd)/custom.py"
 cd "$sorgenti"
+# Swappy (frame pacing di Android): senza, Godot avvisa che il gioco andrà a scatti. Lo scarica lo script ufficiale.
+python3 misc/scripts/install_swappy_android.py
 scons platform=android target=template_release arch=arm64 profile="$profilo" -j"$(nproc)"
 # Impacchetta la libreria nell'APK modello (android_release.apk): Gradle compila solo i tipi di cui c'è la libreria.
 (cd platform/android/java && ./gradlew --no-daemon generateGodotTemplates)
