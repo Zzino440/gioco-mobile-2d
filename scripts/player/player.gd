@@ -340,6 +340,23 @@ func rinasci() -> void:
 	print("[gioco] il giocatore è tornato all'accampamento")
 
 
+## Riporta subito il giocatore all'accampamento (ritorno dalla spedizione), senza toccare la vita.
+func torna_all_accampamento() -> void:
+	if stato == Stato.MORTO:
+		return
+	global_position = _punto_rinascita
+	velocity = Vector3.ZERO
+	_spinta = Vector3.ZERO
+	_appoggia()
+	_cambia_stato(Stato.LIBERO)
+	rendi_invulnerabile(invulnerabilita_rinascita)
+	modello.lampeggia(Color(1.0, 0.85, 0.5), 0.8)
+	camera.riallinea()
+	Effetti.sbuffo(get_parent(), global_position + Vector3.UP * 0.3, Color(1.0, 0.85, 0.55, 0.9), 18, 3.0)
+	get_tree().call_group(&"enemies", &"calma", invulnerabilita_rinascita)
+	print("[gioco] il giocatore è tornato all'accampamento")
+
+
 ## Beve una pozione di cura dallo zaino, se c'è e se serve.
 func usa_pozione() -> void:
 	if not is_alive():

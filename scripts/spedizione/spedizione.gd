@@ -17,7 +17,9 @@ signal partita(zona: StringName)
 signal corno_suonato(zona: StringName)
 ## L'estrazione è stata interrotta (ci si è allontanati dal punto di uscita).
 signal corno_interrotto(zona: StringName)
-## Ritorno riuscito. riepilogo = { zona, bottino: [[id, quantità]...], valore, durata, depositati }
+## Durante l'estrazione, a ogni fotogramma: secondi che mancano, durata totale, e se si è abbastanza vicini all'uscita.
+signal estrazione_in_corso(rimasti: float, totale: float, vicino: bool)
+## Ritorno riuscito (col corno o a piedi). riepilogo = { zona, bottino: [[id, quantità]...], valore, durata, col_corno, depositati }
 signal rientrata(riepilogo: Dictionary)
 ## Il giocatore è caduto. esito = { protetta, perso: [[id, q]...], salvato: [[id, q]...], sacco: bool }
 signal caduta(esito: Dictionary)
@@ -183,16 +185,37 @@ func interrompi_estrazione() -> bool:
 func completa_estrazione() -> Dictionary:
 	if fase != Fase.ESTRAZIONE:
 		return {}
+	return _rientra(true)
+
+
+## Si è tornati all'accampamento camminando, senza corno: stesso deposito e stesso riepilogo.
+func rientra_a_piedi() -> Dictionary:
+	if fase != Fase.IN_SPEDIZIONE:
+		return {}
+	return _rientra(false)
+
+
+## Chi gestisce l'uscita racconta a che punto è l'estrazione: l'interfaccia ascolta `estrazione_in_corso`.
+func segnala_estrazione(rimasti: float, totale: float, vicino: bool = true) -> void:
+	if fase == Fase.ESTRAZIONE:
+		estrazione_in_corso.emit(rimasti, totale, vicino)
+
+
+func _rientra(col_corno: bool) -> Dictionary:
 	var riepilogo: Dictionary = {
 		"zona": String(zona),
 		"bottino": _elenco_ordinato(bottino_spedizione),
 		"valore": _valore_elenco(bottino_spedizione),
 		"durata": durata_spedizione,
-		"depositati": deposita_bottino(),
+		"col_corno": col_corno,
+		"depositati": [],
 	}
+	# Il deposito è permesso solo all'accampamento: prima si cambia fase, poi si svuota lo zaino.
+	fase = Fase.ACCAMPAMENTO
+	riepilogo["depositati"] = deposita_bottino()
 	conteggi["rientri"] = int(conteggi.get("rientri", 0)) + 1
 	bottino_spedizione.clear()
-	_cambia_fase(Fase.ACCAMPAMENTO)
+	fase_cambiata.emit(fase)
 	rientrata.emit(riepilogo)
 	print("[gioco] ritorno all'accampamento con %d tipi di oggetti" % (riepilogo["bottino"] as Array).size())
 	return riepilogo

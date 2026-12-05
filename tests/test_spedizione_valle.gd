@@ -1,0 +1,166 @@
+extends Node
+## Test automatici della spedizione nella valle vera, senza grafica: partenza lasciando l'accampamento,
+## contenitori, corno con ondata e ritorno, ritorno a piedi, caduta con sacco da recuperare.
+## Uso: godot --headless --path . res://tests/test_spedizione_valle.tscn
+## Esce con codice 0 se tutto va bene, 1 se qualche controllo fallisce.
+
+var _failures: int = 0
+var _checks: int = 0
+
+
+func _ready() -> void:
+	await get_tree().process_frame
+	GameState.new_game()
+	Spedizione.imposta_seme(11)
+	var main: Node = (load("res://scenes/main.tscn") as PackedScene).instantiate()
+	add_child(main)
+	await _attendi(0.3)
+	var giocatore: Player = get_tree().get_first_node_in_group(&"player") as Player
+	var zona: SpedizioneZona = main.get_node("SpedizioneValle") as SpedizioneZona
+	check(giocatore != null and zona != null, "valle caricata con giocatore e nodo della spedizione")
+	# Via i nemici della valle: qui si prova il ciclo, non il combattimento.
+	for nemico: Node in get_tree().get_nodes_in_group(&"enemies"):
+		nemico.queue_free()
+	await _attendi(0.1)
+
+	await _test_partenza_e_contenitore(giocatore, zona)
+	await _test_corno(giocatore, zona)
+	await _test_ritorno_a_piedi(giocatore, zona)
+	await _test_caduta_e_sacco(giocatore, zona)
+	GameState.new_game()
+	print("\n%d controlli, %d falliti" % [_checks, _failures])
+	get_tree().quit(1 if _failures > 0 else 0)
+
+
+func check(condition: bool, what: String) -> void:
+	_checks += 1
+	if condition:
+		print("  ok   ", what)
+	else:
+		_failures += 1
+		printerr("  FAIL ", what)
+
+
+func _attendi(secondi: float) -> void:
+	await get_tree().create_timer(secondi, true, false, true).timeout
+
+
+func _vicino_a(g: Player, nodo: Node3D, scarto: Vector3 = Vector3(1.2, 0, 0.6)) -> void:
+	g.global_position = nodo.global_position + scarto
+	await _attendi(0.15)
+
+
+func _test_partenza_e_contenitore(g: Player, zona: SpedizioneZona) -> void:
+	print("Partenza e contenitori")
+	var sacco: ContenitoreBottino = zona.get_node("SaccoOvest") as ContenitoreBottino
+	check(Spedizione.fase == Spedizione.Fase.ACCAMPAMENTO, "si comincia all'accampamento")
+	check(not sacco.is_in_group(Interagibile.GRUPPO), "dall'accampamento i contenitori non sono attivi")
+	check(Interagibile.piu_vicino(get_tree(), g.global_position) == null, "all'accampamento non c'è niente con cui interagire")
+	await _vicino_a(g, sacco)
+	check(Spedizione.fase == Spedizione.Fase.IN_SPEDIZIONE and Spedizione.zona == &"valle_innevata", "lasciare l'accampamento fa partire la spedizione")
+	check(absf(sacco.global_position.y - get_tree().get_first_node_in_group(&"terreno").altezza_in(sacco.global_position)) < 0.01, "il contenitore poggia sul terreno")
+	var vicino: Interagibile = Interagibile.piu_vicino(get_tree(), g.global_position)
+	check(vicino == sacco and vicino.testo_interazione == "Apri", "vicino al sacco si può interagire: 'Apri'")
+	vicino.interagisci(g)
+	await _attendi(0.1)
+	check(get_tree().get_nodes_in_group(Interagibile.GRUPPO).find(sacco) == -1, "aperto, il sacco non è più interagibile")
+	var bottini: int = 0
+	for nodo: Node in zona.get_children():
+		if nodo is Bottino:
+			bottini += 1
+	check(bottini >= 1, "dal sacco cominciano a uscire gli oggetti")
+	await _attendi(3.2)
+	check(GameState.inventory.count(&"legno") >= 2, "gli oggetti volano nello zaino (legno garantito)")
+	check(int(Spedizione.bottino_spedizione.get("legno", 0)) >= 2, "e contano come bottino della spedizione")
+	sacco.interagisci(g)
+	await _attendi(0.1)
+	var ancora: int = 0
+	for nodo: Node in zona.get_children():
+		if nodo is Bottino:
+			ancora += 1
+	check(ancora == 0, "un contenitore aperto non dà altro")
+
+
+func _test_corno(g: Player, zona: SpedizioneZona) -> void:
+	print("Corno, ondata e ritorno")
+	var pietra: PuntoEstrazione = zona.get_node("PietraDelCorno") as PuntoEstrazione
+	pietra.durata_resistenza = 1.0
+	pietra.tolleranza_fuori = 0.4
+	await _vicino_a(g, pietra)
+	var vicino: Interagibile = Interagibile.piu_vicino(get_tree(), g.global_position)
+	check(vicino == pietra and vicino.testo_interazione == "Suona il corno", "alla pietra si può suonare il corno")
+	var legno: int = GameState.inventory.count(&"legno")
+	pietra.interagisci(g)
+	await _attendi(0.2)
+	check(Spedizione.fase == Spedizione.Fase.ESTRAZIONE, "corno suonato: estrazione in corso")
+	check(get_tree().get_nodes_in_group(&"enemies").size() == pietra.nemici_ondata, "arriva l'ondata (%d nemici)" % pietra.nemici_ondata)
+	check(not pietra.is_in_group(Interagibile.GRUPPO), "durante l'estrazione il corno non si risuona")
+	# Allontanarsi troppo interrompe l'estrazione e manda via l'ondata.
+	g.global_position = pietra.global_position + Vector3(pietra.raggio_resistenza + 4.0, 0, 0)
+	await _attendi(0.8)
+	check(Spedizione.fase == Spedizione.Fase.IN_SPEDIZIONE, "allontanandosi l'estrazione si interrompe")
+	check(get_tree().get_nodes_in_group(&"enemies").is_empty(), "e l'ondata se ne va")
+	await _vicino_a(g, pietra)
+	g.rendi_invulnerabile(5.0)
+	pietra.interagisci(g)
+	await _attendi(1.6)
+	check(Spedizione.fase == Spedizione.Fase.ACCAMPAMENTO, "resistito: si torna all'accampamento")
+	check(g.global_position.length() < zona.raggio_campo, "il giocatore è di nuovo al campo")
+	check(get_tree().get_nodes_in_group(&"enemies").is_empty(), "l'ondata è sparita")
+	check(Spedizione.magazzino.count(&"legno") == legno and GameState.inventory.count(&"legno") == 0, "il legno è passato in magazzino")
+	await _attendi(0.3)
+	check(Spedizione.fase == Spedizione.Fase.ACCAMPAMENTO, "e non si riparte da soli")
+
+
+func _test_ritorno_a_piedi(g: Player, zona: SpedizioneZona) -> void:
+	print("Ritorno a piedi")
+	var sacco: ContenitoreBottino = zona.get_node("SaccoOvest") as ContenitoreBottino
+	await _vicino_a(g, sacco)
+	check(Spedizione.in_spedizione() and sacco.is_in_group(Interagibile.GRUPPO), "nuova spedizione: il sacco è di nuovo pieno")
+	var in_magazzino: int = Spedizione.magazzino.count(&"ferro_grezzo")
+	GameState.inventory.add_item_by_id(&"ferro_grezzo", 2)
+	g.global_position = zona.centro_campo + Vector3(2, 0, 2)
+	await _attendi(0.2)
+	check(Spedizione.fase == Spedizione.Fase.ACCAMPAMENTO, "rientrare nell'accampamento conclude la spedizione")
+	check(Spedizione.magazzino.count(&"ferro_grezzo") == in_magazzino + 2, "e deposita i materiali")
+
+
+func _test_caduta_e_sacco(g: Player, zona: SpedizioneZona) -> void:
+	print("Caduta e sacco a terra")
+	# Nella valle (protetta) non si perde niente.
+	var contenitore: Node3D = zona.get_node("SaccoEst") as Node3D
+	await _vicino_a(g, contenitore, Vector3(3, 0, 0))
+	GameState.inventory.add_item_by_id(&"pelle_di_lupo", 2)
+	g.rendi_invulnerabile(0.0)
+	await _attendi(3.2) # finisce la protezione del ritorno
+	g.take_damage(99, g.global_position + Vector3.FORWARD)
+	await _attendi(0.2)
+	check(g.is_morto() and Spedizione.fase == Spedizione.Fase.ACCAMPAMENTO, "caduto: la spedizione finisce")
+	check(GameState.inventory.count(&"pelle_di_lupo") == 2 and Spedizione.sacco.is_empty(), "zona protetta: niente perso, nessun sacco")
+	g.rinasci()
+	await _attendi(0.2)
+	# Fuori dalle zone protette resta il sacco dove si è caduti.
+	zona.zona = &"gola_di_frassino"
+	await _vicino_a(g, contenitore, Vector3(3, 0, 0))
+	check(Spedizione.zona == &"gola_di_frassino" and Spedizione.in_spedizione(), "spedizione in una zona non protetta")
+	var punto_caduta: Vector3 = g.global_position
+	await _attendi(3.2)
+	g.take_damage(99, g.global_position + Vector3.FORWARD)
+	await _attendi(0.2)
+	check(GameState.inventory.slots.is_empty() and Spedizione.ha_sacco(&"gola_di_frassino"), "zaino perso, sacco nato")
+	var sacco: SaccoCaduto = null
+	for nodo: Node in zona.get_children():
+		if nodo is SaccoCaduto:
+			sacco = nodo as SaccoCaduto
+	check(sacco != null and sacco.global_position.distance_to(punto_caduta) < 1.5, "il sacco è a terra dove si è caduti")
+	check(sacco != null and not sacco.is_in_group(Interagibile.GRUPPO), "dall'accampamento non si può prendere")
+	g.rinasci()
+	await _attendi(0.2)
+	check(g.global_position.length() < zona.raggio_campo, "si riparte dall'accampamento")
+	await _vicino_a(g, sacco, Vector3(0.8, 0, 0))
+	var vicino: Interagibile = Interagibile.piu_vicino(get_tree(), g.global_position)
+	check(vicino == sacco and vicino.testo_interazione == "Riprendi il sacco", "tornando sul posto si può riprendere il sacco")
+	vicino.interagisci(g)
+	await _attendi(0.2)
+	check(GameState.inventory.count(&"pelle_di_lupo") == 2, "le pelli tornano nello zaino")
+	check(not is_instance_valid(sacco) or sacco.is_queued_for_deletion(), "il sacco sparisce")

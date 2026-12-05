@@ -10,7 +10,11 @@ le regole ed emette segnali. Scene e schermate chiamano i suoi comandi e ascolta
 | Zone (rischio, protezione dalla perdita) | `data/zone/<id>.json` |
 | Regole (posti sicuri di partenza, corredo base, cosa va in magazzino da solo) | `data/spedizione/regole.json` |
 | Tabelle di bottino dei contenitori | `data/bottino/contenitori.json`, `scripts/spedizione/tabelle_bottino.gd` |
-| Test | `tests/test_spedizione.tscn` |
+| Scene del mondo: contenitore, pietra del corno, sacco a terra | `scenes/spedizione/` |
+| Collegamento tra una zona e il ciclo (`SpedizioneZona`) | `scripts/spedizione/spedizione_zona.gd`, `scenes/spedizione/spedizione_valle.tscn` |
+| Comandi e messaggi provvisori | `scenes/spedizione/comandi_spedizione.tscn` |
+| Demo (`?scena=demo_spedizione` nella build web) | `scenes/demo/demo_spedizione.tscn` |
+| Test | `tests/test_spedizione.tscn`, `tests/test_spedizione_valle.tscn`, `tools/demo_spedizione_test.mjs` |
 
 ## Stato
 
@@ -36,7 +40,8 @@ Ogni comando controlla le regole e ritorna l'esito (`bool`, quantità spostata o
 Spedizione.parti(&"valle_innevata")        # dall'accampamento verso una zona
 Spedizione.suona_corno()                   # in spedizione: comincia l'estrazione
 Spedizione.interrompi_estrazione()         # ci si è allontanati dall'uscita
-Spedizione.completa_estrazione()           # ritorno: materiali in magazzino, ritorna il riepilogo
+Spedizione.completa_estrazione()           # ritorno col corno: materiali in magazzino, ritorna il riepilogo
+Spedizione.rientra_a_piedi()               # ritorno camminando fino all'accampamento: stesso riepilogo
 Spedizione.cadi(posizione)                 # caduta: ritorna { protetta, perso, salvato, sacco }
 Spedizione.recupera_sacco()                # sul posto: ritorna { recuperati, rimasti }
 Spedizione.valore_a_rischio()              # quanto si perderebbe cadendo adesso
@@ -95,13 +100,35 @@ Spedizione.smonta(oggetto, 1)                               # nei materiali di I
 | `fase_cambiata(fase)` | A ogni cambio di fase |
 | `partita(zona)` | Si lascia l'accampamento |
 | `corno_suonato(zona)` / `corno_interrotto(zona)` | Inizio e interruzione dell'estrazione |
-| `rientrata(riepilogo)` | Ritorno riuscito: `{ zona, bottino: [[id, q]...], valore, durata, depositati }`, dal più prezioso |
+| `estrazione_in_corso(rimasti, totale, vicino)` | A ogni fotogramma dell'estrazione: secondi mancanti, durata, se si è vicini all'uscita |
+| `rientrata(riepilogo)` | Ritorno riuscito: `{ zona, bottino: [[id, q]...], valore, durata, col_corno, depositati }`, dal più prezioso |
 | `caduta(esito)` | Il giocatore è caduto: `{ protetta, perso: [[id, q]...], salvato: [[id, q]...], sacco }` |
 | `sacco_cambiato` | Il sacco a terra è nato, cambiato o sparito |
 | `equipaggiamento_cambiato(slot)` | Un pezzo è stato messo, tolto o perso (`&""` = tutti) |
 | `posti_sicuri_cambiati` | Numero di posti, contenuto della sacca o pezzi protetti |
 | `contenitore_aperto(tipo, contenuto, raro)` | Un contenitore è stato aperto |
 | `smontato(oggetto, quantita, materiali)` | Un oggetto è stato smontato |
+
+## Nel mondo
+
+Le scene stanno in `scenes/spedizione/` e non toccano la scena del paesaggio: `spedizione_valle.tscn`
+(script `SpedizioneZona`) è un nodo accanto alla valle in `scenes/main.tscn` e contiene contenitori e uscita.
+
+- **`SpedizioneZona`**: uscire dal raggio dell'accampamento fa partire la spedizione, rientrarci a piedi la conclude.
+  Quando il giocatore cade chiama `Spedizione.cadi()` e fa comparire il sacco; dopo il corno riporta il giocatore al campo.
+- **`contenitore_bottino.tscn`**: campi `tipo` (chiave di `contenitori.json`) e `rischio` (0 = quello della zona).
+  Aperto, fa uscire il bottino (scena `Bottino` del combattimento) e resta vuoto fino alla spedizione successiva.
+- **`punto_estrazione.tscn`**: la pietra del corno. Campi: `durata_resistenza`, `raggio_resistenza`, `tolleranza_fuori`,
+  `scena_nemico`, `nemici_ondata`, `distanza_ondata`. I nemici dell'ondata non lasciano bottino e spariscono alla fine.
+- **`sacco_caduto.tscn`**: compare dove si è caduti quando `Spedizione.ha_sacco(zona)`.
+
+Tutti estendono **`Interagibile`**: finché sono utilizzabili stanno nel gruppo `interagibili` e hanno
+`interagisci(giocatore)`, `raggio_interazione` e `testo_interazione`. È l'accordo con l'Hud, che mostra il pulsante
+vicino al più vicino. Finché l'Hud non ha quel pulsante lo mostra `comandi_spedizione.tscn`, che si fa da parte da solo:
+il pulsante sparisce se esiste un `TouchScreenButton` con l'azione `interagisci`, i messaggi se esiste un nodo nel gruppo `ui_spedizione`.
+
+Contenitori e pietra sono nel gruppo `punti_liberi`: la valle non ci fa crescere alberi e rocce sopra.
+Il figlio `Modello` di ogni scena è un segnaposto da sostituire con un modello vero (per i contenitori, con un figlio `Coperchio` da far ruotare).
 
 ## Regole della caduta
 

@@ -22,6 +22,25 @@
 
 ## Storia
 
+## [0.9.0] 2026-12-05 — La spedizione nella valle: contenitori, corno e sacco
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- Gameplay: il ciclo della spedizione si gioca nella valle. Uscendo dall'accampamento parte la spedizione; rientrando a piedi o col corno i materiali raccolti passano in magazzino e compare il riepilogo del bottino.
+- Contenitori: tre sacchi del viandante lungo la strada, un sarcofago tra gli abeti a ovest e il forziere dello jarl in fondo a est (più rischiosi, bottino migliore). Vicino a un contenitore compare il pulsante "Apri": gli oggetti escono uno dopo l'altro e si raccolgono passandoci vicino. Si riempiono di nuovo a ogni spedizione.
+- Corno: alla pietra runica a sud-est si suona il corno. Arrivano tre draugr e bisogna resistere 12 secondi dentro il cerchio di luci; poi la barca riporta all'accampamento. Allontanandosi troppo a lungo l'estrazione si interrompe.
+- Caduta: il giocatore caduto avvisa il ciclo della spedizione. Nelle zone non protette resta un sacco a terra nel punto della caduta, da riprendere con "Riprendi il sacco". La valle è zona protetta: lì non si perde niente.
+- Interfaccia provvisoria: pulsante per interagire sopra quello d'attacco, conto alla rovescia della barca e messaggi di partenza, ritorno e caduta. Si fanno da parte da soli quando l'Hud nuovo ha il suo pulsante "interagisci".
+- Modelli: contenitori, pietra e sacco sono segnaposto semplici, da sostituire con i modelli veri.
+- Demo: `?scena=demo_spedizione` nella build web porta subito a un sacco e poi alla pietra del corno.
+- MINOR perché aggiunge meccaniche visibili; i salvataggi restano validi.
+
+### Test eseguiti
+- `tests/test_spedizione_valle.tscn` (36 controlli, in CI) nella valle vera: partenza, contenitore, corno con ondata e interruzione, ritorno a piedi, caduta in zona protetta e non, sacco da riprendere.
+- `tools/demo_spedizione_test.mjs` (in CI) su due telefoni simulati: apre un sacco, suona il corno, resiste e torna; cinque screenshot per telefono.
+- `tests/test_spedizione.tscn`, `test_sistemi` e `test_combattimento` verdi; prova nel browser della CI.
+
 ## [0.8.0] 2026-12-05 — Bottino dei contenitori e smontaggio
 
 **Autore**: Lorenzo Belli con Claude Code
