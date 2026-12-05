@@ -27,6 +27,7 @@ func _ready() -> void:
 	_test_dati()
 	_test_colpi_per_uccidere()
 	_test_errori_prima_di_cadere()
+	_test_boss()
 	_test_equipaggiamento()
 	_test_scene()
 	_test_cure()
@@ -44,8 +45,19 @@ func check(condition: bool, what: String) -> void:
 		printerr("  FAIL ", what)
 
 
+## Nemici comuni (senza "boss": true).
 func _tipi() -> Array:
-	return Bilanciamento.dati().get("nemici", {}).keys()
+	return _nemici(false)
+
+
+## Mini-boss e boss.
+func _boss() -> Array:
+	return _nemici(true)
+
+
+func _nemici(boss: bool) -> Array:
+	var tutti: Dictionary = Bilanciamento.dati().get("nemici", {})
+	return tutti.keys().filter(func(tipo: String) -> bool: return bool(tutti[tipo].get("boss", false)) == boss)
 
 
 func _danno_arma(id: StringName) -> int:
@@ -124,6 +136,25 @@ func _test_errori_prima_di_cadere() -> void:
 	check(errori_valle >= ERRORI_VALLE_PEGGIORE[0] and errori_valle <= ERRORI_VALLE_PEGGIORE[1], "valle, nemico più forte: %d errori (attesi %d-%d)" % [errori_valle, ERRORI_VALLE_PEGGIORE[0], ERRORI_VALLE_PEGGIORE[1]])
 
 
+## Un mini-boss è uno scontro lungo ma non una spugna: 10-16 colpi con l'arma della zona, almeno 8 con quella
+## della zona successiva, e stende in 3-5 errori. Preavviso più lungo: colpisce forte ma si legge bene.
+func _test_boss() -> void:
+	print("Mini-boss")
+	var vita: int = int(Bilanciamento.giocatore()["vita"])
+	for tipo: String in _boss():
+		var colpi: int = _colpi(_vita_nemico(tipo, 1), _danno_arma(ARMA_PER_RISCHIO[1]))
+		check(colpi >= 10 and colpi <= 16, "%s con %s: %d colpi (attesi 10-16)" % [tipo, ARMA_PER_RISCHIO[1], colpi])
+		var colpi_meglio: int = _colpi(_vita_nemico(tipo, 1), _danno_arma(ARMA_PER_RISCHIO[2]))
+		check(colpi_meglio >= 8 and colpi_meglio < colpi, "%s con %s: %d colpi (almeno 8, meno di prima)" % [tipo, ARMA_PER_RISCHIO[2], colpi_meglio])
+		var errori: int = ceili(float(vita) / _danno_nemico(tipo, 1))
+		check(errori >= 3 and errori <= 5, "%s: stende in %d errori (attesi 3-5)" % [tipo, errori])
+		var n: Dictionary = Bilanciamento.nemico(StringName(tipo))
+		check(float(n["preavviso"]) >= 0.8, "%s: preavviso di almeno 0,8 s" % tipo)
+		check(float(n["chase_speed"]) < float(Bilanciamento.giocatore()["move_speed"]), "%s: si può sempre scappare a piedi" % tipo)
+		var tabella: Dictionary = TabelleBottino.tabella(StringName(tipo))
+		check(not (tabella.get("garantiti", []) as Array).is_empty(), "%s: ha un bottino garantito" % tipo)
+
+
 func _test_equipaggiamento() -> void:
 	print("Equipaggiamento")
 	check(Bilanciamento.danno_ridotto(20, 0) == 20, "senza difesa il danno resta intero")
@@ -164,7 +195,7 @@ func _test_scene() -> void:
 		var tipo: StringName = (nemico as Enemy).tipo()
 		check(Bilanciamento.esiste_nemico(tipo), "%s: il tipo '%s' ha i suoi numeri in personaggi.json" % [file, tipo])
 		for chiave: String in Bilanciamento.nemico(tipo):
-			check(chiave == "vita" or chiave in nemico, "%s: '%s' è un campo di enemy.gd" % [tipo, chiave])
+			check(chiave in ["vita", "boss"] or chiave in nemico, "%s: '%s' è un campo di enemy.gd" % [tipo, chiave])
 		add_child(nemico)
 		var vita: Health = nemico.get_node(^"Health") as Health
 		check(vita.max_health == _vita_nemico(String(tipo), Spedizione.rischio_zona()), "%s: in scena ha la vita del file (%d)" % [tipo, vita.max_health])

@@ -102,5 +102,80 @@
 				]
 			}
 		]
+	},
+	"guardiano_del_tumulo": {
+		"nome": "Guardiano del tumulo",
+		"tiri": [
+			2,
+			2
+		],
+		"garantiti": [
+			{
+				"oggetto": "chiave_della_cripta",
+				"quantita": [
+					1,
+					1
+				]
+			},
+			{
+				"oggetto": "osso_di_draugr",
+				"quantita": [
+					3,
+					4
+				]
+			},
+			{
+				"oggetto": "ferro_grezzo",
+				"quantita": [
+					2,
+					3
+				]
+			}
+		],
+		"voci": [
+			{
+				"oggetto": "pozione_cura",
+				"peso": 8,
+				"quantita": [
+					1,
+					2
+				]
+			},
+			{
+				"oggetto": "pelle_di_lupo",
+				"peso": 6,
+				"quantita": [
+					1,
+					2
+				]
+			},
+			{
+				"oggetto": "scudo_di_legno",
+				"peso": 5,
+				"quantita": [
+					1,
+					1
+				]
+			},
+			{
+				"oggetto": "elmo_di_ferro",
+				"peso": 3,
+				"quantita": [
+					1,
+					1
+				],
+				"raro": true
+			},
+			{
+				"oggetto": "frammento_runico",
+				"peso": 2,
+				"quantita": [
+					1,
+					1
+				],
+				"raro": true
+			}
+		],
+		"raro_garantito_dopo": 3
 	}
 }
