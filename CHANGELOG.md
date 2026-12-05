@@ -22,6 +22,20 @@
 
 ## Storia
 
+## [0.20.1] 2026-12-05 — Draugr riconoscibili a colpo d'occhio
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- Grafica: i draugr non si confondono più col giocatore. Il corpo usa il nuovo shader `assets/shaders/spettrale.gdshader`: vestiti e pelle sbiaditi verso un grigio azzurro freddo e un alone azzurro luminoso sul contorno della sagoma (fresnel), che si vede anche da lontano e con grafica Bassa. Restano la postura curva da zombie e gli occhi che brillano.
+- Il draugr grande non porta più lo scudo di legno, che era identico a quello del giocatore: ora tiene solo l'ascia.
+- `ModelloPersonaggio.spettrale` (opzione nelle scene dei nemici) sostituisce il materiale "corpo" dell'atlante con quello spettrale, condiviso per texture. Non aggiunge chiamate di disegno, e il riscaldamento degli shader lo prepara già all'avvio.
+
+### Test eseguiti
+- Test headless: combattimento 52, spedizione valle 65, bilanciamento 93 controlli, 0 falliti.
+- Misure (1280x720), main 0.20.0 → questa versione: Alta 220 → 213 draw call (senza scudo), Media 129 → 129, Bassa 66 → 67, interfaccia invariata. Nessun budget superato.
+- Screenshot prima/dopo dalla telecamera di gioco (Media e Bassa) controllati a occhio.
+
 ## [0.20.0] 2026-12-05 — Valle più bella: accampamento con case, sentieri, lago gelato, rovine
 
 **Autore**: Lorenzo Belli con Claude Code

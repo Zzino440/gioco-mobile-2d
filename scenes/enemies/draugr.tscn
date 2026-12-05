@@ -26,6 +26,8 @@ animazione_rinascita = &"LayToIdle"
 
 [node name="Modello" type="Node3D" parent="."]
 script = ExtResource("2_modello")
+nascondi = PackedStringArray("Shield_Wooden")
+spettrale = true
 alias = {
 "Hit_A": "Hit_Chest",
 "Hit_B": "Hit_Head"
