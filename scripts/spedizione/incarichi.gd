@@ -170,7 +170,7 @@ func abbandona(id: StringName) -> bool:
 		return false
 	attivi.erase(String(id))
 	_pronti.erase(String(id))
-	GameState.set_flag(PREFISSO_FLAG + String(id), false)
+	GameState.clear_flag(PREFISSO_FLAG + String(id))
 	incarico_abbandonato.emit(id)
 	return true
 

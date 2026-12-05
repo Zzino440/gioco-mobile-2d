@@ -170,11 +170,17 @@ func _test_reputazione() -> void:
 func _test_dialoghi() -> void:
 	print("Aggancio ai dialoghi")
 	GameState.new_game()
+	check(DialogueManager.check_condition({"not_flag": "incarico:pelli_per_l_inverno"}), "incarico non preso: il dialogo può offrirlo")
 	DialogueManager.dialogue_event.emit("incarico_accetta", "pelli_per_l_inverno")
 	check(Incarichi.stato(&"pelli_per_l_inverno") == Incarichi.Stato.ATTIVO, "l'azione 'incarico_accetta' di un dialogo prende l'incarico")
+	check(not DialogueManager.check_condition({"flag": "incarico:pelli_per_l_inverno", "equals": "pronto"}), "non ancora pronto: niente scelta di consegna")
 	GameState.inventory.add_item_by_id(&"pelle_di_lupo", 4)
+	check(DialogueManager.check_condition({"flag": "incarico:pelli_per_l_inverno", "equals": "pronto"}), "con le pelli compare la scelta di consegna")
 	DialogueManager.dialogue_event.emit("incarico_consegna", "pelli_per_l_inverno")
 	check(Incarichi.stato(&"pelli_per_l_inverno") == Incarichi.Stato.FATTO and GameState.inventory.count(&"pozione_cura") == 2, "'incarico_consegna' lo chiude e dà il premio")
+	Incarichi.accetta(&"il_richiamo_del_corno")
+	Incarichi.abbandona(&"il_richiamo_del_corno")
+	check(DialogueManager.check_condition({"not_flag": "incarico:il_richiamo_del_corno"}) and not DialogueManager.check_condition({"flag": "incarico:il_richiamo_del_corno", "equals": "pronto"}), "abbandonato: il dialogo può offrirlo di nuovo")
 
 
 func _test_salvataggio() -> void:

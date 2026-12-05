@@ -50,6 +50,13 @@ func set_flag(flag_name: String, value: Variant = true) -> void:
 	flag_changed.emit(flag_name, value)
 
 
+## Toglie del tutto un flag (get_flag torna a dare il valore predefinito).
+func clear_flag(flag_name: String) -> void:
+	if flags.has(flag_name):
+		flags.erase(flag_name)
+		flag_changed.emit(flag_name, null)
+
+
 func get_flag(flag_name: String, default: Variant = null) -> Variant:
 	return flags.get(flag_name, default)
 

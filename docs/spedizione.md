@@ -14,7 +14,8 @@ le regole ed emette segnali. Scene e schermate chiamano i suoi comandi e ascolta
 | Collegamento tra una zona e il ciclo (`SpedizioneZona`) | `scripts/spedizione/spedizione_zona.gd`, `scenes/spedizione/spedizione_valle.tscn` |
 | Comandi e messaggi provvisori | `scenes/spedizione/comandi_spedizione.tscn` |
 | Demo (`?scena=demo_spedizione` nella build web) | `scenes/demo/demo_spedizione.tscn` |
-| Test | `tests/test_spedizione.tscn`, `tests/test_spedizione_valle.tscn`, `tools/demo_spedizione_test.mjs` |
+| Autoload `Incarichi`, incarichi e abitanti | `scripts/spedizione/incarichi.gd`, `data/incarichi/` |
+| Test | `tests/test_spedizione.tscn`, `tests/test_spedizione_valle.tscn`, `tests/test_incarichi.tscn`, `tools/demo_spedizione_test.mjs` |
 
 ## Stato
 
@@ -148,6 +149,49 @@ Il figlio `Modello` di ogni scena è un segnaposto da sostituire con un modello 
 
 - **Tipo di contenitore**: una voce in `data/bottino/contenitori.json`. I test controllano che oggetti, pesi e quantità siano validi.
 - **Smontaggio**: nel `.tres` dell'oggetto, `smontaggio = { "ferro_grezzo": 3 }`.
+
+## Incarichi e reputazione
+
+Autoload **`Incarichi`** (`scripts/spedizione/incarichi.gd`), dati in `data/incarichi/`.
+
+```json
+"cosa_dorme_nel_sarcofago": {
+	"abitante": "hjalda",
+	"titolo": "Cosa dorme nel sarcofago",
+	"descrizione": "...",
+	"richiede": { "incarichi": ["legna_e_ferro"], "reputazione": 1 },
+	"obiettivi": [
+		{ "tipo": "apri", "contenitore": "sarcofago", "quantita": 1 },
+		{ "tipo": "consegna", "oggetto": "osso_di_draugr", "quantita": 3 }
+	],
+	"ricompense": { "reputazione": 3, "oggetti": [["elmo_di_ferro", 1]] }
+}
+```
+
+- Obiettivi: `consegna` (oggetti tra zaino e magazzino, ceduti alla consegna), `apri` (un tipo di contenitore),
+  `rientra` (tornare da una spedizione; facoltativi `zona` e `col_corno`). Gli incarichi devono restare brevi:
+  i test rifiutano più di 10 oggetti o 3 ripetizioni.
+- Al massimo `incarichi_attivi_massimi` (regole.json, 3) insieme. Si consegna solo all'accampamento.
+- Abitanti (`abitanti.json`): 5 `soglie` di punti per i livelli di fiducia e `sblocchi` per livello (`flag` o `oggetto`).
+
+```gdscript
+Incarichi.disponibili(&"hjalda")     # incarichi che si possono prendere ora
+Incarichi.in_corso()                 # presi, in corso o pronti
+Incarichi.stato(id)                  # Stato.BLOCCATO, DISPONIBILE, ATTIVO, PRONTO, FATTO
+Incarichi.avanzamento(id)            # [{ testo, fatti, richiesti }...]
+Incarichi.accetta(id)                # false se non disponibile o se sono già 3
+Incarichi.abbandona(id)
+Incarichi.consegna(id)               # ritorna { reputazione, oggetti, abitante }
+Incarichi.livello(&"hjalda")         # 1-5
+Incarichi.punti_al_prossimo_livello(&"hjalda")
+```
+
+Segnali: `incarico_accettato`, `incarico_abbandonato`, `incarico_aggiornato`, `incarico_pronto`,
+`incarico_completato(id, ricompense)`, `reputazione_cambiata(abitante, punti, livello)`, `livello_raggiunto(abitante, livello, sblocchi)`.
+
+Nei dialoghi: lo stato è nel flag `incarico:<id>` (`"attivo"`, `"pronto"`, `"fatto"`; assente se non preso) e
+le azioni `{ "event": "incarico_accetta", "data": "<id>" }` e `{ "event": "incarico_consegna", "data": "<id>" }`
+accettano e consegnano. Esempio: `data/dialogues/sigrun_cacciatrice.json`.
 
 ## Pronto per l'online
 

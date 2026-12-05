@@ -1,0 +1,51 @@
+{
+	"start": [
+		{ "next": "saluto" }
+	],
+	"nodes": {
+		"saluto": {
+			"speaker": "Sigrun",
+			"text": "Il bosco è inquieto, stanotte. Hai tempo per darmi una mano?",
+			"choices": [
+				{ "text": "Ho le pelli che chiedevi.", "next": "consegna_pelli", "if": { "flag": "incarico:pelli_per_l_inverno", "equals": "pronto" } },
+				{ "text": "Sono tornato con il corno.", "next": "consegna_corno", "if": { "flag": "incarico:il_richiamo_del_corno", "equals": "pronto" } },
+				{ "text": "Che ti serve?", "next": "offre_pelli", "if": { "not_flag": "incarico:pelli_per_l_inverno" } },
+				{ "text": "Come si torna in fretta dal fondo della valle?", "next": "offre_corno", "if": { "not_flag": "incarico:il_richiamo_del_corno" } },
+				{ "text": "A presto.", "next": null }
+			]
+		},
+		"offre_pelli": {
+			"speaker": "Sigrun",
+			"text": "Le notti si allungano. Portami quattro pelli di lupo e nessuno al campo dormirà al freddo.",
+			"choices": [
+				{ "text": "Ci penso io.", "next": "accettato", "actions": [ { "event": "incarico_accetta", "data": "pelli_per_l_inverno" } ] },
+				{ "text": "Non ora.", "next": null }
+			]
+		},
+		"offre_corno": {
+			"speaker": "Sigrun",
+			"text": "Alla pietra runica, a sud-est, si chiama la barca con il corno. Il suono sveglia i draugr: resisti finché arriva. Provaci e torna a raccontarmelo.",
+			"choices": [
+				{ "text": "Lo farò.", "next": "accettato", "actions": [ { "event": "incarico_accetta", "data": "il_richiamo_del_corno" } ] },
+				{ "text": "Non ora.", "next": null }
+			]
+		},
+		"accettato": {
+			"speaker": "Sigrun",
+			"text": "Bene. Occhi aperti, là fuori.",
+			"next": null
+		},
+		"consegna_pelli": {
+			"speaker": "Sigrun",
+			"text": "Belle pelli, spesse. Tieni queste pozioni: te le sei guadagnate.",
+			"actions": [ { "event": "incarico_consegna", "data": "pelli_per_l_inverno" } ],
+			"next": null
+		},
+		"consegna_corno": {
+			"speaker": "Sigrun",
+			"text": "E sei ancora intero. Prendi questa sacca: quello che ci metti torna a casa anche se tu non ce la fai.",
+			"actions": [ { "event": "incarico_consegna", "data": "il_richiamo_del_corno" } ],
+			"next": null
+		}
+	}
+}
