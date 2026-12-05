@@ -15,16 +15,16 @@
   "scena": "res://scenes/main.tscn",
   "draw_call": {
     "alta": {
-      "avviso": 320,
-      "massimo": 450
+      "avviso": 280,
+      "massimo": 400
     },
     "media": {
-      "avviso": 250,
-      "massimo": 380
+      "avviso": 220,
+      "massimo": 320
     },
     "bassa": {
-      "avviso": 160,
-      "massimo": 250
+      "avviso": 120,
+      "massimo": 200
     }
   },
   "triangoli_k": {
@@ -40,5 +40,10 @@
       "avviso": 80,
       "massimo": 150
     }
-  }
+  },
+  "draw_call_interfaccia": {
+    "avviso": 80,
+    "massimo": 160
+  },
+  "_nota_draw_call": "draw_call = solo la scena 3D (interfaccia nascosta); draw_call_interfaccia = differenza con l'interfaccia visibile, uguale per tutti i preset."
 }

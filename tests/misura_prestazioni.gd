@@ -24,17 +24,36 @@ func _ready() -> void:
 	# I nemici restano fermi: se camminano cambia l'inquadratura e la misura balla da un push all'altro.
 	for nemico: Node in get_tree().get_nodes_in_group(&"enemies"):
 		nemico.process_mode = Node.PROCESS_MODE_DISABLED
+	var interfaccia: int = 0
 	for livello: int in [QualitaGrafica.Livello.ALTA, QualitaGrafica.Livello.MEDIA, QualitaGrafica.Livello.BASSA]:
 		Impostazioni.imposta_qualita(livello)
 		await _aspetta(ATTESA_PRESET)
 		var nome: String = QualitaGrafica.NOMI[livello].to_lower()
+		var totale: int = RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)
+		_salva_foto(nome)
+		# Poi senza interfaccia: si separa il costo della scena 3D da quello di HUD e menu.
+		var livelli: Array[CanvasLayer] = []
+		for nodo: Node in get_tree().root.find_children("*", "CanvasLayer", true, false):
+			if (nodo as CanvasLayer).visible:
+				livelli.append(nodo as CanvasLayer)
+				(nodo as CanvasLayer).visible = false
+		await _aspetta(4)
 		var draw: int = RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)
 		var triangoli: int = RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)
 		var oggetti: int = RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_OBJECTS_IN_FRAME)
-		print("[prestazioni] %s: %d draw call, %.1fk triangoli, %d oggetti" % [nome, draw, triangoli / 1000.0, oggetti])
-		_salva_foto(nome)
+		for livello_ui: CanvasLayer in livelli:
+			livello_ui.visible = true
+		interfaccia = maxi(interfaccia, totale - draw)
+		print("[prestazioni] %s: %d draw call della scena 3D (%d con l'interfaccia), %.1fk triangoli, %d oggetti" % [nome, draw, totale, triangoli / 1000.0, oggetti])
 		_controlla("draw_call", nome, float(draw), budget)
 		_controlla("triangoli_k", nome, triangoli / 1000.0, budget)
+	print("[prestazioni] interfaccia: %d draw call" % interfaccia)
+	var limiti_ui: Dictionary = budget["draw_call_interfaccia"]
+	if interfaccia > int(limiti_ui["massimo"]):
+		_superati += 1
+		print("::error::draw call dell'interfaccia: %d, oltre il massimo di %s (tools/budget.json)" % [interfaccia, limiti_ui["massimo"]])
+	elif interfaccia > int(limiti_ui["avviso"]):
+		print("::warning::draw call dell'interfaccia: %d, oltre la soglia di avviso di %s (tools/budget.json)" % [interfaccia, limiti_ui["avviso"]])
 	print("[prestazioni] budget superati: %d" % _superati)
 	get_tree().quit(1 if _superati > 0 else 0)
 

@@ -25,8 +25,8 @@ The owner speaks Italian: game text, code comments, commit messages and CHANGELO
 
 Target: 60 FPS on a mid-range phone with "Media" graphics, small download. Limits live in
 `tools/budget.json` and CI enforces them (warning above `avviso`, failure above `massimo`):
-web build total and `index.pck`, Android APK (arm64), draw calls and triangles of `scenes/main.tscn`
-per quality preset (`tests/misura_prestazioni.tscn`). Raise a limit only with the owner's OK, and say why in the CHANGELOG.
+web build total and `index.pck`, Android APK (arm64), draw calls and triangles of the 3D scene of `scenes/main.tscn`
+per quality preset, and draw calls of the UI (HUD + menus) (`tests/misura_prestazioni.tscn`). Raise a limit only with the owner's OK, and say why in the CHANGELOG.
 
 - Repeated objects (trees, rocks, grass, props) go in `MultiMeshInstance3D` with `visibility_range_end`,
   never one `MeshInstance3D` each. Decorations without collision: `cast_shadow = OFF`, so the
@@ -37,6 +37,8 @@ per quality preset (`tests/misura_prestazioni.tscn`). Raise a limit only with th
   max 1024 px (2048 only for a shared atlas), no Basis. Characters ≤ 25k triangles and ≤ 8 surfaces,
   props ≤ 3k triangles. Prefer one material/atlas per model: every surface is a draw call (twice with shadows).
   Keep mesh LODs on import (`generate_lods`): the presets raise `mesh_lod_threshold`.
+- UI: every distinct texture, stylebox, font outline or shadow can break batching; reuse the theme and
+  icon atlas, hide what is not on screen (`visible = false`, not alpha 0).
 - No new lights with shadows besides the sun; omni lights without shadows, small range.
 - Audio: Ogg Vorbis, music streamed, mono for effects.
 - Before adding a heavy asset, check the size in the CI summary ("Budget") of your branch run.
