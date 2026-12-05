@@ -64,7 +64,46 @@ func _test_partenza_e_contenitore(g: Player, zona: SpedizioneZona) -> void:
 	var sacco: ContenitoreBottino = zona.get_node("SaccoOvest") as ContenitoreBottino
 	check(Spedizione.fase == Spedizione.Fase.ACCAMPAMENTO, "si comincia all'accampamento")
 	check(not sacco.is_in_group(Interagibile.GRUPPO), "dall'accampamento i contenitori non sono attivi")
-	check(Interagibile.piu_vicino(get_tree(), g.global_position) == null, "all'accampamento non c'è niente con cui interagire")
+	check(Interagibile.piu_vicino(get_tree(), g.global_position) == null, "al centro dell'accampamento non c'è niente con cui interagire")
+	# Ogni punto della spedizione si deve poter raggiungere: non nel lago e non fuori dalla valle.
+	var terreno: Node = get_tree().get_first_node_in_group(&"terreno")
+	for nodo: Node in zona.get_children():
+		var punto: Node3D = nodo as Node3D
+		if punto == null:
+			continue
+		var asciutto: bool = terreno._profondita_lago(punto.global_position.x, punto.global_position.z) < 0.05
+		var dentro: bool = terreno.distanza_dal_bordo(punto.global_position.x, punto.global_position.z) < -1.0
+		var libero: bool = true
+		for altro: Node in get_tree().get_nodes_in_group(Interagibile.GRUPPO) + get_tree().get_nodes_in_group(&"raccolta"):
+			if altro is Node3D and altro != punto and not zona.is_ancestor_of(altro) and (altro as Node3D).global_position.distance_to(punto.global_position) < 2.5:
+				libero = false
+		check(asciutto and dentro and libero, "%s è raggiungibile (non nel lago, dentro la valle, non addosso ad altro)" % punto.name)
+	# Bacheca degli incarichi: si prendono e si consegnano all'accampamento.
+	var bacheca: BachecaIncarichi = get_tree().root.find_child("BachecaIncarichi", true, false) as BachecaIncarichi
+	var schermata: SchermataIncarichi = get_tree().get_first_node_in_group(BachecaIncarichi.GRUPPO_UI) as SchermataIncarichi
+	check(bacheca != null and schermata != null and bacheca.testo_interazione == "Incarichi", "all'accampamento c'è la bacheca degli incarichi")
+	if bacheca != null and schermata != null:
+		check(bacheca._segno.visible, "la bacheca segnala che ci sono incarichi nuovi")
+		bacheca.interagisci(g)
+		check(schermata.aperta() and get_tree().paused and schermata._primo_pulsante != null, "la bacheca apre la schermata degli incarichi (gioco in pausa)")
+		schermata._primo_pulsante.pressed.emit()
+		check(Incarichi.in_corso().size() == 1, "dal primo pulsante si accetta un incarico")
+		var preso: StringName = Incarichi.in_corso()[0]
+		for obiettivo: Dictionary in Incarichi.dati(preso).get("obiettivi", []):
+			if str(obiettivo.get("tipo", "")) == "consegna":
+				GameState.inventory.add_item(ItemDatabase.get_item(StringName(str(obiettivo["oggetto"]))), int(obiettivo.get("quantita", 1)))
+		schermata._aggiorna()
+		if Incarichi.stato(preso) == Incarichi.Stato.PRONTO:
+			schermata._primo_pulsante.pressed.emit()
+			check(Incarichi.stato(preso) == Incarichi.Stato.FATTO, "con gli oggetti nello zaino lo si consegna dalla schermata")
+		else:
+			check(Incarichi.abbandona(preso), "un incarico che chiede altro si può lasciare")
+		schermata.chiudi()
+		check(not schermata.aperta() and not get_tree().paused, "chiusa la schermata il gioco riprende")
+		for id: StringName in Incarichi.in_corso():
+			Incarichi.abbandona(id)
+		for oggetto: StringName in [&"legno", &"ferro_grezzo", &"scudo_di_legno"]:
+			GameState.inventory.remove_item_by_id(oggetto, GameState.inventory.count(oggetto))
 	await _vicino_a(g, sacco)
 	check(Spedizione.fase == Spedizione.Fase.IN_SPEDIZIONE and Spedizione.zona == &"valle_innevata", "lasciare l'accampamento fa partire la spedizione")
 	check(absf(sacco.global_position.y - get_tree().get_first_node_in_group(&"terreno").altezza_in(sacco.global_position)) < 0.01, "il contenitore poggia sul terreno")
@@ -86,8 +125,9 @@ func _test_partenza_e_contenitore(g: Player, zona: SpedizioneZona) -> void:
 	var scrigno: ContenitoreBottino = zona.get_node("ScrignoRunico") as ContenitoreBottino
 	var cassa: ContenitoreBottino = zona.get_node("CassaNord") as ContenitoreBottino
 	var corpo_scrigno: BoxMesh = (scrigno.get_node("Modello/Corpo") as MeshInstance3D).mesh as BoxMesh
-	var corpo_cassa: BoxMesh = (cassa.get_node("Modello/Corpo") as MeshInstance3D).mesh as BoxMesh
-	check(corpo_scrigno.size != corpo_cassa.size and (corpo_scrigno.material as StandardMaterial3D).albedo_color != (corpo_cassa.material as StandardMaterial3D).albedo_color, "cassa e scrigno hanno forma e colore diversi")
+	var corpo_sarcofago: BoxMesh = (zona.get_node("Sarcofago/Modello/Corpo") as MeshInstance3D).mesh as BoxMesh
+	check(corpo_scrigno.size != corpo_sarcofago.size and (corpo_scrigno.material as StandardMaterial3D).albedo_color != (corpo_sarcofago.material as StandardMaterial3D).albedo_color, "sarcofago e scrigno hanno forma e colore diversi")
+	check(cassa.get_node_or_null("Modello/Corpo") == null and cassa.get_node("Modello").get_child_count() == 1, "la cassa di legno usa il modello vero")
 	check((scrigno.get_node("Bagliore") as Node3D).scale.y > (cassa.get_node("Bagliore") as Node3D).scale.y, "lo scrigno ha una luce più alta della cassa")
 	GameState.inventory.remove_item_by_id(&"chiave_della_cripta", GameState.inventory.count(&"chiave_della_cripta"))
 	check(scrigno.testo_interazione.begins_with("Serve:"), "senza chiave lo scrigno dice cosa serve")
