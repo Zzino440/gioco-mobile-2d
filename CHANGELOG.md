@@ -22,6 +22,25 @@
 
 ## Storia
 
+## [0.19.0] 2026-12-05 — Avvisi e notifiche leggibili
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- Interfaccia: nuovo componente `Avvisi` (`scripts/ui/avvisi.gd`, figlio dell'autoload `Interfaccia`). I messaggi hanno un riquadro scuro con il filo d'oro, quindi si leggono anche sulla neve.
+  - Banner in alto al centro: `Interfaccia.avviso(testo, secondi, sotto)`. Se ne arriva un altro, aspetta il suo turno.
+  - Notifiche "+3 Legno" a sinistra ogni volta che qualcosa entra nello zaino, con l'icona e nel colore della rarità. Lo stesso oggetto aggiorna il numero; al massimo 3 righe insieme. Gli oggetti iniziali di una nuova partita o di un caricamento non fanno notifica.
+  - "Ora puoi creare: …" quando con quello che hai nello zaino una ricetta diventa possibile.
+  - Conto alla rovescia della barca con una barra che si riempie; in rosso se ti allontani dalla pietra.
+  - Partenza (nome della zona e se è protetta), ritorno con il bottino e caduta: sostituiscono i messaggi provvisori di `comandi_spedizione.gd` (gruppo `ui_spedizione`).
+  - Mentre zaino, bottino o pausa sono aperti gli avvisi sono nascosti e non scadono: si vedono quando torni a giocare.
+- Nuovo test headless `tests/test_interfaccia.tscn`, anche in CI.
+
+### Test eseguiti
+- Test headless (8 scene, compresa la nuova): verdi.
+- `tests/misura_prestazioni.tscn` (xvfb): budget superati 0, interfaccia 39 draw call come prima (gli avvisi non costano niente quando non ci sono).
+- Screenshot locale della valle (xvfb, OpenGL) con barca, ricetta pronta e tre notifiche.
+
 ## [0.16.3] 2026-12-05 — Meno picchi entrando in gioco e cambiando grafica
 
 **Autore**: Lorenzo Belli con Claude Code

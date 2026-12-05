@@ -90,6 +90,9 @@ I test controllano che ogni ricetta usi oggetti esistenti, che ogni oggetto abbi
 - **Minimappa**: mostra nemici (gruppo `enemies`), interagibili e qualsiasi nodo 3D nel gruppo `punti_mappa`.
 - **Vigore**: la barra gialla sotto la vita compare se il giocatore ha un figlio con `max_stamina`, `current`
   e segnale `changed(attuale, massimo)`.
+- **Avvisi**: `Interfaccia.avviso("Testo", secondi, "riga piccola")` mostra un banner in alto al centro (in coda se
+  ce n'è già uno). Le notifiche "+N oggetto", "Ora puoi creare" e i messaggi della spedizione sono automatici
+  (`scripts/ui/avvisi.gd`): non serve chiamarli.
 - **Zaino**: pulsante in alto a destra, tasto I o Tab su PC, oppure `Interfaccia.apri_zaino()`.
 - Grafica: tema `assets/ui/tema_invernale.tres` con le varianti `Titolo`, `Sottotitolo`, `PulsanteOro`, `Slot`,
   `Scheda` e `PannelloSemplice`. Cornici e icone si rigenerano con `tools/genera_ui.py` e `tools/genera_icone.py`.

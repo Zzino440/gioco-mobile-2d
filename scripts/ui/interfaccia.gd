@@ -26,6 +26,7 @@ var _vigore_collegato: Node = null
 @onready var hud: BarraStato = $BarraStato
 @onready var menu_pausa: MenuPausa = $MenuPausa
 @onready var zaino: SchermataZaino = $SchermataZaino
+@onready var avvisi: Avvisi = $Avvisi
 
 
 func _ready() -> void:
@@ -49,6 +50,9 @@ func _process(_delta: float) -> void:
 		visible = in_gioco
 		if in_gioco:
 			hud.segnala_pulsanti()
+			avvisi.entra_in_gioco()
+		else:
+			avvisi.esci_dal_gioco()
 		if not in_gioco and get_tree().paused:
 			riprendi()
 	if _in_gioco and not is_instance_valid(_salute_collegata):
@@ -59,6 +63,11 @@ func _process(_delta: float) -> void:
 
 func imposta_salute(attuale: Variant, massima: Variant) -> void:
 	hud.imposta_salute(float(attuale), float(massima))
+
+
+## Banner in alto al centro, leggibile anche sulla neve (vedi Avvisi). `sotto` è una seconda riga più piccola.
+func avviso(testo: String, secondi: float = 3.0, sotto: String = "") -> void:
+	avvisi.avviso(testo, secondi, sotto)
 
 
 func imposta_vigore(attuale: Variant, massimo: Variant) -> void:
