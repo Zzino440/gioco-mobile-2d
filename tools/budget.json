@@ -1,0 +1,44 @@
+{
+  "_nota": "Budget di peso e prestazioni. Li controlla la CI (build-web.yml): sopra 'avviso' compare un avviso, sopra 'massimo' la build fallisce. Alzarli solo con il consenso di Lorenzo e scrivendo il perché nel CHANGELOG.",
+  "web_totale_mb": {
+    "avviso": 65,
+    "massimo": 80
+  },
+  "web_pck_mb": {
+    "avviso": 25,
+    "massimo": 40
+  },
+  "android_apk_mb": {
+    "avviso": 60,
+    "massimo": 80
+  },
+  "scena": "res://scenes/main.tscn",
+  "draw_call": {
+    "alta": {
+      "avviso": 250,
+      "massimo": 400
+    },
+    "media": {
+      "avviso": 180,
+      "massimo": 300
+    },
+    "bassa": {
+      "avviso": 120,
+      "massimo": 200
+    }
+  },
+  "triangoli_k": {
+    "alta": {
+      "avviso": 400,
+      "massimo": 700
+    },
+    "media": {
+      "avviso": 300,
+      "massimo": 500
+    },
+    "bassa": {
+      "avviso": 200,
+      "massimo": 350
+    }
+  }
+}
