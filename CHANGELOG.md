@@ -22,7 +22,7 @@
 
 ## Storia
 
-## [0.14.0] 2026-12-05 — Raccolta: materiali a terra e attrezzi al banco
+## [0.15.0] 2026-12-05 — Raccolta: materiali a terra e attrezzi al banco
 
 **Autore**: Lorenzo Belli con Claude Code
 
@@ -31,13 +31,36 @@
 - Gameplay: ricette degli attrezzi nel banco, nuova scheda "Attrezzi": accetta e piccone di rame (6 rame grezzo + 3 legno), poi di ferro (4 lingotti di ferro + 4 legno + 6 pietra; prezzi dal thread di bilanciamento). Si vede solo il prossimo livello di ogni attrezzo, quindi niente doppioni.
 - Prestazioni: i cristalli delle vene (5 mesh per vena) e le forme di riserva (11 mesh per cespuglio) sono una mesh sola condivisa per tipo con materiali condivisi (il cespuglio scende da 2 a 1 draw call rispetto alla 0.13.4, sempre senza ombra); i nodi lavorano a ogni fotogramma solo subito dopo un colpo o se brillano.
 - Interfaccia: `Crafting.CATEGORIES` ha "Attrezzi" (icona piccone); `Crafting.available_recipes()` chiede a `Raccolta.ricetta_utile()` quali ricette di attrezzi mostrare.
+- Gameplay: i nodi abbattuti ricrescono alla partenza o al ritorno solo dopo 4 minuti di gioco (`ricrescita_secondi` in data/raccolta/nodi.json). Con l'accampamento sicuro della 0.14.0, entrare e uscire dal campo faceva ricrescere tutto subito: il bot raccoglitore abbatteva 62 nodi in 3 minuti (85 risorse al minuto).
 - Scelta di versione: MINOR (cambia come si ottengono i materiali e c'è una scheda nuova nel banco); i salvataggi si caricano.
 
 ### Test eseguiti
-- `tests/test_raccolta.tscn` (131 controlli): in più il mucchio a terra dopo l'abbattimento (niente nello zaino finché non si prende), ricette visibili un livello alla volta, creazione del piccone di rame dal banco che diventa livello 2.
+- `tests/test_raccolta.tscn` (133 controlli, anche la ricrescita a tempo): in più il mucchio a terra dopo l'abbattimento (niente nello zaino finché non si prende), ricette visibili un livello alla volta, creazione del piccone di rame dal banco che diventa livello 2.
 - `test_sistemi`, `test_combattimento`, `test_spedizione`: verdi.
 - `tools/demo_raccolta_test.mjs`: abbatte il pino, controlla che il legno non entri da solo, tocca "interagisci" e "Prendi tutto" nella schermata di loot.
 - Screenshot locali: banco con la scheda Attrezzi, mucchio di legna con il pulsante "Saccheggia".
+- Bot playtest (180 s per stile): prima della correzione della ricrescita il raccoglitore faceva 84,7 risorse al minuto (fuori soglia 6-30); dopo 24,3, tutte le soglie rispettate.
+
+## [0.14.0] 2026-12-05 — Nemici credibili: aggirano gli ostacoli, ricompaiono con calma, accampamento sicuro
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- Gameplay: i nemici non rinascono più dopo 5 secondi. I gruppi restano fissi per area e un nemico sconfitto ricompare dopo 5 minuti (dati della zona, `"nemici"` in `data/zone/*.json`), insieme al suo gruppo, solo con il giocatore lontano e il punto fuori dallo schermo; a ogni nuova spedizione la zona si ripopola. I nemici dell'ondata del corno non ricompaiono (`ricompare = false`).
+- IA: mappa dei passaggi della valle costruita all'avvio (`NavigazioneNemici`, 2D, circa 6-15 ms) dal contorno della valle e dalle collisioni; i nemici aggirano alberi, rocce e lago e si scansano tra loro. Quando vedono il giocatore si fermano un attimo con un "!" e avvisano i compagni vicini, poi gli si dispongono attorno; se scappa o si allontanano troppo tornano al loro posto recuperando vita.
+- Gameplay: accampamento sicuro (`"zona_sicura"` nei dati della zona, 14 m dal falò): i nemici non ci entrano e non ci inseguono. Primi gruppi deboli a circa 20 m, draugr più lontano. Manichino d'allenamento nel campo.
+- Combattimento: mentre un nemico carica il colpo, solo un colpo pesante o critico lo interrompe (prima bastava premere attacco a raffica).
+- Prestazioni: i nemici lontani "dormono" (niente animazioni né IA, un controllo ogni mezzo secondo).
+- Versione: MINOR perché cambia il comportamento di gioco dei nemici; i salvataggi restano validi.
+
+### Test eseguiti
+- Godot 4.7.2 in locale: `tests/test_combattimento.tscn` (52 controlli ok, nuovi: aggiramento di un ostacolo, rinuncia, allerta, accampamento sicuro, manichino, carica interrotta solo dai colpi forti, ricomparsa), `test_sistemi` 135, `test_spedizione` 222, `test_raccolta` 109, tutti ok.
+- `tests/misura_prestazioni.tscn`: nessun budget superato. Prove web su due telefoni (smoke, demo sistemi, demo raccolta) ok; screenshot controllati.
+- Bot playtest (180 s per stile), prima (main 0.13.5) e dopo:
+  attacco 53 uccisioni a 0,92 s, 3 colpi subiti → 34 a 4,53 s, 25 colpi subiti e 5 morti (premere a raffica non interrompe più la carica);
+  schiva 38 a 1,54 s → 16 a 3,02 s; raccoglitore 47,3 → 88,7 risorse al minuto (nessun nemico lo raggiunge al campo);
+  esploratore zona vista 63% → 86%. Fuori soglia: raccoglitore risorse al minuto (era già fuori su main); i numeri li sistema il bilanciamento.
+- Bot playtest: l'esploratore salta una tappa dopo 8 s se non la raggiunge (restava incastrato tra le bancarelle del campo; su main lo "liberavano" i nemici che entravano nell'accampamento).
 
 
 ## [0.13.5] 2026-12-05 — Bot playtest: un bot gioca la valle e misura il bilanciamento

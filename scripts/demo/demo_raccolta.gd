@@ -8,6 +8,7 @@ var _visibile: bool = false
 
 
 func _ready() -> void:
+	# Via anche il manichino del campo: la mira automatica deve trovare solo i nodi di raccolta.
 	for nemico: Node in get_tree().get_nodes_in_group(&"enemies") + get_tree().get_nodes_in_group(&"bersagli"):
 		nemico.queue_free()
 	print("[demo] demo raccolta pronta")

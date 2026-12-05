@@ -9,7 +9,8 @@ extends Node
 ## - colpo a tempo: colpendo dentro la finestra del punto debole il colpo vale `danno_critico`
 ##   e alla fine il nodo dà `bonus_critico` pezzi in più (una volta sola);
 ## - vene luminose: a ogni spedizione alcune vene brillano e rendono di più;
-## - i nodi abbattuti ricrescono a ogni partenza e a ogni ritorno.
+## - i nodi abbattuti ricrescono alla partenza o al ritorno successivo, ma solo dopo `ricrescita_secondi`
+##   di gioco: entrare e uscire dall'accampamento non fa ricrescere subito gli alberi appena tagliati.
 ## I livelli degli attrezzi sono flag di GameState ("livello_ascia", "livello_piccone"): finiscono nel
 ## salvataggio e i dialoghi li possono leggere. Un attrezzo creato al banco (un oggetto in
 ## `attrezzi.<nome>.oggetti`) appena entra nello zaino diventa un livello permanente: non occupa posto
@@ -26,13 +27,14 @@ signal ricresciuti
 
 const FILE_NODI: String = "res://data/raccolta/nodi.json"
 
-## Nodi abbattuti in questa spedizione: chiave -> true.
+## Nodi abbattuti: chiave -> GameState.play_time del momento in cui sono caduti.
 var esauriti: Dictionary = {}
 ## Seme delle vene luminose: cambia a ogni ricrescita.
 var seme_spedizione: int = 0
 
 var _dati: Dictionary = {}
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
+var _ultima_ricrescita: float = 0.0
 
 
 func _ready() -> void:
@@ -44,8 +46,8 @@ func _ready() -> void:
 	GameState.new_game_started.connect(ricresci)
 	var spedizione: Node = get_node_or_null(^"/root/Spedizione")
 	if spedizione != null:
-		spedizione.connect(&"partita", func(_z: StringName) -> void: ricresci())
-		spedizione.connect(&"rientrata", func(_r: Dictionary) -> void: ricresci())
+		spedizione.connect(&"partita", func(_z: StringName) -> void: ricresci_maturi())
+		spedizione.connect(&"rientrata", func(_r: Dictionary) -> void: ricresci_maturi())
 
 
 # ---------------------------------------------------------------- dati
@@ -165,7 +167,7 @@ func e_luminosa(tipo: StringName, chiave: String) -> bool:
 func raccogli(tipo: StringName, chiave: String, critico: bool, luminosa: bool = false) -> Array:
 	if e_esaurito(chiave) or not esiste_tipo(tipo):
 		return []
-	esauriti[chiave] = true
+	esauriti[chiave] = GameState.play_time
 	var resa: Array = calcola_resa(tipo, critico, luminosa)
 	nodo_raccolto.emit(tipo, resa)
 	print("[gioco] raccolta: %s -> %s" % [tipo, resa])
@@ -195,9 +197,30 @@ func calcola_resa(tipo: StringName, critico: bool, luminosa: bool) -> Array:
 
 
 ## Fa ricrescere tutti i nodi e rimescola le vene luminose.
+## Fa ricrescere tutti i nodi (nuova partita, test).
 func ricresci() -> void:
 	esauriti.clear()
+	_ultima_ricrescita = GameState.play_time
 	seme_spedizione = _rng.randi()
+	ricresciuti.emit()
+
+
+## Fa ricrescere solo i nodi abbattuti da almeno `ricrescita_secondi` di gioco (partenza e ritorno).
+## Le vene luminose cambiano solo se è passato quel tempo dall'ultima volta.
+func ricresci_maturi() -> void:
+	var attesa: float = float(regola("ricrescita_secondi", 240.0))
+	var adesso: float = GameState.play_time
+	var maturi: Array = []
+	for chiave: String in esauriti:
+		if adesso - float(esauriti[chiave]) >= attesa:
+			maturi.append(chiave)
+	if adesso - _ultima_ricrescita >= attesa:
+		_ultima_ricrescita = adesso
+		seme_spedizione = _rng.randi()
+	elif maturi.is_empty():
+		return
+	for chiave: String in maturi:
+		esauriti.erase(chiave)
 	ricresciuti.emit()
 
 

@@ -27,7 +27,9 @@ e un piccolo gesto di abilità (il colpo a tempo) per chi vuole fare prima.
   `sempre_luminosa` su un nodo la rende fissa (premio di un posto segreto).
 - **Attrezzo insufficiente**: il colpo rimbalza e compare "Serve: Piccone di rame". Il nodo resta come obiettivo da
   ricordare: la vena di ferro della valle insegna che il piccone di rame vale la pena.
-- **Ricrescita**: i nodi tornano a ogni partenza e a ogni ritorno della spedizione (e a ogni nuova partita).
+- **Ricrescita**: alla partenza o al ritorno della spedizione tornano i nodi abbattuti da almeno `regole.ricrescita_secondi`
+  (240) secondi di gioco; con una nuova partita tornano tutti. Così entrare e uscire dall'accampamento non fa ricrescere
+  gli alberi appena tagliati. Le vene luminose cambiano con la stessa cadenza.
 - Abbattuto, il nodo cade (l'albero dalla parte opposta al giocatore) e i materiali restano a terra in un
   **mucchio** (`MucchioBottino.crea()`, docs/spedizione.md "Bottino a terra"): niente entra nello zaino da solo.
   Si prende con "interagisci" → schermata di loot → "Prendi tutto" (o un oggetto alla volta).

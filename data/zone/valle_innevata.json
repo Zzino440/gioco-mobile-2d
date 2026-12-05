@@ -1,5 +1,7 @@
 {
 	"nome": "Valle innevata",
 	"rischio": 1,
-	"morte_protetta": true
+	"morte_protetta": true,
+	"nemici": { "ricomparsa_secondi": 300, "distanza_minima": 25 },
+	"zona_sicura": { "centro": [1.5, -1.5], "raggio": 14 }
 }

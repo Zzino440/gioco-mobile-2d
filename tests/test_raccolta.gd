@@ -101,7 +101,11 @@ func _test_resa() -> void:
 	check(not resa.is_empty() and Raccolta.e_esaurito("albero_test"), "raccolto e segnato")
 	check(Raccolta.raccogli(&"pino", "albero_test", false).is_empty(), "non si raccoglie due volte")
 	Spedizione.parti(&"valle_innevata")
-	check(not Raccolta.e_esaurito("albero_test"), "alla partenza i nodi ricrescono")
+	check(Raccolta.e_esaurito("albero_test"), "partendo subito dopo non ricresce (niente giri dentro e fuori dal campo)")
+	Spedizione.rientra_a_piedi()
+	GameState.play_time += float(Raccolta.regola("ricrescita_secondi", 240.0)) + 1.0
+	Spedizione.parti(&"valle_innevata")
+	check(not Raccolta.e_esaurito("albero_test"), "alla partenza dopo il tempo di ricrescita i nodi ricrescono")
 	Spedizione.completa_estrazione()
 
 
@@ -157,8 +161,11 @@ func _test_nodo_in_scena() -> void:
 	if mucchi.size() == 1:
 		(mucchi[0] as MucchioBottino).prendi_tutto()
 		check(GameState.inventory.count(&"legno") >= legno_prima + 4, "preso il mucchio, il legno è nello zaino")
-	Raccolta.ricresci()
-	check(nodo.attivo() and nodo.vita() == 3 and nodo.is_in_group(&"interagibili"), "ricresce intero")
+	Raccolta.ricresci_maturi()
+	check(not nodo.attivo(), "partenza/ritorno subito dopo: non ricresce ancora")
+	GameState.play_time += float(Raccolta.regola("ricrescita_secondi", 240.0)) + 1.0
+	Raccolta.ricresci_maturi()
+	check(nodo.attivo() and nodo.vita() == 3 and nodo.is_in_group(&"interagibili"), "dopo il tempo di ricrescita ricresce intero")
 	var ferro: NodoRaccolta = SCENA_NODO.instantiate() as NodoRaccolta
 	ferro.tipo = &"vena_di_ferro"
 	ferro.position = Vector3(20, 0, 0)

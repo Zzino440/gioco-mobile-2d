@@ -1,6 +1,7 @@
 extends Node
 ## Test automatici del combattimento nella valle vera, senza grafica: danni, invulnerabilità,
-## schivata, attacco nemico annunciato, caduta e ritorno all'accampamento, bottino e pozione.
+## schivata, attacco nemico annunciato, IA dei nemici (aggirare ostacoli, rinunciare, ricomparire),
+## caduta e ritorno all'accampamento, bottino e pozione.
 ## Uso: godot --headless --path . res://tests/test_combattimento.tscn
 ## Esce con codice 0 se tutto va bene, 1 se qualche controllo fallisce.
 
@@ -28,7 +29,9 @@ func _ready() -> void:
 	await _test_danni(giocatore)
 	await _test_schivata(giocatore)
 	await _test_attacco_nemico(giocatore, nemico)
+	await _test_ia(giocatore, nemico)
 	await _test_bottino(giocatore, nemico)
+	await _test_ricomparsa(giocatore, nemico)
 	await _test_pozione(giocatore)
 	await _test_caduta(giocatore, main)
 	GameState.new_game()
@@ -125,7 +128,9 @@ func _test_attacco_nemico(g: Player, n: Enemy) -> void:
 	n._resistenza = 0.0
 	n._inizia_attacco()
 	n.take_damage(1, g.global_position)
-	check(n.stato == Enemy.Stato.COLPITO and not is_instance_valid(n._indicatore), "colpire il nemico mentre carica lo interrompe")
+	check(n.stato == Enemy.Stato.CARICA and is_instance_valid(n._indicatore), "un colpo normale non interrompe la carica")
+	n.take_damage(1, g.global_position, true)
+	check(n.stato == Enemy.Stato.COLPITO and not is_instance_valid(n._indicatore), "un colpo pesante o critico interrompe la carica")
 	check(n._resistenza > 0.0, "dopo uno stordimento il nemico resiste per un po'")
 	n.health.reset()
 
@@ -140,6 +145,7 @@ func _test_bottino(g: Player, n: Enemy) -> void:
 	g._appoggia()
 	n.global_position = g.global_position + Vector3(0, 0, -2.0)
 	n._appoggia()
+	n.health.reset()
 	n.take_damage(99, g.global_position)
 	check(not n.is_alive(), "il nemico è sconfitto")
 	await get_tree().process_frame
@@ -195,3 +201,143 @@ func _test_caduta(g: Player, main: Node) -> void:
 	check(GameState.inventory.count(&"ferro_grezzo") == zaino, "lo zaino resta intatto")
 	await _attendi(0.5)
 	check(not schermata.visible, "la schermata si chiude")
+
+
+## Un ostacolo tondo abbastanza grande lontano dal campo, per provare l'aggiramento.
+func _ostacolo_grande() -> CollisionShape3D:
+	var migliore: CollisionShape3D = null
+	for corpo: Node in get_tree().root.find_children("Ostacoli", "StaticBody3D", true, false):
+		for figlio: Node in corpo.get_children():
+			var forma: CollisionShape3D = figlio as CollisionShape3D
+			if forma == null or not forma.shape is CylinderShape3D:
+				continue
+			var r: float = (forma.shape as CylinderShape3D).radius
+			var p: Vector3 = forma.global_position
+			if r < 1.0 or r > 3.0 or Vector2(p.x, p.z).distance_to(Vector2(1.5, -1.5)) < 14.0 + r + 4.0 or absf(p.x) > 26.0 or absf(p.z) > 16.0:
+				continue
+			if migliore == null or r > (migliore.shape as CylinderShape3D).radius:
+				migliore = forma
+	return migliore
+
+
+func _test_ia(g: Player, n: Enemy) -> void:
+	print("IA dei nemici")
+	var nav: NavigazioneNemici = get_tree().get_first_node_in_group(NavigazioneNemici.GRUPPO) as NavigazioneNemici
+	check(nav != null and nav.is_pronta(), "la mappa dei passaggi è pronta")
+	var ostacolo: CollisionShape3D = _ostacolo_grande()
+	check(ostacolo != null, "nella valle c'è un ostacolo tondo su cui provare")
+	if nav != null and ostacolo != null:
+		var c: Vector3 = ostacolo.global_position
+		var r: float = (ostacolo.shape as CylinderShape3D).radius
+		var da: Vector3 = nav.punto_valido(c + Vector3(-(r + 1.5), 0, 0))
+		var a: Vector3 = nav.punto_valido(c + Vector3(r + 1.5, 0, 0))
+		var strada: PackedVector2Array = nav.percorso(da, a)
+		var dentro: bool = false
+		for i: int in strada.size() - 1:
+			for k: int in 10:
+				if strada[i].lerp(strada[i + 1], k / 10.0).distance_to(Vector2(c.x, c.z)) < r * 0.95:
+					dentro = true
+		check(strada.size() > 2 and not dentro, "il percorso gira attorno all'ostacolo invece di attraversarlo")
+		# Il nemico deve raggiungere il giocatore dall'altra parte dell'ostacolo.
+		n._calma = 0.0
+		n.health.reset()
+		n._spawn_position = da
+		n.global_position = da
+		n._appoggia()
+		n._cambia_stato(Enemy.Stato.VAGA)
+		g.global_position = a
+		g._appoggia()
+		g.health.reset()
+		g.rendi_invulnerabile(20.0)
+		var vicino: bool = false
+		for passo: int in 60:
+			await _attendi(0.1)
+			if n.global_position.distance_to(g.global_position) < n.stop_distance + 0.6:
+				vicino = true
+				break
+		check(vicino, "il nemico aggira l'ostacolo e raggiunge il giocatore")
+	# Rinuncia: il giocatore scappa lontano e il nemico torna al suo posto.
+	n._calma = 0.0
+	n._cambia_stato(Enemy.Stato.INSEGUE)
+	g.global_position = n._spawn_position + Vector3(0, 0, 0)
+	g.global_position = nav.punto_valido(n.global_position + (Vector3(30, 0, 0) if n.global_position.x < 0 else Vector3(-30, 0, 0))) if nav != null else n.global_position + Vector3(30, 0, 0)
+	g._appoggia()
+	await _attendi(Enemy.PAZIENZA + 0.4)
+	check(n.stato == Enemy.Stato.RITORNA or n.stato == Enemy.Stato.VAGA, "se il giocatore scappa lontano il nemico rinuncia e torna indietro")
+	# Allerta del gruppo: colpito da lontano, avvisa i compagni vicini.
+	g._invulnerabile = 0.0
+	g.health.reset()
+	n.health.reset()
+	n._cambia_stato(Enemy.Stato.VAGA)
+	n.allerta(true)
+	check(n.stato == Enemy.Stato.ALLERTA, "quando si accorge del giocatore il nemico si ferma un attimo in allerta")
+	n.calma(0.5)
+	await _attendi(0.6)
+	await _test_zona_sicura(g, n, nav)
+
+
+func _test_zona_sicura(g: Player, n: Enemy, nav: NavigazioneNemici) -> void:
+	print("Accampamento sicuro")
+	check(nav != null and nav.raggio_sicuro > 0.0, "la valle ha una zona sicura attorno all'accampamento (dati della zona)")
+	if nav == null:
+		return
+	var nemici_dentro: int = 0
+	for e: Node in get_tree().get_nodes_in_group(&"enemies"):
+		if nav.in_zona_sicura((e as Enemy)._spawn_position, 4.0):
+			nemici_dentro += 1
+	check(nemici_dentro == 0, "nessun nemico nasce dentro o vicino all'accampamento")
+	var c: Vector3 = Vector3(nav.centro_sicuro.x, 0, nav.centro_sicuro.y)
+	var fuori: Vector3 = c + Vector3(nav.raggio_sicuro + 2.0, 0, 0)
+	var strada: PackedVector2Array = nav.percorso(fuori, c)
+	check(strada.is_empty() or Vector2(strada[strada.size() - 1]).distance_to(nav.centro_sicuro) > nav.raggio_sicuro - 0.5, "i percorsi dei nemici non entrano nell'accampamento")
+	# Il giocatore appena dentro il limite: il nemico appena fuori non lo attacca e se ne va.
+	g.global_position = c + Vector3(nav.raggio_sicuro - 1.0, 0, 0)
+	g._appoggia()
+	g.health.reset()
+	g._invulnerabile = 0.0
+	n.health.reset()
+	n._calma = 0.0
+	n._spawn_position = c + Vector3(nav.raggio_sicuro + 6.0, 0, 0)
+	n.global_position = c + Vector3(nav.raggio_sicuro + 2.0, 0, 0)
+	n._appoggia()
+	n._cambia_stato(Enemy.Stato.VAGA)
+	await _attendi(0.6)
+	check(n.stato == Enemy.Stato.VAGA, "con il giocatore nell'accampamento il nemico non si accorge di lui")
+	n._cambia_stato(Enemy.Stato.INSEGUE)
+	await _attendi(0.3)
+	check(n.stato == Enemy.Stato.RITORNA, "chi insegue rinuncia appena il giocatore entra nell'accampamento")
+	await _attendi(1.5)
+	check(g.health.current == g.health.max_health, "nell'accampamento il giocatore non viene colpito")
+	# Il manichino d'allenamento si può colpire.
+	var manichino: Node3D = get_tree().get_first_node_in_group(&"bersagli") as Node3D
+	check(manichino != null and nav.in_zona_sicura(manichino.global_position), "nell'accampamento c'è un manichino d'allenamento")
+	if manichino != null:
+		g.global_position = manichino.global_position + Vector3(-1.5, 0, 0)
+		g._appoggia()
+		g._cooldown_left = 0.0
+		g.attack()
+		await _attendi(g.durata_attacco + 0.1)
+		check(g.direzione.dot(Vector3.RIGHT) > 0.9, "l'attacco si gira da solo verso il manichino")
+
+
+func _test_ricomparsa(g: Player, n: Enemy) -> void:
+	print("Ricomparsa dei nemici")
+	check(n.respawn_time >= 120.0, "un nemico sconfitto ricompare solo dopo minuti (%d s)" % int(n.respawn_time))
+	await _attendi(1.0)
+	check(n.stato == Enemy.Stato.MORTO, "non ricompare subito")
+	# Tempo scaduto ma giocatore vicino: aspetta.
+	n.respawn_time = 0.5
+	g.global_position = n._spawn_position + Vector3(2, 0, 0)
+	g._appoggia()
+	g.camera.riallinea()
+	await _attendi(1.5)
+	check(n.stato == Enemy.Stato.MORTO, "con il giocatore vicino non ricompare")
+	# Giocatore lontano e punto fuori dall'inquadratura: ricompare.
+	var nav: NavigazioneNemici = get_tree().get_first_node_in_group(NavigazioneNemici.GRUPPO) as NavigazioneNemici
+	var lontano: Vector3 = n._spawn_position + (Vector3(40, 0, 0) if n._spawn_position.x < 0 else Vector3(-40, 0, 0))
+	g.global_position = nav.punto_valido(lontano) if nav != null else lontano
+	g._appoggia()
+	g.camera.riallinea()
+	await _attendi(1.5)
+	check(n.stato != Enemy.Stato.MORTO and n.is_alive(), "con il giocatore lontano e fuori vista ricompare al suo posto")
+	n.respawn_time = 300.0
