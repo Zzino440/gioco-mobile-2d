@@ -8,6 +8,7 @@ extends Interagibile
 ## Si riempie di nuovo a ogni spedizione. Il figlio `Modello` è un segnaposto: si può sostituire
 ## con un modello vero, basta che abbia un figlio `Coperchio` (facoltativo) da far ruotare; se non ha
 ## i figli `Corpo` e `Coperchio/Asse` dimensioni e colori dell'aspetto vengono ignorati (resta la luce).
+## Con "modello" (e "scala_modello") nell'aspetto il segnaposto è sostituito da quel modello.
 
 const COLORE_BAGLIORE: Color = Color(1.0, 0.82, 0.4)
 const COLORE_CHIUSO: Color = Color(0.95, 0.5, 0.4)
@@ -44,6 +45,9 @@ func _applica_aspetto() -> void:
 		return
 	_ricerca = float(aspetto.get("ricerca", _ricerca))
 	_colore_luce = Color.from_string(str(aspetto.get("colore_luce", "")), COLORE_BAGLIORE)
+	var percorso_modello: String = str(aspetto.get("modello", ""))
+	if percorso_modello != "" and ResourceLoader.exists(percorso_modello):
+		_metti_modello(percorso_modello, float(aspetto.get("scala_modello", 1.0)))
 	var misure: Array = aspetto.get("dimensioni", [1.0, 0.6, 0.65])
 	var dimensioni: Vector3 = Vector3(float(misure[0]), float(misure[1]), float(misure[2]))
 	var corpo: MeshInstance3D = get_node_or_null(^"Modello/Corpo") as MeshInstance3D
@@ -64,6 +68,21 @@ func _applica_aspetto() -> void:
 		var altezza: float = float(aspetto.get("altezza_luce", 3.2))
 		luce.scale = Vector3(1.0 + altezza * 0.08, altezza / 3.2, 1.0 + altezza * 0.08)
 		luce.position.y = dimensioni.y + altezza * 0.5
+
+
+## Sostituisce il segnaposto con un modello vero (senza coperchio: quando si fruga sobbalza tutto il modello).
+func _metti_modello(percorso: String, scala: float) -> void:
+	var modello: Node3D = get_node_or_null(^"Modello") as Node3D
+	var scena: PackedScene = load(percorso) as PackedScene
+	if modello == null or scena == null:
+		return
+	for figlio: Node in modello.get_children():
+		modello.remove_child(figlio)
+		figlio.queue_free()
+	var vero: Node3D = scena.instantiate() as Node3D
+	vero.scale = Vector3.ONE * scala
+	modello.add_child(vero)
+	coperchio = null
 
 
 func _scatola(modello: BoxMesh, dimensioni: Vector3, colore: Color) -> BoxMesh:
@@ -98,6 +117,13 @@ func interagisci(giocatore: Node3D) -> void:
 
 func _scuoti(secondi: float) -> void:
 	if coperchio == null:
+		var modello: Node3D = get_node_or_null(^"Modello") as Node3D
+		if modello != null:
+			var sobbalzo: Tween = create_tween()
+			var volte: int = maxi(2, int(secondi / 0.12))
+			for i: int in volte:
+				sobbalzo.tween_property(modello, "scale", Vector3(1.06, 0.92, 1.06) if i % 2 == 0 else Vector3.ONE, secondi / volte)
+			sobbalzo.tween_property(modello, "scale", Vector3.ONE, 0.01)
 		return
 	var tween: Tween = create_tween()
 	var colpi: int = maxi(2, int(secondi / 0.1))

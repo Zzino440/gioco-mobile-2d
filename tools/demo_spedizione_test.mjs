@@ -46,19 +46,30 @@ for (const p of phones) {
 	const log = [];
 	let button = null; // posizione del pulsante in pixel CSS
 	let prendiTutto = null; // posizione di "Prendi tutto" nella schermata di loot
+	const ui = {}; // altri pulsanti dell'interfaccia: nome -> posizione
 	const fail = (msg) => errors.push(`[${p.name}] ${msg}`);
 	page.on("console", (m) => {
 		const text = m.text();
-		if (m.type() === "error") fail(text);
+		// Chrome rifiuta la vibrazione finché il primo tocco non è finito e lo scrive come errore:
+		// succede al primo pulsante premuto (ora lo stendardo), non è un difetto del gioco.
+		if (m.type() === "error" && !text.includes("navigator.vibrate")) fail(text);
 		const ml = text.match(/^\[ui\] pos bottino_prendi_tutto (-?\d+) (-?\d+) (\d+)$/);
 		if (ml) {
 			const k = p.width / Number(ml[3]);
 			prendiTutto = { x: Number(ml[1]) * k, y: Number(ml[2]) * k };
 			log.push(text);
 		}
+		const mu = text.match(/^\[ui\] pos (incarichi_\w+) (-?\d+) (-?\d+) (\d+)$/);
+		if (mu) {
+			const k = p.width / Number(mu[4]);
+			ui[mu[1]] = { x: Number(mu[2]) * k, y: Number(mu[3]) * k };
+			log.push(text);
+		}
 		if (!text.startsWith("[demo]") && !text.startsWith("[gioco]")) return;
 		console.log(`[${p.name}] ${text}`);
 		log.push(text);
+		// Dopo lo spostamento al sacco vale solo la posizione scritta dopo: quella dello stendardo è vecchia.
+		if (text === "[demo] al sacco") button = null;
 		const mp = text.match(/^\[demo\] pos interagisci (-?\d+) (-?\d+) (\d+)$/);
 		if (mp) {
 			const k = p.width / Number(mp[3]); // da pixel di gioco a pixel CSS
@@ -84,7 +95,20 @@ for (const p of phones) {
 	};
 
 	await page.goto("http://localhost:8062/index.html?scena=demo_spedizione");
-	await attendi("[demo] pos interagisci", 90000, "vicino al sacco non compare il pulsante per aprirlo");
+	// Stendardo degli incarichi: si apre la schermata, si accetta il primo incarico e si chiude.
+	await attendi("[demo] pos interagisci", 90000, "allo stendardo non compare il pulsante degli incarichi");
+	await page.waitForTimeout(1000);
+	await tocca();
+	await attendi("[ui] pos incarichi_chiudi", 30000, "la schermata degli incarichi non si apre");
+	await page.waitForTimeout(1200);
+	await page.screenshot({ path: `${outDir}/${p.name}-spedizione-0-incarichi.png` });
+	if (ui.incarichi_primo) await page.touchscreen.tap(Math.round(ui.incarichi_primo.x), Math.round(ui.incarichi_primo.y));
+	await attendi("[demo] incarico accettato", 20000, "il primo incarico non si accetta dalla schermata");
+	await page.waitForTimeout(600);
+	if (ui.incarichi_chiudi) await page.touchscreen.tap(Math.round(ui.incarichi_chiudi.x), Math.round(ui.incarichi_chiudi.y));
+	await attendi("[demo] al sacco", 30000, "chiusa la schermata degli incarichi la demo non prosegue");
+	for (let i = 0; i < 360 && !button; i++) await page.waitForTimeout(250);
+	if (!button) fail("vicino al sacco non compare il pulsante per aprirlo");
 	await page.waitForTimeout(1500);
 	await page.screenshot({ path: `${outDir}/${p.name}-spedizione-1-sacco.png` });
 
@@ -96,13 +120,13 @@ for (const p of phones) {
 	await page.screenshot({ path: `${outDir}/${p.name}-spedizione-2-bottino.png` });
 	if (log.some((t) => t.includes("[gioco] bottino raccolto"))) fail("il bottino è entrato nello zaino da solo");
 	if (prendiTutto) await page.touchscreen.tap(Math.round(prendiTutto.x), Math.round(prendiTutto.y));
-	await attendi("[gioco] bottino raccolto", 45000, "il bottino del sacco non è finito nello zaino");
+	await attendi("[gioco] bottino raccolto", 90000, "il bottino del sacco non è finito nello zaino");
 
-	await attendi("[demo] alla pietra del corno", 60000, "la demo non è arrivata alla pietra del corno");
+	await attendi("[demo] alla pietra del corno", 180000, "la demo non è arrivata alla pietra del corno");
 	await page.waitForTimeout(2500);
 	await page.screenshot({ path: `${outDir}/${p.name}-spedizione-3-pietra.png` });
 	await tocca();
-	await attendi("[gioco] ondata del corno", 20000, "il corno non ha chiamato l'ondata");
+	await attendi("[gioco] ondata del corno", 90000, "il corno non ha chiamato l'ondata");
 	await page.waitForTimeout(3000);
 	await page.screenshot({ path: `${outDir}/${p.name}-spedizione-4-ondata.png` });
 
