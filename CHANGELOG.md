@@ -36,6 +36,7 @@
 - Test headless (7 scene): verdi.
 - Valle in locale (xvfb, OpenGL): copertura tolta dopo 3 s (il rendering software gira a 10 FPS, quindi scatta il limite massimo).
 - Export web e `tools/smoke_test.mjs` in locale (telefono 16:9): verde, screenshot controllati (attacco senza copertura).
+- `tests/misura_prestazioni.tscn` (xvfb): budget superati 0 (Media 131 draw call, Bassa 71, Alta 242, interfaccia 39). Le copie del riscaldamento si tolgono subito dopo i 4 fotogrammi, non quando sparisce la copertura: prima la misura le contava.
 
 ## [0.16.2] 2026-12-05 — APK più leggero: Godot alleggerito anche per Android
 

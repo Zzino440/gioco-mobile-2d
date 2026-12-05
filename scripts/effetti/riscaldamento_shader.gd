@@ -76,6 +76,9 @@ func _ready() -> void:
 		if is_instance_valid(modello):
 			modello.mostra_velo_invisibile(false)
 	if _copertura != null:
+		# Le copie non servono più: via subito, mentre la copertura aspetta che il gioco giri regolare.
+		for figlio: Node in get_children():
+			figlio.queue_free()
 		await _aspetta_regolare()
 	_fine()
 
