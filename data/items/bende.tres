@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/inventory/item_data.gd" id="1_item"]
+[ext_resource type="Texture2D" path="res://assets/ui/icone/bende.svg" id="2_icona"]
+
+[resource]
+script = ExtResource("1_item")
+id = &"bende"
+display_name = "Bende"
+description = "Strisce di pelle e muschio. Ridanno 15 punti salute."
+icon = ExtResource("2_icona")
+category = 0
+max_stack = 20
+value = 6
+usable = true
+effect = &"cura"
+effect_value = 15.0
+equip_slot = &""
+attack_bonus = 0
+defense_bonus = 0

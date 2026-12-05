@@ -38,6 +38,13 @@ enum Rarita { COMUNE, RARO, EPICO, LEGGENDARIO }
 @export var equip_slot: StringName
 ## Solo per le sacche: quanti posti sicuri aggiunge quando è indossata (vedi Spedizione).
 @export_range(0, 3) var posti_sicuri: int = 0
+## Bonus dati quando è indossato (li mostra lo zaino; il combattimento può sommarli).
+@export var attack_bonus: int = 0
+@export var defense_bonus: int = 0
+
+
+func is_equippable() -> bool:
+	return equip_slot != &""
 
 
 ## Colori del bottino per rarità: comune, raro, epico, leggendario.

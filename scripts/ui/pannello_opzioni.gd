@@ -26,6 +26,7 @@ func apri() -> void:
 	vibrazione.set_pressed_no_signal(Impostazioni.vibrazione)
 	_aggiorna_etichette()
 	show()
+	PuntiProva.segnala_dopo("opzioni_indietro", %Indietro)
 
 
 func chiudi() -> void:
