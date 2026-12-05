@@ -5,7 +5,10 @@
 set -euo pipefail
 sorgenti="$1"
 uscita="$2"
-profilo="$(cd "$(dirname "$0")" && pwd)/custom.py"
+cartella="$(cd "$(dirname "$0")" && pwd)"
+profilo="$cartella/custom.py"
+# Limite FPS con fotogrammi regolari nel browser (vedi lo script).
+python3 "$cartella/ritmo_fotogrammi.py" "$sorgenti"
 cd "$sorgenti"
 scons platform=web target=template_release profile="$profilo" -j"$(nproc)"
 cp bin/godot.web.template_release.wasm32.nothreads.zip "$uscita"
