@@ -9,7 +9,8 @@ extends Node
 ## - colpo a tempo: colpendo dentro la finestra del punto debole il colpo vale `danno_critico`
 ##   e alla fine il nodo dà `bonus_critico` pezzi in più (una volta sola);
 ## - vene luminose: a ogni spedizione alcune vene brillano e rendono di più;
-## - i nodi abbattuti ricrescono a ogni partenza e a ogni ritorno.
+## - i nodi abbattuti ricrescono alla partenza o al ritorno successivo, ma solo dopo `ricrescita_secondi`
+##   di gioco: entrare e uscire dall'accampamento non fa ricrescere subito gli alberi appena tagliati.
 ## I livelli degli attrezzi sono flag di GameState ("livello_ascia", "livello_piccone"): finiscono nel
 ## salvataggio e i dialoghi li possono leggere. Un attrezzo creato al banco (un oggetto in
 ## `attrezzi.<nome>.oggetti`) appena entra nello zaino diventa un livello permanente: non occupa posto
@@ -26,13 +27,14 @@ signal ricresciuti
 
 const FILE_NODI: String = "res://data/raccolta/nodi.json"
 
-## Nodi abbattuti in questa spedizione: chiave -> true.
+## Nodi abbattuti: chiave -> GameState.play_time del momento in cui sono caduti.
 var esauriti: Dictionary = {}
 ## Seme delle vene luminose: cambia a ogni ricrescita.
 var seme_spedizione: int = 0
 
 var _dati: Dictionary = {}
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
+var _ultima_ricrescita: float = 0.0
 
 
 func _ready() -> void:
@@ -44,8 +46,8 @@ func _ready() -> void:
 	GameState.new_game_started.connect(ricresci)
 	var spedizione: Node = get_node_or_null(^"/root/Spedizione")
 	if spedizione != null:
-		spedizione.connect(&"partita", func(_z: StringName) -> void: ricresci())
-		spedizione.connect(&"rientrata", func(_r: Dictionary) -> void: ricresci())
+		spedizione.connect(&"partita", func(_z: StringName) -> void: ricresci_maturi())
+		spedizione.connect(&"rientrata", func(_r: Dictionary) -> void: ricresci_maturi())
 
 
 # ---------------------------------------------------------------- dati
@@ -95,6 +97,22 @@ func migliora_attrezzo(attrezzo: StringName, nuovo_livello: int) -> bool:
 	attrezzo_migliorato.emit(attrezzo, nuovo_livello)
 	print("[gioco] attrezzo migliorato: %s" % nome_attrezzo(attrezzo, nuovo_livello))
 	return true
+
+
+## Livello che dà un oggetto attrezzo (es. piccone_di_rame -> [piccone, 2]), [] se non è un attrezzo.
+func attrezzo_di(id_oggetto: StringName) -> Array:
+	for attrezzo: String in (_dati.get("attrezzi", {}) as Dictionary):
+		var oggetti: Dictionary = dati_attrezzo(StringName(attrezzo)).get("oggetti", {})
+		if oggetti.has(String(id_oggetto)):
+			return [StringName(attrezzo), int(oggetti[String(id_oggetto)])]
+	return []
+
+
+## Per il banco: la ricetta di un attrezzo si mostra solo se è il prossimo livello (niente doppioni,
+## un passo alla volta). Le ricette che non fanno attrezzi sono sempre utili.
+func ricetta_utile(id_risultato: StringName) -> bool:
+	var attrezzo: Array = attrezzo_di(id_risultato)
+	return attrezzo.is_empty() or int(attrezzo[1]) == livello(attrezzo[0]) + 1
 
 
 func puo_raccogliere(tipo: StringName) -> bool:
@@ -149,7 +167,7 @@ func e_luminosa(tipo: StringName, chiave: String) -> bool:
 func raccogli(tipo: StringName, chiave: String, critico: bool, luminosa: bool = false) -> Array:
 	if e_esaurito(chiave) or not esiste_tipo(tipo):
 		return []
-	esauriti[chiave] = true
+	esauriti[chiave] = GameState.play_time
 	var resa: Array = calcola_resa(tipo, critico, luminosa)
 	nodo_raccolto.emit(tipo, resa)
 	print("[gioco] raccolta: %s -> %s" % [tipo, resa])
@@ -179,9 +197,30 @@ func calcola_resa(tipo: StringName, critico: bool, luminosa: bool) -> Array:
 
 
 ## Fa ricrescere tutti i nodi e rimescola le vene luminose.
+## Fa ricrescere tutti i nodi (nuova partita, test).
 func ricresci() -> void:
 	esauriti.clear()
+	_ultima_ricrescita = GameState.play_time
 	seme_spedizione = _rng.randi()
+	ricresciuti.emit()
+
+
+## Fa ricrescere solo i nodi abbattuti da almeno `ricrescita_secondi` di gioco (partenza e ritorno).
+## Le vene luminose cambiano solo se è passato quel tempo dall'ultima volta.
+func ricresci_maturi() -> void:
+	var attesa: float = float(regola("ricrescita_secondi", 240.0))
+	var adesso: float = GameState.play_time
+	var maturi: Array = []
+	for chiave: String in esauriti:
+		if adesso - float(esauriti[chiave]) >= attesa:
+			maturi.append(chiave)
+	if adesso - _ultima_ricrescita >= attesa:
+		_ultima_ricrescita = adesso
+		seme_spedizione = _rng.randi()
+	elif maturi.is_empty():
+		return
+	for chiave: String in maturi:
+		esauriti.erase(chiave)
 	ricresciuti.emit()
 
 
@@ -195,19 +234,18 @@ func imposta_seme(seme: int) -> void:
 func _su_oggetto_aggiunto(oggetto: ItemData, _quantita: int) -> void:
 	if oggetto == null:
 		return
-	for attrezzo: String in (_dati.get("attrezzi", {}) as Dictionary):
-		var oggetti: Dictionary = dati_attrezzo(StringName(attrezzo)).get("oggetti", {})
-		if oggetti.has(String(oggetto.id)):
-			# Dopo il segnale: chi sta aggiungendo (banco, bottino) finisce prima il suo lavoro.
-			_converti.call_deferred(oggetto, StringName(attrezzo), int(oggetti[String(oggetto.id)]))
-			return
+	var attrezzo: Array = attrezzo_di(oggetto.id)
+	if not attrezzo.is_empty():
+		# Dopo il segnale: chi sta aggiungendo (banco, bottino) finisce prima il suo lavoro.
+		_converti.call_deferred(oggetto, attrezzo[0], attrezzo[1])
 
 
 func _converti(oggetto: ItemData, attrezzo: StringName, nuovo_livello: int) -> void:
+	# Prima il livello, poi via dallo zaino: chi ridisegna il banco su "zaino cambiato" vede già il livello nuovo.
+	migliora_attrezzo(attrezzo, nuovo_livello)
 	var quanti: int = GameState.inventory.count(oggetto.id)
 	if quanti > 0:
 		GameState.inventory.remove_item_by_id(oggetto.id, quanti)
-	migliora_attrezzo(attrezzo, nuovo_livello)
 
 
 func _somma(quantita: Dictionary, ordine: Array, id: String, q: int) -> void:

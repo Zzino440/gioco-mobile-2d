@@ -30,6 +30,7 @@ const ICONE_SLOT: Dictionary = {
 const ICONE_CATEGORIE: Dictionary = {
 	"Pozioni": preload("res://assets/ui/icone/pozione.svg"),
 	"Armi": preload("res://assets/ui/icone/ascia.svg"),
+	"Attrezzi": preload("res://assets/ui/icone/piccone.svg"),
 	"Armature": preload("res://assets/ui/icone/armatura.svg"),
 	"Materiali": preload("res://assets/ui/icone/lingotto.svg"),
 }
