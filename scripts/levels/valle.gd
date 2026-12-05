@@ -66,7 +66,8 @@ func _ready() -> void:
 	_spargi_natura()
 	_nevicata = Effetti.nevicata(Vector3(40.0, 1.0, 30.0), 300)
 	add_child(_nevicata)
-	RiscaldamentoShader.avvia(self)
+	# Coperto da "Preparo la grafica…": i primi fotogrammi (materiali, ombre) sono i più lenti.
+	RiscaldamentoShader.avvia(self, true)
 	# Scala della scena 3D, ombre, distanza di disegno e densità dell'erba: le regola il preset
 	# di qualità (Impostazioni > QualitaGrafica) sui nodi creati qui.
 

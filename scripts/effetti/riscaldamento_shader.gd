@@ -6,7 +6,8 @@ extends Node3D
 ## All'avvio della zona, e dopo ogni cambio di preset, disegna per qualche fotogramma, sotto il terreno e
 ## in piccolo (quindi invisibile), una copia di ogni mesh della scena con i suoi materiali, il bottino che
 ## cadrà più avanti e gli effetti di combattimento. Poi si elimina da solo.
-## Durante il riscaldamento dopo un cambio di grafica copre lo schermo con "Preparo la grafica…".
+## All'entrata nella zona e dopo un cambio di grafica copre lo schermo con "Preparo la grafica…" finché
+## i fotogrammi non tornano regolari.
 
 const FOTOGRAMMI: int = 4
 const ATTESA_INIZIALE: int = 5
@@ -23,6 +24,12 @@ const SCENE_FUTURE: PackedStringArray = [
 	"res://scenes/spedizione/sacco_caduto.tscn",
 	"res://scenes/spedizione/contenitore_bottino.tscn",
 ]
+
+## Con la copertura, dopo il riscaldamento si aspetta che il gioco giri regolare: ASSESTATI fotogrammi di
+## fila entro TOLLERANZA volte il tempo previsto, al massimo ATTESA_MASSIMA secondi.
+const ASSESTATI: int = 12
+const TOLLERANZA: float = 1.6
+const ATTESA_MASSIMA: float = 3.0
 
 ## true: copre lo schermo durante il riscaldamento (cambio di grafica in gioco).
 var con_copertura: bool = false
@@ -68,7 +75,27 @@ func _ready() -> void:
 	for modello: ModelloPersonaggio in personaggi:
 		if is_instance_valid(modello):
 			modello.mostra_velo_invisibile(false)
+	if _copertura != null:
+		# Le copie non servono più: via subito, mentre la copertura aspetta che il gioco giri regolare.
+		for figlio: Node in get_children():
+			figlio.queue_free()
+		await _aspetta_regolare()
 	_fine()
+
+
+## Toglie la copertura solo quando i fotogrammi tornano regolari (ombre, risoluzione e caricamenti assestati).
+func _aspetta_regolare() -> void:
+	var obiettivo: float = 1.0 / (float(Engine.max_fps) if Engine.max_fps > 0 else 60.0)
+	var inizio: int = Time.get_ticks_msec()
+	var di_fila: int = 0
+	var precedente: int = Time.get_ticks_usec()
+	while di_fila < ASSESTATI and Time.get_ticks_msec() - inizio < int(ATTESA_MASSIMA * 1000.0):
+		await get_tree().process_frame
+		var adesso: int = Time.get_ticks_usec()
+		var durata: float = float(adesso - precedente) / 1000000.0
+		precedente = adesso
+		di_fila = di_fila + 1 if durata <= obiettivo * TOLLERANZA else 0
+	print("[gioco] grafica pronta dopo %d ms%s" % [Time.get_ticks_msec() - inizio, "" if di_fila >= ASSESTATI else " (non ancora regolare)"])
 
 
 func _fine() -> void:
