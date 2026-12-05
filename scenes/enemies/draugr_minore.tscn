@@ -1,0 +1,39 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/enemy.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/components/modello_personaggio.gd" id="2_modello"]
+[ext_resource type="PackedScene" path="res://assets/models/personaggi/skeleton_minion.glb" id="3_glb"]
+[ext_resource type="Script" path="res://scripts/components/health.gd" id="4_health"]
+[ext_resource type="Script" path="res://scripts/ui/barra_vita_nemico.gd" id="5_barra"]
+[ext_resource type="PackedScene" path="res://assets/models/armi/skeleton_axe.gltf" id="6_arma"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_corpo"]
+radius = 0.5
+height = 2.0
+
+[node name="DraugrMinore" type="CharacterBody3D"]
+collision_layer = 4
+collision_mask = 7
+motion_mode = 1
+script = ExtResource("1_script")
+move_speed = 2.0
+chase_speed = 4.8
+arma_destra = ExtResource("6_arma")
+animazione_cammino = &"Walking_D_Skeletons"
+animazione_morte = &"Death_C_Skeletons"
+animazione_rinascita = &"Skeletons_Awaken_Floor"
+[node name="Modello" type="Node3D" parent="."]
+script = ExtResource("2_modello")
+
+[node name="Scheletro" parent="Modello" instance=ExtResource("3_glb")]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+shape = SubResource("CapsuleShape3D_corpo")
+
+[node name="Health" type="Node" parent="."]
+script = ExtResource("4_health")
+max_health = 2
+
+[node name="BarraVita" type="Node2D" parent="."]
+script = ExtResource("5_barra")
