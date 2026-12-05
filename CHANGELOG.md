@@ -38,25 +38,25 @@
 - Peso: circa +2,3 MB di modelli e texture nei sorgenti (texture a 512 px, compresse in VRAM).
 
 ### Test eseguiti
-- Test headless: sistemi 157, combattimento 52, spedizione 223, spedizione valle 65, incarichi 60, raccolta 133, bilanciamento 93 controlli, 0 falliti.
-- Misure (`tests/misura_prestazioni.tscn`, 1280x720), main 0.17.0 → questa versione: Alta 227 → 219 draw call (264k → 289k triangoli), Media 129 → 129 (102k → 125k), Bassa 66 → 67 (47k → 67k), interfaccia 39 → 40. Nessun budget superato.
-- Bot playtest (180 s per stile), main 0.17.0:
+- Test headless: sistemi 157, combattimento 52, spedizione 223, spedizione valle 65, incarichi 60, raccolta 133, bilanciamento 93, tutorial 25 controlli, 0 falliti.
+- Misure (`tests/misura_prestazioni.tscn`, 1280x720), main 0.18.0 → questa versione: Alta 227 → 220 draw call (264k → 289k triangoli), Media 129 → 129 (102k → 125k), Bassa 66 → 66 (47k → 67k), interfaccia 43 → 42. Nessun budget superato.
+- Bot playtest (180 s per stile), main 0.18.0:
 
 | Stile | Uccisioni | Tempo per uccisione | Colpi subiti | Danni al minuto (% vita) | Morti | Risorse al minuto | Primo crafting | Zona vista | Incastrato |
 |---|---|---|---|---|---|---|---|---|---|
-| attacco | 8 | 2.49 s | 4 | 16.7 | 0 | 2.0 | n/d | 86.0% | 29 |
-| schiva | 8 | 4.92 s | 0 | 0.0 | 0 | 5.7 | n/d | 93.0% | 28 |
-| raccoglitore | 8 | 4.66 s | 1 | 3.3 | 0 | 23.0 | 2.0 s (pozione_cura) | 90.0% | 33 |
-| esploratore | 11 | 4.73 s | 0 | 0.0 | 0 | 14.7 | 40.4 s (pozione_cura) | 81.0% | 31 |
+| attacco | 8 | 2.14 s | 4 | 16.7 | 0 | 4.0 | n/d | 86.0% | 27 |
+| schiva | 8 | 3.5 s | 0 | 0.0 | 0 | 4.3 | n/d | 93.0% | 29 |
+| raccoglitore | 6 | 4.24 s | 1 | 3.3 | 0 | 23.7 | 8.1 s (accetta_di_rame) | 85.0% | 33 |
+| esploratore | 8 | 6.12 s | 1 | 3.3 | 0 | 14.7 | 18.2 s (pozione_cura) | 93.0% | 27 |
 
 - Bot playtest, questa versione (tutte le soglie rispettate; una prima disposizione con le case sulla via dei nemici faceva incastrare i bot fino a 102 volte, corretta):
 
 | Stile | Uccisioni | Tempo per uccisione | Colpi subiti | Danni al minuto (% vita) | Morti | Risorse al minuto | Primo crafting | Zona vista | Incastrato |
 |---|---|---|---|---|---|---|---|---|---|
-| attacco | 8 | 2.41 s | 5 | 20.0 | 0 | 5.0 | 8.1 s (pozione_cura) | 89.0% | 39 |
-| schiva | 8 | 3.85 s | 0 | 0.0 | 0 | 4.3 | n/d | 99.0% | 25 |
-| raccoglitore | 8 | 3.88 s | 1 | 3.3 | 0 | 19.7 | 9.1 s (pozione_cura) | 88.0% | 20 |
-| esploratore | 8 | 4.18 s | 1 | 5.0 | 0 | 10.0 | 46.6 s (lingotto_di_ferro) | 88.0% | 40 |
+| attacco | 8 | 2.0 s | 6 | 25.0 | 0 | 4.3 | n/d | 90.0% | 36 |
+| schiva | 8 | 4.56 s | 0 | 0.0 | 0 | 2.0 | n/d | 101.0% | 26 |
+| raccoglitore | 8 | 3.26 s | 0 | 0.0 | 0 | 23.7 | 8.1 s (accetta_di_rame) | 90.0% | 21 |
+| esploratore | 9 | 3.06 s | 1 | 5.0 | 0 | 11.7 | 23.2 s (pozione_cura) | 85.0% | 28 |
 
 - Screenshot prima/dopo dall'alto (accampamento, lago, ovest) controllati a occhio.
 
