@@ -1,7 +1,10 @@
 // Prova automatica della build web in un browser con schermo da telefono.
 // Uso: node tools/smoke_test.mjs <cartella_build_web> <cartella_screenshot>
-// Avvia un piccolo server locale, apre il gioco, fa uno screenshot,
-// simula un tocco e fa un secondo screenshot. Fallisce se ci sono errori.
+// Avvia un piccolo server locale, apre il gioco e su ogni telefono simulato:
+//  1. screenshot all'avvio;
+//  2. trascina il joystick virtuale (il personaggio deve spostarsi) e fa uno screenshot;
+//  3. preme più volte il pulsante d'attacco vicino al nemico e fa uno screenshot.
+// Fallisce se ci sono errori nella console o se nessun nemico viene colpito.
 import { chromium } from "playwright";
 import http from "node:http";
 import fs from "node:fs";
@@ -27,25 +30,77 @@ const phones = [
 	{ name: "telefono-16-9", width: 360, height: 640, scale: 3 },
 ];
 
+// Dimensioni di base del gioco (project.godot) e distanza dei comandi dai bordi (scripts/ui/hud.gd).
+const BASE = { w: 720, h: 1280 };
+const HUD_MARGIN = { x: 170, y: 230 };
+
+// Con stretch "expand" il gioco scala in base al lato più corto e mostra più area sull'altro.
+function hudPoints(p) {
+	const s = Math.min(p.width / BASE.w, p.height / BASE.h);
+	const y = p.height - HUD_MARGIN.y * s;
+	return { s, joystick: { x: HUD_MARGIN.x * s, y }, attack: { x: p.width - HUD_MARGIN.x * s, y } };
+}
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+// Trascina un dito da "from" di (dx, dy) e lo tiene premuto per "holdMs".
+async function dragAndHold(cdp, from, dx, dy, holdMs) {
+	const pt = (x, y) => [{ x: Math.round(x), y: Math.round(y), id: 1 }];
+	await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: pt(from.x, from.y) });
+	for (let i = 1; i <= 8; i++) {
+		await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: pt(from.x + (dx * i) / 8, from.y + (dy * i) / 8) });
+		await sleep(30);
+	}
+	await sleep(holdMs);
+}
+
+async function release(cdp) {
+	await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+}
+
 const browser = await chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
 const errors = [];
+const hits = {};
 for (const p of phones) {
 	const ctx = await browser.newContext({ viewport: { width: p.width, height: p.height }, deviceScaleFactor: p.scale, hasTouch: true, isMobile: true });
 	const page = await ctx.newPage();
-	page.on("console", (m) => { if (m.type() === "error") errors.push(`[${p.name}] ${m.text()}`); });
+	hits[p.name] = 0;
+	page.on("console", (m) => {
+		if (m.type() === "error") errors.push(`[${p.name}] ${m.text()}`);
+		if (m.text().includes("[gioco]")) {
+			console.log(`[${p.name}] ${m.text()}`);
+			if (m.text().includes("colpito")) hits[p.name]++;
+		}
+	});
 	page.on("pageerror", (e) => errors.push(`[${p.name}] ${e.message}`));
 	await page.goto("http://localhost:8060/index.html");
 	await page.waitForTimeout(6000); // caricamento del motore
 	await page.screenshot({ path: `${outDir}/${p.name}-1-avvio.png` });
-	// Tocco in basso a sinistra, vicino al bordo: il personaggio deve andarci restando visibile.
-	await page.touchscreen.tap(Math.round(p.width * 0.2), Math.round(p.height * 0.9));
-	await page.waitForTimeout(2500);
-	await page.screenshot({ path: `${outDir}/${p.name}-2-dopo-tocco.png` });
+
+	const hud = hudPoints(p);
+	const cdp = await ctx.newCDPSession(page);
+	// Joystick verso destra e un po' in alto: il personaggio va incontro al nemico più vicino.
+	await dragAndHold(cdp, hud.joystick, 80 * hud.s, -40 * hud.s, 1100);
+	await page.screenshot({ path: `${outDir}/${p.name}-2-joystick.png` });
+	await release(cdp);
+	await page.waitForTimeout(1500); // il nemico si avvicina
+
+	for (let i = 0; i < 4; i++) {
+		await page.touchscreen.tap(Math.round(hud.attack.x), Math.round(hud.attack.y));
+		await page.waitForTimeout(i === 1 ? 60 : 450);
+		if (i === 1) {
+			await page.screenshot({ path: `${outDir}/${p.name}-3-attacco.png` });
+			await page.waitForTimeout(390);
+		}
+	}
 	await ctx.close();
 }
 await browser.close();
 server.close();
 
+for (const [name, n] of Object.entries(hits)) {
+	if (n === 0) errors.push(`[${name}] nessun nemico colpito con il pulsante d'attacco`);
+}
 fs.writeFileSync(`${outDir}/errori.txt`, errors.join("\n") || "nessun errore\n");
-console.log(errors.length ? errors.join("\n") : "Nessun errore nella console.");
+console.log(errors.length ? errors.join("\n") : "Nessun errore: joystick e attacco funzionano su tutti i telefoni.");
 process.exit(errors.length ? 1 : 0);
