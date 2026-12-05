@@ -112,8 +112,10 @@ func mostra_scheda(quale: Scheda) -> void:
 		(_schede[k] as Button).set_pressed_no_signal(k == quale)
 	_aggiorna()
 	if visible:
-		await get_tree().process_frame
-		_segnala_posizioni()
+		var albero: SceneTree = get_tree()
+		await albero.process_frame
+		if is_inside_tree():
+			_segnala_posizioni()
 
 
 func _segnala_posizioni() -> void:
@@ -456,7 +458,10 @@ func _adatta() -> void:
 	_margini.add_theme_constant_override(&"margin_top", 14)
 	_margini.add_theme_constant_override(&"margin_bottom", 18)
 	# Sui telefoni allungati entrano più colonne di oggetti.
-	await get_tree().process_frame
+	var albero: SceneTree = get_tree()
+	await albero.process_frame
+	if not is_inside_tree():
+		return
 	var larghezza: float = _scorrimento_borsa.size.x - 14.0
 	_griglia.columns = maxi(4, floori((larghezza + SPAZIO_SLOT) / (LATO_SLOT + SPAZIO_SLOT)))
 

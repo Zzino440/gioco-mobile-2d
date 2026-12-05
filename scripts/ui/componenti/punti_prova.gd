@@ -24,6 +24,9 @@ static func segnala(nome: String, nodo: CanvasItem) -> void:
 static func segnala_dopo(nome: String, nodo: CanvasItem) -> void:
 	if not OS.has_feature("web") or nodo == null or not nodo.is_inside_tree():
 		return
-	await nodo.get_tree().process_frame
-	await nodo.get_tree().process_frame
-	segnala(nome, nodo)
+	# L'albero si prende subito: nel frattempo il nodo può uscire di scena (cambio di scena, pausa).
+	var albero: SceneTree = nodo.get_tree()
+	await albero.process_frame
+	await albero.process_frame
+	if is_instance_valid(nodo) and nodo.is_inside_tree():
+		segnala(nome, nodo)
