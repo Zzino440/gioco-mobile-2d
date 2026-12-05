@@ -83,6 +83,10 @@ Lì ci sono due tabelle: `alias` traduce i nomi di animazione chiesti dal codice
 Per cambiare aspetto (colori, capelli, vestito, arma) o aggiungere un personaggio si modifica `PERSONAGGI` in
 `tools/crea_personaggi.gd` e lo si rilancia; i pacchetti di partenza vanno riscaricati (link in `CREDITS.md`),
 perché nella repo ci sono solo i pezzi usati, alleggeriti da `tools/prepara_asset.py`.
+Dopo `crea_personaggi.gd` va lanciato `tools/atlante_personaggi.gd` (due passi, istruzioni in testa al file): unisce
+vestito, mani, testa e occhi in una superficie con una texture sola (`texture/atlante_*.png`, tinte nei colori dei
+vertici), così ogni personaggio costa 2-3 chiamate di disegno invece di 5. Le texture originali dei pezzi uniti
+non restano nella repo: le ricopia `prepara_asset.py`.
 
 ### Combattimento
 - `scripts/components/personaggio.gd` è la base comune: chi colpisce chiama `take_damage(danno, da_dove, critico)`,
