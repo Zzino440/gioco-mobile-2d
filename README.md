@@ -23,29 +23,54 @@ Il nome è provvisorio: si cambia in `project.godot` (`config/name`) quando avre
 ## Struttura
 
 ```
-project.godot      configurazione del progetto (risoluzione, orientamento, renderer)
-icon.svg           icona provvisoria
-scenes/            scene (.tscn): schermate, livelli, personaggi
-scripts/           script GDScript (.gd)
-assets/sprites/    immagini e sprite
-assets/audio/      musica ed effetti
-assets/fonts/      caratteri
+project.godot              configurazione (risoluzione, orientamento, comandi, layer di collisione)
+scenes/main.tscn           scena di avvio: livello + comandi a schermo
+scenes/levels/             livelli (mappa a tile + giocatore + nemici)
+scenes/player/             giocatore
+scenes/enemies/            nemici
+scenes/ui/                 interfaccia (joystick, pulsante d'attacco)
+scripts/                   script GDScript, divisi come le scene
+scripts/components/        pezzi riutilizzabili (es. health.gd per i punti vita)
+assets/tiles/              grafica della mappa e TileSet
+assets/sprites/            personaggi e pulsanti
+tools/                     prova automatica e generatore della grafica segnaposto
 ```
+
+### Prototipo attuale
+- **Movimento**: joystick virtuale "flottante" nella metà sinistra dello schermo (su PC anche WASD o frecce).
+- **Attacco**: pulsante con la spada in basso a destra (su PC Spazio o J). Il colpo si gira da solo verso il nemico vicino.
+- **Mappa**: valle innevata 30×36 tile da 64 px; abeti, rocce e acqua bloccano il passaggio, i cespugli no.
+- **Nemici**: predoni del gelo che vagano, inseguono il giocatore e ricompaiono 4 secondi dopo essere stati sconfitti.
+
+### Grafica segnaposto
+Tutta la grafica attuale è generata da `tools/genera_segnaposto.gd`, così è coerente e facile da sostituire.
+La mappa si disegna come testo nello stesso file (legenda in cima). Per rigenerare:
+```bash
+godot --headless --script res://tools/genera_segnaposto.gd -- immagini
+godot --headless --import
+godot --headless --script res://tools/genera_segnaposto.gd -- risorse
+```
+Quando arriveranno gli asset definitivi basterà sostituire i PNG e ridisegnare la mappa nell'editor
+(il generatore sovrascrive `scenes/levels/snowy_valley.tscn`, quindi da quel momento non va più usato).
+
+Comandi (`move_left`, `move_right`, `move_up`, `move_down`, `attack`) e layer di collisione
+(`mondo`, `giocatore`, `nemici`) sono definiti in `project.godot`.
 
 ### Interfaccia (`scenes/ui/`, `scripts/ui/`, `assets/ui/`)
 
 - `schermata_iniziale.tscn` è la scena di avvio: Nuova partita, Continua, Opzioni. "Nuova partita" apre `scenes/main.tscn`.
 - Autoload `Impostazioni`: volume di musica ed effetti (bus audio `Musica` ed `Effetti` in `default_bus_layout.tres`)
   e vibrazione, salvati in `user://impostazioni.cfg`. Per far vibrare: `Impostazioni.vibra(40)`.
-- Autoload `Interfaccia`: HUD con barra della vita e pulsante di pausa, menu di pausa.
+- Autoload `Interfaccia`: barra della vita e pulsante di pausa in alto, menu di pausa
+  (i comandi touch restano nell'`Hud` di `scenes/main.tscn`).
   Compare da solo in ogni scena di gioco e si nasconde nelle scene del gruppo `schermata_menu`.
-  Il giocatore aggiorna la barra con `Interfaccia.imposta_salute(vita_attuale, vita_massima)`.
+  La barra si collega da sola al componente `Health` del nodo nel gruppo `player`;
+  in alternativa si può chiamare `Interfaccia.imposta_salute(vita_attuale, vita_massima)`.
 - "Continua" si attiva se esiste un autoload `Salvataggio` con `esiste_salvataggio() -> bool`;
   se ha anche `nuova_partita()` e `carica_partita()`, la schermata iniziale li chiama prima di entrare in gioco.
 - Tasto Indietro di Android ed Esc su PC: chiudono le opzioni, mettono o tolgono la pausa. Uscendo dall'app il gioco va in pausa.
 - Tema invernale segnaposto in `assets/ui/tema_invernale.tres`, da sostituire con la grafica definitiva.
 
-Impostazioni attuali: verticale (portrait), 720×1280 con adattamento a schermi diversi, renderer "Mobile".
 
 ## Provare sul telefono
 
@@ -76,8 +101,9 @@ Serve il secret `BUTLER_API_KEY` nelle impostazioni della repo.
 ## Verifica automatica
 
 Dopo l'esportazione, `tools/smoke_test.mjs` apre il gioco con Playwright su due telefoni simulati
-(uno allungato e uno 16:9), tocca schermata iniziale, opzioni, partita e pausa facendo uno screenshot per passo,
-e controlla che non ci siano errori. Se cambi la posizione dei pulsanti in `scenes/ui/`, aggiorna anche le coordinate nel test.
+(uno allungato e uno 16:9): schermata iniziale, opzioni, poi in partita muove il joystick, preme il pulsante d'attacco
+vicino a un nemico e apre la pausa. Fa uno screenshot per passo e fallisce se ci sono errori nella console
+o se nessun nemico viene colpito. Se cambi la posizione dei pulsanti in `scenes/ui/`, aggiorna anche le coordinate nel test.
 Gli screenshot dell'ultima build finiscono nel branch [`anteprime`](../../tree/anteprime).
 
 ## Anteprima veloce
