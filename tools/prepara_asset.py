@@ -2,7 +2,7 @@
 """Copia nel progetto i modelli scelti dai pacchetti scaricati, alleggerendoli per il telefono.
 
 Uso:  python3 tools/prepara_asset.py <cartella con i pacchetti scompattati> [campo]
-      (con "campo" copia solo case e oggetti dell'accampamento: Medieval Village + Fantasy Props)
+      (con "campo" copia solo i pezzi dell'accampamento e i cespugli: Medieval Village, Fantasy Props, Stylized Nature)
 
 La cartella deve contenere (nomi delle sottocartelle liberi, vengono cercati i file):
   - Quaternius: Universal Base Characters, Modular Character Outfits - Fantasy,
@@ -40,6 +40,8 @@ VILLAGGIO = ["Wall_Plaster_Straight", "Wall_Plaster_Door_Flat", "Wall_Plaster_Wi
              "Roof_RoundTiles_4x4", "Roof_RoundTiles_4x8", "Prop_Chimney2", "Prop_WoodenFence_Single",
              "Prop_WoodenFence_Extension1", "Prop_Wagon", "Prop_Crate"]
 # Fantasy Props MegaKit: altri oggetti dell'accampamento, oltre a quelli in OGGETTI.
+# Stylized Nature MegaKit: piante in più per la valle.
+NATURA_CAMPO = ["Bush_Common"]
 OGGETTI_CAMPO = ["Workbench", "Torch_Metal", "Banner_2", "Table_Large"]
 ARMI = ["Sword_Bronze", "Axe_Bronze", "Shield_Wooden"]
 # Texture dei personaggi: nome del file -> lato in pixel.
@@ -130,7 +132,7 @@ def main() -> None:
     origine = Path(sys.argv[1])
     copia_campo(origine)
     if len(sys.argv) == 3 and sys.argv[2] == "campo":
-        # Solo Medieval Village + Fantasy Props: basta avere scompattati quei due pacchetti.
+        # Solo Medieval Village, Fantasy Props e Stylized Nature: basta avere scompattati quei tre pacchetti.
         return
     for nome in NATURA:
         copia_modello(origine, nome, MODELLI / "natura")
@@ -151,6 +153,18 @@ def copia_campo(origine: Path) -> None:
         copia_modello(origine, nome, MODELLI / "villaggio")
     for nome in OGGETTI_CAMPO:
         copia_modello(origine, nome, MODELLI / "oggetti", nome in ARMI)
+    for nome in NATURA_CAMPO:
+        copia_modello(origine, nome, MODELLI / "natura")
+    # Le foglie del cespuglio sono rosse (autunno): le ritingiamo di verde scuro, da sempreverde nordico.
+    ricolora(MODELLI / "natura" / "Leaves_TwistedTree_C.png", (0.42, 0.72, 0.5))
+
+
+def ricolora(percorso: Path, colore: tuple) -> None:
+    """Tiene la luminosità del canale rosso (dove sta il disegno) e la colora con `colore` (r, g, b da 0 a 1)."""
+    immagine = Image.open(percorso).convert("RGBA")
+    r, _g, _b, a = immagine.split()
+    canali = [r.point(lambda v, k=k: int(v * k)) for k in colore]
+    Image.merge("RGBA", (*canali, a)).save(percorso, optimize=True)
 
 
 if __name__ == "__main__":

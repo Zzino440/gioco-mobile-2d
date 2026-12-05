@@ -53,7 +53,7 @@ void fragment() {
 	neve *= mix(mix(vec3(1.0), pulita * 1.45, 0.45), sporca * 1.25, chiazze * 0.8);
 	// Sentieri: neve calpestata più grigia, con la terra che affiora qua e là e bordi irregolari.
 	float traccia = texture(sentieri, p / lato_terreno + 0.5).r;
-	float sentiero = smoothstep(0.3, 0.7, traccia + (grana - 0.5) * 0.45 + (strati(p * 0.7 + 9.0) - 0.5) * 0.35);
+	float sentiero = smoothstep(0.2, 0.75, traccia + (grana - 0.5) * 0.45 + (strati(p * 0.7 + 9.0) - 0.5) * 0.35);
 	float affiora = smoothstep(0.62, 0.8, strati(p * 1.3 + 5.0) * 0.6 + traccia * 0.5);
 	vec3 battuta = neve_battuta * mix(0.92, 1.05, grana) * mix(vec3(1.0), sporca * 1.3, 0.35);
 	battuta = mix(battuta, terra * mix(0.8, 1.1, grana), affiora * 0.7);

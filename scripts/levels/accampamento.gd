@@ -52,6 +52,7 @@ func costruisci(genitore: Node3D) -> void:
 	var piccoli: MeshInstance3D = _unisci(_strati_piccoli, "AccampamentoOggetti")
 	piccoli.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	genitore.add_child(piccoli)
+	_punti_interesse(genitore)
 	for punto: Vector3 in _comignoli:
 		var fumo: CPUParticles3D = Effetti.fumo()
 		fumo.position = punto
@@ -174,6 +175,50 @@ func _oggetti() -> void:
 		var posa: Transform3D = Transform3D(Basis(Vector3.UP, deg_to_rad(pezzo.z)), Vector3(pezzo.x, suolo, pezzo.y))
 		_pezzo(nome, posa, 0.35, Color(0.7, 0.6, 0.52))
 		_valle.aggiungi_muro(posa * Transform3D(Basis.IDENTITY, Vector3(0.0, 0.5, 0.0)), Vector3(2.0, 1.0, 0.25))
+
+
+## Piccoli luoghi abbandonati nella valle, accanto ai forzieri: rovine di pietra e un campo saccheggiato.
+## Ognuno è una mesh sua, così quando è fuori dallo schermo non costa niente.
+func _punti_interesse(genitore: Node3D) -> void:
+	var pietra: Color = Color(0.72, 0.72, 0.76)
+	var legno: Color = Color(0.55, 0.5, 0.46)
+	# Rovine tra il sarcofago e lo scrigno runico: muri crollati, mezzi sepolti nella neve.
+	_strati = {}
+	_rudere("villaggio/Wall_UnevenBrick_Straight.gltf", Vector2(-20.6, -14.2), 18.0, 7.0, 0.9, pietra)
+	_rudere("villaggio/Wall_UnevenBrick_Straight.gltf", Vector2(-22.6, -14.9), 12.0, -5.0, 1.5, pietra)
+	_rudere("villaggio/Wall_UnevenBrick_Straight.gltf", Vector2(-27.4, -11.6), 98.0, 9.0, 1.1, pietra)
+	_rudere("villaggio/Wall_UnevenBrick_Straight.gltf", Vector2(-27.8, -9.4), 92.0, -4.0, 1.7, pietra)
+	_rudere("villaggio/Corner_Exterior_Wood.gltf", Vector2(-19.5, -13.6), 0.0, 14.0, 0.6, legno, 0.0)
+	_rudere("villaggio/Corner_Exterior_Wood.gltf", Vector2(-27.2, -13.0), 0.0, -18.0, 1.0, legno, 0.0)
+	genitore.add_child(_unisci(_strati, "Rovine"))
+	# Campo saccheggiato vicino al forziere dello jarl: carro rovesciato, banco crollato, steccato a terra, botti.
+	_strati = {}
+	_rudere("villaggio/Prop_Wagon.gltf", Vector2(24.0, 9.8), 205.0, 12.0, 0.25, legno, 1.2, 0.8)
+	_rudere("oggetti/Stall_Empty.gltf", Vector2(29.2, 4.2), -60.0, -14.0, 0.2, legno, 1.4, 1.5)
+	_rudere("villaggio/Prop_WoodenFence_Single.gltf", Vector2(24.6, 4.0), 30.0, 75.0, 0.0, legno, 0.0)
+	_rudere("villaggio/Prop_WoodenFence_Extension1.gltf", Vector2(30.0, 8.6), -50.0, 0.0, 0.0, legno, 0.0)
+	_rudere("oggetti/Barrel.gltf", Vector2(25.6, 5.6), 70.0, 90.0, -0.45, legno, 0.0, 1.1)
+	_rudere("villaggio/Prop_Crate.gltf", Vector2(28.8, 9.2), 25.0, 0.0, 0.1, legno, 0.5, 0.9)
+	genitore.add_child(_unisci(_strati, "CampoSaccheggiato"))
+	# Steccato rotto vicino al sacco a sud.
+	_strati = {}
+	_rudere("villaggio/Prop_WoodenFence_Single.gltf", Vector2(-11.5, 13.6), 10.0, 6.0, 0.15, legno, 0.0)
+	_rudere("villaggio/Prop_WoodenFence_Extension1.gltf", Vector2(-13.4, 13.0), 25.0, -60.0, 0.05, legno, 0.0)
+	_rudere("oggetti/Barrel.gltf", Vector2(-7.2, 14.0), 0.0, 0.0, 0.0, legno, 0.5, 1.1)
+	genitore.add_child(_unisci(_strati, "SteccatoRotto"))
+
+
+## Pezzo storto e mezzo sepolto: giro e inclinazione in gradi, `affonda` metri sotto la neve.
+## `ostacolo`: raggio dell'ostacolo rotondo; per i muri (raggio < 0) un ostacolo a scatola lungo 2 m.
+func _rudere(percorso: String, posizione: Vector2, giro: float, inclinazione: float, affonda: float, tinta: Color, ostacolo: float = -1.0, scala: float = 1.0) -> void:
+	var suolo: float = _valle.altezza_in(Vector3(posizione.x, 0.0, posizione.y))
+	var base: Basis = Basis(Vector3.UP, deg_to_rad(giro)) * Basis(Vector3.RIGHT, deg_to_rad(inclinazione))
+	var posa: Transform3D = Transform3D(base.scaled(Vector3.ONE * scala), Vector3(posizione.x, suolo - affonda, posizione.y))
+	_pezzo(percorso, posa, 0.5, tinta)
+	if ostacolo < 0.0:
+		_valle.aggiungi_muro(Transform3D(Basis(Vector3.UP, deg_to_rad(giro)), Vector3(posizione.x, suolo + 0.8, posizione.y - 0.0)), Vector3(2.0, 1.6, 0.5))
+	elif ostacolo > 0.0:
+		_valle.aggiungi_ostacolo(Vector3(posizione.x, suolo, posizione.y), ostacolo)
 
 
 ## Mette insieme gli strati: una superficie per materiale, in una MeshInstance3D sola.

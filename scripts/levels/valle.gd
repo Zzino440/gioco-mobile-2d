@@ -45,8 +45,8 @@ const SENTIERI: Array[Array] = [
 ]
 ## Spiazzo calpestato attorno al falò (x, z, raggio).
 const SPIAZZO: Vector3 = Vector3(-1.0, -2.5, 6.5)
-## Risoluzione della mappa dei sentieri: un texel ogni metro circa su tutto il terreno.
-const LATO_MAPPA_SENTIERI: int = 128
+## Risoluzione della mappa dei sentieri: un texel ogni mezzo metro circa su tutto il terreno.
+const LATO_MAPPA_SENTIERI: int = 256
 
 var _altezze: PackedFloat32Array = PackedFloat32Array()
 var _rumore: FastNoiseLite
@@ -520,6 +520,8 @@ func _spargi_natura() -> void:
 		["natura/Pebble_Round_3.gltf", 45, 0.6, 1.3, Color(0.5, 0.52, 0.58), 0.15],
 		["natura/Pebble_Square_1.gltf", 45, 0.6, 1.3, Color(0.5, 0.52, 0.58), 0.15],
 		["natura/Pebble_Square_4.gltf", 45, 0.6, 1.3, Color(0.5, 0.52, 0.58), 0.15],
+		# Cespugli bassi coperti di neve: rompono le distese bianche senza bloccare il passo.
+		["natura/Bush_Common.gltf", 70, 0.55, 1.0, Color(0.8, 0.85, 0.8), 0.45],
 	]
 	for dati: Array in minuzie:
 		var mesh: Mesh = _mesh_innevata(dati[0], dati[5], dati[4], 0.0, dati[4])
@@ -531,6 +533,9 @@ func _spargi_natura() -> void:
 				continue
 			# L'erba cresce a macchie, dove la neve è più rada.
 			if String(dati[0]).contains("Grass") and _rumore_fine.get_noise_2d(x * 0.5 + 40.0, z * 0.5) < 0.0:
+				continue
+			# I cespugli restano fuori dal campo, dove si cammina di più.
+			if String(dati[0]).contains("Bush") and Vector2(x, z).length() < RAGGIO_CAMPO + 1.5:
 				continue
 			var scala: float = _casuale.randf_range(dati[2], dati[3])
 			pose.append(_posa(x, z, Vector3.ONE * scala, _casuale.randf() * TAU, 0.03))
