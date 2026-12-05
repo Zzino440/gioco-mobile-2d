@@ -123,6 +123,8 @@ func _test_attacco_nemico(g: Player, n: Enemy) -> void:
 
 func _test_bottino(g: Player, n: Enemy) -> void:
 	print("Bottino")
+	# Senza tabella in data/bottino/nemici.json valgono gli elenchi del nemico (qui: un ferro sicuro).
+	n.tabella_bottino = &"nessuna_tabella"
 	n.probabilita_bottino = PackedFloat32Array([1.0, 0.0])
 	var prima: int = GameState.inventory.count(&"ferro_grezzo")
 	g.global_position = Vector3(-8, 0, 8)
@@ -132,17 +134,21 @@ func _test_bottino(g: Player, n: Enemy) -> void:
 	n.take_damage(99, g.global_position)
 	check(not n.is_alive(), "il nemico è sconfitto")
 	await get_tree().process_frame
-	var bottini: Array[Node] = get_tree().root.find_children("*", "Node3D", true, false).filter(func(x: Node) -> bool: return x is Bottino)
-	check(bottini.size() == 1, "il nemico lascia cadere un oggetto")
-	await _attendi(0.3)
-	check(GameState.inventory.count(&"ferro_grezzo") == prima, "appena caduto non si raccoglie ancora")
-	if bottini.size() == 1:
-		# Il giocatore ci passa accanto.
-		g.global_position = (bottini[0] as Node3D).global_position + Vector3(1.5, 0, 0)
-		g._appoggia()
-	await _attendi(1.5)
-	check(GameState.inventory.count(&"ferro_grezzo") == prima + 1, "l'oggetto vola nello zaino del giocatore vicino")
-	check(get_tree().root.find_children("*", "Node3D", true, false).filter(func(x: Node) -> bool: return x is Bottino).is_empty(), "raccolto, l'oggetto sparisce")
+	var mucchi: Array[Node] = get_tree().get_nodes_in_group(MucchioBottino.GRUPPO_MUCCHI)
+	check(mucchi.size() == 1, "il nemico lascia a terra i suoi resti")
+	# Il giocatore ci passa accanto: niente finisce nello zaino da solo.
+	g.global_position = n.global_position + Vector3(0.8, 0, 0)
+	g._appoggia()
+	await _attendi(1.0)
+	check(GameState.inventory.count(&"ferro_grezzo") == prima, "passandoci vicino il bottino NON entra da solo nello zaino")
+	if mucchi.size() == 1:
+		var resti: MucchioBottino = mucchi[0] as MucchioBottino
+		check(Interagibile.piu_vicino(get_tree(), g.global_position) == resti and resti.testo_interazione == "Saccheggia", "vicino ai resti compare 'Saccheggia'")
+		resti.interagisci(g)
+	await get_tree().process_frame
+	check(GameState.inventory.count(&"ferro_grezzo") == prima + 1, "saccheggiando, l'oggetto finisce nello zaino")
+	await get_tree().process_frame
+	check(get_tree().get_nodes_in_group(MucchioBottino.GRUPPO_MUCCHI).is_empty(), "svuotati, i resti spariscono")
 
 
 func _test_pozione(g: Player) -> void:

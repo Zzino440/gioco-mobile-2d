@@ -26,5 +26,18 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27, 0, 7)
 tipo = &"forziere_dello_jarl"
 rischio = 2
 
+[node name="CassaNord" parent="." instance=ExtResource("2_contenitore")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 0, -10)
+tipo = &"cassa_di_legno"
+
+[node name="CassaOvest" parent="." instance=ExtResource("2_contenitore")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17, 0, 6)
+tipo = &"cassa_di_legno"
+
+[node name="ScrignoRunico" parent="." instance=ExtResource("2_contenitore")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25.5, 0, -9)
+tipo = &"scrigno_runico"
+rischio = 2
+
 [node name="PietraDelCorno" parent="." instance=ExtResource("3_uscita")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19, 0, 12)

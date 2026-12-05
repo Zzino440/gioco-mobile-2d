@@ -22,6 +22,50 @@
 
 ## Storia
 
+## [0.12.0] 2026-12-05 — Bottino che dà soddisfazione e forzieri diversi
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- Regola nuova: niente entra più nello zaino da solo. I nemici lasciano a terra i loro resti e i
+  contenitori il loro contenuto (`MucchioBottino`): ci si avvicina e si preme "Saccheggia". Quello che
+  non entra nello zaino resta lì. La luce del mucchio ha il colore dell'oggetto più raro.
+- Gameplay: i nemici sconfitti lasciano oggetti dalle loro tabelle (`data/bottino/nemici.json`, una per
+  nemico, col rischio della zona e la protezione dalla sfortuna): non sempre, ma spesso, e ogni tanto
+  qualcosa di raro. I nemici richiamati dal corno continuano a non lasciare niente.
+- Gameplay: sette tipi di contenitore, ognuno con forma, colori e luce suoi (`aspetto` in
+  `data/bottino/contenitori.json`): cassa di legno, sacco del viandante, forziere dello jarl, sarcofago,
+  altare runico, scrigno runico (vuole la chiave della cripta, che non si consuma e si trova nei
+  sarcofagi) e forziere del boss. Più il contenitore vale, più la luce è alta.
+- Gameplay: aprendo un contenitore si fruga un attimo (il coperchio sobbalza, di più nei contenitori
+  importanti), poi il contenuto si prende. Senza chiave il pulsante dice cosa serve.
+- Grafica: colori della rarità (bianco, blu, viola, oro) per luce del mucchio e scritte alla raccolta,
+  con scintille e vibrazione più forte per gli oggetti rari.
+- Mondo: nella valle due casse di legno e uno scrigno runico accanto al sarcofago.
+
+### Test eseguiti
+- `tests/test_spedizione.tscn` (189 controlli), `test_spedizione_valle.tscn` (47), `test_combattimento.tscn`
+  (32), `test_incarichi.tscn` (60), `test_sistemi.tscn` (50): tutti verdi in locale.
+- Immagine di prova con i sette contenitori e tre rarità di bottino affiancati, guardata a mano.
+
+## [0.11.0] 2026-12-05 — Incarichi degli abitanti e reputazione
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- Gameplay (sistemi, ancora senza schermata): nuovo autoload `Incarichi`. Gli abitanti dell'accampamento danno incarichi brevi legati a un luogo, al massimo 3 attivi insieme: portare oggetti, aprire un certo contenitore, tornare da una spedizione (anche "col corno").
+- Reputazione: ogni abitante ha 5 livelli di fiducia che salgono consegnando i suoi incarichi; ogni livello può sbloccare ricette o servizi (per ora come flag).
+- Primi contenuti: Hjalda la fabbra (legna e ferro, il sarcofago, il forziere dello jarl) e Sigrun la cacciatrice (pelli, il richiamo del corno, che premia con una sacca e quindi un posto sicuro in più).
+- Dati: `data/incarichi/incarichi.json` e `data/incarichi/abitanti.json`. I test rifiutano incarichi lunghi (più di 10 oggetti o 3 ripetizioni): niente grind.
+- Dialoghi: le azioni `incarico_accetta` e `incarico_consegna` e i flag `incarico:<id>` permettono di dare e chiudere incarichi parlando. Nuovo dialogo di Sigrun.
+- Salvataggi: formato 3 con migrazione; i salvataggi precedenti si caricano.
+- Correzione: `GameState.set_flag()` e `has_flag()` non danno più errore con flag di testo; nuovo `clear_flag()`.
+- MINOR perché aggiunge una meccanica.
+
+### Test eseguiti
+- `tests/test_incarichi.tscn` (in CI): dati validi, consegna, obiettivi di spedizione, limite di 3, abbandono, reputazione e livelli, aggancio ai dialoghi, salvataggio.
+- `tests/test_sistemi.tscn` controlla anche il nuovo dialogo; gli altri test restano verdi.
+
 ## [0.10.0] 2026-12-05 — La spedizione nella valle: contenitori, corno e sacco
 
 **Autore**: Lorenzo Belli con Claude Code

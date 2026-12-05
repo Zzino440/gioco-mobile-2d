@@ -14,7 +14,8 @@ le regole ed emette segnali. Scene e schermate chiamano i suoi comandi e ascolta
 | Collegamento tra una zona e il ciclo (`SpedizioneZona`) | `scripts/spedizione/spedizione_zona.gd`, `scenes/spedizione/spedizione_valle.tscn` |
 | Comandi e messaggi provvisori | `scenes/spedizione/comandi_spedizione.tscn` |
 | Demo (`?scena=demo_spedizione` nella build web) | `scenes/demo/demo_spedizione.tscn` |
-| Test | `tests/test_spedizione.tscn`, `tests/test_spedizione_valle.tscn`, `tools/demo_spedizione_test.mjs` |
+| Autoload `Incarichi`, incarichi e abitanti | `scripts/spedizione/incarichi.gd`, `data/incarichi/` |
+| Test | `tests/test_spedizione.tscn`, `tests/test_spedizione_valle.tscn`, `tests/test_incarichi.tscn`, `tools/demo_spedizione_test.mjs` |
 
 ## Stato
 
@@ -93,6 +94,42 @@ Spedizione.smonta(oggetto, 1)                               # nei materiali di I
 `apri_contenitore()` non mette niente nello zaino: chi lo chiama fa uscire gli oggetti nel mondo (scena `Bottino`).
 `TabelleBottino.estrai(tipo, rischio, rng, sfortuna)` è una funzione pura: stesso seme, stesso bottino.
 
+### Aspetto, chiavi e nemici
+
+- Ogni tipo di contenitore ha un `"aspetto"`: `dimensioni` [x, y, z], `colore_corpo`, `colore_coperchio`,
+  `colore_luce`, `altezza_luce` e `ricerca` (secondi in cui si fruga prima che esca il contenuto).
+  `ContenitoreBottino` lo applica al modello segnaposto (figli `Modello/Corpo` e `Modello/Coperchio/Asse`);
+  con un modello vero restano luce e tempi. `TabelleBottino.aspetto(tipo)` lo dà anche all'interfaccia.
+- `"chiave": "<id oggetto>"` chiude il contenitore: `Spedizione.chiave_mancante(tipo)` ritorna l'oggetto
+  che manca (zaino o sacca sicura) o null; la chiave non si consuma. Il pulsante mostra "Serve: <nome>".
+- `data/bottino/nemici.json` ha una tabella per nemico, col nome del file della scena (`draugr.tscn` →
+  `draugr`) o quello scritto in `Enemy.tabella_bottino`. Una voce con `"oggetto": ""` vuol dire "niente".
+  `Spedizione.bottino_nemico(tabella)` fa l'estrazione; `Enemy.lascia_bottino = false` la spegne.
+
+## Bottino a terra (`MucchioBottino`)
+
+Regola di Lorenzo (05/12): **niente entra nello zaino da solo**. Nemici, contenitori e raccolta lasciano
+un mucchio a terra e il giocatore lo prende con "interagisci". È il contratto comune per chiunque
+faccia cadere oggetti: non creare altri sistemi di bottino.
+
+```gdscript
+# contenuto = [[id, quantità]...]; ritorna il mucchio (null se non c'è niente da lasciare)
+MucchioBottino.crea(genitore, posizione, contenuto, "Resti di Draugr")
+```
+
+- Scena `scenes/spedizione/mucchio_bottino.tscn`, script `scripts/spedizione/mucchio_bottino.gd`; estende
+  `Interagibile` (gruppo `interagibili`, testo "Saccheggia"), quindi il pulsante dell'Hud lo trova da solo.
+- Un mucchio creato entro 1,5 m da un altro si aggiunge a quello (ultimo argomento `unisci = false` per
+  tenerli separati). Sparisce da solo dopo `durata` secondi (240; 0 = mai) o quando è vuoto.
+- `contenuto`, `nome`, `rarita_massima()`, `prendi(indice) -> int`, `prendi_tutto() -> Array`,
+  segnali `cambiato` e `svuotato`. Ciò che non entra nello zaino resta nel mucchio.
+- La luce prende colore e altezza dall'oggetto più raro (`ItemData.COLORI_RARITA`).
+- Schermata di loot: un nodo nel gruppo `ui_bottino` con il metodo `apri_bottino(mucchio)` viene chiamato
+  a ogni "interagisci". Se non esiste, interagire prende tutto subito (con una scritta per oggetto).
+- Chi lo usa: `Enemy._lascia_bottino()` (resti del nemico), `ContenitoreBottino` (il contenuto esce davanti
+  al contenitore e si apre subito), la raccolta di legna e minerali.
+- Il vecchio `Bottino` (gemma che vola nello zaino) non va più usato per oggetti nuovi.
+
 ## Segnali
 
 | Segnale | Quando |
@@ -148,6 +185,49 @@ Il figlio `Modello` di ogni scena è un segnaposto da sostituire con un modello 
 
 - **Tipo di contenitore**: una voce in `data/bottino/contenitori.json`. I test controllano che oggetti, pesi e quantità siano validi.
 - **Smontaggio**: nel `.tres` dell'oggetto, `smontaggio = { "ferro_grezzo": 3 }`.
+
+## Incarichi e reputazione
+
+Autoload **`Incarichi`** (`scripts/spedizione/incarichi.gd`), dati in `data/incarichi/`.
+
+```json
+"cosa_dorme_nel_sarcofago": {
+	"abitante": "hjalda",
+	"titolo": "Cosa dorme nel sarcofago",
+	"descrizione": "...",
+	"richiede": { "incarichi": ["legna_e_ferro"], "reputazione": 1 },
+	"obiettivi": [
+		{ "tipo": "apri", "contenitore": "sarcofago", "quantita": 1 },
+		{ "tipo": "consegna", "oggetto": "osso_di_draugr", "quantita": 3 }
+	],
+	"ricompense": { "reputazione": 3, "oggetti": [["elmo_di_ferro", 1]] }
+}
+```
+
+- Obiettivi: `consegna` (oggetti tra zaino e magazzino, ceduti alla consegna), `apri` (un tipo di contenitore),
+  `rientra` (tornare da una spedizione; facoltativi `zona` e `col_corno`). Gli incarichi devono restare brevi:
+  i test rifiutano più di 10 oggetti o 3 ripetizioni.
+- Al massimo `incarichi_attivi_massimi` (regole.json, 3) insieme. Si consegna solo all'accampamento.
+- Abitanti (`abitanti.json`): 5 `soglie` di punti per i livelli di fiducia e `sblocchi` per livello (`flag` o `oggetto`).
+
+```gdscript
+Incarichi.disponibili(&"hjalda")     # incarichi che si possono prendere ora
+Incarichi.in_corso()                 # presi, in corso o pronti
+Incarichi.stato(id)                  # Stato.BLOCCATO, DISPONIBILE, ATTIVO, PRONTO, FATTO
+Incarichi.avanzamento(id)            # [{ testo, fatti, richiesti }...]
+Incarichi.accetta(id)                # false se non disponibile o se sono già 3
+Incarichi.abbandona(id)
+Incarichi.consegna(id)               # ritorna { reputazione, oggetti, abitante }
+Incarichi.livello(&"hjalda")         # 1-5
+Incarichi.punti_al_prossimo_livello(&"hjalda")
+```
+
+Segnali: `incarico_accettato`, `incarico_abbandonato`, `incarico_aggiornato`, `incarico_pronto`,
+`incarico_completato(id, ricompense)`, `reputazione_cambiata(abitante, punti, livello)`, `livello_raggiunto(abitante, livello, sblocchi)`.
+
+Nei dialoghi: lo stato è nel flag `incarico:<id>` (`"attivo"`, `"pronto"`, `"fatto"`; assente se non preso) e
+le azioni `{ "event": "incarico_accetta", "data": "<id>" }` e `{ "event": "incarico_consegna", "data": "<id>" }`
+accettano e consegnano. Esempio: `data/dialogues/sigrun_cacciatrice.json`.
 
 ## Pronto per l'online
 

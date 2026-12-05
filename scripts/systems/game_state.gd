@@ -43,10 +43,18 @@ func new_game() -> void:
 
 
 func set_flag(flag_name: String, value: Variant = true) -> void:
-	if flags.get(flag_name) == value:
+	# Il confronto si fa solo tra valori dello stesso tipo: un testo e un bool non sono confrontabili.
+	if flags.has(flag_name) and typeof(flags[flag_name]) == typeof(value) and flags[flag_name] == value:
 		return
 	flags[flag_name] = value
 	flag_changed.emit(flag_name, value)
+
+
+## Toglie del tutto un flag (get_flag torna a dare il valore predefinito).
+func clear_flag(flag_name: String) -> void:
+	if flags.has(flag_name):
+		flags.erase(flag_name)
+		flag_changed.emit(flag_name, null)
 
 
 func get_flag(flag_name: String, default: Variant = null) -> Variant:
@@ -54,7 +62,8 @@ func get_flag(flag_name: String, default: Variant = null) -> Variant:
 
 
 func has_flag(flag_name: String) -> bool:
-	return flags.has(flag_name) and flags[flag_name] != false and flags[flag_name] != null
+	var valore: Variant = flags.get(flag_name)
+	return valore != null and not (valore is bool and not valore)
 
 
 func get_save_data() -> Dictionary:

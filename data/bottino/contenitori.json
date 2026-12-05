@@ -1,53 +1,491 @@
 {
+	"cassa_di_legno": {
+		"nome": "Cassa di legno",
+		"tiri": [
+			1,
+			2
+		],
+		"garantiti": [
+			{
+				"oggetto": "legno",
+				"quantita": [
+					1,
+					3
+				]
+			}
+		],
+		"voci": [
+			{
+				"oggetto": "ferro_grezzo",
+				"peso": 8,
+				"quantita": [
+					1,
+					2
+				]
+			},
+			{
+				"oggetto": "erbe",
+				"peso": 8,
+				"quantita": [
+					1,
+					3
+				]
+			},
+			{
+				"oggetto": "pozione_cura",
+				"peso": 3,
+				"quantita": [
+					1,
+					1
+				]
+			}
+		],
+		"aspetto": {
+			"dimensioni": [
+				0.9,
+				0.7,
+				0.9
+			],
+			"colore_corpo": "#7a5a36",
+			"colore_coperchio": "#6a4c2c",
+			"colore_luce": "#dcdee6",
+			"altezza_luce": 1.8,
+			"ricerca": 0.3
+		}
+	},
 	"sacco_del_viandante": {
 		"nome": "Sacco del viandante",
-		"tiri": [2, 3],
-		"garantiti": [ { "oggetto": "legno", "quantita": [2, 4] } ],
-		"voci": [
-			{ "oggetto": "ferro_grezzo", "peso": 10, "quantita": [1, 3] },
-			{ "oggetto": "erbe", "peso": 10, "quantita": [2, 4] },
-			{ "oggetto": "pelle_di_lupo", "peso": 7, "quantita": [1, 2] },
-			{ "oggetto": "pozione_cura", "peso": 4, "quantita": [1, 1] },
-			{ "oggetto": "sacca_di_pelle", "peso": 1, "quantita": [1, 1], "raro": true }
+		"tiri": [
+			2,
+			3
 		],
-		"raro_garantito_dopo": 6
+		"garantiti": [
+			{
+				"oggetto": "legno",
+				"quantita": [
+					2,
+					4
+				]
+			}
+		],
+		"voci": [
+			{
+				"oggetto": "ferro_grezzo",
+				"peso": 10,
+				"quantita": [
+					1,
+					3
+				]
+			},
+			{
+				"oggetto": "erbe",
+				"peso": 10,
+				"quantita": [
+					2,
+					4
+				]
+			},
+			{
+				"oggetto": "pelle_di_lupo",
+				"peso": 7,
+				"quantita": [
+					1,
+					2
+				]
+			},
+			{
+				"oggetto": "pozione_cura",
+				"peso": 4,
+				"quantita": [
+					1,
+					1
+				]
+			},
+			{
+				"oggetto": "sacca_di_pelle",
+				"peso": 1,
+				"quantita": [
+					1,
+					1
+				],
+				"raro": true
+			}
+		],
+		"raro_garantito_dopo": 6,
+		"aspetto": {
+			"dimensioni": [
+				0.8,
+				0.5,
+				0.6
+			],
+			"colore_corpo": "#6b5235",
+			"colore_coperchio": "#8a6b45",
+			"colore_luce": "#dcdee6",
+			"altezza_luce": 2.2,
+			"ricerca": 0.4
+		}
 	},
 	"forziere_dello_jarl": {
 		"nome": "Forziere dello jarl",
-		"tiri": [2, 3],
-		"garantiti": [ { "oggetto": "ferro_grezzo", "quantita": [3, 5] } ],
-		"voci": [
-			{ "oggetto": "pozione_cura", "peso": 8, "quantita": [1, 2] },
-			{ "oggetto": "idromele", "peso": 6, "quantita": [1, 2] },
-			{ "oggetto": "scudo_di_legno", "peso": 5, "quantita": [1, 1] },
-			{ "oggetto": "elmo_di_ferro", "peso": 4, "quantita": [1, 1] },
-			{ "oggetto": "ascia_runica", "peso": 2, "quantita": [1, 1], "raro": true },
-			{ "oggetto": "acciaio_stellare", "peso": 1, "quantita": [1, 1], "raro": true, "rischio_min": 2 },
-			{ "oggetto": "amuleto_del_corvo", "peso": 1, "quantita": [1, 1], "raro": true, "rischio_min": 3 }
+		"tiri": [
+			2,
+			3
 		],
-		"raro_garantito_dopo": 4
+		"garantiti": [
+			{
+				"oggetto": "ferro_grezzo",
+				"quantita": [
+					3,
+					5
+				]
+			}
+		],
+		"voci": [
+			{
+				"oggetto": "pozione_cura",
+				"peso": 8,
+				"quantita": [
+					1,
+					2
+				]
+			},
+			{
+				"oggetto": "idromele",
+				"peso": 6,
+				"quantita": [
+					1,
+					2
+				]
+			},
+			{
+				"oggetto": "scudo_di_legno",
+				"peso": 5,
+				"quantita": [
+					1,
+					1
+				]
+			},
+			{
+				"oggetto": "elmo_di_ferro",
+				"peso": 4,
+				"quantita": [
+					1,
+					1
+				]
+			},
+			{
+				"oggetto": "ascia_runica",
+				"peso": 2,
+				"quantita": [
+					1,
+					1
+				],
+				"raro": true
+			},
+			{
+				"oggetto": "acciaio_stellare",
+				"peso": 1,
+				"quantita": [
+					1,
+					1
+				],
+				"raro": true,
+				"rischio_min": 2
+			},
+			{
+				"oggetto": "amuleto_del_corvo",
+				"peso": 1,
+				"quantita": [
+					1,
+					1
+				],
+				"raro": true,
+				"rischio_min": 3
+			}
+		],
+		"raro_garantito_dopo": 4,
+		"aspetto": {
+			"dimensioni": [
+				1.15,
+				0.75,
+				0.75
+			],
+			"colore_corpo": "#5a3a22",
+			"colore_coperchio": "#3d4048",
+			"colore_luce": "#66adff",
+			"altezza_luce": 3.6,
+			"ricerca": 0.7
+		}
 	},
 	"sarcofago": {
 		"nome": "Sarcofago",
-		"tiri": [1, 2],
-		"garantiti": [ { "oggetto": "osso_di_draugr", "quantita": [2, 4] } ],
-		"voci": [
-			{ "oggetto": "osso_di_draugr", "peso": 8, "quantita": [1, 3] },
-			{ "oggetto": "ferro_grezzo", "peso": 6, "quantita": [1, 3] },
-			{ "oggetto": "frammento_runico", "peso": 2, "quantita": [1, 1], "raro": true },
-			{ "oggetto": "amuleto_del_corvo", "peso": 1, "quantita": [1, 1], "raro": true, "rischio_min": 2 }
+		"tiri": [
+			1,
+			2
 		],
-		"raro_garantito_dopo": 4
+		"garantiti": [
+			{
+				"oggetto": "osso_di_draugr",
+				"quantita": [
+					2,
+					4
+				]
+			}
+		],
+		"voci": [
+			{
+				"oggetto": "osso_di_draugr",
+				"peso": 8,
+				"quantita": [
+					1,
+					3
+				]
+			},
+			{
+				"oggetto": "ferro_grezzo",
+				"peso": 6,
+				"quantita": [
+					1,
+					3
+				]
+			},
+			{
+				"oggetto": "frammento_runico",
+				"peso": 2,
+				"quantita": [
+					1,
+					1
+				],
+				"raro": true
+			},
+			{
+				"oggetto": "amuleto_del_corvo",
+				"peso": 1,
+				"quantita": [
+					1,
+					1
+				],
+				"raro": true,
+				"rischio_min": 2
+			},
+			{
+				"oggetto": "chiave_della_cripta",
+				"peso": 2,
+				"quantita": [
+					1,
+					1
+				],
+				"raro": true
+			}
+		],
+		"raro_garantito_dopo": 4,
+		"aspetto": {
+			"dimensioni": [
+				1.0,
+				0.7,
+				2.1
+			],
+			"colore_corpo": "#6f737a",
+			"colore_coperchio": "#585c63",
+			"colore_luce": "#9fe8d2",
+			"altezza_luce": 3.2,
+			"ricerca": 0.8
+		}
 	},
 	"altare_runico": {
 		"nome": "Altare runico",
-		"tiri": [1, 1],
-		"garantiti": [ { "oggetto": "frammento_runico", "quantita": [1, 2] } ],
-		"voci": [
-			{ "oggetto": "erbe", "peso": 6, "quantita": [2, 3] },
-			{ "oggetto": "osso_di_draugr", "peso": 4, "quantita": [1, 2] },
-			{ "oggetto": "acciaio_stellare", "peso": 1, "quantita": [1, 1], "raro": true, "rischio_min": 2 }
+		"tiri": [
+			1,
+			1
 		],
-		"raro_garantito_dopo": 5
+		"garantiti": [
+			{
+				"oggetto": "frammento_runico",
+				"quantita": [
+					1,
+					2
+				]
+			}
+		],
+		"voci": [
+			{
+				"oggetto": "erbe",
+				"peso": 6,
+				"quantita": [
+					2,
+					3
+				]
+			},
+			{
+				"oggetto": "osso_di_draugr",
+				"peso": 4,
+				"quantita": [
+					1,
+					2
+				]
+			},
+			{
+				"oggetto": "acciaio_stellare",
+				"peso": 1,
+				"quantita": [
+					1,
+					1
+				],
+				"raro": true,
+				"rischio_min": 2
+			}
+		],
+		"raro_garantito_dopo": 5,
+		"aspetto": {
+			"dimensioni": [
+				1.2,
+				1.0,
+				1.2
+			],
+			"colore_corpo": "#4a4d57",
+			"colore_coperchio": "#5fd0ff",
+			"colore_luce": "#5fd0ff",
+			"altezza_luce": 4.2,
+			"ricerca": 0.8
+		}
+	},
+	"scrigno_runico": {
+		"nome": "Scrigno runico",
+		"chiave": "chiave_della_cripta",
+		"tiri": [
+			2,
+			2
+		],
+		"garantiti": [
+			{
+				"oggetto": "frammento_runico",
+				"quantita": [
+					2,
+					3
+				]
+			}
+		],
+		"voci": [
+			{
+				"oggetto": "acciaio_stellare",
+				"peso": 5,
+				"quantita": [
+					1,
+					1
+				],
+				"raro": true
+			},
+			{
+				"oggetto": "amuleto_del_corvo",
+				"peso": 2,
+				"quantita": [
+					1,
+					1
+				],
+				"raro": true
+			},
+			{
+				"oggetto": "ascia_runica",
+				"peso": 4,
+				"quantita": [
+					1,
+					1
+				],
+				"raro": true
+			},
+			{
+				"oggetto": "osso_di_draugr",
+				"peso": 6,
+				"quantita": [
+					2,
+					4
+				]
+			}
+		],
+		"raro_garantito_dopo": 2,
+		"aspetto": {
+			"dimensioni": [
+				0.9,
+				0.7,
+				0.65
+			],
+			"colore_corpo": "#2e2a4a",
+			"colore_coperchio": "#c9a23f",
+			"colore_luce": "#c780ff",
+			"altezza_luce": 4.6,
+			"ricerca": 0.9
+		}
+	},
+	"forziere_del_boss": {
+		"nome": "Forziere del boss",
+		"tiri": [
+			3,
+			3
+		],
+		"garantiti": [
+			{
+				"oggetto": "acciaio_stellare",
+				"quantita": [
+					1,
+					2
+				]
+			},
+			{
+				"oggetto": "frammento_runico",
+				"quantita": [
+					1,
+					2
+				]
+			}
+		],
+		"voci": [
+			{
+				"oggetto": "amuleto_del_corvo",
+				"peso": 3,
+				"quantita": [
+					1,
+					1
+				],
+				"raro": true
+			},
+			{
+				"oggetto": "ascia_runica",
+				"peso": 4,
+				"quantita": [
+					1,
+					1
+				],
+				"raro": true
+			},
+			{
+				"oggetto": "pozione_cura",
+				"peso": 6,
+				"quantita": [
+					2,
+					3
+				]
+			},
+			{
+				"oggetto": "ferro_grezzo",
+				"peso": 6,
+				"quantita": [
+					4,
+					6
+				]
+			}
+		],
+		"raro_garantito_dopo": 1,
+		"aspetto": {
+			"dimensioni": [
+				1.5,
+				1.0,
+				1.0
+			],
+			"colore_corpo": "#4a1f1a",
+			"colore_coperchio": "#d9a441",
+			"colore_luce": "#ffb83f",
+			"altezza_luce": 6.0,
+			"ricerca": 1.1
+		}
 	}
 }
