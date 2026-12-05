@@ -59,3 +59,16 @@ Guida ufficiale all'esportazione: <https://docs.godotengine.org/en/stable/tutori
 A ogni push su `main`, GitHub Actions esporta la versione web e la carica su
 <https://zzino440.itch.io/gioco-mobile-2d> (pagina in bozza, visibile solo quando sei loggato su itch.io).
 Serve il secret `BUTLER_API_KEY` nelle impostazioni della repo.
+
+## Verifica automatica
+
+Dopo l'esportazione, `tools/smoke_test.mjs` apre il gioco con Playwright su due telefoni simulati
+(uno allungato e uno 16:9), fa gli screenshot prima e dopo un tocco e controlla che non ci siano errori.
+Gli screenshot dell'ultima build finiscono nel branch [`anteprime`](../../tree/anteprime).
+
+## Anteprima veloce
+
+- **Sul PC**: in Godot premi F5, il gioco parte in un secondo.
+- **Sul telefono Android dal PC**: con i template installati e il telefono collegato (USB o Wi-Fi in debug),
+  l'icona Android in alto a destra nell'editor installa e avvia il gioco con un clic.
+- **Senza PC**: ogni push su `main` aggiorna la pagina itch.io in circa 3 minuti.
