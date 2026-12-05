@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="RecipeData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/crafting/recipe_data.gd" id="1_ricetta"]
+
+[resource]
+script = ExtResource("1_ricetta")
+id = &"bende"
+result = &"bende"
+result_amount = 2
+ingredients = {&"pelle_di_lupo": 1, &"erbe": 1}
+category = "Pozioni"
+order = 1

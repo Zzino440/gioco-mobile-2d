@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="RecipeData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/crafting/recipe_data.gd" id="1_ricetta"]
+
+[resource]
+script = ExtResource("1_ricetta")
+id = &"lingotto_di_ferro"
+result = &"lingotto_di_ferro"
+result_amount = 1
+ingredients = {&"ferro_grezzo": 2, &"legno": 1}
+category = "Materiali"
+order = 0

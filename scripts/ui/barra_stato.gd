@@ -1,49 +1,47 @@
 class_name BarraStato
 extends Control
-## Barra di stato in gioco: barra della vita in alto a sinistra e pulsante di pausa in alto a destra.
+## HUD in alto: medaglione con vita e vigore a sinistra; minimappa, zaino e menu a destra.
 ## Non va usata direttamente: la gestisce l'autoload Interfaccia.
 
 signal pausa_richiesta
+signal zaino_richiesto
 
 ## Margine dai bordi dello schermo, in pixel del gioco.
-const MARGINE: int = 24
-
-var _tween: Tween
+const MARGINE: int = 20
 
 @onready var margini: MarginContainer = $Margini
-@onready var barra_vita: ProgressBar = %BarraVita
-@onready var barra_danno: ProgressBar = %BarraDanno
-@onready var valore: Label = %Valore
+@onready var barra_vita: BarraRisorsa = %BarraVita
+@onready var barra_vigore: BarraRisorsa = %BarraVigore
 
 
 func _ready() -> void:
 	%Pausa.pressed.connect(pausa_richiesta.emit)
+	%Zaino.pressed.connect(zaino_richiesto.emit)
+	barra_vigore.visible = false
 	get_viewport().size_changed.connect(_applica_area_sicura)
 	_applica_area_sicura()
+	visibility_changed.connect(segnala_pulsanti)
 
 
-## Aggiorna la barra. Quando la vita scende, la parte persa resta chiara
-## per un attimo e poi si svuota, così il colpo si nota.
+## Per le prove automatiche: comunica dove sono i pulsanti (vedi PuntiProva).
+func segnala_pulsanti() -> void:
+	if is_visible_in_tree():
+		PuntiProva.segnala_dopo("zaino", %Zaino)
+		PuntiProva.segnala_dopo("pausa", %Pausa)
+
+
 func imposta_salute(attuale: float, massima: float, animata: bool = true) -> void:
-	massima = maxf(massima, 1.0)
-	attuale = clampf(attuale, 0.0, massima)
-	barra_vita.max_value = massima
-	barra_danno.max_value = massima
-	valore.text = "%d / %d" % [ceili(attuale), ceili(massima)]
-	if _tween:
-		_tween.kill()
-	if not animata:
-		barra_vita.value = attuale
-		barra_danno.value = attuale
-		return
-	_tween = create_tween()
-	if attuale < barra_vita.value:
-		barra_vita.value = attuale
-		_tween.tween_interval(0.35)
-		_tween.tween_property(barra_danno, "value", attuale, 0.45)
-	else:
-		barra_danno.value = attuale
-		_tween.tween_property(barra_vita, "value", attuale, 0.3)
+	barra_vita.imposta(attuale, massima, animata)
+
+
+## Il vigore (stamina) compare solo se il giocatore ce l'ha.
+func imposta_vigore(attuale: float, massimo: float, animata: bool = true) -> void:
+	barra_vigore.visible = true
+	barra_vigore.imposta(attuale, massimo, animata)
+
+
+func nascondi_vigore() -> void:
+	barra_vigore.visible = false
 
 
 ## Sui telefoni con notch o fori nello schermo sposta l'HUD dentro l'area sicura.

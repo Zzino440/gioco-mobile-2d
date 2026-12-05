@@ -41,14 +41,19 @@ theme_override_constants/separation = 18
 
 [node name="Titolo" type="Label" parent="Centro/Pannello/Voci"]
 layout_mode = 2
+theme_type_variation = &"Titolo"
 theme_override_font_sizes/font_size = 52
 text = "Pausa"
 horizontal_alignment = 1
+
+[node name="Ornamento" type="HSeparator" parent="Centro/Pannello/Voci"]
+layout_mode = 2
 
 [node name="Riprendi" type="Button" parent="Centro/Pannello/Voci"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 84)
 layout_mode = 2
+theme_type_variation = &"PulsanteOro"
 text = "Riprendi"
 
 [node name="Opzioni" type="Button" parent="Centro/Pannello/Voci"]
@@ -66,7 +71,7 @@ text = "Torna al menu"
 [node name="Avviso" type="Label" parent="Centro/Pannello/Voci"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_colors/font_color = Color(0.62, 0.72, 0.8, 1)
+theme_type_variation = &"Sottotitolo"
 theme_override_font_sizes/font_size = 22
 text = "I progressi non salvati andranno persi"
 horizontal_alignment = 1
