@@ -22,6 +22,17 @@
 
 ## Storia
 
+## [0.8.1] 2026-12-05 — Design: struttura del mondo ibrida
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- Documentazione: `docs/design.md` descrive la struttura del mondo decisa da Lorenzo. Fuori alla Frostborn: accampamento e mappa del mondo con zone verdi (sicure, risorse base, aperte dall'inizio), arancioni, rosse e speciali (dungeon). Dentro ogni zona alla Gray Zone Warfare: rischio che cresce dai bordi al centro, stanze a chiave, più estrazioni col corno, mappa da scoprire, avamposti in futuro. Mappa del mondo illustrata con viaggio istantaneo e senza energia, sotto-dungeon dentro le zone, architettura guidata dai dati. Mappe piccole caricate separatamente anche per l'ottimizzazione. Roadmap aggiornata.
+- Versione: PATCH perché cambia solo la documentazione.
+
+### Test eseguiti
+- Build web e prova automatica su due telefoni in CI (nessuna modifica al gioco); screenshot controllati.
+
 ## [0.8.0] 2026-12-05 — Bottino dei contenitori e smontaggio
 
 **Autore**: Lorenzo Belli con Claude Code
