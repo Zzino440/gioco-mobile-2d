@@ -22,6 +22,17 @@
 
 ## Storia
 
+## [0.4.1] 2026-12-05 — Release automatica anche per le versioni unite con un merge
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- Build: il job `rilascio` trovava il commit di una versione solo se il bump non arrivava con un merge, per cui la 0.4.0 era rimasta senza tag e Release. Ora cerca nella storia di `main` contando anche i merge: alla prossima build su `main` vengono create sia la 0.4.0 sia la 0.4.1.
+
+### Test eseguiti
+- In locale, il nuovo comando trova il commit giusto per tutte le versioni (0.1.0 → 0.4.0), anche quelle per cui il vecchio non trovava nulla.
+- CI verde sul branch.
+
 ## [0.4.0] 2026-12-05 — Dialoghi, zaino e salvataggio
 
 **Autore**: Lorenzo Belli con Claude Code
