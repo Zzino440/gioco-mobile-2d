@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://clfknpov5ifsk"
-path="res://.godot/imported/Rope_1.gltf-e458ccad003917e72ea9c07fc35b7ae1.scn"
+uid="uid://bbhi3ocm7lpvv"
+path="res://.godot/imported/WindowShutters_Wide_Flat_Open.gltf-be323592beeeb749ae0bf061a58378d3.scn"
 
 [deps]
 
-source_file="res://assets/models/oggetti/Rope_1.gltf"
-dest_files=["res://.godot/imported/Rope_1.gltf-e458ccad003917e72ea9c07fc35b7ae1.scn"]
+source_file="res://assets/models/villaggio/WindowShutters_Wide_Flat_Open.gltf"
+dest_files=["res://.godot/imported/WindowShutters_Wide_Flat_Open.gltf-be323592beeeb749ae0bf061a58378d3.scn"]
 
 [params]
 

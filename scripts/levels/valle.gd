@@ -305,7 +305,10 @@ func _mesh_innevata(percorso: String, quantita: float, tinta: Color = Color.WHIT
 	return mesh
 
 
-func _materiale_neve(originale: BaseMaterial3D, quantita: float, tinta: Color, brina: float, tinta_foglie: Color) -> ShaderMaterial:
+func _materiale_neve(originale: BaseMaterial3D, quantita: float, tinta: Color, brina: float, tinta_foglie: Color) -> Material:
+	if originale != null and originale.resource_name.contains("WindowGlass"):
+		# Vetri di porte e finestre: luce calda di casa, senza luci vere (non costano niente).
+		return _vetro_caldo()
 	var foglie: bool = originale != null and originale.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED and originale.resource_name.contains("Lea")
 	var texture: Texture2D = originale.albedo_texture if originale != null else null
 	var chiave: String = "%s|%.2f|%s|%.2f|%s" % [texture.get_rid() if texture != null else RID(), quantita, tinta_foglie if foglie else tinta, brina, foglie]
@@ -319,6 +322,15 @@ func _materiale_neve(originale: BaseMaterial3D, quantita: float, tinta: Color, b
 	materiale.set_shader_parameter(&"brina", brina)
 	_materiali_neve[chiave] = materiale
 	return materiale
+
+
+func _vetro_caldo() -> StandardMaterial3D:
+	if not _materiali_neve.has(&"vetro"):
+		var vetro: StandardMaterial3D = StandardMaterial3D.new()
+		vetro.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		vetro.albedo_color = Color(1.0, 0.62, 0.28)
+		_materiali_neve[&"vetro"] = vetro
+	return _materiali_neve[&"vetro"]
 
 
 ## Disegna tante copie dello stesso modello in pochi colpi (leggero per il telefono).

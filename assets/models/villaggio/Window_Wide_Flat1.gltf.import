@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://ckoatsxpcg3hn"
-path="res://.godot/imported/Lantern_Wall.gltf-9eca42732644058ded271983a5daee19.scn"
+uid="uid://ddaa8s7ujpqrd"
+path="res://.godot/imported/Window_Wide_Flat1.gltf-8e5fd3bcbea027d25bf1f146d69c549a.scn"
 
 [deps]
 
-source_file="res://assets/models/oggetti/Lantern_Wall.gltf"
-dest_files=["res://.godot/imported/Lantern_Wall.gltf-9eca42732644058ded271983a5daee19.scn"]
+source_file="res://assets/models/villaggio/Window_Wide_Flat1.gltf"
+dest_files=["res://.godot/imported/Window_Wide_Flat1.gltf-8e5fd3bcbea027d25bf1f146d69c549a.scn"]
 
 [params]
 

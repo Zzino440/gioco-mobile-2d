@@ -24,6 +24,8 @@ var _valle: Valle
 ## steccati) fanno ombra; i piccoli no, così l'ombra del sole costa poco (sono bassi, non si nota).
 var _strati: Dictionary = {}
 var _strati_piccoli: Dictionary = {}
+## Punti in cima ai comignoli, da cui esce il fumo.
+var _comignoli: Array[Vector3] = []
 
 
 func _init(valle: Valle) -> void:
@@ -50,6 +52,10 @@ func costruisci(genitore: Node3D) -> void:
 	var piccoli: MeshInstance3D = _unisci(_strati_piccoli, "AccampamentoOggetti")
 	piccoli.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	genitore.add_child(piccoli)
+	for punto: Vector3 in _comignoli:
+		var fumo: CPUParticles3D = Effetti.fumo()
+		fumo.position = punto
+		genitore.add_child(fumo)
 
 
 # ---------------------------------------------------------------- pezzi
@@ -88,23 +94,25 @@ func _casa(centro: Vector2, moduli: int, giro: float) -> void:
 	var meta_z: float = moduli * MODULO * 0.5
 	var legno: Color = Color(0.62, 0.5, 0.42)
 	var intonaco: Color = Color(0.86, 0.8, 0.72)
-	# Lati lunghi: graticcio, con una finestra a imposte chiuse nel mezzo.
+	# Lati lunghi: pietra in basso e intonaco; nelle case lunghe una finestra illuminata nel mezzo.
 	for k: int in moduli:
 		var z: float = -meta_z + MODULO * (k + 0.5)
 		var finestra: bool = moduli >= 3 and k == moduli / 2
-		var muro: String = "villaggio/Wall_Plaster_Window_Wide_Flat.gltf" if finestra else "villaggio/Wall_UnevenBrick_Straight.gltf"
 		for lato: float in [1.0, -1.0]:
 			var posa: Transform3D = base * Transform3D(Basis(Vector3.UP, lato * PI * 0.5), Vector3(lato * meta_x, 0.0, z))
-			_pezzo(muro, posa, 0.3, intonaco)
 			if finestra:
-				_pezzo("villaggio/WindowShutters_Wide_Flat_Closed.gltf", posa, 0.3, legno)
-	# Lati corti: davanti la porta, dietro muro pieno.
+				_finestra(posa, intonaco, legno)
+			else:
+				_pezzo("villaggio/Wall_UnevenBrick_Straight.gltf", posa, 0.3, intonaco)
+	# Lato corto davanti: finestra illuminata e porta; dietro muro pieno.
 	for k: int in 2:
 		var x: float = -meta_x + MODULO * (k + 0.5)
 		var davanti: Transform3D = base * Transform3D(Basis.IDENTITY, Vector3(x, 0.0, meta_z))
-		_pezzo("villaggio/Wall_Plaster_Door_Flat.gltf" if k == 1 else "villaggio/Wall_Plaster_Straight.gltf", davanti, 0.3, intonaco)
 		if k == 1:
+			_pezzo("villaggio/Wall_Plaster_Door_Flat.gltf", davanti, 0.3, intonaco)
 			_pezzo("villaggio/Door_1_Flat.gltf", davanti * Transform3D(Basis.IDENTITY, Vector3(-0.53, 0.0, 0.0)), 0.1, legno)
+		else:
+			_finestra(davanti, intonaco, legno)
 		var dietro: Transform3D = base * Transform3D(Basis(Vector3.UP, PI), Vector3(x, 0.0, -meta_z))
 		_pezzo("villaggio/Wall_Plaster_Straight.gltf", dietro, 0.3, intonaco)
 	# Travi d'angolo.
@@ -112,9 +120,18 @@ func _casa(centro: Vector2, moduli: int, giro: float) -> void:
 		_pezzo("villaggio/Corner_Exterior_Wood.gltf", base * Transform3D(Basis.IDENTITY, Vector3(angolo.x, 0.0, angolo.y)), 0.3, legno)
 	# Tetto: le tegole tinte di scuro sembrano scandole di legno; sopra quasi tutta neve.
 	_pezzo("villaggio/Roof_RoundTiles_4x%d.gltf" % (moduli * 2), base * Transform3D(Basis.IDENTITY, Vector3(0.0, ALTEZZA_MURO, 0.0)), 0.45, Color(0.4, 0.4, 0.42))
-	_pezzo("villaggio/Prop_Chimney2.gltf", base * Transform3D(Basis.IDENTITY, Vector3(0.9, ALTEZZA_MURO + 0.8, -meta_z + 1.5)), 0.5, Color(0.75, 0.75, 0.8))
+	var comignolo: Transform3D = base * Transform3D(Basis.IDENTITY, Vector3(0.9, ALTEZZA_MURO + 0.8, -meta_z + 1.5))
+	_pezzo("villaggio/Prop_Chimney2.gltf", comignolo, 0.5, Color(0.75, 0.75, 0.8))
+	_comignoli.append(comignolo.origin + Vector3(0.0, 3.0, 0.0))
 	# Muro invisibile grande come la casa.
 	_valle.aggiungi_muro(base * Transform3D(Basis.IDENTITY, Vector3(0.0, 1.5, 0.0)), Vector3(meta_x * 2.0 + 0.4, 3.0, meta_z * 2.0 + 0.4))
+
+
+## Muro con finestra: telaio, vetro caldo (vedi Valle._vetro_caldo) e imposte aperte.
+func _finestra(posa: Transform3D, intonaco: Color, legno: Color) -> void:
+	_pezzo("villaggio/Wall_Plaster_Window_Wide_Flat.gltf", posa, 0.3, intonaco)
+	_pezzo("villaggio/Window_Wide_Flat1.gltf", posa, 0.2, legno)
+	_pezzo("villaggio/WindowShutters_Wide_Flat_Open.gltf", posa, 0.3, legno)
 
 
 func _oggetti() -> void:

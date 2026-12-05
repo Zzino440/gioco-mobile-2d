@@ -116,6 +116,33 @@ static func nevicata(dimensioni: Vector3, quantita: int) -> CPUParticles3D:
 
 
 ## Fiamme di un falò.
+## Filo di fumo che sale lento da un comignolo e piega col vento: poche particelle grandi e trasparenti.
+static func fumo() -> CPUParticles3D:
+	var p := CPUParticles3D.new()
+	p.mesh = _quadrato(1.1, Color.WHITE)
+	p.amount = 7
+	p.lifetime = 4.5
+	p.preprocess = 4.5
+	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	p.emission_sphere_radius = 0.15
+	p.direction = Vector3.UP
+	p.spread = 8.0
+	p.initial_velocity_min = 0.6
+	p.initial_velocity_max = 0.9
+	p.gravity = Vector3(0.35, 0.15, -0.1)
+	var curva := Curve.new()
+	curva.add_point(Vector2(0.0, 0.35))
+	curva.add_point(Vector2(1.0, 1.6))
+	p.scale_amount_curve = curva
+	var g := Gradient.new()
+	g.set_color(0, Color(0.62, 0.6, 0.6, 0.0))
+	g.set_color(1, Color(0.8, 0.8, 0.84, 0.0))
+	g.add_point(0.15, Color(0.42, 0.4, 0.4, 0.6))
+	p.color_ramp = g
+	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return p
+
+
 static func fiamme() -> CPUParticles3D:
 	var p := CPUParticles3D.new()
 	p.mesh = _quadrato(0.75, Color.WHITE)
