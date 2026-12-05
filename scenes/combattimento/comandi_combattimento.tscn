@@ -1,0 +1,80 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/combattimento/comandi_combattimento.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/combattimento/pulsante_rotondo.gd" id="2_pulsante"]
+[ext_resource type="Theme" path="res://assets/ui/tema_invernale.tres" id="3_tema"]
+
+[node name="ComandiCombattimento" type="CanvasLayer"]
+layer = 11
+script = ExtResource("1_script")
+
+[node name="PulsanteSchivata" type="TouchScreenButton" parent="."]
+script = ExtResource("2_pulsante")
+action = "dodge"
+raggio = 62.0
+
+[node name="PulsantePozione" type="TouchScreenButton" parent="."]
+script = ExtResource("2_pulsante")
+action = "use_potion"
+raggio = 48.0
+icona = 1
+
+[node name="SchermataCaduta" type="Control" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = ExtResource("3_tema")
+
+[node name="Velo" type="ColorRect" parent="SchermataCaduta"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.12, 0.01, 0.02, 0.62)
+
+[node name="Riquadro" type="VBoxContainer" parent="SchermataCaduta"]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -320.0
+offset_top = -150.0
+offset_right = 320.0
+offset_bottom = 150.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 18
+alignment = 1
+
+[node name="Titolo" type="Label" parent="SchermataCaduta/Riquadro"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.72, 0.62, 1)
+theme_override_colors/font_outline_color = Color(0.05, 0.02, 0.02, 1)
+theme_override_constants/outline_size = 12
+theme_override_font_sizes/font_size = 72
+text = "Sei caduto"
+horizontal_alignment = 1
+
+[node name="Testo" type="Label" parent="SchermataCaduta/Riquadro"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9, 0.9, 0.94, 1)
+theme_override_colors/font_outline_color = Color(0.05, 0.02, 0.02, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 26
+text = "Il fuoco dell'accampamento ti richiama.
+Lo zaino è intatto."
+horizontal_alignment = 1
+
+[node name="Ritorno" type="Button" parent="SchermataCaduta/Riquadro"]
+custom_minimum_size = Vector2(420, 84)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 32
+text = "Torna all'accampamento"
