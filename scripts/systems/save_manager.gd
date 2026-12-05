@@ -10,7 +10,8 @@ extends Node
 ##    chiama SaveManager.restore(self) nel suo _ready().
 ##
 ## I dati devono essere tipi JSON (numeri, stringhe, bool, array, dizionari):
-## per Vector2 e simili usare vec2_to_data() / data_to_vec2().
+## per Vector2/Vector3 usare vec2_to_data() / data_to_vec2() e vec3_to_data() / data_to_vec3().
+## Il gruppo "salvabile" accetta qualsiasi Node (2D, 3D o UI).
 
 signal game_saved(slot: int)
 signal game_loaded(slot: int)
@@ -175,6 +176,16 @@ static func vec2_to_data(v: Vector2) -> Array:
 static func data_to_vec2(data: Variant, fallback: Vector2 = Vector2.ZERO) -> Vector2:
 	if data is Array and data.size() == 2:
 		return Vector2(float(data[0]), float(data[1]))
+	return fallback
+
+
+static func vec3_to_data(v: Vector3) -> Array:
+	return [v.x, v.y, v.z]
+
+
+static func data_to_vec3(data: Variant, fallback: Vector3 = Vector3.ZERO) -> Vector3:
+	if data is Array and data.size() == 3:
+		return Vector3(float(data[0]), float(data[1]), float(data[2]))
 	return fallback
 
 

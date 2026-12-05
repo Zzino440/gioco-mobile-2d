@@ -1,0 +1,112 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/schermata_iniziale.gd" id="1_iniziale"]
+[ext_resource type="Theme" path="res://assets/ui/tema_invernale.tres" id="2_tema"]
+[ext_resource type="PackedScene" path="res://scenes/ui/sfondo_invernale.tscn" id="3_sfondo"]
+[ext_resource type="PackedScene" path="res://scenes/ui/pannello_opzioni.tscn" id="4_opzioni"]
+
+[node name="SchermataIniziale" type="Control" groups=["schermata_menu"]]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("2_tema")
+script = ExtResource("1_iniziale")
+
+[node name="Sfondo" parent="." instance=ExtResource("3_sfondo")]
+layout_mode = 1
+
+[node name="Contenuto" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Intestazione" type="VBoxContainer" parent="Contenuto"]
+layout_mode = 1
+anchors_preset = -1
+anchor_top = 0.1
+anchor_right = 1.0
+anchor_bottom = 0.1
+offset_left = 40.0
+offset_right = -40.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="Titolo" type="Label" parent="Contenuto/Intestazione"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.93, 0.97, 1, 1)
+theme_override_colors/font_outline_color = Color(0.1, 0.18, 0.3, 1)
+theme_override_constants/outline_size = 12
+theme_override_constants/shadow_offset_y = 6
+theme_override_font_sizes/font_size = 72
+text = "GIOCO MOBILE 2D"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Sottotitolo" type="Label" parent="Contenuto/Intestazione"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.68, 0.84, 0.94, 1)
+theme_override_font_sizes/font_size = 30
+text = "Un'avventura nel grande Nord"
+horizontal_alignment = 1
+
+[node name="Pulsanti" type="VBoxContainer" parent="Contenuto"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 0.42
+anchor_right = 0.5
+anchor_bottom = 0.42
+offset_left = -230.0
+offset_right = 230.0
+grow_horizontal = 2
+theme_override_constants/separation = 18
+
+[node name="NuovaPartita" type="Button" parent="Contenuto/Pulsanti"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 84)
+layout_mode = 2
+text = "Nuova partita"
+
+[node name="Continua" type="Button" parent="Contenuto/Pulsanti"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 84)
+layout_mode = 2
+disabled = true
+text = "Continua"
+
+[node name="Opzioni" type="Button" parent="Contenuto/Pulsanti"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 84)
+layout_mode = 2
+text = "Opzioni"
+
+[node name="Versione" type="Label" parent="Contenuto"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = -1
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 24.0
+offset_top = -48.0
+offset_right = -24.0
+offset_bottom = -14.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_colors/font_color = Color(0.27, 0.35, 0.46, 1)
+theme_override_font_sizes/font_size = 22
+text = "Anteprima · v0.1.0"
+horizontal_alignment = 2
+
+[node name="PannelloOpzioni" parent="." instance=ExtResource("4_opzioni")]
+visible = false
+layout_mode = 1

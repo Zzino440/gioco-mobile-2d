@@ -13,6 +13,7 @@ func _ready() -> void:
 	await get_tree().process_frame # gli autoload sono pronti
 	_test_inventario()
 	_test_salvataggio()
+	_test_raccolta_3d()
 	_test_dialoghi_validi()
 	_test_dialogo_hjalda()
 	SaveManager.delete_save(TEST_SLOT)
@@ -89,6 +90,21 @@ func _test_salvataggio() -> void:
 	late.queue_free()
 	check(SaveManager.get_latest_slot() >= 0, "get_latest_slot trova un salvataggio")
 	check(not SaveManager.load_game(1) or SaveManager.has_save(1), "caricare uno slot vuoto fallisce")
+
+
+func _test_raccolta_3d() -> void:
+	print("Raccolta 3D e dati 3D")
+	GameState.new_game()
+	var pickup: Pickup3D = (load("res://scenes/systems/pickup_3d.tscn") as PackedScene).instantiate()
+	pickup.item = ItemDatabase.get_item(&"ferro_grezzo")
+	pickup.amount = 4
+	pickup.pickup_id = "test_ferro"
+	add_child(pickup)
+	pickup.pick()
+	check(GameState.inventory.count(&"ferro_grezzo") == 4, "Pickup3D mette l'oggetto nello zaino")
+	check(GameState.has_flag("raccolto:test_ferro"), "e ricorda di essere stato raccolto")
+	var v: Vector3 = Vector3(1.5, -2, 3.25)
+	check(SaveManager.data_to_vec3(JSON.parse_string(JSON.stringify(SaveManager.vec3_to_data(v)))) == v, "Vector3 passa dal JSON intatto")
 
 
 func _test_dialoghi_validi() -> void:

@@ -1,0 +1,111 @@
+[gd_scene load_steps=6 format=3]
+
+[sub_resource type="Gradient" id="Gradient_cielo"]
+offsets = PackedFloat32Array(0, 0.55, 1)
+colors = PackedColorArray(0.03, 0.05, 0.11, 1, 0.09, 0.15, 0.26, 1, 0.24, 0.36, 0.5, 1)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_cielo"]
+gradient = SubResource("Gradient_cielo")
+width = 8
+height = 256
+fill_from = Vector2(0, 0)
+fill_to = Vector2(0, 1)
+
+[sub_resource type="Gradient" id="Gradient_tondo"]
+offsets = PackedFloat32Array(0, 0.45, 1)
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0.55, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_luna"]
+gradient = SubResource("Gradient_tondo")
+width = 256
+height = 256
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_fiocco"]
+gradient = SubResource("Gradient_tondo")
+width = 16
+height = 16
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[node name="SfondoInvernale" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Cielo" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = SubResource("GradientTexture2D_cielo")
+expand_mode = 1
+
+[node name="Luna" type="TextureRect" parent="."]
+modulate = Color(0.85, 0.93, 1, 0.75)
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -260.0
+offset_top = 30.0
+offset_right = -80.0
+offset_bottom = 210.0
+mouse_filter = 2
+texture = SubResource("GradientTexture2D_luna")
+expand_mode = 1
+
+[node name="Montagne" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+grow_horizontal = 2
+scale = Vector2(1.5, 0.72)
+grow_vertical = 0
+mouse_filter = 2
+
+[node name="Lontane" type="Polygon2D" parent="Montagne"]
+color = Color(0.2, 0.27, 0.38, 1)
+polygon = PackedVector2Array(-700, 0, -700, -330, -520, -420, -380, -360, -220, -520, -60, -400, 80, -470, 240, -580, 400, -410, 540, -460, 700, -380, 700, 0)
+
+[node name="NeveCime" type="Polygon2D" parent="Montagne"]
+color = Color(0.72, 0.8, 0.88, 1)
+polygon = PackedVector2Array(-262, -480, -220, -520, -176, -486, -198, -478, -220, -492, -240, -474, 194, -532, 240, -580, 290, -536, 262, -528, 240, -546, 218, -524)
+
+[node name="Vicine" type="Polygon2D" parent="Montagne"]
+color = Color(0.09, 0.12, 0.18, 1)
+polygon = PackedVector2Array(-700, 0, -700, -220, -560, -260, -420, -200, -300, -310, -160, -210, 0, -250, 140, -180, 300, -290, 460, -200, 600, -240, 700, -200, 700, 0)
+
+[node name="Terreno" type="Polygon2D" parent="Montagne"]
+color = Color(0.74, 0.82, 0.9, 1)
+polygon = PackedVector2Array(-700, 0, -700, -90, -400, -120, -100, -80, 200, -115, 500, -85, 700, -110, 700, 0)
+
+[node name="Neve" type="CPUParticles2D" parent="."]
+position = Vector2(640, -20)
+amount = 200
+lifetime = 11.0
+preprocess = 11.0
+texture = SubResource("GradientTexture2D_fiocco")
+emission_shape = 3
+emission_rect_extents = Vector2(1000, 1)
+direction = Vector2(0.15, 1)
+spread = 20.0
+gravity = Vector2(0, 8)
+initial_velocity_min = 50.0
+initial_velocity_max = 110.0
+scale_amount_min = 0.25
+scale_amount_max = 0.8
+color = Color(1, 1, 1, 0.8)

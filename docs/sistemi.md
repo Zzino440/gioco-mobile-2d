@@ -9,7 +9,7 @@ Tre sistemi indipendenti dalle scene, pensati perché player, NPC e menu ci si a
 | Autoload `DialogueManager` | `scripts/systems/dialogue/dialogue_manager.gd` |
 | Riquadro dei dialoghi | `scenes/systems/dialogue_box.tscn` |
 | Oggetti: `ItemData`, `Inventory`, `ItemDatabase`, `Pickup` | `scripts/systems/inventory/` |
-| Oggetto a terra da raccogliere | `scenes/systems/pickup.tscn` |
+| Oggetto a terra da raccogliere (2D / 3D) | `scenes/systems/pickup.tscn`, `scenes/systems/pickup_3d.tscn` |
 | Definizioni degli oggetti (`.tres`) | `data/items/` |
 | Dialoghi (`.json`) | `data/dialogues/` |
 | Demo | `scenes/demo/demo_sistemi.tscn` |
@@ -45,6 +45,7 @@ e ritorna `false` per rifiutarlo (es. salute già piena: la pozione non si consu
 **Oggetti a terra**: istanzia `scenes/systems/pickup.tscn` e imposta `item` e `amount`. Si raccoglie quando ci entra
 un corpo del gruppo `player`, o toccandolo se `tap_to_pick` è attivo. Una volta raccolto non ricompare,
 nemmeno dopo aver caricato (flag `raccolto:<scena>:<percorso nodo>`).
+In 3D si usa `scenes/systems/pickup_3d.tscn` (`Pickup3D`, Area3D): stessa logica, si raccoglie entrandoci; il modello va al posto del figlio `Segnaposto`.
 
 ## Dialoghi
 
@@ -121,6 +122,7 @@ func load_save_data(data: Dictionary) -> void:
 	health.current = int(data.get("salute", health.current))
 ```
 
+Funziona con qualsiasi nodo, 2D o 3D: per le posizioni 3D ci sono `SaveManager.vec3_to_data()` / `data_to_vec3()`.
 Solo tipi JSON nei dati (numeri, testi, bool, liste, dizionari). I numeri tornano come `float`: usare `int(...)` dove serve.
 
 ### Pulsante "Continua" del menu

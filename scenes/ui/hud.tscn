@@ -1,0 +1,36 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/hud.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/ui/touch_joystick.gd" id="2_joystick"]
+[ext_resource type="Texture2D" path="res://assets/sprites/attack_button.png" id="3_button"]
+[ext_resource type="Texture2D" path="res://assets/sprites/attack_button_pressed.png" id="4_button_pressed"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_button"]
+radius = 90.0
+
+[node name="Hud" type="CanvasLayer"]
+layer = 10
+script = ExtResource("1_script")
+
+[node name="Hint" type="Label" parent="."]
+offset_left = 40.0
+offset_top = 160.0
+offset_right = 680.0
+offset_bottom = 240.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.95, 0.97, 1, 1)
+theme_override_colors/font_outline_color = Color(0.08, 0.1, 0.14, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 30
+text = "Muoviti con il joystick a sinistra
+attacca con la spada a destra"
+horizontal_alignment = 1
+
+[node name="TouchJoystick" type="Node2D" parent="."]
+script = ExtResource("2_joystick")
+
+[node name="AttackButton" type="TouchScreenButton" parent="."]
+texture_normal = ExtResource("3_button")
+texture_pressed = ExtResource("4_button_pressed")
+shape = SubResource("CircleShape2D_button")
+action = "attack"

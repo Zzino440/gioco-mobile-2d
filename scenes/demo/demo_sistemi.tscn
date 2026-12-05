@@ -8,7 +8,7 @@
 [ext_resource type="Resource" path="res://data/items/idromele.tres" id="6_idromele"]
 [ext_resource type="Resource" path="res://data/items/chiave_della_cripta.tres" id="7_chiave"]
 
-[node name="DemoSistemi" type="Node2D"]
+[node name="DemoSistemi" type="Node2D" groups=["schermata_menu"]]
 script = ExtResource("1_demo")
 
 [node name="DemoPlayer" type="Node" parent="."]

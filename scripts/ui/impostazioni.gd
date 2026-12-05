@@ -1,0 +1,77 @@
+extends Node
+## Impostazioni del giocatore: volume di musica ed effetti e vibrazione.
+## È un autoload: da qualsiasi script si usa come `Impostazioni`.
+## I valori sono salvati in user://impostazioni.cfg e ricaricati all'avvio.
+
+signal cambiate
+
+const PERCORSO: String = "user://impostazioni.cfg"
+const BUS_MUSICA: StringName = &"Musica"
+const BUS_EFFETTI: StringName = &"Effetti"
+
+## Volumi da 0.0 (muto) a 1.0 (massimo).
+var volume_musica: float = 0.8
+var volume_effetti: float = 0.8
+var vibrazione: bool = true
+
+
+func _ready() -> void:
+	carica()
+	_applica_audio()
+
+
+func imposta_volume_musica(valore: float) -> void:
+	volume_musica = clampf(valore, 0.0, 1.0)
+	_applica_audio()
+	cambiate.emit()
+
+
+func imposta_volume_effetti(valore: float) -> void:
+	volume_effetti = clampf(valore, 0.0, 1.0)
+	_applica_audio()
+	cambiate.emit()
+
+
+func imposta_vibrazione(attiva: bool) -> void:
+	vibrazione = attiva
+	cambiate.emit()
+
+
+## Fa vibrare il telefono, solo se il giocatore non ha disattivato la vibrazione.
+## Su Android l'esportazione deve avere il permesso VIBRATE.
+func vibra(durata_ms: int = 40) -> void:
+	if vibrazione:
+		Input.vibrate_handheld(durata_ms)
+
+
+func salva() -> void:
+	var file := ConfigFile.new()
+	file.set_value("audio", "volume_musica", volume_musica)
+	file.set_value("audio", "volume_effetti", volume_effetti)
+	file.set_value("controlli", "vibrazione", vibrazione)
+	var errore: Error = file.save(PERCORSO)
+	if errore != OK:
+		push_warning("Impossibile salvare le impostazioni (errore %d)" % errore)
+
+
+func carica() -> void:
+	var file := ConfigFile.new()
+	if file.load(PERCORSO) != OK:
+		return # Primo avvio: restano i valori predefiniti.
+	volume_musica = clampf(float(file.get_value("audio", "volume_musica", volume_musica)), 0.0, 1.0)
+	volume_effetti = clampf(float(file.get_value("audio", "volume_effetti", volume_effetti)), 0.0, 1.0)
+	vibrazione = bool(file.get_value("controlli", "vibrazione", vibrazione))
+
+
+func _applica_audio() -> void:
+	_imposta_bus(BUS_MUSICA, volume_musica)
+	_imposta_bus(BUS_EFFETTI, volume_effetti)
+
+
+func _imposta_bus(nome: StringName, volume: float) -> void:
+	var indice: int = AudioServer.get_bus_index(nome)
+	if indice < 0:
+		push_warning("Bus audio '%s' mancante in default_bus_layout.tres" % nome)
+		return
+	AudioServer.set_bus_mute(indice, volume <= 0.001)
+	AudioServer.set_bus_volume_db(indice, linear_to_db(maxf(volume, 0.001)))
