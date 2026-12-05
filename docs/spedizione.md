@@ -99,7 +99,8 @@ Spedizione.smonta(oggetto, 1)                               # nei materiali di I
 - Ogni tipo di contenitore ha un `"aspetto"`: `dimensioni` [x, y, z], `colore_corpo`, `colore_coperchio`,
   `colore_luce`, `altezza_luce` e `ricerca` (secondi in cui si fruga prima che esca il contenuto).
   `ContenitoreBottino` lo applica al modello segnaposto (figli `Modello/Corpo` e `Modello/Coperchio/Asse`);
-  con un modello vero restano luce e tempi. `TabelleBottino.aspetto(tipo)` lo dà anche all'interfaccia.
+  con `"modello"` (percorso di una scena) e `"scala_modello"` il segnaposto è sostituito da quel modello
+  (sacco del viandante e cassa di legno lo usano già) e restano luce e tempi. `TabelleBottino.aspetto(tipo)` lo dà anche all'interfaccia.
 - `"chiave": "<id oggetto>"` chiude il contenitore: `Spedizione.chiave_mancante(tipo)` ritorna l'oggetto
   che manca (zaino o sacca sicura) o null; la chiave non si consuma. Il pulsante mostra "Serve: <nome>".
 - `data/bottino/nemici.json` ha una tabella per nemico, col nome del file della scena (`draugr.tscn` →
@@ -231,6 +232,14 @@ Segnali: `incarico_accettato`, `incarico_abbandonato`, `incarico_aggiornato`, `i
 Nei dialoghi: lo stato è nel flag `incarico:<id>` (`"attivo"`, `"pronto"`, `"fatto"`; assente se non preso) e
 le azioni `{ "event": "incarico_accetta", "data": "<id>" }` e `{ "event": "incarico_consegna", "data": "<id>" }`
 accettano e consegnano. Esempio: `data/dialogues/sigrun_cacciatrice.json`.
+
+### Bacheca degli incarichi
+
+`BachecaIncarichi` (`scenes/spedizione/bacheca_incarichi.tscn`, in `main.tscn` all'accampamento) è un
+`Interagibile` con testo "Incarichi": apre `SchermataIncarichi` (gruppo `ui_incarichi`, metodo
+`apri_incarichi()`), che elenca per ogni abitante fiducia e incarichi con "Accetta", "Consegna" e "Lascia".
+Il segno sopra lo stendardo è oro se c'è qualcosa da consegnare, azzurro se c'è un incarico nuovo.
+Per le prove nel browser: `[ui] pos incarichi_primo` e `[ui] pos incarichi_chiudi`.
 
 ## Pronto per l'online
 

@@ -43,14 +43,16 @@
 		"aspetto": {
 			"dimensioni": [
 				0.9,
-				0.7,
+				0.93,
 				0.9
 			],
 			"colore_corpo": "#7a5a36",
 			"colore_coperchio": "#6a4c2c",
 			"colore_luce": "#dcdee6",
 			"altezza_luce": 1.8,
-			"ricerca": 0.3
+			"ricerca": 0.3,
+			"modello": "res://assets/models/oggetti/Crate_Wooden.gltf",
+			"scala_modello": 0.85
 		}
 	},
 	"sacco_del_viandante": {
@@ -115,14 +117,16 @@
 		"aspetto": {
 			"dimensioni": [
 				0.8,
-				0.5,
-				0.6
+				1.0,
+				0.7
 			],
 			"colore_corpo": "#6b5235",
 			"colore_coperchio": "#8a6b45",
 			"colore_luce": "#dcdee6",
 			"altezza_luce": 2.2,
-			"ricerca": 0.4
+			"ricerca": 0.4,
+			"modello": "res://assets/models/oggetti/Bag.gltf",
+			"scala_modello": 1.25
 		}
 	},
 	"forziere_dello_jarl": {
