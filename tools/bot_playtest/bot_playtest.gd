@@ -143,7 +143,7 @@ func _gioca(stile: String) -> Dictionary:
 func _azzera() -> void:
 	_t = 0.0
 	_m = {"uccisioni": 0, "colpi_subiti": 0, "danni_subiti": 0, "morti": 0, "schivate": 0, "pozioni_usate": 0,
-		"nodi_abbattuti": 0, "contenitori_aperti": 0, "distanza": 0.0, "vita_minima_pct": 100.0, "volte_bloccato": 0, "schermate_aperte": 0,
+		"nodi_abbattuti": 0, "contenitori_aperti": 0, "distanza": 0.0, "vita_minima_pct": 100.0, "volte_bloccato": 0, "schermate_aperte": 0, "bottini_presi": 0,
 		"tempo_primo_crafting": null, "prima_ricetta": ""}
 	_primo_colpo.clear()
 	_tempi_uccisione.clear()
@@ -285,19 +285,24 @@ func _physics_process(delta: float) -> void:
 			return
 	match _stile:
 		"attacco", "schiva":
-			if nemico != null:
+			# Prima finisce chi ha addosso, poi fruga il bottino, poi cerca il prossimo nemico.
+			if distanza_nemico < DISTANZA_DIFESA:
+				_combatti(nemico, distanza_nemico)
+			elif _saccheggia():
+				pass
+			elif nemico != null:
 				_combatti(nemico, distanza_nemico)
 			else:
 				_esplora()
 		"raccoglitore":
 			if distanza_nemico < DISTANZA_DIFESA:
 				_combatti(nemico, distanza_nemico)
-			elif not _raccogli():
+			elif not _saccheggia() and not _raccogli():
 				_esplora()
 		"esploratore":
 			if distanza_nemico < DISTANZA_DIFESA:
 				_combatti(nemico, distanza_nemico)
-			else:
+			elif not _saccheggia():
 				_interagisci_se_vicino()
 				_esplora()
 
@@ -340,7 +345,7 @@ func _interagisci_se_vicino() -> void:
 		return
 	for nodo: Node in get_tree().get_nodes_in_group(&"interagibili"):
 		var n: Node3D = nodo as Node3D
-		if n == null or n.is_in_group(&"nodi_raccolta") or _ignorato(n):
+		if n == null or n.is_in_group(&"nodi_raccolta") or n.is_in_group(&"mucchi_bottino") or _ignorato(n):
 			continue
 		var raggio: float = float(n.get(&"raggio_interazione")) if "raggio_interazione" in n else 2.5
 		if _distanza(n) <= raggio:
@@ -353,6 +358,8 @@ func _interagisci_se_vicino() -> void:
 ## Una schermata ha fermato il gioco (es. il banco aperto toccando l'incudine): il bot la guarda e la chiude,
 ## poi per un po' non tocca più quell'oggetto.
 func _chiudi_schermata() -> void:
+	if _prendi_tutto_dalla_schermata():
+		return
 	_m.schermate_aperte += 1
 	if is_instance_valid(_ultimo_interagito):
 		_ignorati[_ultimo_interagito.get_instance_id()] = _t + 60.0
@@ -361,6 +368,53 @@ func _chiudi_schermata() -> void:
 		interfaccia.call(&"riprendi")
 	if get_tree().paused:
 		get_tree().paused = false
+
+
+## Se è aperta la schermata del bottino, tocca "Prendi tutto" come farebbe il giocatore.
+func _prendi_tutto_dalla_schermata() -> bool:
+	for schermata: Node in get_tree().get_nodes_in_group(&"ui_bottino"):
+		if not schermata.has_method(&"aperta") or not schermata.call(&"aperta"):
+			continue
+		for nodo: Node in schermata.find_children("*", "BaseButton", true, false):
+			var pulsante: BaseButton = nodo as BaseButton
+			if pulsante.is_visible_in_tree() and not pulsante.disabled and str(pulsante.get(&"text")).to_lower().begins_with("prendi tutto"):
+				pulsante.pressed.emit()
+				_m.bottini_presi += 1
+				break
+		# Zaino pieno o pulsante non trovato: si chiude e si lascia lì il mucchio.
+		if schermata.call(&"aperta"):
+			if is_instance_valid(_ultimo_interagito):
+				_ignorati[_ultimo_interagito.get_instance_id()] = _t + 60.0
+			if schermata.has_method(&"chiudi"):
+				schermata.call(&"chiudi")
+		return true
+	return false
+
+
+## Va al mucchio di bottino più vicino e lo apre: i materiali non entrano nello zaino da soli.
+func _saccheggia() -> bool:
+	if not InputMap.has_action(&"interagisci"):
+		return false
+	var migliore: Node3D = null
+	var distanza_migliore: float = 18.0
+	for nodo: Node in get_tree().get_nodes_in_group(&"mucchi_bottino"):
+		var n: Node3D = nodo as Node3D
+		if n == null or _ignorato(n) or not n.is_in_group(&"interagibili"):
+			continue
+		var d: float = _distanza(n)
+		if d < distanza_migliore:
+			distanza_migliore = d
+			migliore = n
+	if migliore == null:
+		return false
+	var raggio: float = float(migliore.get(&"raggio_interazione")) if "raggio_interazione" in migliore else 2.5
+	if distanza_migliore > raggio * 0.7:
+		_vai_verso(migliore.global_position, migliore)
+	elif _t >= _prossima_interazione:
+		_prossima_interazione = _t + 0.5
+		_ultimo_interagito = migliore
+		_premi(&"interagisci")
+	return true
 
 
 ## Attraversa la zona una tappa alla volta; finite le tappe ricomincia.
@@ -551,6 +605,7 @@ func _riassunto() -> Dictionary:
 		"distanza": snappedf(_m.distanza, 1.0),
 		"volte_bloccato": _m.volte_bloccato,
 		"schermate_aperte": _m.schermate_aperte,
+		"bottini_presi": _m.bottini_presi,
 	}
 	print("[bot] ", JSON.stringify(r))
 	return r
