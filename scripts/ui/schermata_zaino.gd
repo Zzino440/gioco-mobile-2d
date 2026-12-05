@@ -1,0 +1,719 @@
+class_name SchermataZaino
+extends Control
+## Schermata a tutto schermo con due schede:
+## - Zaino: equipaggiamento indossato a sinistra, oggetti al centro, dettagli e azioni a destra.
+## - Banco da lavoro: categorie, ricette (data/recipes/) e ingredienti con quello che manca in rosso.
+## La apre e chiude l'autoload Interfaccia (il gioco resta in pausa mentre è aperta).
+## La struttura è costruita da codice perché quasi tutto dipende dai dati (oggetti, ricette).
+
+signal chiusa
+
+enum Scheda { ZAINO, BANCO }
+
+const LATO_SLOT: float = 84.0
+const SPAZIO_SLOT: int = 6
+const NOMI_CATEGORIE: Dictionary = {
+	ItemData.Category.CONSUMABILE: "Consumabile",
+	ItemData.Category.MATERIALE: "Materiale",
+	ItemData.Category.EQUIPAGGIAMENTO: "Equipaggiamento",
+	ItemData.Category.MISSIONE: "Oggetto di missione",
+}
+const ICONE_SLOT: Dictionary = {
+	&"arma": preload("res://assets/ui/icone/spada.svg"),
+	&"scudo": preload("res://assets/ui/icone/scudo.svg"),
+	&"elmo": preload("res://assets/ui/icone/elmo.svg"),
+	&"corazza": preload("res://assets/ui/icone/armatura.svg"),
+	&"stivali": preload("res://assets/ui/icone/stivali.svg"),
+	&"amuleto": preload("res://assets/ui/icone/amuleto.svg"),
+	&"sacca": preload("res://assets/ui/icone/sacca.svg"),
+}
+const ICONE_CATEGORIE: Dictionary = {
+	"Pozioni": preload("res://assets/ui/icone/pozione.svg"),
+	"Armi": preload("res://assets/ui/icone/ascia.svg"),
+	"Armature": preload("res://assets/ui/icone/armatura.svg"),
+	"Materiali": preload("res://assets/ui/icone/lingotto.svg"),
+}
+const NOMI_SLOT: Dictionary = {
+	&"arma": "Arma", &"scudo": "Scudo", &"elmo": "Elmo", &"corazza": "Corazza",
+	&"stivali": "Stivali", &"amuleto": "Amuleto", &"sacca": "Sacca",
+}
+const COLORE_OK: Color = Color(0.62, 0.86, 0.5)
+const COLORE_MANCA: Color = Color(0.95, 0.42, 0.36)
+const COLORE_ORO: Color = Color(0.94, 0.8, 0.52)
+
+var scheda: Scheda = Scheda.ZAINO
+## Selezione nello zaino: indice dello slot (>= 0) oppure slot dell'equipaggiamento.
+var _indice_scelto: int = -1
+var _equip_scelto: StringName = &""
+var _categoria: String = "Pozioni"
+var _ricetta_scelta: RecipeData
+
+var _margini: MarginContainer
+var _schede: Dictionary = {}
+var _pagina_zaino: Control
+var _pagina_banco: Control
+var _griglia: GridContainer
+var _scorrimento_borsa: ScrollContainer
+var _titolo_borsa: Label
+var _slot_equip: Dictionary = {}
+var _statistiche: Label
+var _det_icona: TextureRect
+var _det_nome: Label
+var _det_tipo: Label
+var _det_testo: Label
+var _det_extra: Label
+var _det_azione: Button
+var _det_vuoto: Label
+var _det_contenuto: Control
+var _lista_ricette: VBoxContainer
+var _pulsanti_categorie: Dictionary = {}
+var _ric_icona: TextureRect
+var _ric_nome: Label
+var _ric_testo: Label
+var _ric_ingredienti: VBoxContainer
+var _ric_crea: Button
+var _ric_messaggio: Label
+
+
+func _ready() -> void:
+	theme = preload("res://assets/ui/tema_invernale.tres")
+	set_anchors_preset(Control.PRESET_FULL_RECT)
+	_costruisci()
+	GameState.inventory.changed.connect(_aggiorna)
+	Spedizione.equipaggiamento_cambiato.connect(func(_slot: StringName) -> void: _aggiorna())
+	get_viewport().size_changed.connect(_adatta)
+	hide()
+
+
+func apri(quale: Scheda = Scheda.ZAINO) -> void:
+	_indice_scelto = -1
+	_equip_scelto = &""
+	_ric_messaggio.text = ""
+	mostra_scheda(quale)
+	show()
+	await _adatta()
+	_segnala_posizioni()
+	modulate.a = 0.0
+	create_tween().tween_property(self, "modulate:a", 1.0, 0.15)
+
+
+func chiudi() -> void:
+	if not visible:
+		return
+	hide()
+	chiusa.emit()
+
+
+func mostra_scheda(quale: Scheda) -> void:
+	scheda = quale
+	_pagina_zaino.visible = quale == Scheda.ZAINO
+	_pagina_banco.visible = quale == Scheda.BANCO
+	for k: Scheda in _schede:
+		(_schede[k] as Button).set_pressed_no_signal(k == quale)
+	_aggiorna()
+	if visible:
+		var albero: SceneTree = get_tree()
+		await albero.process_frame
+		if is_inside_tree():
+			_segnala_posizioni()
+
+
+func _segnala_posizioni() -> void:
+	for nome: String in ["chiudi", "scheda_banco", "scheda_zaino", "azione", "crea", "slot_0", "slot_1", "ricetta_0", "ricetta_1"]:
+		var p: Vector2 = posizione_di(nome)
+		if p.x >= 0.0 and OS.has_feature("web"):
+			print("[ui] pos %s %d %d %d" % [nome, roundi(p.x), roundi(p.y), roundi(get_viewport_rect().size.x)])
+
+
+## Posizione (in pixel del gioco) di un elemento, per le prove automatiche.
+func posizione_di(nome: String) -> Vector2:
+	var nodo: Control = null
+	match nome:
+		"chiudi": nodo = find_child("Chiudi", true, false) as Control
+		"scheda_banco": nodo = _schede[Scheda.BANCO]
+		"scheda_zaino": nodo = _schede[Scheda.ZAINO]
+		"crea": nodo = _ric_crea
+		"azione": nodo = _det_azione
+		_:
+			if nome.begins_with("slot_"):
+				var i: int = int(nome.trim_prefix("slot_"))
+				if i < _griglia.get_child_count():
+					nodo = _griglia.get_child(i) as Control
+			elif nome.begins_with("ricetta_"):
+				var r: int = int(nome.trim_prefix("ricetta_"))
+				if r < _lista_ricette.get_child_count():
+					nodo = _lista_ricette.get_child(r) as Control
+	return nodo.get_global_rect().get_center() if nodo != null else Vector2(-1, -1)
+
+
+# ---------------------------------------------------------------- equipaggiamento
+# I pezzi indossati li tiene l'autoload Spedizione, con le sue regole (corredo base, posti sicuri...).
+
+func _pezzo(slot: StringName) -> ItemData:
+	return Spedizione.pezzo_in(slot)
+
+
+func _equipaggia(indice: int) -> bool:
+	return Spedizione.equipaggia(GameState.inventory.slots[indice]["item"])
+
+
+func _togli(slot: StringName) -> bool:
+	return Spedizione.togli_equip(slot)
+
+
+func _bonus(stat: StringName) -> int:
+	var totale: int = 0
+	for slot: StringName in Spedizione.SLOT_EQUIP:
+		var item: ItemData = _pezzo(slot)
+		if item != null:
+			totale += item.attack_bonus if stat == &"attacco" else item.defense_bonus
+	return totale
+
+
+# ---------------------------------------------------------------- costruzione
+
+func _costruisci() -> void:
+	var fondo: ColorRect = ColorRect.new()
+	fondo.color = Color(0.01, 0.02, 0.04, 0.78)
+	fondo.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(fondo) # blocca i tocchi verso il gioco (mouse_filter STOP)
+
+	_margini = MarginContainer.new()
+	_margini.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(_margini)
+	var colonna: VBoxContainer = VBoxContainer.new()
+	colonna.add_theme_constant_override(&"separation", 0)
+	_margini.add_child(colonna)
+
+	# Intestazione: schede a sinistra, chiudi a destra.
+	var testa: HBoxContainer = HBoxContainer.new()
+	testa.add_theme_constant_override(&"separation", 8)
+	colonna.add_child(testa)
+	_schede[Scheda.ZAINO] = _scheda("Zaino", preload("res://assets/ui/icone/zaino.svg"), Scheda.ZAINO)
+	_schede[Scheda.BANCO] = _scheda("Banco da lavoro", preload("res://assets/ui/icone/incudine.svg"), Scheda.BANCO)
+	for k: Scheda in _schede:
+		testa.add_child(_schede[k])
+	var spazio: Control = Control.new()
+	spazio.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	testa.add_child(spazio)
+	var chiudi_pulsante: PulsanteIcona = PulsanteIcona.new()
+	chiudi_pulsante.name = "Chiudi"
+	chiudi_pulsante.icona = preload("res://assets/ui/icone/chiudi.svg")
+	chiudi_pulsante.scala_icona = 0.42
+	chiudi_pulsante.custom_minimum_size = Vector2(80, 80)
+	chiudi_pulsante.pressed.connect(chiudi)
+	testa.add_child(chiudi_pulsante)
+
+	var corpo: PanelContainer = PanelContainer.new()
+	corpo.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	colonna.add_child(corpo)
+	var pagine: Control = Control.new()
+	pagine.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	corpo.add_child(pagine)
+	_pagina_zaino = _costruisci_zaino()
+	_pagina_banco = _costruisci_banco()
+	for pagina: Control in [_pagina_zaino, _pagina_banco]:
+		pagina.set_anchors_preset(Control.PRESET_FULL_RECT)
+		pagine.add_child(pagina)
+
+
+func _scheda(testo: String, icona: Texture2D, quale: Scheda) -> Button:
+	var b: Button = Button.new()
+	b.theme_type_variation = &"Scheda"
+	b.text = testo
+	b.icon = icona
+	b.expand_icon = true
+	b.toggle_mode = true
+	b.custom_minimum_size = Vector2(0, 76)
+	b.add_theme_constant_override(&"icon_max_width", 40)
+	b.pressed.connect(func() -> void:
+		Impostazioni.vibra(10)
+		mostra_scheda(quale))
+	return b
+
+
+func _costruisci_zaino() -> Control:
+	var riga: HBoxContainer = HBoxContainer.new()
+	riga.add_theme_constant_override(&"separation", 20)
+
+	# Equipaggiamento
+	var equip: VBoxContainer = VBoxContainer.new()
+	equip.custom_minimum_size.x = 196
+	equip.add_theme_constant_override(&"separation", 10)
+	riga.add_child(equip)
+	equip.add_child(_etichetta("Indossati", &"Titolo", 26))
+	var griglia_equip: GridContainer = GridContainer.new()
+	griglia_equip.columns = 2
+	griglia_equip.add_theme_constant_override(&"h_separation", 10)
+	griglia_equip.add_theme_constant_override(&"v_separation", 10)
+	equip.add_child(griglia_equip)
+	for slot: StringName in [&"elmo", &"amuleto", &"arma", &"scudo", &"corazza", &"stivali", &"sacca"]:
+		var b: Button = _nuovo_slot()
+		b.pressed.connect(_scegli_equip.bind(slot))
+		_slot_equip[slot] = b
+		griglia_equip.add_child(b)
+	_statistiche = _etichetta("", &"", 24)
+	equip.add_child(_statistiche)
+
+	# Borsa
+	var borsa: VBoxContainer = VBoxContainer.new()
+	borsa.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	borsa.add_theme_constant_override(&"separation", 10)
+	riga.add_child(borsa)
+	_titolo_borsa = _etichetta("Zaino", &"Titolo", 26)
+	borsa.add_child(_titolo_borsa)
+	_scorrimento_borsa = ScrollContainer.new()
+	_scorrimento_borsa.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_scorrimento_borsa.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	borsa.add_child(_scorrimento_borsa)
+	_griglia = GridContainer.new()
+	_griglia.columns = 6
+	_griglia.add_theme_constant_override(&"h_separation", SPAZIO_SLOT)
+	_griglia.add_theme_constant_override(&"v_separation", SPAZIO_SLOT)
+	_scorrimento_borsa.add_child(_griglia)
+
+	# Dettaglio
+	var dettaglio: PanelContainer = PanelContainer.new()
+	dettaglio.theme_type_variation = &"PannelloSemplice"
+	dettaglio.custom_minimum_size.x = 330
+	riga.add_child(dettaglio)
+	var pila: Control = Control.new()
+	dettaglio.add_child(pila)
+	_det_vuoto = _etichetta("Tocca un oggetto per vederne i dettagli.", &"Sottotitolo", 24)
+	_det_vuoto.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_det_vuoto.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_det_vuoto.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_det_vuoto.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	pila.add_child(_det_vuoto)
+	var contenuto: VBoxContainer = VBoxContainer.new()
+	contenuto.set_anchors_preset(Control.PRESET_FULL_RECT)
+	contenuto.add_theme_constant_override(&"separation", 10)
+	pila.add_child(contenuto)
+	_det_contenuto = contenuto
+	var testa: HBoxContainer = HBoxContainer.new()
+	testa.add_theme_constant_override(&"separation", 14)
+	contenuto.add_child(testa)
+	_det_icona = _icona_grande()
+	testa.add_child(_det_icona)
+	var nomi: VBoxContainer = VBoxContainer.new()
+	nomi.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	nomi.alignment = BoxContainer.ALIGNMENT_CENTER
+	testa.add_child(nomi)
+	_det_nome = _etichetta("", &"Titolo", 25)
+	_det_nome.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	nomi.add_child(_det_nome)
+	_det_tipo = _etichetta("", &"Sottotitolo", 22)
+	nomi.add_child(_det_tipo)
+	contenuto.add_child(HSeparator.new())
+	_det_testo = _etichetta("", &"", 24)
+	_det_testo.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	contenuto.add_child(_det_testo)
+	_det_extra = _etichetta("", &"", 24)
+	_det_extra.add_theme_color_override(&"font_color", COLORE_ORO)
+	contenuto.add_child(_det_extra)
+	var spinta: Control = Control.new()
+	spinta.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	contenuto.add_child(spinta)
+	_det_azione = Button.new()
+	_det_azione.theme_type_variation = &"PulsanteOro"
+	_det_azione.custom_minimum_size = Vector2(0, 80)
+	_det_azione.pressed.connect(_azione_oggetto)
+	contenuto.add_child(_det_azione)
+	return riga
+
+
+func _costruisci_banco() -> Control:
+	var riga: HBoxContainer = HBoxContainer.new()
+	riga.add_theme_constant_override(&"separation", 20)
+
+	var categorie: VBoxContainer = VBoxContainer.new()
+	categorie.custom_minimum_size.x = 200
+	categorie.add_theme_constant_override(&"separation", 10)
+	riga.add_child(categorie)
+	var gruppo: ButtonGroup = ButtonGroup.new()
+	for nome: String in Crafting.CATEGORIES:
+		var b: Button = Button.new()
+		b.text = nome
+		b.icon = ICONE_CATEGORIE.get(nome)
+		b.expand_icon = true
+		b.add_theme_constant_override(&"icon_max_width", 40)
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.toggle_mode = true
+		b.button_group = gruppo
+		b.custom_minimum_size = Vector2(0, 76)
+		b.add_theme_font_size_override(&"font_size", 26)
+		b.pressed.connect(_scegli_categoria.bind(nome))
+		_pulsanti_categorie[nome] = b
+		categorie.add_child(b)
+
+	var scorrimento: ScrollContainer = ScrollContainer.new()
+	scorrimento.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scorrimento.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	riga.add_child(scorrimento)
+	_lista_ricette = VBoxContainer.new()
+	_lista_ricette.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_lista_ricette.add_theme_constant_override(&"separation", 8)
+	scorrimento.add_child(_lista_ricette)
+
+	var dettaglio: PanelContainer = PanelContainer.new()
+	dettaglio.theme_type_variation = &"PannelloSemplice"
+	dettaglio.custom_minimum_size.x = 360
+	riga.add_child(dettaglio)
+	var contenuto: VBoxContainer = VBoxContainer.new()
+	contenuto.add_theme_constant_override(&"separation", 8)
+	dettaglio.add_child(contenuto)
+	var testa: HBoxContainer = HBoxContainer.new()
+	testa.add_theme_constant_override(&"separation", 14)
+	contenuto.add_child(testa)
+	_ric_icona = _icona_grande()
+	testa.add_child(_ric_icona)
+	_ric_nome = _etichetta("", &"Titolo", 25)
+	_ric_nome.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_ric_nome.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	testa.add_child(_ric_nome)
+	_ric_testo = _etichetta("", &"Sottotitolo", 22)
+	_ric_testo.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	contenuto.add_child(_ric_testo)
+	contenuto.add_child(HSeparator.new())
+	_ric_ingredienti = VBoxContainer.new()
+	_ric_ingredienti.add_theme_constant_override(&"separation", 6)
+	contenuto.add_child(_ric_ingredienti)
+	var spinta: Control = Control.new()
+	spinta.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	contenuto.add_child(spinta)
+	_ric_messaggio = _etichetta("", &"", 22)
+	_ric_messaggio.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_ric_messaggio.add_theme_color_override(&"font_color", COLORE_OK)
+	contenuto.add_child(_ric_messaggio)
+	_ric_crea = Button.new()
+	_ric_crea.theme_type_variation = &"PulsanteOro"
+	_ric_crea.text = "Crea"
+	_ric_crea.icon = preload("res://assets/ui/icone/incudine.svg")
+	_ric_crea.expand_icon = true
+	_ric_crea.add_theme_constant_override(&"icon_max_width", 40)
+	_ric_crea.custom_minimum_size = Vector2(0, 80)
+	_ric_crea.pressed.connect(_crea)
+	contenuto.add_child(_ric_crea)
+	return riga
+
+
+func _etichetta(testo: String, variante: StringName, dimensione: int) -> Label:
+	var l: Label = Label.new()
+	l.text = testo
+	if variante != &"":
+		l.theme_type_variation = variante
+	l.add_theme_font_size_override(&"font_size", dimensione)
+	return l
+
+
+func _icona_grande() -> TextureRect:
+	var t: TextureRect = TextureRect.new()
+	t.custom_minimum_size = Vector2(88, 88)
+	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	t.pivot_offset = Vector2(44, 44)
+	return t
+
+
+func _nuovo_slot() -> Button:
+	var b: Button = Button.new()
+	b.theme_type_variation = &"Slot"
+	b.custom_minimum_size = Vector2(LATO_SLOT, LATO_SLOT)
+	b.expand_icon = true
+	b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	b.toggle_mode = true
+	b.action_mode = BaseButton.ACTION_MODE_BUTTON_RELEASE
+	var quantita: Label = Label.new()
+	quantita.name = "Quantita"
+	quantita.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	quantita.offset_left = -50
+	quantita.offset_top = -34
+	quantita.offset_right = -10
+	quantita.offset_bottom = -6
+	quantita.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	quantita.add_theme_font_size_override(&"font_size", 22)
+	quantita.add_theme_constant_override(&"outline_size", 6)
+	quantita.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	b.add_child(quantita)
+	return b
+
+
+# ---------------------------------------------------------------- aggiornamento
+
+func _adatta() -> void:
+	if not is_inside_tree():
+		return
+	var margine: float = 20.0
+	var sinistra: float = margine
+	var destra: float = margine
+	if OS.has_feature("mobile"):
+		var finestra: Vector2i = DisplayServer.window_get_size()
+		if finestra.x > 0:
+			var area: Rect2i = DisplayServer.get_display_safe_area()
+			var scala: float = get_viewport_rect().size.x / float(finestra.x)
+			sinistra += area.position.x * scala
+			destra += (finestra.x - area.end.x) * scala
+	_margini.add_theme_constant_override(&"margin_left", roundi(sinistra))
+	_margini.add_theme_constant_override(&"margin_right", roundi(destra))
+	_margini.add_theme_constant_override(&"margin_top", 14)
+	_margini.add_theme_constant_override(&"margin_bottom", 18)
+	# Sui telefoni allungati entrano più colonne di oggetti.
+	var albero: SceneTree = get_tree()
+	await albero.process_frame
+	if not is_inside_tree():
+		return
+	var larghezza: float = _scorrimento_borsa.size.x - 14.0
+	_griglia.columns = maxi(4, floori((larghezza + SPAZIO_SLOT) / (LATO_SLOT + SPAZIO_SLOT)))
+
+
+func _aggiorna() -> void:
+	if scheda == Scheda.ZAINO:
+		_aggiorna_zaino()
+	else:
+		_aggiorna_banco()
+
+
+func _aggiorna_zaino() -> void:
+	var inv: Inventory = GameState.inventory
+	var totale: int = inv.max_slots if inv.max_slots > 0 else maxi(inv.slots.size(), 24)
+	_titolo_borsa.text = "Zaino  %d / %d" % [inv.slots.size(), totale]
+	if _indice_scelto >= inv.slots.size():
+		_indice_scelto = -1
+	while _griglia.get_child_count() < totale:
+		var b: Button = _nuovo_slot()
+		b.pressed.connect(_scegli_slot.bind(_griglia.get_child_count()))
+		_griglia.add_child(b)
+	while _griglia.get_child_count() > totale:
+		var ultimo: Node = _griglia.get_child(_griglia.get_child_count() - 1)
+		_griglia.remove_child(ultimo)
+		ultimo.queue_free()
+	for i: int in totale:
+		var b: Button = _griglia.get_child(i) as Button
+		var q: Label = b.get_node(^"Quantita") as Label
+		if i < inv.slots.size():
+			var item: ItemData = inv.slots[i]["item"]
+			var quante: int = inv.slots[i]["quantity"]
+			b.icon = item.icon
+			b.disabled = false
+			q.text = str(quante) if quante > 1 else ""
+		else:
+			b.icon = null
+			b.disabled = true
+			q.text = ""
+		b.set_pressed_no_signal(i == _indice_scelto)
+	for slot: StringName in _slot_equip:
+		var b: Button = _slot_equip[slot]
+		var item: ItemData = _pezzo(slot)
+		b.icon = item.icon if item != null and item.icon != null else ICONE_SLOT[slot]
+		b.modulate = Color.WHITE
+		b.self_modulate = Color.WHITE if item != null else Color(1, 1, 1, 1)
+		b.add_theme_color_override(&"icon_normal_color", Color.WHITE if item != null else Color(1, 1, 1, 0.22))
+		b.add_theme_color_override(&"icon_pressed_color", Color.WHITE if item != null else Color(1, 1, 1, 0.35))
+		b.add_theme_color_override(&"icon_hover_color", Color.WHITE if item != null else Color(1, 1, 1, 0.3))
+		b.set_pressed_no_signal(slot == _equip_scelto)
+	var attacco: int = _bonus(&"attacco")
+	var difesa: int = _bonus(&"difesa")
+	_statistiche.text = "Attacco  +%d\nDifesa   +%d" % [attacco, difesa]
+	_aggiorna_dettaglio()
+
+
+func _aggiorna_dettaglio() -> void:
+	var item: ItemData = null
+	var quante: int = 0
+	var indossato: bool = false
+	if _indice_scelto >= 0:
+		item = GameState.inventory.slots[_indice_scelto]["item"]
+		quante = GameState.inventory.count(item.id)
+	elif _equip_scelto != &"":
+		item = _pezzo(_equip_scelto)
+		indossato = true
+		if item == null:
+			_det_contenuto.visible = false
+			_det_vuoto.visible = true
+			_det_vuoto.text = "%s: niente.\nIndossa un oggetto dallo zaino." % NOMI_SLOT[_equip_scelto]
+			return
+	_det_contenuto.visible = item != null
+	_det_vuoto.visible = item == null
+	_det_vuoto.text = "Tocca un oggetto per vederne i dettagli."
+	if item == null:
+		return
+	_det_icona.texture = item.icon
+	_det_nome.text = item.display_name
+	var tipo: String = NOMI_CATEGORIE.get(item.category, "")
+	if item.is_equippable():
+		tipo = NOMI_SLOT.get(item.equip_slot, tipo)
+	_det_tipo.text = tipo + ("  ·  indossato" if indossato else ("  ·  x%d" % quante if quante > 1 else ""))
+	_det_testo.text = item.description
+	var righe: PackedStringArray = PackedStringArray()
+	if item.attack_bonus != 0:
+		righe.append("Attacco +%d" % item.attack_bonus)
+	if item.defense_bonus != 0:
+		righe.append("Difesa +%d" % item.defense_bonus)
+	if item.value > 0:
+		righe.append("Valore %d monete" % item.value)
+	_det_extra.text = "   ".join(righe)
+	_det_azione.visible = true
+	_det_azione.disabled = false
+	if indossato:
+		_det_azione.text = "Togli"
+	elif item.is_equippable():
+		_det_azione.text = "Indossa"
+	elif item.usable:
+		_det_azione.text = "Usa"
+	else:
+		_det_azione.visible = false
+
+
+func _aggiorna_banco() -> void:
+	# La categoria scelta diventa d'oro, le altre restano di ferro.
+	for nome: String in _pulsanti_categorie:
+		var b: Button = _pulsanti_categorie[nome]
+		b.set_pressed_no_signal(nome == _categoria)
+		b.theme_type_variation = &"PulsanteOro" if nome == _categoria else &""
+	for figlio: Node in _lista_ricette.get_children():
+		_lista_ricette.remove_child(figlio)
+		figlio.queue_free()
+	var ricette: Array[RecipeData] = Crafting.available_recipes(_categoria)
+	if _ricetta_scelta == null or not ricette.has(_ricetta_scelta):
+		_ricetta_scelta = ricette[0] if not ricette.is_empty() else null
+	for ricetta: RecipeData in ricette:
+		var item: ItemData = ricetta.result_item()
+		if item == null:
+			continue
+		var possibili: int = Crafting.max_crafts(ricetta, GameState.inventory)
+		var b: Button = Button.new()
+		b.theme_type_variation = &"Slot"
+		b.toggle_mode = true
+		b.custom_minimum_size = Vector2(0, 84)
+		b.icon = item.icon
+		b.expand_icon = true
+		b.add_theme_constant_override(&"icon_max_width", 56)
+		b.add_theme_constant_override(&"h_separation", 16)
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.add_theme_font_size_override(&"font_size", 26)
+		var quanti: String = " ×%d" % ricetta.result_amount if ricetta.result_amount > 1 else ""
+		b.text = item.display_name + quanti
+		b.add_theme_color_override(&"font_color", Color(0.93, 0.9, 0.82) if possibili > 0 else Color(0.6, 0.62, 0.66))
+		b.set_pressed_no_signal(ricetta == _ricetta_scelta)
+		b.pressed.connect(_scegli_ricetta.bind(ricetta))
+		if possibili > 0:
+			var segno: Label = _etichetta("Pronto" if possibili == 1 else "Pronto ×%d" % possibili, &"", 20)
+			segno.add_theme_color_override(&"font_color", COLORE_OK)
+			segno.set_anchors_preset(Control.PRESET_CENTER_RIGHT)
+			segno.offset_left = -130
+			segno.offset_right = -18
+			segno.offset_top = -14
+			segno.offset_bottom = 14
+			segno.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+			segno.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			b.add_child(segno)
+		_lista_ricette.add_child(b)
+	_aggiorna_ricetta()
+
+
+func _aggiorna_ricetta() -> void:
+	for figlio: Node in _ric_ingredienti.get_children():
+		_ric_ingredienti.remove_child(figlio)
+		figlio.queue_free()
+	var ricetta: RecipeData = _ricetta_scelta
+	var item: ItemData = ricetta.result_item() if ricetta != null else null
+	_ric_crea.visible = item != null
+	if item == null:
+		_ric_icona.texture = null
+		_ric_nome.text = "Nessuna ricetta"
+		_ric_testo.text = "Le ricette di questa categoria si imparano viaggiando."
+		return
+	_ric_icona.texture = item.icon
+	_ric_nome.text = item.display_name + (" ×%d" % ricetta.result_amount if ricetta.result_amount > 1 else "")
+	_ric_testo.text = item.description
+	_ric_ingredienti.add_child(_etichetta("Servono", &"Sottotitolo", 22))
+	for id: Variant in ricetta.ingredients:
+		var ingrediente: ItemData = ItemDatabase.get_item(StringName(str(id)))
+		var serve: int = int(ricetta.ingredients[id])
+		var ho: int = GameState.inventory.count(StringName(str(id)))
+		var r: HBoxContainer = HBoxContainer.new()
+		r.add_theme_constant_override(&"separation", 10)
+		var t: TextureRect = TextureRect.new()
+		t.custom_minimum_size = Vector2(40, 40)
+		t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		t.texture = ingrediente.icon if ingrediente != null else null
+		r.add_child(t)
+		var nome: Label = _etichetta(ingrediente.display_name if ingrediente != null else String(str(id)), &"", 24)
+		nome.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		r.add_child(nome)
+		var conto: Label = _etichetta("%d / %d" % [ho, serve], &"", 24)
+		conto.add_theme_color_override(&"font_color", COLORE_OK if ho >= serve else COLORE_MANCA)
+		r.add_child(conto)
+		_ric_ingredienti.add_child(r)
+	_ric_crea.disabled = not Crafting.can_craft(ricetta, GameState.inventory)
+
+
+# ---------------------------------------------------------------- azioni
+
+func _scegli_slot(indice: int) -> void:
+	_equip_scelto = &""
+	_indice_scelto = indice if indice != _indice_scelto else -1
+	Impostazioni.vibra(10)
+	_aggiorna_zaino()
+
+
+func _scegli_equip(slot: StringName) -> void:
+	_indice_scelto = -1
+	_equip_scelto = slot if slot != _equip_scelto else &""
+	Impostazioni.vibra(10)
+	_aggiorna_zaino()
+
+
+func _azione_oggetto() -> void:
+	var giocatore: Node = get_tree().get_first_node_in_group(&"player")
+	if _equip_scelto != &"":
+		if _togli(_equip_scelto):
+			print("[gioco] tolto dall'equipaggiamento: ", _equip_scelto)
+		_equip_scelto = &""
+	elif _indice_scelto >= 0:
+		var item: ItemData = GameState.inventory.slots[_indice_scelto]["item"]
+		if item.is_equippable():
+			if _equipaggia(_indice_scelto):
+				print("[gioco] indossato: ", item.id)
+				_equip_scelto = item.equip_slot
+				_indice_scelto = -1
+		elif item.usable:
+			if GameState.inventory.use_slot(_indice_scelto, giocatore):
+				print("[gioco] usato: ", item.id)
+			else:
+				_det_tipo.text = "Non serve adesso"
+	Impostazioni.vibra(20)
+	_aggiorna_zaino()
+
+
+func _scegli_categoria(nome: String) -> void:
+	_categoria = nome
+	_ricetta_scelta = null
+	_ric_messaggio.text = ""
+	Impostazioni.vibra(10)
+	_aggiorna_banco()
+
+
+func _scegli_ricetta(ricetta: RecipeData) -> void:
+	_ricetta_scelta = ricetta
+	_ric_messaggio.text = ""
+	Impostazioni.vibra(10)
+	_aggiorna_banco()
+
+
+func _crea() -> void:
+	var ricetta: RecipeData = _ricetta_scelta
+	if ricetta == null:
+		return
+	if Crafting.craft(ricetta, GameState.inventory):
+		print("[gioco] creato: ", ricetta.result)
+		Impostazioni.vibra(40)
+		_aggiorna_banco()
+		_ric_messaggio.add_theme_color_override(&"font_color", COLORE_OK)
+		_ric_messaggio.text = "Creato: %s" % ricetta.result_item().display_name
+		_ric_icona.scale = Vector2.ONE * 1.3
+		create_tween().tween_property(_ric_icona, "scale", Vector2.ONE, 0.25).set_trans(Tween.TRANS_BACK)
+	else:
+		_ric_messaggio.add_theme_color_override(&"font_color", COLORE_MANCA)
+		_ric_messaggio.text = "Mancano ingredienti" if not Crafting.can_craft(ricetta, GameState.inventory) else "Zaino pieno"
