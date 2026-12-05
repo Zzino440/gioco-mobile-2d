@@ -601,10 +601,11 @@ func _riassunto() -> Dictionary:
 			valore += int(_aggiunti[id]) * ItemDatabase.get_item(StringName(id)).value
 	var media: Variant = null
 	if not _tempi_uccisione.is_empty():
-		var somma: float = 0.0
-		for tempo: float in _tempi_uccisione:
-			somma += tempo
-		media = snappedf(somma / _tempi_uccisione.size(), 0.01)
+		# Mediana, non media: un solo nemico che scappa e torna dopo mezzo minuto non deve falsare la misura.
+		var ordinati: Array[float] = _tempi_uccisione.duplicate()
+		ordinati.sort()
+		var meta: int = ordinati.size() / 2
+		media = snappedf(ordinati[meta] if ordinati.size() % 2 == 1 else (ordinati[meta - 1] + ordinati[meta]) / 2.0, 0.01)
 	var r: Dictionary = {
 		"stile": _stile,
 		"durata": snappedf(_t, 0.1),

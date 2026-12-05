@@ -22,6 +22,42 @@
 
 ## Storia
 
+## [0.16.0] 2026-12-05 — Bilanciamento: numeri in un posto solo, equipaggiamento che conta, niente trucchi di ripopolamento
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- Bilanciamento: vita, danni, tempi e velocità di giocatore e nemici stanno in `data/bilanciamento/personaggi.json` e si applicano all'avvio (`Bilanciamento`, `scripts/systems/bilanciamento.gd`); nelle scene restano solo modelli e animazioni. La curva e le sue regole sono in `docs/bilanciamento.md`.
+- Gameplay: scala per dieci. Il giocatore ha 100 punti vita, il draugr minore 30 (danno 10), il draugr 50 (danno 15): un nemico comune cade in 3-5 colpi e nella valle si regge 6-7 errori, come deciso con Lorenzo. Pozioni e bende (30 e 15) ora curano una parte della vita e non tutta. I vecchi salvataggi riportano la vita in proporzione.
+- Gameplay: l'equipaggiamento conta. Il danno del giocatore è 4 a mani nude più il bonus dell'arma (viandante +6, ferro +10, runica +16); scudi, elmo e corazza riducono il danno subito con `danno × 100 / (100 + difesa)`. Nelle zone arancioni e rosse i nemici hanno più vita e fanno più male (tabella `rischio`).
+- Gameplay: chiuso un trucco trovato dal bot. Uscire e rientrare dall'accampamento non riempie più i contenitori (tornano pieni alla prima partenza dopo 5 minuti di gioco, `contenitori_secondi` in `data/spedizione/regole.json`) e non fa ricomparire i nemici appena sconfitti (solo quelli caduti da almeno 2 minuti, `attesa_ripopolamento`).
+- Correzione: nell'APK mancavano i dati degli incarichi (`data/incarichi/*.json` non era tra i file esportati per Android).
+- Test: nuovo `tests/test_bilanciamento.tscn` (in CI) che controlla le regole della curva su tutti i dati; un nemico nuovo senza numeri o un valore fuori curva blocca la build.
+- Bot playtest: il tempo per uccisione è la mediana e non la media; il bot attacca da 2,3 m (i corpi si fermano a circa 2 m) e lascia perdere un mucchio che non riesce ad aprire. Le soglie ora bloccano la build (`SEVERO_PREDEFINITO` a true). Due soglie cambiate: chi preme solo attacco deve perdere almeno il 10% di vita al minuto (era 15: senza ripopolamento finto nella valle ci sono 8 nemici in tre minuti, quindi meno colpi presi a parità di pericolo); chi schiva può metterci fino a 10 s per nemico (era 6: da quando i colpi normali non interrompono la carica, giocare senza farsi toccare è più lento, ed è lo scambio voluto tra rischio e velocità).
+- Versione: MINOR perché cambiano i numeri di gioco e il formato dei contenitori aperti nel salvataggio (i vecchi si caricano).
+
+### Test eseguiti
+- Godot 4.7.2 in locale, senza grafica: `test_bilanciamento` 93 controlli, `test_sistemi` 157, `test_combattimento` 52, `test_spedizione` 223 (nuovo: ripartire subito non riempie i contenitori), `test_spedizione_valle` 49, `test_incarichi` 60, `test_raccolta` 133, tutti ok.
+- Bot playtest (180 s per stile, seme predefinito e semi 7, 42, 99 con `--severo`: tutte le soglie rispettate). Prima (main 0.15.0):
+
+| Stile | Uccisioni | Tempo per uccisione | Colpi subiti | Danni al minuto (% vita) | Morti | Risorse al minuto | Primo crafting | Zona vista | Incastrato |
+|---|---|---|---|---|---|---|---|---|---|
+| attacco | 14 | 2.79 s | 9 | 60.0 | 1 | 4.3 | n/d | 29.0% | 3 |
+| schiva | 22 | 3.36 s | 3 | 20.0 | 0 | 6.7 | n/d | 58.0% | 37 |
+| raccoglitore | 12 | 4.84 s | 1 | 6.7 | 0 | 23.7 | 2.0 s (pozione_cura) | 84.0% | 22 |
+| esploratore | 14 | 2.5 s | 0 | 0.0 | 0 | 12.7 | 37.4 s (bende) | 85.0% | 29 |
+
+  Dopo:
+
+| Stile | Uccisioni | Tempo per uccisione | Colpi subiti | Danni al minuto (% vita) | Morti | Risorse al minuto | Primo crafting | Zona vista | Incastrato |
+|---|---|---|---|---|---|---|---|---|---|
+| attacco | 8 | 2.72 s | 5 | 21.7 | 0 | 2.3 | n/d | 86.0% | 36 |
+| schiva | 8 | 3.1 s | 0 | 0.0 | 0 | 5.3 | n/d | 92.0% | 30 |
+| raccoglitore | 6 | 4.45 s | 1 | 3.3 | 0 | 20.3 | 2.0 s (pozione_cura) | 84.0% | 28 |
+| esploratore | 10 | 4.63 s | 1 | 3.3 | 0 | 16.7 | 18.2 s (lingotto_di_ferro) | 89.0% | 26 |
+
+  Chi preme solo attacco non muore più ma perde vita a ogni scontro; i nemici uccisi sono meno perché non tornano più uscendo e rientrando dal campo, e per lo stesso motivo tutti gli stili vedono più zona.
+
 ## [0.15.0] 2026-12-05 — Raccolta: materiali a terra e attrezzi al banco
 
 **Autore**: Lorenzo Belli con Claude Code

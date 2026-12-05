@@ -44,7 +44,7 @@ env:
   GODOT_VERSION: 4.7.2
   # Finché il bilanciamento centralizzato non è su main le soglie sono solo un avviso.
   # Poi va messo a true: da quel momento un numero fuori curva blocca la build.
-  SEVERO_PREDEFINITO: "false"
+  SEVERO_PREDEFINITO: "true"
 
 jobs:
   bot:
