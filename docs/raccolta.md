@@ -43,7 +43,9 @@ Un attrezzo creato al banco è un oggetto normale (`accetta_di_rame`, `piccone_d
 | 2 | di rame: pino antico | di rame: ferro |
 | 3 | di ferro | di ferro: vena stellare (zone rosse) |
 
-Le ricette degli attrezzi vanno in `data/recipes/` quando il banco da lavoro è su main.
+Le ricette sono in `data/recipes/` (categoria **Attrezzi** del banco): rame = 6 rame grezzo + 3 legno,
+ferro = 4 lingotti di ferro + 4 legno + 6 pietra (prezzi del thread di bilanciamento: il primo salto arriva dopo una spedizione).
+Il banco mostra solo il **prossimo** livello di ogni attrezzo (`Raccolta.ricetta_utile()`, chiamata da `Crafting.available_recipes()`).
 
 ## Aggiungere un tipo di nodo
 

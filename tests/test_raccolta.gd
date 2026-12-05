@@ -19,6 +19,7 @@ func _ready() -> void:
 	_test_livelli_e_danno()
 	await _test_attrezzi_creati()
 	_test_resa()
+	await _test_ricette()
 	await _test_nodo_in_scena()
 	_test_scene_zone()
 	GameState.new_game()
@@ -102,6 +103,29 @@ func _test_resa() -> void:
 	Spedizione.parti(&"valle_innevata")
 	check(not Raccolta.e_esaurito("albero_test"), "alla partenza i nodi ricrescono")
 	Spedizione.completa_estrazione()
+
+
+func _test_ricette() -> void:
+	print("Ricette degli attrezzi al banco")
+	GameState.new_game()
+	var attrezzi: Array[RecipeData] = Crafting.available_recipes("Attrezzi")
+	var ids: Array = attrezzi.map(func(r: RecipeData) -> String: return String(r.result))
+	check(ids.has("piccone_di_rame") and ids.has("accetta_di_rame"), "si vedono gli attrezzi di rame")
+	check(not ids.has("piccone_di_ferro"), "quelli di ferro solo dopo il rame")
+	var ricetta: RecipeData = Crafting.get_recipe(&"piccone_di_rame")
+	GameState.inventory.add_item_by_id(&"rame_grezzo", 6)
+	GameState.inventory.add_item_by_id(&"legno", 3)
+	check(Crafting.craft(ricetta, GameState.inventory), "il piccone di rame si crea")
+	await get_tree().process_frame
+	check(Raccolta.livello(&"piccone") == 2 and GameState.inventory.count(&"piccone_di_rame") == 0, "creato diventa livello 2")
+	ids = Crafting.available_recipes("Attrezzi").map(func(r: RecipeData) -> String: return String(r.result))
+	check(not ids.has("piccone_di_rame") and ids.has("piccone_di_ferro"), "ora si vede il piccone di ferro, non più quello di rame")
+	for r: RecipeData in Crafting.all_recipes():
+		if r.category == "Attrezzi":
+			check(Raccolta.attrezzo_di(r.result).size() == 2, "%s: è un attrezzo di nodi.json" % r.id)
+			for id: Variant in r.ingredients:
+				check(ItemDatabase.get_item(StringName(str(id))) != null, "%s: ingrediente '%s' esiste" % [r.id, id])
+	GameState.new_game()
 
 
 func _test_nodo_in_scena() -> void:

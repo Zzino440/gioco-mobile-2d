@@ -97,6 +97,22 @@ func migliora_attrezzo(attrezzo: StringName, nuovo_livello: int) -> bool:
 	return true
 
 
+## Livello che dà un oggetto attrezzo (es. piccone_di_rame -> [piccone, 2]), [] se non è un attrezzo.
+func attrezzo_di(id_oggetto: StringName) -> Array:
+	for attrezzo: String in (_dati.get("attrezzi", {}) as Dictionary):
+		var oggetti: Dictionary = dati_attrezzo(StringName(attrezzo)).get("oggetti", {})
+		if oggetti.has(String(id_oggetto)):
+			return [StringName(attrezzo), int(oggetti[String(id_oggetto)])]
+	return []
+
+
+## Per il banco: la ricetta di un attrezzo si mostra solo se è il prossimo livello (niente doppioni,
+## un passo alla volta). Le ricette che non fanno attrezzi sono sempre utili.
+func ricetta_utile(id_risultato: StringName) -> bool:
+	var attrezzo: Array = attrezzo_di(id_risultato)
+	return attrezzo.is_empty() or int(attrezzo[1]) == livello(attrezzo[0]) + 1
+
+
 func puo_raccogliere(tipo: StringName) -> bool:
 	var dati: Dictionary = dati_tipo(tipo)
 	return not dati.is_empty() and livello(StringName(dati.get("attrezzo", "mano"))) >= int(dati.get("livello", 1))
@@ -195,19 +211,18 @@ func imposta_seme(seme: int) -> void:
 func _su_oggetto_aggiunto(oggetto: ItemData, _quantita: int) -> void:
 	if oggetto == null:
 		return
-	for attrezzo: String in (_dati.get("attrezzi", {}) as Dictionary):
-		var oggetti: Dictionary = dati_attrezzo(StringName(attrezzo)).get("oggetti", {})
-		if oggetti.has(String(oggetto.id)):
-			# Dopo il segnale: chi sta aggiungendo (banco, bottino) finisce prima il suo lavoro.
-			_converti.call_deferred(oggetto, StringName(attrezzo), int(oggetti[String(oggetto.id)]))
-			return
+	var attrezzo: Array = attrezzo_di(oggetto.id)
+	if not attrezzo.is_empty():
+		# Dopo il segnale: chi sta aggiungendo (banco, bottino) finisce prima il suo lavoro.
+		_converti.call_deferred(oggetto, attrezzo[0], attrezzo[1])
 
 
 func _converti(oggetto: ItemData, attrezzo: StringName, nuovo_livello: int) -> void:
+	# Prima il livello, poi via dallo zaino: chi ridisegna il banco su "zaino cambiato" vede già il livello nuovo.
+	migliora_attrezzo(attrezzo, nuovo_livello)
 	var quanti: int = GameState.inventory.count(oggetto.id)
 	if quanti > 0:
 		GameState.inventory.remove_item_by_id(oggetto.id, quanti)
-	migliora_attrezzo(attrezzo, nuovo_livello)
 
 
 func _somma(quantita: Dictionary, ordine: Array, id: String, q: int) -> void:
