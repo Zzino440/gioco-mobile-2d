@@ -46,6 +46,7 @@ for (const p of phones) {
 	const log = [];
 	let button = null; // posizione del pulsante in pixel CSS
 	let prendiTutto = null; // posizione di "Prendi tutto" nella schermata di loot
+	const ui = {}; // altri pulsanti dell'interfaccia: nome -> posizione
 	const fail = (msg) => errors.push(`[${p.name}] ${msg}`);
 	page.on("console", (m) => {
 		const text = m.text();
@@ -54,6 +55,12 @@ for (const p of phones) {
 		if (ml) {
 			const k = p.width / Number(ml[3]);
 			prendiTutto = { x: Number(ml[1]) * k, y: Number(ml[2]) * k };
+			log.push(text);
+		}
+		const mu = text.match(/^\[ui\] pos (incarichi_\w+) (-?\d+) (-?\d+) (\d+)$/);
+		if (mu) {
+			const k = p.width / Number(mu[4]);
+			ui[mu[1]] = { x: Number(mu[2]) * k, y: Number(mu[3]) * k };
 			log.push(text);
 		}
 		if (!text.startsWith("[demo]") && !text.startsWith("[gioco]")) return;
@@ -84,7 +91,21 @@ for (const p of phones) {
 	};
 
 	await page.goto("http://localhost:8062/index.html?scena=demo_spedizione");
-	await attendi("[demo] pos interagisci", 90000, "vicino al sacco non compare il pulsante per aprirlo");
+	// Stendardo degli incarichi: si apre la schermata, si accetta il primo incarico e si chiude.
+	await attendi("[demo] pos interagisci", 90000, "allo stendardo non compare il pulsante degli incarichi");
+	await page.waitForTimeout(1000);
+	await tocca();
+	await attendi("[ui] pos incarichi_chiudi", 30000, "la schermata degli incarichi non si apre");
+	await page.waitForTimeout(1200);
+	await page.screenshot({ path: `${outDir}/${p.name}-spedizione-0-incarichi.png` });
+	if (ui.incarichi_primo) await page.touchscreen.tap(Math.round(ui.incarichi_primo.x), Math.round(ui.incarichi_primo.y));
+	await attendi("[demo] incarico accettato", 20000, "il primo incarico non si accetta dalla schermata");
+	await page.waitForTimeout(600);
+	if (ui.incarichi_chiudi) await page.touchscreen.tap(Math.round(ui.incarichi_chiudi.x), Math.round(ui.incarichi_chiudi.y));
+	await attendi("[demo] al sacco", 30000, "chiusa la schermata degli incarichi la demo non prosegue");
+	button = null;
+	for (let i = 0; i < 360 && !button; i++) await page.waitForTimeout(250);
+	if (!button) fail("vicino al sacco non compare il pulsante per aprirlo");
 	await page.waitForTimeout(1500);
 	await page.screenshot({ path: `${outDir}/${p.name}-spedizione-1-sacco.png` });
 

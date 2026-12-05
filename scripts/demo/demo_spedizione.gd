@@ -1,7 +1,8 @@
 extends Node
 ## Demo della spedizione nella valle vera, per la prova automatica e per provarla sul telefono:
 ## aggiungi ?scena=demo_spedizione all'indirizzo della build web.
-## Il giocatore parte accanto a un sacco del viandante; aperto quello, viene portato alla pietra del corno.
+## Il giocatore parte allo stendardo degli incarichi; accettato un incarico e chiusa la schermata viene
+## portato accanto a un sacco del viandante; aperto quello, alla pietra del corno.
 ## Senza i nemici della valle e con un'estrazione più corta, così la prova è sempre uguale.
 ## Scrive in console dove si trova il pulsante "interagisci" ("[demo] pos interagisci x y larghezza").
 
@@ -25,7 +26,18 @@ func _ready() -> void:
 	var pietra: PuntoEstrazione = _zona.get_node("PietraDelCorno") as PuntoEstrazione
 	pietra.durata_resistenza = 6.0
 	Spedizione.contenitore_aperto.connect(_dopo_il_contenitore)
+	Incarichi.incarico_accettato.connect(_dopo_l_incarico, CONNECT_ONE_SHOT)
+	_porta_vicino(main.get_node("BachecaIncarichi") as Node3D)
+
+
+## Accettato un incarico, si aspetta che la schermata venga chiusa e si va al sacco.
+func _dopo_l_incarico(id: StringName) -> void:
+	print("[demo] incarico accettato: %s" % id)
+	var schermata: SchermataIncarichi = get_tree().get_first_node_in_group(BachecaIncarichi.GRUPPO_UI) as SchermataIncarichi
+	while schermata != null and schermata.aperta():
+		await get_tree().process_frame
 	_porta_vicino(_zona.get_node("SaccoEst") as Node3D)
+	print("[demo] al sacco")
 
 
 func _process(_delta: float) -> void:
