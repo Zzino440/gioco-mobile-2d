@@ -37,7 +37,7 @@ layout_mode = 2
 
 [node name="Voci" type="VBoxContainer" parent="Centro/Pannello"]
 layout_mode = 2
-theme_override_constants/separation = 24
+theme_override_constants/separation = 18
 
 [node name="Titolo" type="Label" parent="Centro/Pannello/Voci"]
 layout_mode = 2
@@ -47,23 +47,24 @@ horizontal_alignment = 1
 
 [node name="Riprendi" type="Button" parent="Centro/Pannello/Voci"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 96)
+custom_minimum_size = Vector2(0, 84)
 layout_mode = 2
 text = "Riprendi"
 
 [node name="Opzioni" type="Button" parent="Centro/Pannello/Voci"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 96)
+custom_minimum_size = Vector2(0, 84)
 layout_mode = 2
 text = "Opzioni"
 
 [node name="TornaAlMenu" type="Button" parent="Centro/Pannello/Voci"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 96)
+custom_minimum_size = Vector2(0, 84)
 layout_mode = 2
 text = "Torna al menu"
 
 [node name="Avviso" type="Label" parent="Centro/Pannello/Voci"]
+unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.62, 0.72, 0.8, 1)
 theme_override_font_sizes/font_size = 22

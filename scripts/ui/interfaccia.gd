@@ -87,7 +87,11 @@ func riprendi() -> void:
 		pausa_cambiata.emit(false)
 
 
+## Torna alla schermata iniziale, salvando prima la partita se c'è il SaveManager.
 func torna_al_menu() -> void:
+	var salvataggio: Node = get_node_or_null(^"/root/SaveManager")
+	if salvataggio != null and salvataggio.has_method(&"save_game"):
+		salvataggio.call(&"save_game", salvataggio.get(&"current_slot"))
 	riprendi()
 	get_tree().change_scene_to_file(SCENA_MENU)
 

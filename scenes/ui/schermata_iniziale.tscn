@@ -30,9 +30,9 @@ mouse_filter = 2
 [node name="Intestazione" type="VBoxContainer" parent="Contenuto"]
 layout_mode = 1
 anchors_preset = -1
-anchor_top = 0.17
+anchor_top = 0.1
 anchor_right = 1.0
-anchor_bottom = 0.17
+anchor_bottom = 0.1
 offset_left = 40.0
 offset_right = -40.0
 grow_horizontal = 2
@@ -62,30 +62,30 @@ horizontal_alignment = 1
 layout_mode = 1
 anchors_preset = -1
 anchor_left = 0.5
-anchor_top = 0.52
+anchor_top = 0.42
 anchor_right = 0.5
-anchor_bottom = 0.52
+anchor_bottom = 0.42
 offset_left = -230.0
 offset_right = 230.0
 grow_horizontal = 2
-theme_override_constants/separation = 24
+theme_override_constants/separation = 18
 
 [node name="NuovaPartita" type="Button" parent="Contenuto/Pulsanti"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 100)
+custom_minimum_size = Vector2(0, 84)
 layout_mode = 2
 text = "Nuova partita"
 
 [node name="Continua" type="Button" parent="Contenuto/Pulsanti"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 100)
+custom_minimum_size = Vector2(0, 84)
 layout_mode = 2
 disabled = true
 text = "Continua"
 
 [node name="Opzioni" type="Button" parent="Contenuto/Pulsanti"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 100)
+custom_minimum_size = Vector2(0, 84)
 layout_mode = 2
 text = "Opzioni"
 
@@ -96,14 +96,16 @@ anchors_preset = -1
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_top = -150.0
-offset_bottom = -110.0
+offset_left = 24.0
+offset_top = -48.0
+offset_right = -24.0
+offset_bottom = -14.0
 grow_horizontal = 2
 grow_vertical = 0
-theme_override_colors/font_color = Color(0.55, 0.66, 0.77, 1)
+theme_override_colors/font_color = Color(0.27, 0.35, 0.46, 1)
 theme_override_font_sizes/font_size = 22
 text = "Anteprima · v0.1.0"
-horizontal_alignment = 1
+horizontal_alignment = 2
 
 [node name="PannelloOpzioni" parent="." instance=ExtResource("4_opzioni")]
 visible = false

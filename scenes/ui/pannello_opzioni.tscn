@@ -47,64 +47,72 @@ grow_horizontal = 2
 grow_vertical = 2
 
 [node name="Pannello" type="PanelContainer" parent="Centro"]
-custom_minimum_size = Vector2(600, 0)
+custom_minimum_size = Vector2(760, 0)
 layout_mode = 2
 
 [node name="Voci" type="VBoxContainer" parent="Centro/Pannello"]
 layout_mode = 2
-theme_override_constants/separation = 20
+theme_override_constants/separation = 18
 
 [node name="Titolo" type="Label" parent="Centro/Pannello/Voci"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 48
+theme_override_font_sizes/font_size = 44
 text = "Opzioni"
 horizontal_alignment = 1
 
-[node name="Spazio" type="Control" parent="Centro/Pannello/Voci"]
-custom_minimum_size = Vector2(0, 8)
-layout_mode = 2
-
 [node name="RigaMusica" type="HBoxContainer" parent="Centro/Pannello/Voci"]
+custom_minimum_size = Vector2(0, 64)
 layout_mode = 2
+theme_override_constants/separation = 20
 
 [node name="Etichetta" type="Label" parent="Centro/Pannello/Voci/RigaMusica"]
+custom_minimum_size = Vector2(220, 0)
+layout_mode = 2
+text = "Musica"
+
+[node name="Musica" type="HSlider" parent="Centro/Pannello/Voci/RigaMusica"]
+unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
-text = "Musica"
+size_flags_vertical = 4
+custom_minimum_size = Vector2(0, 56)
+step = 5.0
+value = 80.0
 
 [node name="ValoreMusica" type="Label" parent="Centro/Pannello/Voci/RigaMusica"]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(90, 0)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.62, 0.84, 0.96, 1)
 text = "80%"
-
-[node name="Musica" type="HSlider" parent="Centro/Pannello/Voci"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 56)
-layout_mode = 2
-step = 5.0
-value = 80.0
+horizontal_alignment = 2
 
 [node name="RigaEffetti" type="HBoxContainer" parent="Centro/Pannello/Voci"]
+custom_minimum_size = Vector2(0, 64)
 layout_mode = 2
+theme_override_constants/separation = 20
 
 [node name="Etichetta" type="Label" parent="Centro/Pannello/Voci/RigaEffetti"]
+custom_minimum_size = Vector2(220, 0)
+layout_mode = 2
+text = "Effetti sonori"
+
+[node name="Effetti" type="HSlider" parent="Centro/Pannello/Voci/RigaEffetti"]
+unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
-text = "Effetti sonori"
+size_flags_vertical = 4
+custom_minimum_size = Vector2(0, 56)
+step = 5.0
+value = 80.0
 
 [node name="ValoreEffetti" type="Label" parent="Centro/Pannello/Voci/RigaEffetti"]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(90, 0)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.62, 0.84, 0.96, 1)
 text = "80%"
-
-[node name="Effetti" type="HSlider" parent="Centro/Pannello/Voci"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 56)
-layout_mode = 2
-step = 5.0
-value = 80.0
+horizontal_alignment = 2
 
 [node name="RigaVibrazione" type="HBoxContainer" parent="Centro/Pannello/Voci"]
 layout_mode = 2
@@ -116,7 +124,7 @@ text = "Vibrazione"
 
 [node name="Vibrazione" type="Button" parent="Centro/Pannello/Voci/RigaVibrazione"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(170, 80)
+custom_minimum_size = Vector2(170, 76)
 layout_mode = 2
 theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
 theme_override_colors/font_hover_pressed_color = Color(1, 1, 1, 1)
@@ -126,12 +134,8 @@ toggle_mode = true
 button_pressed = true
 text = "Sì"
 
-[node name="Spazio2" type="Control" parent="Centro/Pannello/Voci"]
-custom_minimum_size = Vector2(0, 8)
-layout_mode = 2
-
 [node name="Indietro" type="Button" parent="Centro/Pannello/Voci"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 96)
+custom_minimum_size = Vector2(0, 84)
 layout_mode = 2
 text = "Indietro"

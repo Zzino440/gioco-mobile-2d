@@ -1,10 +1,10 @@
 extends Control
 ## Schermata iniziale: Nuova partita, Continua, Opzioni.
 ##
-## "Continua" si attiva solo se esiste un autoload `Salvataggio` con il metodo
-## `esiste_salvataggio() -> bool`. Se ha anche `nuova_partita()` e `carica_partita()`,
-## vengono chiamati prima di entrare in gioco. Così il sistema di salvataggio
-## si aggancia senza modificare questo file.
+## "Continua" si attiva solo se esiste l'autoload `SaveManager` e `esiste_salvataggio()` è vero.
+## Prima di entrare in gioco si chiama `nuova_partita()` o `carica_partita()`;
+## dopo il caricamento si apre la scena salvata nello slot (se manca, SCENA_GIOCO).
+## Se SaveManager non c'è, il menu funziona lo stesso con "Continua" spento.
 
 ## Scena in cui inizia la partita.
 const SCENA_GIOCO: String = "res://scenes/main.tscn"
@@ -32,12 +32,26 @@ func _on_nuova_partita() -> void:
 
 func _on_continua() -> void:
 	Impostazioni.vibra(30)
-	_chiama_salvataggio(&"carica_partita")
-	get_tree().change_scene_to_file(SCENA_GIOCO)
+	var scena: String = SCENA_GIOCO
+	if _chiama_salvataggio(&"carica_partita", false):
+		scena = _scena_salvata()
+	get_tree().change_scene_to_file(scena)
+
+
+func _scena_salvata() -> String:
+	var salvataggio: Node = get_node_or_null(^"/root/SaveManager")
+	if salvataggio == null or not salvataggio.has_method(&"get_save_info"):
+		return SCENA_GIOCO
+	var info: Variant = salvataggio.call(&"get_save_info", salvataggio.get(&"current_slot"))
+	if info is Dictionary:
+		var scena: String = str(info.get("scena", ""))
+		if not scena.is_empty() and ResourceLoader.exists(scena):
+			return scena
+	return SCENA_GIOCO
 
 
 func _chiama_salvataggio(metodo: StringName, predefinito: Variant = null) -> Variant:
-	var salvataggio: Node = get_node_or_null(^"/root/Salvataggio")
+	var salvataggio: Node = get_node_or_null(^"/root/SaveManager")
 	if salvataggio == null or not salvataggio.has_method(metodo):
 		return predefinito
 	return salvataggio.call(metodo)

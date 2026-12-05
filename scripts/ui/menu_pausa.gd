@@ -13,6 +13,8 @@ func _ready() -> void:
 	%Riprendi.pressed.connect(riprendi_richiesto.emit)
 	%Opzioni.pressed.connect(opzioni.apri)
 	%TornaAlMenu.pressed.connect(menu_richiesto.emit)
+	if get_node_or_null(^"/root/SaveManager") != null:
+		%Avviso.text = "La partita viene salvata quando torni al menu"
 
 
 func apri() -> void:

@@ -79,15 +79,16 @@ for (const p of phones) {
 	await page.screenshot({ path: `${outDir}/${p.name}-1-avvio.png` });
 
 	// Schermata iniziale (scenes/ui/schermata_iniziale.tscn). Le posizioni sono in pixel del gioco:
-	// larghezza sempre 720, altezza che dipende dal telefono. Vanno tenute allineate alle scene.
-	const scala = p.width / BASE.w;
+	// il lato corto resta quello di BASE, l'altro dipende dal telefono. Vanno tenute allineate alle scene.
+	const scala = Math.min(p.width / BASE.w, p.height / BASE.h);
+	const larghezza = p.width / scala;
 	const altezza = p.height / scala;
 	const tocca = async (x, y) => { await page.touchscreen.tap(Math.round(x * scala), Math.round(y * scala)); await page.waitForTimeout(700); };
-	const pulsanteIniziale = (n) => altezza * 0.52 + 50 + 124 * n; // 0 Nuova partita, 1 Continua, 2 Opzioni
-	await tocca(360, pulsanteIniziale(2));
+	const pulsanteIniziale = (n) => altezza * 0.42 + 42 + 102 * n; // 0 Nuova partita, 1 Continua, 2 Opzioni
+	await tocca(larghezza / 2, pulsanteIniziale(2));
 	await page.screenshot({ path: `${outDir}/${p.name}-2-opzioni.png` });
-	await tocca(360, altezza / 2 + 255); // Indietro
-	await tocca(360, pulsanteIniziale(0));
+	await tocca(larghezza / 2, altezza / 2 + 170); // Indietro
+	await tocca(larghezza / 2, pulsanteIniziale(0));
 	await page.waitForTimeout(1500); // caricamento della partita
 
 	const hud = hudPoints(p);
@@ -106,7 +107,7 @@ for (const p of phones) {
 			await page.waitForTimeout(390);
 		}
 	}
-	await tocca(BASE.w - 24 - 48, 24 + 48); // pulsante di pausa (scenes/ui/barra_stato.tscn)
+	await tocca(larghezza - 24 - 48, 24 + 48); // pulsante di pausa (scenes/ui/barra_stato.tscn)
 	await page.screenshot({ path: `${outDir}/${p.name}-5-pausa.png` });
 	await ctx.close();
 }
