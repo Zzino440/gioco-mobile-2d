@@ -39,6 +39,7 @@ var _dall_ultimo_colpo: float = 99.0
 var _colpito: bool = false
 var _luminosa: bool = false
 var _modello: Node3D
+static var _cache_cespuglio: ArrayMesh
 var _punto_debole: MeshInstance3D
 var _scintille: CPUParticles3D
 var _ostacolo: StaticBody3D
@@ -358,6 +359,47 @@ func _ingombro(nodo: Node3D, trasformazione: Transform3D) -> AABB:
 	return risultato
 
 
+## Foglie e fiori del cespuglio di erbe uniti in una mesh con 2 superfici (creata una volta sola).
+static func _mesh_cespuglio() -> ArrayMesh:
+	if _cache_cespuglio != null:
+		return _cache_cespuglio
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = 7
+	var foglie: SurfaceTool = SurfaceTool.new()
+	foglie.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i: int in 5:
+		var foglia: SphereMesh = SphereMesh.new()
+		foglia.radius = rng.randf_range(0.22, 0.32)
+		foglia.height = foglia.radius * 1.6
+		foglia.radial_segments = 8
+		foglia.rings = 4
+		var a: float = TAU * i / 5.0
+		foglie.append_from(foglia, 0, Transform3D(Basis.IDENTITY, Vector3(cos(a) * 0.25, 0.25, sin(a) * 0.25)))
+	var fiori: SurfaceTool = SurfaceTool.new()
+	fiori.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i: int in 6:
+		var fiore: SphereMesh = SphereMesh.new()
+		fiore.radius = 0.07
+		fiore.height = 0.14
+		fiore.radial_segments = 6
+		fiore.rings = 3
+		var a: float = TAU * i / 6.0 + 0.4
+		fiori.append_from(fiore, 0, Transform3D(Basis.IDENTITY, Vector3(cos(a) * 0.32, 0.5, sin(a) * 0.32)))
+	_cache_cespuglio = foglie.commit()
+	fiori.commit(_cache_cespuglio)
+	var verde: StandardMaterial3D = StandardMaterial3D.new()
+	verde.albedo_color = Color(0.36, 0.5, 0.36)
+	verde.roughness = 0.9
+	_cache_cespuglio.surface_set_material(0, verde)
+	var brina: StandardMaterial3D = StandardMaterial3D.new()
+	brina.albedo_color = Color(0.75, 0.88, 1.0)
+	brina.roughness = 0.9
+	brina.emission_enabled = true
+	brina.emission = Color(0.5, 0.75, 1.0)
+	_cache_cespuglio.surface_set_material(1, brina)
+	return _cache_cespuglio
+
+
 ## Forme di riserva fatte di primitive: si vedono sempre, anche senza modelli.
 func _forma_semplice(forma: String) -> void:
 	match forma:
@@ -367,26 +409,12 @@ func _forma_semplice(forma: String) -> void:
 				var cono: CylinderMesh = _cilindro(0.0, 1.3 - i * 0.3, 1.5)
 				_primitiva(cono, Vector3(0, 1.8 + i * 0.85, 0), Color(0.22, 0.33, 0.3).lerp(Color(0.85, 0.9, 0.95), i * 0.15))
 		"cespuglio":
-			var rng: RandomNumberGenerator = RandomNumberGenerator.new()
-			rng.seed = hash(name)
-			for i: int in 5:
-				var foglia: SphereMesh = SphereMesh.new()
-				foglia.radius = rng.randf_range(0.22, 0.32)
-				foglia.height = foglia.radius * 1.6
-				foglia.radial_segments = 8
-				foglia.rings = 4
-				var a: float = TAU * i / 5.0
-				_primitiva(foglia, Vector3(cos(a) * 0.25, 0.25, sin(a) * 0.25), Color(0.36, 0.5, 0.36))
-			for i: int in 6:
-				var fiore: SphereMesh = SphereMesh.new()
-				fiore.radius = 0.07
-				fiore.height = 0.14
-				fiore.radial_segments = 6
-				fiore.rings = 3
-				var a: float = TAU * i / 6.0 + 0.4
-				var m: MeshInstance3D = _primitiva(fiore, Vector3(cos(a) * 0.32, 0.5, sin(a) * 0.32), Color(0.75, 0.88, 1.0))
-				(m.material_override as StandardMaterial3D).emission_enabled = true
-				(m.material_override as StandardMaterial3D).emission = Color(0.5, 0.75, 1.0)
+			# Una mesh sola, condivisa da tutti i cespugli (foglie + fiori luminosi): 2 draw call invece di 11
+			# materiali diversi, e niente ombra (è alto mezzo metro). La varietà la dà la rotazione di _rimetti().
+			var cespuglio: MeshInstance3D = MeshInstance3D.new()
+			cespuglio.mesh = _mesh_cespuglio()
+			cespuglio.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			_modello.add_child(cespuglio)
 		_:
 			var sasso: SphereMesh = SphereMesh.new()
 			sasso.radius = 0.9

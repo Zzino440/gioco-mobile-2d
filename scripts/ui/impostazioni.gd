@@ -16,8 +16,9 @@ var vibrazione: bool = true
 ## Preset grafico: QualitaGrafica.Livello (0 bassa, 1 media, 2 alta). Al primo avvio su telefono
 ## (app o browser) parte da Bassa, sul computer da Media; poi vale la scelta salvata.
 var qualita: int = QualitaGrafica.Livello.BASSA if _su_telefono() else QualitaGrafica.Livello.MEDIA
-## Fotogrammi al secondo massimi: 30 consuma meno batteria, 60 è più fluido.
-var limite_fps: int = 60
+## Fotogrammi al secondo massimi: 30 consuma meno batteria ed è stabile, 60 è più fluido se il telefono regge.
+## Sul telefono parte da 30: 30 fissi sembrano più fluidi di un valore che balla tra 25 e 50.
+var limite_fps: int = 30 if _su_telefono() else 60
 ## Mostra in alto il contatore di FPS e draw call (per misurare sul telefono).
 var mostra_fps: bool = false
 
@@ -101,7 +102,8 @@ func salva() -> void:
 	file.set_value("audio", "volume_effetti", volume_effetti)
 	file.set_value("controlli", "vibrazione", vibrazione)
 	file.set_value("grafica", "qualita", qualita)
-	file.set_value("grafica", "limite_fps", limite_fps)
+	# Chiave nuova dalla 0.13.1: il vecchio "limite_fps" (60 per tutti) non conta più, così i telefoni ripartono da 30.
+	file.set_value("grafica", "fps", limite_fps)
 	file.set_value("grafica", "mostra_fps", mostra_fps)
 	var errore: Error = file.save(PERCORSO)
 	if errore != OK:
@@ -116,7 +118,7 @@ func carica() -> void:
 	volume_effetti = clampf(float(file.get_value("audio", "volume_effetti", volume_effetti)), 0.0, 1.0)
 	vibrazione = bool(file.get_value("controlli", "vibrazione", vibrazione))
 	qualita = clampi(int(file.get_value("grafica", "qualita", qualita)), QualitaGrafica.Livello.BASSA, QualitaGrafica.Livello.ALTA)
-	limite_fps = 30 if int(file.get_value("grafica", "limite_fps", limite_fps)) <= 30 else 60
+	limite_fps = 30 if int(file.get_value("grafica", "fps", limite_fps)) <= 30 else 60
 	mostra_fps = bool(file.get_value("grafica", "mostra_fps", mostra_fps))
 
 

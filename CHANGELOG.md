@@ -22,6 +22,24 @@
 
 ## Storia
 
+## [0.13.2] 2026-12-05 — Prestazioni: 30 FPS stabili sul telefono
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- FPS: sul telefono il limite parte da 30, perché 30 fissi sono più fluidi di un valore che balla tra 25 e 50. Si può rimettere 60 da Opzioni. La scelta si salva con una chiave nuova, quindi chi aveva 60 dalla 0.12 riparte da 30 una volta.
+- Ritmo dei fotogrammi nel browser: il Godot alleggerito ora rispetta il limite FPS con 4 ms di margine e senza raffiche di recupero, così niente fotogrammi da 50 ms quando il limite è 30 (`tools/template/ritmo_fotogrammi.py`, applicato da `compila_web.sh`).
+- Risoluzione dinamica: se per 1,5 s gli FPS restano sotto l'88% del limite, la scena 3D si disegna più piccola, a passi del 10% fino al 60% della scala del preset. Torna su quando c'è margine, con una pausa che raddoppia se oscilla. Il contatore FPS mostra la percentuale 3D.
+- Ombre con grafica Media: fanno ombra solo gli oggetti entro 30 m dal punto inquadrato (prima valeva solo per i gruppi di alberi) e lunghi almeno 1,1 m. Armi, secchi, cespugli e particelle non fanno ombra.
+- Cespugli di erbe: una mesh condivisa con 2 superfici e senza ombra, invece di 11 primitive con materiali propri (da 22 a 2 draw call ciascuno).
+- Scatti al primo colpo: all'avvio della valle vengono disegnati per 4 fotogrammi, sotto il terreno, gli effetti di combattimento (particelle normali e additive, indicatore d'attacco, velo dei colpi), così i loro shader sono già compilati (`RiscaldamentoShader`).
+- Misure a 1280x720 (scena 3D): Media da 266 a 162 draw call e da 188k a 140k triangoli; Alta da 295 a 253; Bassa da 98 a 84.
+
+### Test eseguiti
+- `tests/misura_prestazioni.tscn` (xvfb): budget superati 0, numeri sopra.
+- test_sistemi, test_raccolta, test_combattimento, test_spedizione, test_spedizione_valle, test_incarichi: verdi.
+- Export web e `tools/smoke_test.mjs` in locale: verde. Nei log compare la risoluzione dinamica, che scende al 60% perché il Chromium della prova fa 1-8 FPS.
+
 ## [0.13.0] 2026-12-05 — La spedizione nella valle: forzieri, corno, bottino da saccheggiare e incarichi
 
 **Autore**: Lorenzo Belli con Claude Code
