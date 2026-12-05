@@ -57,9 +57,12 @@ var _prossimo_secondo: float = 0.0
 var _ricette: Array[Dictionary] = []
 var _aggiunti: Dictionary = {}
 var _obiettivo_precedente: Node3D
+var _ultimo_interagito: Node3D
 
 
 func _ready() -> void:
+	# Il bot continua a pensare anche quando una schermata mette il gioco in pausa (zaino, banco), per poterla chiudere.
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	_leggi_argomenti()
 	_leggi_ricette()
 	var risultati: Array[Dictionary] = []
@@ -140,7 +143,7 @@ func _gioca(stile: String) -> Dictionary:
 func _azzera() -> void:
 	_t = 0.0
 	_m = {"uccisioni": 0, "colpi_subiti": 0, "danni_subiti": 0, "morti": 0, "schivate": 0, "pozioni_usate": 0,
-		"nodi_abbattuti": 0, "contenitori_aperti": 0, "distanza": 0.0, "vita_minima_pct": 100.0, "volte_bloccato": 0,
+		"nodi_abbattuti": 0, "contenitori_aperti": 0, "distanza": 0.0, "vita_minima_pct": 100.0, "volte_bloccato": 0, "schermate_aperte": 0,
 		"tempo_primo_crafting": null, "prima_ricetta": ""}
 	_primo_colpo.clear()
 	_tempi_uccisione.clear()
@@ -262,6 +265,9 @@ func _su_contenitore_aperto(_tipo: StringName, _contenuto: Array, _raro: bool) -
 func _physics_process(delta: float) -> void:
 	if not _attivo or not is_instance_valid(_g):
 		return
+	if get_tree().paused:
+		_chiudi_schermata()
+		return
 	_t += delta
 	_rilascia_movimento()
 	_misura(delta)
@@ -334,13 +340,27 @@ func _interagisci_se_vicino() -> void:
 		return
 	for nodo: Node in get_tree().get_nodes_in_group(&"interagibili"):
 		var n: Node3D = nodo as Node3D
-		if n == null or n.is_in_group(&"nodi_raccolta"):
+		if n == null or n.is_in_group(&"nodi_raccolta") or _ignorato(n):
 			continue
 		var raggio: float = float(n.get(&"raggio_interazione")) if "raggio_interazione" in n else 2.5
 		if _distanza(n) <= raggio:
 			_prossima_interazione = _t + 0.6
+			_ultimo_interagito = n
 			_premi(&"interagisci")
 			return
+
+
+## Una schermata ha fermato il gioco (es. il banco aperto toccando l'incudine): il bot la guarda e la chiude,
+## poi per un po' non tocca più quell'oggetto.
+func _chiudi_schermata() -> void:
+	_m.schermate_aperte += 1
+	if is_instance_valid(_ultimo_interagito):
+		_ignorati[_ultimo_interagito.get_instance_id()] = _t + 60.0
+	var interfaccia: Node = get_node_or_null(^"/root/Interfaccia")
+	if interfaccia != null and interfaccia.has_method(&"riprendi"):
+		interfaccia.call(&"riprendi")
+	if get_tree().paused:
+		get_tree().paused = false
 
 
 ## Attraversa la zona una tappa alla volta; finite le tappe ricomincia.
@@ -530,6 +550,7 @@ func _riassunto() -> Dictionary:
 		"esplorazione_pct": snappedf(100.0 * _celle_viste.size() / maxi(_celle_totali, 1), 1.0) if _celle_totali > 0 else null,
 		"distanza": snappedf(_m.distanza, 1.0),
 		"volte_bloccato": _m.volte_bloccato,
+		"schermate_aperte": _m.schermate_aperte,
 	}
 	print("[bot] ", JSON.stringify(r))
 	return r
