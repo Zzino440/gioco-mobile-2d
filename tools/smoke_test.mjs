@@ -1,7 +1,8 @@
 // Prova automatica della build web in un browser con schermo da telefono.
 // Uso: node tools/smoke_test.mjs <cartella_build_web> <cartella_screenshot>
 // Avvia un piccolo server locale, apre il gioco e su ogni telefono simulato:
-//  1. screenshot della schermata iniziale, poi apre e chiude le opzioni (screenshot) ed entra in partita;
+//  1. screenshot della schermata iniziale, poi apre le opzioni, accende il contatore FPS e passa alla grafica
+//     successiva (screenshot), le chiude ed entra in partita (il contatore resta acceso negli screenshot);
 //  3. nella valle 3D preme più volte il pulsante d'attacco vicino al nemico e fa uno screenshot,
 //     poi preme il pulsante di schivata (il personaggio deve rotolare) e fa uno screenshot;
 //  4. trascina il joystick virtuale (il personaggio deve spostarsi davvero) e fa uno screenshot;
@@ -65,6 +66,7 @@ const hits = {};
 const moved = {};
 const crafted = {};
 const dodged = {};
+const grafica = {};
 for (const p of phones) {
 	const ctx = await browser.newContext({ viewport: { width: p.width, height: p.height }, deviceScaleFactor: p.scale, hasTouch: true, isMobile: true });
 	const page = await ctx.newPage();
@@ -73,6 +75,7 @@ for (const p of phones) {
 	moved[p.name] = false;
 	crafted[p.name] = false;
 	dodged[p.name] = false;
+	grafica[p.name] = false;
 	const pos = {}; // nome -> { x, y } in pixel CSS
 	page.on("console", (m) => {
 		const text = m.text();
@@ -88,6 +91,7 @@ for (const p of phones) {
 			if (text.includes("si è mosso")) moved[p.name] = true;
 			if (text.includes("creato:")) crafted[p.name] = true;
 			if (text.includes("[gioco] schivata")) dodged[p.name] = true;
+			if (text.includes("[gioco] grafica Alta")) grafica[p.name] = true;
 		}
 	});
 	// Tocca un pulsante comunicato dal gioco; se non è mai arrivato la prova fallisce.
@@ -105,6 +109,8 @@ for (const p of phones) {
 	// Schermata iniziale (scenes/ui/schermata_iniziale.tscn).
 	const scala = Math.min(p.width / BASE.w, p.height / BASE.h);
 	await premi("opzioni");
+	await premi("opzioni_mostra_fps", 400);
+	await premi("opzioni_grafica", 600); // da Media (predefinita) ad Alta
 	await page.screenshot({ path: `${outDir}/${p.name}-2-opzioni.png` });
 	await premi("opzioni_indietro");
 	await premi("nuova_partita", 4000); // caricamento della valle 3D
@@ -162,6 +168,9 @@ for (const [name, ok] of Object.entries(dodged)) {
 }
 for (const [name, ok] of Object.entries(moved)) {
 	if (!ok) errors.push(`[${name}] il personaggio non si è spostato con il joystick`);
+}
+for (const [name, ok] of Object.entries(grafica)) {
+	if (!ok) errors.push(`[${name}] il pulsante Grafica delle opzioni non ha cambiato preset`);
 }
 for (const [name, ok] of Object.entries(crafted)) {
 	if (!ok) errors.push(`[${name}] il banco da lavoro non ha creato niente`);
