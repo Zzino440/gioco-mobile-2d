@@ -23,16 +23,41 @@ Il nome è provvisorio: si cambia in `project.godot` (`config/name`) quando avre
 ## Struttura
 
 ```
-project.godot      configurazione del progetto (risoluzione, orientamento, renderer)
-icon.svg           icona provvisoria
-scenes/            scene (.tscn): schermate, livelli, personaggi
-scripts/           script GDScript (.gd)
-assets/sprites/    immagini e sprite
-assets/audio/      musica ed effetti
-assets/fonts/      caratteri
+project.godot              configurazione (risoluzione, orientamento, comandi, layer di collisione)
+scenes/main.tscn           scena di avvio: livello + comandi a schermo
+scenes/levels/             livelli (mappa a tile + giocatore + nemici)
+scenes/player/             giocatore
+scenes/enemies/            nemici
+scenes/ui/                 interfaccia (joystick, pulsante d'attacco)
+scripts/                   script GDScript, divisi come le scene
+scripts/components/        pezzi riutilizzabili (es. health.gd per i punti vita)
+assets/tiles/              grafica della mappa e TileSet
+assets/sprites/            personaggi e pulsanti
+tools/                     prova automatica e generatore della grafica segnaposto
 ```
 
-Impostazioni attuali: verticale (portrait), 720×1280 con adattamento a schermi diversi, renderer "Mobile".
+Impostazioni: solo orizzontale (landscape, il telefono si può girare da entrambi i lati), 1280×720 con adattamento
+a schermi diversi, renderer "Mobile".
+
+### Prototipo attuale
+- **Movimento**: joystick virtuale "flottante" nella metà sinistra dello schermo (su PC anche WASD o frecce).
+- **Attacco**: pulsante con la spada in basso a destra (su PC Spazio o J). Il colpo si gira da solo verso il nemico vicino.
+- **Mappa**: valle innevata 36×30 tile da 64 px; abeti, rocce e acqua bloccano il passaggio, i cespugli no.
+- **Nemici**: predoni del gelo che vagano, inseguono il giocatore e ricompaiono 4 secondi dopo essere stati sconfitti.
+
+### Grafica segnaposto
+Tutta la grafica attuale è generata da `tools/genera_segnaposto.gd`, così è coerente e facile da sostituire.
+La mappa si disegna come testo nello stesso file (legenda in cima). Per rigenerare:
+```bash
+godot --headless --script res://tools/genera_segnaposto.gd -- immagini
+godot --headless --import
+godot --headless --script res://tools/genera_segnaposto.gd -- risorse
+```
+Quando arriveranno gli asset definitivi basterà sostituire i PNG e ridisegnare la mappa nell'editor
+(il generatore sovrascrive `scenes/levels/snowy_valley.tscn`, quindi da quel momento non va più usato).
+
+Comandi (`move_left`, `move_right`, `move_up`, `move_down`, `attack`) e layer di collisione
+(`mondo`, `giocatore`, `nemici`) sono definiti in `project.godot`.
 
 ## Provare sul telefono
 
@@ -63,7 +88,8 @@ Serve il secret `BUTLER_API_KEY` nelle impostazioni della repo.
 ## Verifica automatica
 
 Dopo l'esportazione, `tools/smoke_test.mjs` apre il gioco con Playwright su due telefoni simulati
-(uno allungato e uno 16:9), fa gli screenshot prima e dopo un tocco e controlla che non ci siano errori.
+(uno allungato e uno 16:9, tenuti in orizzontale), muove il joystick, preme il pulsante d'attacco vicino a un nemico, fa gli screenshot
+e fallisce se ci sono errori nella console o se nessun nemico viene colpito.
 Gli screenshot dell'ultima build finiscono nel branch [`anteprime`](../../tree/anteprime).
 
 ## Anteprima veloce
