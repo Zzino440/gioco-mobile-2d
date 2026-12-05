@@ -54,6 +54,12 @@ Le chiavi di firma (`*.keystore`, `*.jks`) e `export_credentials.cfg` sono esclu
 
 Guida ufficiale all'esportazione: <https://docs.godotengine.org/en/stable/tutorials/export/index.html>
 
+## Sistemi del mondo
+
+Dialoghi in JSON, zaino con oggetti come risorse e salvataggio su file: come usarli e come agganciarci
+player e menu è spiegato in [docs/sistemi.md](docs/sistemi.md). Demo: `scenes/demo/demo_sistemi.tscn`
+(F6 in Godot, oppure `?scena=demo_sistemi` in fondo all'indirizzo della build web).
+
 ## Anteprima sul telefono
 
 A ogni push su `main`, GitHub Actions esporta la versione web e la carica su
