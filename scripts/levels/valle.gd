@@ -27,6 +27,7 @@ const FUOCO: Vector2 = Vector2(3.2, -2.6)
 const MODELLI: String = "res://assets/models/"
 const SHADER_NEVE: Shader = preload("res://assets/shaders/neve_sopra.gdshader")
 const SHADER_FOGLIE: Shader = preload("res://assets/shaders/neve_foglie.gdshader")
+const SHADER_ERBA: Shader = preload("res://assets/shaders/neve_erba.gdshader")
 const TEXTURE_TERRENO: String = "res://assets/textures/terreno/"
 ## Lato dei riquadri in cui sono raggruppati alberi e rocce: quelli fuori dallo schermo non vengono disegnati.
 const LATO_GRUPPO: float = 24.0
@@ -54,6 +55,7 @@ var _rumore_fine: FastNoiseLite
 var _casuale: RandomNumberGenerator = RandomNumberGenerator.new()
 var _ostacoli: StaticBody3D
 var _nevicata: CPUParticles3D
+var _refoli: CPUParticles3D
 var _luce_fuoco: OmniLight3D
 var _tempo: float = 0.0
 var _fps_segnalati: bool = false
@@ -80,6 +82,8 @@ func _ready() -> void:
 	_spargi_natura()
 	_nevicata = Effetti.nevicata(Vector3(40.0, 1.0, 30.0), 300)
 	add_child(_nevicata)
+	_refoli = Effetti.refoli(Vector3(34.0, 0.4, 24.0), 26)
+	add_child(_refoli)
 	_crea_vignettatura()
 	# Coperto da "Preparo la grafica…": i primi fotogrammi (materiali, ombre) sono i più lenti.
 	RiscaldamentoShader.avvia(self, true)
@@ -99,6 +103,8 @@ func _process(delta: float) -> void:
 		var avanti: Vector3 = -camera.global_basis.z
 		var centro: Vector3 = camera.global_position + avanti * 20.0
 		_nevicata.global_position = Vector3(centro.x - 3.0, altezza_in(centro) + 12.0, centro.z - 2.0)
+		# I refoli partono controvento, così attraversano l'inquadratura.
+		_refoli.global_position = Vector3(centro.x - 6.0, altezza_in(centro) + 0.35, centro.z - 4.5)
 	if _luce_fuoco != null:
 		_luce_fuoco.light_energy = 2.2 + 0.5 * sin(_tempo * 11.0) * sin(_tempo * 7.3)
 
@@ -386,12 +392,14 @@ func _materiale_neve(originale: BaseMaterial3D, quantita: float, tinta: Color, b
 		# Vetri di porte e finestre: luce calda di casa, senza luci vere (non costano niente).
 		return _vetro_caldo()
 	var foglie: bool = originale != null and originale.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED and originale.resource_name.contains("Lea")
+	# L'erba secca ondeggia al vento come le fronde.
+	var erba: bool = not foglie and originale != null and originale.resource_name == "Grass"
 	var texture: Texture2D = originale.albedo_texture if originale != null else null
-	var chiave: String = "%s|%.2f|%s|%.2f|%s" % [texture.get_rid() if texture != null else RID(), quantita, tinta_foglie if foglie else tinta, brina, foglie]
+	var chiave: String = "%s|%.2f|%s|%.2f|%s" % [texture.get_rid() if texture != null else RID(), quantita, tinta_foglie if foglie else tinta, brina, "foglie" if foglie else ("erba" if erba else "")]
 	if _materiali_neve.has(chiave):
 		return _materiali_neve[chiave]
 	var materiale: ShaderMaterial = ShaderMaterial.new()
-	materiale.shader = SHADER_FOGLIE if foglie else SHADER_NEVE
+	materiale.shader = SHADER_FOGLIE if foglie else (SHADER_ERBA if erba else SHADER_NEVE)
 	materiale.set_shader_parameter(&"atlante", texture)
 	materiale.set_shader_parameter(&"quantita_neve", quantita)
 	materiale.set_shader_parameter(&"tinta", tinta_foglie if foglie else tinta)
