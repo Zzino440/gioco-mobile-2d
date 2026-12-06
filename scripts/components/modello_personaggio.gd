@@ -13,6 +13,13 @@ extends Node3D
 @export var alias: Dictionary = {}
 ## Velocità propria di un'animazione del modello (nome vero -> moltiplicatore), per adattarne la durata ai tempi del gioco.
 @export var ritmo: Dictionary = {}
+## Aspetto dei non morti: il corpo diventa grigio azzurro con un alone luminoso sul contorno
+## (assets/shaders/spettrale.gdshader), così da lontano non si confonde col giocatore.
+@export var spettrale: bool = false
+
+const SHADER_SPETTRALE: Shader = preload("res://assets/shaders/spettrale.gdshader")
+## Un materiale spettrale per texture, condiviso da tutti i personaggi che la usano.
+static var _materiali_spettrali: Dictionary = {}
 
 var _animazioni: AnimationPlayer
 var _scheletro: Skeleton3D
@@ -46,6 +53,8 @@ func _ready() -> void:
 			pezzo.visible = false
 	for parte: Node in find_children("*", "MeshInstance3D", true, false):
 		_parti.append(parte as MeshInstance3D)
+	if spettrale:
+		_rendi_spettrale()
 	_velo = StandardMaterial3D.new()
 	_velo.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	_velo.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
@@ -148,3 +157,27 @@ func mostra_velo_invisibile(attivo: bool) -> void:
 func _togli_velo() -> void:
 	for parte: MeshInstance3D in _parti:
 		parte.material_overlay = null
+
+
+func _rendi_spettrale() -> void:
+	for parte: MeshInstance3D in _parti:
+		if parte.mesh == null:
+			continue
+		for superficie: int in parte.mesh.get_surface_count():
+			var originale: StandardMaterial3D = parte.mesh.surface_get_material(superficie) as StandardMaterial3D
+			if originale == null or originale.resource_name != "corpo":
+				continue
+			parte.set_surface_override_material(superficie, materiale_spettrale(originale))
+
+
+## Materiale spettrale fatto dal materiale "corpo" dell'atlante (stesse texture).
+static func materiale_spettrale(originale: StandardMaterial3D) -> ShaderMaterial:
+	var chiave: RID = originale.albedo_texture.get_rid() if originale.albedo_texture else RID()
+	if _materiali_spettrali.has(chiave):
+		return _materiali_spettrali[chiave]
+	var materiale: ShaderMaterial = ShaderMaterial.new()
+	materiale.shader = SHADER_SPETTRALE
+	materiale.set_shader_parameter(&"albedo_tex", originale.albedo_texture)
+	materiale.set_shader_parameter(&"normale_tex", originale.normal_texture)
+	_materiali_spettrali[chiave] = materiale
+	return materiale
