@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/inventory/item_data.gd" id="1_item"]
+[ext_resource type="Texture2D" path="res://assets/ui/icone/runa.svg" id="2_icona"]
+
+[resource]
+script = ExtResource("1_item")
+id = &"runa_della_quercia"
+display_name = "Runa della quercia"
+description = "Una pietra incisa, dura come un vecchio tronco. Al collo: difesa +8."
+icon = ExtResource("2_icona")
+category = 2
+max_stack = 1
+value = 90
+usable = false
+effect = &""
+effect_value = 0.0
+rarita = 1
+equip_slot = &"amuleto"
+attack_bonus = 0
+defense_bonus = 8
+critico_bonus = 0.0
+smontaggio = {
+"frammento_runico": 1
+}

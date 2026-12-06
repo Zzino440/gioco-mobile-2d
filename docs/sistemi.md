@@ -58,6 +58,11 @@ Lo tiene l'autoload `Spedizione` (vedi `docs/spedizione.md`): `Spedizione.equipa
 Un oggetto si indossa se ha `equip_slot` (uno di `arma`, `scudo`, `elmo`, `corazza`, `stivali`, `amuleto`, `sacca`)
 e `max_stack = 1`; `attack_bonus` / `defense_bonus` sono i bonus mostrati nello zaino.
 
+**Rune**: per ora una runa è un pezzo dello slot `amuleto` (una alla volta) con un bonus piccolo: `attack_bonus`,
+`defense_bonus` o `critico_bonus` (probabilità di critico in più, `Bilanciamento.critico_equip()`, al massimo +30% in
+tutto). Si creano al banco nella scheda "Rune" con i frammenti runici. Per una runa nuova bastano il `.tres`
+dell'oggetto e quello della ricetta; incastonarle nei singoli pezzi arriverà con una schermata dedicata.
+
 ## Abilità attive (autoload `Abilita`)
 
 `scripts/systems/abilita.gd` + `data/abilita/abilita.json`. La forza del personaggio viene da equipaggiamento e

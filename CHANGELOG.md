@@ -22,6 +22,36 @@
 
 ## Storia
 
+## [0.31.0] 2026-12-06 — Rune
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- Progressione: le prime tre **rune**. Si creano al banco, nella nuova scheda "Rune", con i frammenti runici (che finora non servivano a niente) e si portano nello slot dell'amuleto, una alla volta: **Runa del ferro** (attacco +3), **Runa della quercia** (difesa +8), **Runa del corvo** (colpi critici +10%). Sono una scelta di stile, non un'arma in più.
+- Bottino: l'**Amuleto del corvo**, che si trova nei forzieri, ora dà colpi critici +6% (prima non faceva niente).
+- Economia: i frammenti escono soprattutto nella Gola di Frassino (2-5 a giro contro 0-3 nella valle): la prima runa è il premio del primo giro nella zona arancione. Chi cade lì perde anche la runa.
+- Zaino: la scheda dell'oggetto mostra "Critico +N%".
+- Codice: `ItemData.critico_bonus`, `Bilanciamento.critico_equip()` (al massimo +30% in tutto). Incastonare le rune nei singoli pezzi arriverà con una schermata dedicata; `docs/sistemi.md` e `docs/bilanciamento.md` aggiornati.
+
+### Test eseguiti
+- 11 test headless verdi; `test_bilanciamento` controlla che ogni runa dia un bonus piccolo, che se ne porti una alla volta e che il frammento runico abbia fonti e usi.
+- Schermata del banco con la scheda "Rune" controllata in locale e nella prova del browser.
+- Bot playtest 180 s, prima (0.30.0) e dopo. Il bot non crea né indossa rune, quindi i numeri del combattimento non cambiano: le differenze sono il margine tra una corsa e l'altra. Soglie rispettate in tutte e due le zone.
+
+| Valle | Uccisioni | Tempo per uccisione | Colpi subiti | Morti |
+|---|---|---|---|---|
+| attacco | 8 → 8 | 2,17 → 3,89 s | 7 → 8 | 1 → 1 |
+| schiva | 8 → 8 | 4,93 → 7,09 s | 0 → 0 | 0 → 0 |
+| raccoglitore | 7 → 6 | 3,26 → 3,29 s | 0 → 0 | 0 → 0 |
+| esploratore | 10 → 10 | 2,74 → 9,82 s | 0 → 0 | 0 → 0 |
+
+| Gola | Uccisioni | Tempo per uccisione | Colpi subiti | Morti |
+|---|---|---|---|---|
+| attacco | 9 → 9 | 2,06 → 2,16 s | 3 → 5 | 0 → 0 |
+| schiva | 9 → 9 | 5,03 → 8,33 s | 0 → 0 | 0 → 0 |
+| raccoglitore | 9 → 9 | 6,6 → 17,18 s | 0 → 1 | 0 → 0 |
+| esploratore | 12 → 10 | 7,7 → 5,13 s | 0 → 0 | 0 → 0 |
+
 ## [0.30.0] 2026-12-06 — Prima abilità: Carica con lo scudo
 
 **Autore**: Lorenzo Belli con Claude Code

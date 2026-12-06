@@ -41,6 +41,8 @@ enum Rarita { COMUNE, RARO, EPICO, LEGGENDARIO }
 ## Bonus dati quando è indossato (li mostra lo zaino; il combattimento può sommarli).
 @export var attack_bonus: int = 0
 @export var defense_bonus: int = 0
+## Probabilità di colpo critico in più quando è indossato (0,1 = +10%). Per rune e amuleti.
+@export_range(0.0, 0.5) var critico_bonus: float = 0.0
 
 
 func is_equippable() -> bool:
