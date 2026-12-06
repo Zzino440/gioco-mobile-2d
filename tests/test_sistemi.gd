@@ -233,3 +233,20 @@ func _test_ricette() -> void:
 	stretto.add_item_by_id(&"lingotto_di_ferro", 4)
 	stretto.add_item_by_id(&"chiave_della_cripta", 1)
 	check(not Crafting.craft(elmo, stretto) and stretto.count(&"lingotto_di_ferro") == 4, "zaino pieno: niente si consuma")
+	# Al campo gli ingredienti si prendono anche dal magazzino (prima dallo zaino), e se lo zaino è pieno
+	# il risultato va in magazzino.
+	var zaino: Inventory = Inventory.new()
+	zaino.max_slots = 1
+	zaino.add_item_by_id(&"erbe", 1)
+	var scorta: Inventory = Inventory.new()
+	scorta.add_item_by_id(&"erbe", 5)
+	check(not Crafting.can_craft(pozione, zaino) and Crafting.can_craft(pozione, zaino, scorta), "con il magazzino le erbe bastano")
+	check(Crafting.max_crafts(pozione, zaino, scorta) == 2, "zaino + magazzino: 6 erbe, due pozioni")
+	check(Crafting.craft(pozione, zaino, scorta), "creare usando anche il magazzino")
+	check(zaino.count(&"erbe") == 0 and scorta.count(&"erbe") == 3 and zaino.count(&"pozione_cura") == 1, "prima le erbe dello zaino, poi quelle del magazzino")
+	var pieno_campo: Inventory = Inventory.new()
+	pieno_campo.max_slots = 1
+	pieno_campo.add_item_by_id(&"chiave_della_cripta", 1)
+	var scorta2: Inventory = Inventory.new()
+	scorta2.add_item_by_id(&"erbe", 3)
+	check(Crafting.craft(pozione, pieno_campo, scorta2) and scorta2.count(&"pozione_cura") == 1, "zaino pieno al campo: la pozione va nel magazzino")

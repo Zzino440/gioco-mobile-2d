@@ -118,6 +118,7 @@ func mostra_obiettivo(testo: String, saltabile: bool = false) -> void:
 	obiettivo = testo
 	hud.imposta_obiettivo(testo)
 	menu_pausa.imposta_salta(saltabile and not testo.is_empty())
+	avvisi.ridisponi.call_deferred() # il banner si sposta per non coprire l'obiettivo
 
 
 func nascondi_obiettivo() -> void:
@@ -152,6 +153,11 @@ func apri_zaino() -> void:
 ## Apre direttamente il banco da lavoro (es. toccando un'incudine nel mondo).
 func apri_banco() -> void:
 	_apri_schermata_zaino(SchermataZaino.Scheda.BANCO)
+
+
+## Apre il magazzino dell'accampamento (il forziere MagazzinoCampo).
+func apri_magazzino() -> void:
+	_apri_schermata_zaino(SchermataZaino.Scheda.MAGAZZINO)
 
 
 func _apri_schermata_zaino(scheda: SchermataZaino.Scheda) -> void:

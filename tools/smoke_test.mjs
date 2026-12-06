@@ -75,6 +75,8 @@ const moved = {};
 const dodged = {};
 const grafica = {};
 const tutorial = {};
+const depositato = {};
+const prelevato = {};
 for (const p of phones) {
 	const ctx = await browser.newContext({ viewport: { width: p.width, height: p.height }, deviceScaleFactor: p.scale, hasTouch: true, isMobile: true });
 	const page = await ctx.newPage();
@@ -101,6 +103,8 @@ for (const p of phones) {
 			if (text.includes("[gioco] schivata")) dodged[p.name] = true;
 			if (text.includes("[gioco] grafica ")) grafica[p.name] = true;
 			if (text.includes("[gioco] tutorial passo 1")) tutorial[p.name] = true;
+			if (text.includes("[gioco] magazzino: messo")) depositato[p.name] = true;
+			if (text.includes("[gioco] magazzino: preso")) prelevato[p.name] = true;
 			if (text.includes("[gioco] grafica pronta")) graficaPronta = true;
 		}
 	});
@@ -142,6 +146,17 @@ for (const p of phones) {
 	await premi("schivata", 250);
 	await page.screenshot({ path: `${outDir}/${p.name}-3b-schivata.png` });
 	await page.waitForTimeout(900);
+
+	// Ancora all'accampamento: il magazzino (scheda dello zaino, la apre anche il forziere del campo).
+	// Si deposita il primo oggetto dello zaino e lo si riprende.
+	depositato[p.name] = false;
+	prelevato[p.name] = false;
+	await premi("zaino", 1200);
+	await premi("scheda_magazzino", 1000);
+	await premi("mag_zaino_0", 800);
+	await page.screenshot({ path: `${outDir}/${p.name}-3c-magazzino.png` });
+	await premi("mag_0", 800);
+	await premi("chiudi", 800);
 
 	// Joystick verso destra e in basso: il personaggio deve spostarsi e la telecamera seguirlo.
 	const cdp = await ctx.newCDPSession(page);
@@ -186,9 +201,15 @@ for (const [name, ok] of Object.entries(grafica)) {
 for (const [name, ok] of Object.entries(tutorial)) {
 	if (!ok) errors.push(`[${name}] alla nuova partita il tutorial non è partito`);
 }
+for (const [name, ok] of Object.entries(depositato)) {
+	if (!ok) errors.push(`[${name}] toccando un oggetto nella scheda Magazzino non è stato depositato`);
+}
+for (const [name, ok] of Object.entries(prelevato)) {
+	if (!ok) errors.push(`[${name}] toccando un oggetto del magazzino non è tornato nello zaino`);
+}
 for (const [name, ok] of Object.entries(moved)) {
 	if (!ok) errors.push(`[${name}] il personaggio non si è spostato con il joystick`);
 }
 fs.writeFileSync(`${outDir}/${scelti.length ? `errori-${scelti.join("-")}` : "errori"}.txt`, errors.join("\n") || "nessun errore\n");
-console.log(errors.length ? errors.join("\n") : "Nessun errore: joystick, attacco, schivata, zaino e banco da lavoro funzionano su tutti i telefoni.");
+console.log(errors.length ? errors.join("\n") : "Nessun errore: joystick, attacco, schivata, magazzino, zaino e banco da lavoro funzionano su tutti i telefoni.");
 process.exit(errors.length ? 1 : 0);

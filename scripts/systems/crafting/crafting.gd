@@ -5,6 +5,7 @@ extends RefCounted
 ##     Crafting.all_recipes()                       # tutte, in ordine
 ##     Crafting.can_craft(ricetta, GameState.inventory)
 ##     Crafting.craft(ricetta, GameState.inventory)  # toglie gli ingredienti e aggiunge il risultato
+##     Crafting.craft(ricetta, GameState.inventory, Crafting.scorta_campo())  # al campo usa anche il magazzino
 
 const RECIPES_DIR: String = "res://data/recipes"
 const CATEGORIES: Array[String] = ["Pozioni", "Armi", "Attrezzi", "Armature", "Materiali"]
@@ -42,36 +43,60 @@ static func get_recipe(id: StringName) -> RecipeData:
 	return null
 
 
-## Quante volte si può creare con quello che c'è nello zaino.
-static func max_crafts(recipe: RecipeData, inventory: Inventory) -> int:
+## Il magazzino dell'accampamento quando ci si è (gli ingredienti si prendono anche da lì), altrimenti null.
+static func scorta_campo() -> Inventory:
+	var spedizione: Node = (Engine.get_main_loop() as SceneTree).root.get_node_or_null(^"Spedizione")
+	if spedizione == null or spedizione.get(&"fase") != 0: # 0 = Spedizione.Fase.ACCAMPAMENTO
+		return null
+	return spedizione.get(&"magazzino") as Inventory
+
+
+## Quanti ne ha lo zaino più l'eventuale scorta (magazzino).
+static func conta(id: StringName, inventory: Inventory, scorta: Inventory = null) -> int:
+	return inventory.count(id) + (scorta.count(id) if scorta != null else 0)
+
+
+## Quante volte si può creare con quello che c'è nello zaino (e nella scorta, se c'è).
+static func max_crafts(recipe: RecipeData, inventory: Inventory, scorta: Inventory = null) -> int:
 	var best: int = 999
 	for id: Variant in recipe.ingredients:
 		var need: int = int(recipe.ingredients[id])
 		if need > 0:
-			best = mini(best, inventory.count(StringName(str(id))) / need)
+			best = mini(best, conta(StringName(str(id)), inventory, scorta) / need)
 	return 0 if recipe.ingredients.is_empty() else best
 
 
-static func can_craft(recipe: RecipeData, inventory: Inventory) -> bool:
-	return recipe != null and max_crafts(recipe, inventory) > 0 and recipe.result_item() != null
+static func can_craft(recipe: RecipeData, inventory: Inventory, scorta: Inventory = null) -> bool:
+	return recipe != null and max_crafts(recipe, inventory, scorta) > 0 and recipe.result_item() != null
 
 
-## Crea l'oggetto. Ritorna false, senza toccare lo zaino, se mancano ingredienti o non c'è posto.
-static func craft(recipe: RecipeData, inventory: Inventory) -> bool:
-	if not can_craft(recipe, inventory):
+## Crea l'oggetto. Gli ingredienti si prendono prima dallo zaino, poi dalla scorta.
+## Il risultato va nello zaino; se non entra va nella scorta, e senza scorta non si crea niente.
+## Ritorna false, senza toccare niente, se mancano ingredienti o non c'è posto.
+static func craft(recipe: RecipeData, inventory: Inventory, scorta: Inventory = null) -> bool:
+	if not can_craft(recipe, inventory, scorta):
 		return false
 	var item: ItemData = recipe.result_item()
-	# Prova su una copia: se il risultato non entra non si consuma niente.
+	# Prova su una copia dello zaino: se il risultato non entra (e non c'è scorta) non si consuma niente.
 	var test: Inventory = Inventory.new()
 	test.max_slots = inventory.max_slots
 	test.load_save_data(inventory.to_save_data())
 	for id: Variant in recipe.ingredients:
-		test.remove_item_by_id(StringName(str(id)), int(recipe.ingredients[id]))
-	if test.add_item(item, recipe.result_amount) > 0:
+		var chiave: StringName = StringName(str(id))
+		test.remove_item_by_id(chiave, mini(int(recipe.ingredients[id]), test.count(chiave)))
+	if test.add_item(item, recipe.result_amount) > 0 and scorta == null:
 		return false
 	for id: Variant in recipe.ingredients:
-		inventory.remove_item_by_id(StringName(str(id)), int(recipe.ingredients[id]))
-	inventory.add_item(item, recipe.result_amount)
+		var chiave: StringName = StringName(str(id))
+		var serve: int = int(recipe.ingredients[id])
+		var dallo_zaino: int = mini(serve, inventory.count(chiave))
+		if dallo_zaino > 0:
+			inventory.remove_item_by_id(chiave, dallo_zaino)
+		if serve > dallo_zaino:
+			scorta.remove_item_by_id(chiave, serve - dallo_zaino)
+	var avanzati: int = inventory.add_item(item, recipe.result_amount)
+	if avanzati > 0:
+		scorta.add_item(item, avanzati)
 	return true
 
 
