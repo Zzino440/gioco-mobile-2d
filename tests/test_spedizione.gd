@@ -32,6 +32,7 @@ func _ready() -> void:
 	_test_contenitori()
 	_test_smontaggio()
 	_test_salvataggio()
+	_test_generatore_zone()
 	SaveManager.delete_save(TEST_SLOT)
 	GameState.new_game()
 	print("\n%d controlli, %d falliti" % [_checks, _failures])
@@ -91,6 +92,29 @@ func _test_mondo() -> void:
 	Mondo.zona_sbloccata.disconnect(ascolto)
 	Incarichi.completati.erase(incarico)
 	GameState.new_game()
+
+
+## Il generatore del paesaggio (valle.gd) con i numeri di un'altra zona: più stretta, senza lago né accampamento.
+func _test_generatore_zone() -> void:
+	print("Generatore delle zone con altri numeri")
+	var predefinita: Valle = Valle.new()
+	check(predefinita.meta_valle == Valle.META_VALLE and predefinita.laghi.size() == Valle.LAGHI.size() and predefinita.seme == Valle.SEME and predefinita.con_accampamento, "senza toccare niente il generatore fa la Valle innevata")
+	predefinita.free()
+	var gola: Valle = Valle.new()
+	gola.meta_valle = Vector2(16.0, 30.0)
+	gola.laghi = PackedVector3Array()
+	gola.seme = 21
+	gola.raggio_campo = 4.0
+	gola.con_accampamento = false
+	var tratti: Array[PackedVector2Array] = [PackedVector2Array([Vector2(0, 0), Vector2(2, -12), Vector2(-3, -24)])]
+	gola.sentieri = tratti
+	add_child(gola)
+	check(gola.distanza_dal_bordo(15.0, 0.0) < 0.0 and gola.distanza_dal_bordo(20.0, 0.0) > 0.0 and gola.distanza_dal_bordo(0.0, 29.0) < 0.0, "la zona ha la forma chiesta (16 x 30)")
+	check(gola.get_node_or_null("Lago") == null and gola._profondita_lago(12.0, -10.5) == 0.0, "senza laghi non c'è acqua")
+	check(gola._luce_fuoco == null and gola._piazzole.is_empty(), "senza accampamento non ci sono case né fuoco")
+	check(absf(gola.altezza_in(Vector3.ZERO)) < 0.05 and gola._sentieri().size() == 1, "il punto d'arrivo è piano e i sentieri sono quelli indicati")
+	check(gola.limita(Vector3(40.0, 0.0, 0.0)).x < 17.0, "chi esce viene riportato dentro")
+	gola.free()
 
 
 func _test_zone_valide() -> void:

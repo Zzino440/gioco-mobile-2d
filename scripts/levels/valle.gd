@@ -49,6 +49,21 @@ const SPIAZZO: Vector3 = Vector3(-1.0, -2.5, 6.5)
 ## Risoluzione della mappa dei sentieri: un texel ogni mezzo metro circa su tutto il terreno.
 const LATO_MAPPA_SENTIERI: int = 256
 
+## --- Forma della zona. I valori predefiniti sono quelli della Valle innevata (le costanti qui sopra): un'altra
+## zona è una scena con questo stesso script e numeri diversi, così ogni abbellimento vale per tutte.
+## Mezza larghezza e mezza profondità della zona in cui si cammina.
+@export var meta_valle: Vector2 = META_VALLE
+## Specchi d'acqua (x, z, raggio). Vuoto = nessun lago.
+@export var laghi: PackedVector3Array = PackedVector3Array(LAGHI)
+## Seme del paesaggio: dossi, alberi e rocce sono sempre gli stessi per lo stesso seme.
+@export var seme: int = SEME
+## Raggio della zona piatta e sgombra attorno all'origine (accampamento o punto d'arrivo).
+@export var raggio_campo: float = RAGGIO_CAMPO
+## Se false la zona non ha l'accampamento (case, fuoco, spiazzo): ci si arriva in viaggio.
+@export var con_accampamento: bool = true
+## Sentieri di neve battuta (un tratto = una linea spezzata di punti x, z). Vuoto = quelli della valle, se c'è l'accampamento.
+@export var sentieri: Array[PackedVector2Array] = []
+
 var _altezze: PackedFloat32Array = PackedFloat32Array()
 var _rumore: FastNoiseLite
 var _rumore_fine: FastNoiseLite
@@ -61,24 +76,28 @@ var _tempo: float = 0.0
 var _fps_segnalati: bool = false
 var _materiali_neve: Dictionary = {}
 var _mesh_innevate: Dictionary = {}
-var _piazzole: Array[Rect2] = Accampamento.piazzole()
+var _piazzole: Array[Rect2] = []
 
 
 func _enter_tree() -> void:
 	# Prima dei figli: così giocatore e nemici trovano subito il terreno su cui appoggiarsi.
 	add_to_group(GRUPPO_TERRENO)
 	if _altezze.is_empty():
+		if con_accampamento:
+			_piazzole = Accampamento.piazzole()
 		_calcola_altezze()
 
 
 func _ready() -> void:
-	_casuale.seed = SEME
+	_casuale.seed = seme
 	_ostacoli = StaticBody3D.new()
 	_ostacoli.name = "Ostacoli"
 	add_child(_ostacoli)
 	_crea_terreno()
-	_crea_lago()
-	_crea_accampamento()
+	if not laghi.is_empty():
+		_crea_lago()
+	if con_accampamento:
+		_crea_accampamento()
 	_spargi_natura()
 	_nevicata = Effetti.nevicata(Vector3(40.0, 1.0, 30.0), 300)
 	add_child(_nevicata)
@@ -133,7 +152,7 @@ func altezza_in(punto: Vector3) -> float:
 
 ## Distanza dal bordo della zona in cui si cammina: negativa dentro, positiva fuori.
 func distanza_dal_bordo(x: float, z: float) -> float:
-	var q: Vector2 = Vector2(absf(x), absf(z)) - (META_VALLE - Vector2(ARROTONDAMENTO, ARROTONDAMENTO))
+	var q: Vector2 = Vector2(absf(x), absf(z)) - (meta_valle - Vector2(ARROTONDAMENTO, ARROTONDAMENTO))
 	return Vector2(maxf(q.x, 0.0), maxf(q.y, 0.0)).length() + minf(maxf(q.x, q.y), 0.0) - ARROTONDAMENTO
 
 
@@ -154,7 +173,7 @@ func limita(punto: Vector3) -> Vector3:
 
 func _profondita_lago(x: float, z: float) -> float:
 	var k: float = 0.0
-	for lago: Vector3 in LAGHI:
+	for lago: Vector3 in laghi:
 		var dist: float = Vector2(x - lago.x, z - lago.y).length()
 		k = maxf(k, 1.0 - smoothstep(lago.z * 0.7, lago.z * 1.2, dist))
 	return k
@@ -162,11 +181,11 @@ func _profondita_lago(x: float, z: float) -> float:
 
 func _calcola_altezze() -> void:
 	_rumore = FastNoiseLite.new()
-	_rumore.seed = SEME
+	_rumore.seed = seme
 	_rumore.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
 	_rumore.frequency = 0.035
 	_rumore_fine = FastNoiseLite.new()
-	_rumore_fine.seed = SEME + 1
+	_rumore_fine.seed = seme + 1
 	_rumore_fine.noise_type = FastNoiseLite.TYPE_SIMPLEX
 	_rumore_fine.frequency = 0.16
 	var lato: int = CELLE + 1
@@ -183,7 +202,7 @@ func _altezza_teorica(x: float, z: float) -> float:
 	# Dossi dolci nella valle.
 	var h: float = _rumore.get_noise_2d(x, z) * 1.1 + _rumore_fine.get_noise_2d(x, z) * 0.18
 	# Il campo di partenza è piatto.
-	h = lerpf(0.0, h, smoothstep(RAGGIO_CAMPO * 0.5, RAGGIO_CAMPO * 1.6, Vector2(x, z).length()))
+	h = lerpf(0.0, h, smoothstep(raggio_campo * 0.5, raggio_campo * 1.6, Vector2(x, z).length()))
 	# Dove sorgono le case dell'accampamento il suolo è piano.
 	for piazzola: Rect2 in _piazzole:
 		var fuori_piazzola: float = Vector2(maxf(absf(x - piazzola.get_center().x) - piazzola.size.x * 0.5, 0.0), maxf(absf(z - piazzola.get_center().y) - piazzola.size.y * 0.5, 0.0)).length()
@@ -256,7 +275,7 @@ func _mappa_sentieri() -> ImageTexture:
 	var passo: float = CELLE * CELLA / lato
 	var valori: PackedByteArray = PackedByteArray()
 	valori.resize(lato * lato)
-	for sentiero: Array in SENTIERI:
+	for sentiero: PackedVector2Array in _sentieri():
 		for k: int in sentiero.size() - 1:
 			var a: Vector2 = sentiero[k]
 			var b: Vector2 = sentiero[k + 1]
@@ -269,7 +288,7 @@ func _mappa_sentieri() -> ImageTexture:
 					var valore: int = roundi(255.0 * (1.0 - smoothstep(0.4, 1.7, punto.distance_to(vicino))))
 					valori[j * lato + i] = maxi(valori[j * lato + i], valore)
 	var centro: Vector2 = Vector2(SPIAZZO.x, SPIAZZO.y)
-	for j: int in lato:
+	for j: int in (lato if con_accampamento else 0):
 		for i: int in lato:
 			var punto: Vector2 = Vector2((i + 0.5) * passo - meta, (j + 0.5) * passo - meta)
 			var distanza: float = punto.distance_to(centro)
@@ -317,8 +336,8 @@ func _crea_vignettatura() -> void:
 
 
 func _crea_lago() -> void:
-	var area: Rect2 = Rect2(LAGHI[0].x, LAGHI[0].y, 0.0, 0.0)
-	for lago: Vector3 in LAGHI:
+	var area: Rect2 = Rect2(laghi[0].x, laghi[0].y, 0.0, 0.0)
+	for lago: Vector3 in laghi:
 		area = area.expand(Vector2(lago.x - lago.z * 1.3, lago.y - lago.z * 1.3))
 		area = area.expand(Vector2(lago.x + lago.z * 1.3, lago.y + lago.z * 1.3))
 		# Muro invisibile: non si cammina nell'acqua.
@@ -327,7 +346,7 @@ func _crea_lago() -> void:
 	piano.size = area.size
 	var materiale: ShaderMaterial = ShaderMaterial.new()
 	materiale.shader = SHADER_LAGO
-	materiale.set_shader_parameter(&"laghi", PackedVector3Array(LAGHI))
+	materiale.set_shader_parameter(&"laghi", laghi)
 	piano.material = materiale
 	var acqua: MeshInstance3D = MeshInstance3D.new()
 	acqua.name = "Lago"
@@ -498,7 +517,7 @@ func _spargi_natura() -> void:
 		var z: float = _casuale.randf_range(-limite, limite)
 		var bordo: float = distanza_dal_bordo(x, z)
 		var punto: Vector2 = Vector2(x, z)
-		if bordo > 30.0 or punto.length() < RAGGIO_CAMPO + 2.5 or _su_piazzola(punto, 1.5):
+		if bordo > 30.0 or punto.length() < raggio_campo + 2.5 or _su_piazzola(punto, 1.5):
 			continue
 		if altezza_in(Vector3(x, 0.0, z)) < LIVELLO_ACQUA + 0.5:
 			continue
@@ -540,7 +559,7 @@ func _spargi_natura() -> void:
 		var z: float = _casuale.randf_range(-limite, limite)
 		var bordo: float = distanza_dal_bordo(x, z)
 		var punto: Vector2 = Vector2(x, z)
-		if bordo > 26.0 or punto.length() < RAGGIO_CAMPO + 2.5 or _su_piazzola(punto, 2.0) or _casuale.randf() > (0.28 if bordo < -3.0 else 0.8):
+		if bordo > 26.0 or punto.length() < raggio_campo + 2.5 or _su_piazzola(punto, 2.0) or _casuale.randf() > (0.28 if bordo < -3.0 else 0.8):
 			continue
 		var scala: float = _casuale.randf_range(0.45, 1.3) if bordo < 2.0 else _casuale.randf_range(1.6, 3.4)
 		if _troppo_vicino(punto, occupati, 2.2 + scala * 1.6) or _troppo_vicino(punto, liberi, 4.5):
@@ -570,15 +589,15 @@ func _spargi_natura() -> void:
 		var mesh: Mesh = _mesh_innevata(dati[0], dati[5], dati[4], 0.0, dati[4])
 		var pose: Array[Transform3D] = []
 		for tentativo: int in int(dati[1]):
-			var x: float = _casuale.randf_range(-META_VALLE.x - 4.0, META_VALLE.x + 4.0)
-			var z: float = _casuale.randf_range(-META_VALLE.y - 4.0, META_VALLE.y + 4.0)
-			if Vector2(x, z).distance_to(FUOCO) < 2.5 or _su_piazzola(Vector2(x, z), -1.0) or altezza_in(Vector3(x, 0.0, z)) < LIVELLO_ACQUA + 0.35:
+			var x: float = _casuale.randf_range(-meta_valle.x - 4.0, meta_valle.x + 4.0)
+			var z: float = _casuale.randf_range(-meta_valle.y - 4.0, meta_valle.y + 4.0)
+			if (con_accampamento and Vector2(x, z).distance_to(FUOCO) < 2.5) or _su_piazzola(Vector2(x, z), -1.0) or altezza_in(Vector3(x, 0.0, z)) < LIVELLO_ACQUA + 0.35:
 				continue
 			# L'erba cresce a macchie, dove la neve è più rada.
 			if String(dati[0]).contains("Grass") and _rumore_fine.get_noise_2d(x * 0.5 + 40.0, z * 0.5) < 0.0:
 				continue
 			# I cespugli restano fuori dal campo, dove si cammina di più.
-			if String(dati[0]).contains("Bush") and Vector2(x, z).length() < RAGGIO_CAMPO + 1.5:
+			if String(dati[0]).contains("Bush") and Vector2(x, z).length() < raggio_campo + 1.5:
 				continue
 			var scala: float = _casuale.randf_range(dati[2], dati[3])
 			pose.append(_posa(x, z, Vector3.ONE * scala, _casuale.randf() * TAU, 0.03))
@@ -600,12 +619,22 @@ func _attorno_alle_ancore(dati: Array, ancore: Array[Vector3], pose: Array[Trans
 		var x: float = ancora.x + cos(angolo) * distanza
 		var z: float = ancora.y + sin(angolo) * distanza
 		var punto: Vector2 = Vector2(x, z)
-		if punto.length() < RAGGIO_CAMPO + 1.5 or _su_piazzola(punto, -1.0) or altezza_in(Vector3(x, 0.0, z)) < LIVELLO_ACQUA + 0.35:
+		if punto.length() < raggio_campo + 1.5 or _su_piazzola(punto, -1.0) or altezza_in(Vector3(x, 0.0, z)) < LIVELLO_ACQUA + 0.35:
 			continue
 		var scala: float = _casuale.randf_range(dati[2], dati[3])
 		if nome.contains("Pebble"):
 			scala *= clampf(ancora.z * 0.8, 0.8, 1.8)
 		pose.append(_posa(x, z, Vector3.ONE * scala, _casuale.randf() * TAU, 0.03))
+
+
+## I sentieri della zona: quelli indicati nella scena, altrimenti (con l'accampamento) quelli della valle.
+func _sentieri() -> Array[PackedVector2Array]:
+	if not sentieri.is_empty() or not con_accampamento:
+		return sentieri
+	var predefiniti: Array[PackedVector2Array] = []
+	for tratto: Array in SENTIERI:
+		predefiniti.append(PackedVector2Array(tratto))
+	return predefiniti
 
 
 func _crea_accampamento() -> void:
