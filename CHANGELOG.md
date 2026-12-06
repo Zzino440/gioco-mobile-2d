@@ -22,6 +22,43 @@
 
 ## Storia
 
+## [0.25.0] 2026-12-06 — Due segreti e una seconda uscita nella valle
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- Gameplay: la valle ha due segreti fatti a mano, segnati solo da un ometto di sassi fuori dai sentieri: uno dietro il tumulo del Guardiano (2 frammenti runici, 2 lingotti di ferro, una pozione) e uno sulla riva nord, dietro il lago (2 pelli di lupo, idromele, bende). Arrivandoci vicino in spedizione compare il bottino da saccheggiare e l'avviso "Segreto trovato · 1 di 2 in questa zona". Si trovano una volta sola per partita; il bottino lasciato a terra si ritrova.
+- Gameplay: seconda pietra del corno a sud-ovest, vicino al tumulo: dopo il Guardiano si può tornare alla barca senza riattraversare la valle. Funziona come quella a sud-est (ondata, resistenza, ritorno).
+- Codice: `scripts/spedizione/segreto.gd` (classe `Segreto`, gruppo `segreti`, flag `segreto:<id>`, `Segreto.conta()` per l'interfaccia), nodi in `scenes/spedizione/spedizione_valle.tscn`. Contratto in `docs/spedizione.md`, regola dei premi in `docs/bilanciamento.md`.
+- Prestazioni: ogni segreto sono tre sassi senza ombra disegnati solo entro 26 metri; la pietra nuova è lontana dal campo. Misura locale: Media 76 draw call della scena 3D, Bassa 69, Alta 224, tutte sotto l'avviso.
+- Bot playtest: i nemici dell'ondata del corno non contano più nel tempo per uccisione (con due pietre nella valle spostavano la mediana a seconda di dove passava il bot: da 1,1 a 6,1 s sullo stesso gioco). Soglia del tempo per uccisione di chi schiva portata da 10 a 14 s: la misura cambia molto da un giro all'altro anche su main senza modifiche (da 2,6 a 11,8 s su tre semi), e a 10 s la CI falliva a caso. I numeri del combattimento non sono cambiati.
+- Prova nel browser della spedizione: passa da un segreto e usa la pietra a ovest.
+- Versione: MINOR, meccanica nuova.
+
+### Test eseguiti
+- Godot 4.7.2 in locale, senza grafica: `test_spedizione_valle` 82 controlli (17 nuovi: due segreti raggiungibili e con bottino valido, scoperta solo da vicino, niente nello zaino da solo, bottino ritrovato se lasciato, niente doppio premio, corno a ovest), `test_spedizione` 224, `test_bilanciamento` 171, `test_combattimento` 52, `test_incarichi` 61, `test_interfaccia` 31, `test_raccolta` 133, `test_sistemi` 164, `test_tutorial` 25, tutti ok.
+- Misura delle draw call in locale (`tests/misura_prestazioni.tscn`): budget superati 0.
+- Schermate in locale (OpenGL): ometto visibile da qualche metro, avviso e mucchio alla scoperta, pulsante "Suona il corno" alla pietra a ovest.
+- Bot playtest (180 s per stile), prima (0.23.0):
+
+| Stile | Uccisioni | Tempo per uccisione | Colpi subiti | Danni al minuto (% vita) | Morti | Risorse al minuto | Primo crafting | Zona vista | Incastrato |
+|---|---|---|---|---|---|---|---|---|---|
+| attacco | 8 | 3.82 s | 9 | 43.3 | 1 | 9.0 | 8.1 s (pozione_cura) | 90.0% | 34 |
+| schiva | 8 | 4.19 s | 0 | 0.0 | 0 | 8.0 | 74.8 s (lingotto_di_ferro) | 93.0% | 20 |
+| raccoglitore | 7 | 3.22 s | 0 | 0.0 | 0 | 23.7 | 8.1 s (accetta_di_rame) | 86.0% | 23 |
+| esploratore | 7 | 5.9 s | 0 | 0.0 | 0 | 18.3 | 19.2 s (lingotto_di_ferro) | 89.0% | 35 |
+
+- Dopo:
+
+| Stile | Uccisioni | Tempo per uccisione | Colpi subiti | Danni al minuto (% vita) | Morti | Risorse al minuto | Primo crafting | Zona vista | Incastrato |
+|---|---|---|---|---|---|---|---|---|---|
+| attacco | 8 | 2.92 s | 9 | 48.3 | 1 | 10.7 | 8.1 s (lingotto_di_ferro) | 93.0% | 40 |
+| schiva | 8 | 6.59 s | 0 | 0.0 | 0 | 11.0 | 46.4 s (elmo_di_ferro) | 95.0% | 14 |
+| raccoglitore | 7 | 3.69 s | 0 | 0.0 | 0 | 24.0 | 9.1 s (pozione_cura) | 89.0% | 19 |
+| esploratore | 9 | 5.16 s | 0 | 0.0 | 0 | 15.0 | 32.3 s (lingotto_di_ferro) | 88.0% | 33 |
+
+  Tutte le soglie rispettate. Chi preme solo attacco cade ancora una volta al Guardiano; chi schiva non subisce colpi.
+
 ## [0.24.2] 2026-12-06 — Aspetto da mini-boss per il Guardiano del tumulo
 
 **Autore**: Lorenzo Belli con Claude Code

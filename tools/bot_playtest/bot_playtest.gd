@@ -227,7 +227,10 @@ func _su_nemico_sconfitto(nemico: Node) -> void:
 		return
 	var id: int = nemico.get_instance_id()
 	_m.uccisioni += 1
-	_tempi_uccisione.append(_t - float(_primo_colpo.get(id, _t)))
+	# I nemici richiamati dal corno (non ricompaiono) sono un'ondata a parte, tutta di draugr minori: con due
+	# pietre del corno nella valle sposterebbero la mediana a seconda di dove passa il bot.
+	if nemico.get(&"ricompare") != false:
+		_tempi_uccisione.append(_t - float(_primo_colpo.get(id, _t)))
 	_primo_colpo.erase(id)
 
 

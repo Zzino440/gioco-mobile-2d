@@ -122,6 +122,11 @@ for (const p of phones) {
 	if (prendiTutto) await page.touchscreen.tap(Math.round(prendiTutto.x), Math.round(prendiTutto.y));
 	await attendi("[gioco] bottino raccolto", 90000, "il bottino del sacco non è finito nello zaino");
 
+	// Di passaggio da un segreto: si scopre arrivandoci vicino, con l'avviso in alto.
+	await attendi("[gioco] segreto trovato", 120000, "arrivando vicino al segreto non lo si scopre");
+	await page.waitForTimeout(1500);
+	await page.screenshot({ path: `${outDir}/${p.name}-spedizione-2b-segreto.png` });
+
 	await attendi("[demo] alla pietra del corno", 180000, "la demo non è arrivata alla pietra del corno");
 	await page.waitForTimeout(2500);
 	await page.screenshot({ path: `${outDir}/${p.name}-spedizione-3-pietra.png` });
