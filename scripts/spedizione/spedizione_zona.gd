@@ -13,9 +13,25 @@ const SCENA_SACCO: PackedScene = preload("res://scenes/spedizione/sacco_caduto.t
 @export var centro_campo: Vector3 = Vector3.ZERO
 ## Oltre questo raggio dal centro si è in spedizione.
 @export var raggio_campo: float = 9.0
+## false per le zone lontane, dove si arriva in viaggio: niente accampamento qui, si è sempre in spedizione,
+## e col corno (o dopo una caduta) si torna alla scena dell'accampamento.
+@export var ha_campo: bool = true
 
 var _giocatore: Node3D
 var _sacco: Node3D
+
+
+func _enter_tree() -> void:
+	# Prima dei _ready della scena: i nemici leggono il rischio della zona corrente quando nascono.
+	if ha_campo:
+		return
+	if Spedizione.in_spedizione() and Spedizione.zona != zona:
+		# Arrivati qui da un'altra spedizione senza passare dal campo: vale come un ritorno a piedi.
+		if Spedizione.fase == Spedizione.Fase.ESTRAZIONE:
+			Spedizione.interrompi_estrazione()
+		Spedizione.rientra_a_piedi()
+	if not Spedizione.in_spedizione():
+		Spedizione.parti(zona)
 
 
 func _ready() -> void:
@@ -29,11 +45,14 @@ func _collega_giocatore() -> void:
 	_giocatore = get_tree().get_first_node_in_group(&"player") as Node3D
 	if _giocatore != null and _giocatore.has_signal(&"sconfitto"):
 		_giocatore.connect(&"sconfitto", _alla_caduta)
+	if not ha_campo and _giocatore != null and _giocatore.has_signal(&"rinato"):
+		# Chiusa la schermata "Sei caduto" ci si risveglia all'accampamento, che è un'altra scena.
+		_giocatore.connect(&"rinato", Mondo.torna_a_casa)
 	_aggiorna_sacco()
 
 
 func _process(_delta: float) -> void:
-	if not is_instance_valid(_giocatore) or (_giocatore.has_method(&"is_alive") and not _giocatore.is_alive()):
+	if not ha_campo or not is_instance_valid(_giocatore) or (_giocatore.has_method(&"is_alive") and not _giocatore.is_alive()):
 		return
 	var distanza: float = _distanza_dal_campo()
 	# Due soglie diverse: camminando sul bordo dell'accampamento non si parte e si rientra di continuo.
@@ -52,6 +71,10 @@ func _alla_caduta() -> void:
 
 
 func _al_rientro(_riepilogo: Dictionary) -> void:
+	if not ha_campo:
+		# Ritorno col corno da una zona lontana: la barca riporta alla scena dell'accampamento.
+		Mondo.torna_a_casa()
+		return
 	if not is_instance_valid(_giocatore) or _distanza_dal_campo() <= raggio_campo:
 		return
 	# Ritorno col corno: la barca riporta all'accampamento.

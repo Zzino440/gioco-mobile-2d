@@ -441,6 +441,10 @@ func _mostra_scheda(id: StringName) -> void:
 	elif not bool(dati.get("giocabile", false)):
 		_s_azione.text = "In arrivo"
 		_s_azione.disabled = true
+	elif Spedizione.in_spedizione():
+		# In spedizione si torna prima all'accampamento (a piedi o col corno): niente fuga dalla mappa.
+		_s_azione.text = "Prima torna al campo"
+		_s_azione.disabled = true
 	else:
 		_s_azione.text = "Viaggia"
 		_s_azione.disabled = false
@@ -449,7 +453,7 @@ func _mostra_scheda(id: StringName) -> void:
 
 ## Viaggio verso la zona scelta: qualche secondo di attesa con la barra, poi la scena della zona.
 func _viaggia() -> void:
-	if _in_viaggio or not Mondo.giocabile(scelta) or scelta == zona_attuale():
+	if _in_viaggio or not Mondo.puo_viaggiare(scelta) or scelta == zona_attuale():
 		return
 	_in_viaggio = true
 	var dati: Dictionary = Mondo.scheda(scelta)

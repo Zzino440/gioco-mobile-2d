@@ -185,7 +185,7 @@ Il figlio `Modello` di ogni scena è un segnaposto da sostituire con un modello 
 ## Mappa del mondo (autoload `Mondo`)
 
 `scripts/spedizione/mondo.gd` dice quali zone esistono, quali sono aperte e cosa mostrare di ognuna. È solo logica:
-la schermata della mappa (thread interfaccia) legge le schede, il viaggio arriva con le scene delle zone nuove.
+la schermata della mappa (thread interfaccia) legge le schede e fa partire il viaggio.
 
 - Elenco e ordine: `data/spedizione/mondo.json` (`"zone": [...]`). Ogni zona è `data/zone/<id>.json` con, oltre a
   `nome`, `rischio`, `morte_protetta` e `nemici`: `descrizione`, `consigliato`, `materiali` (id di oggetti),
@@ -203,10 +203,30 @@ Mondo.scheda(id)              # { id, nome, descrizione, rischio, colore ("verde
                               #   consigliato, materiali: Array[ItemData], segreti_trovati, segreti_totali,
                               #   sbloccata, giocabile, come_sbloccare, mappa: Vector2 }
 Mondo.zona_sbloccata          # segnale (id): una zona si è appena aperta; c'è già il banner "Nuova zona sulla mappa"
+Mondo.casa()                  # la zona dell'accampamento (la prima dell'elenco)
+Mondo.lontana(id)             # true se la zona ha una scena sua, diversa da quella dell'accampamento
+Mondo.puo_viaggiare(id)       # giocabile e non si è in spedizione: si viaggia solo dall'accampamento
+Mondo.torna_a_casa()          # riapre la scena dell'accampamento (lo chiama la zona lontana, non la UI)
 ```
 
-Oggi: Valle innevata (verde, aperta) e Gola di Frassino (arancione, si apre con l'incarico "Il guardiano del
-tumulo", scena non ancora costruita).
+### Zone lontane e viaggio
+
+Una zona lontana è una scena a sé in `scenes/zone/<id>.tscn` (livello + `SpedizioneZona` + raccolta + HUD e comandi),
+senza accampamento. Il suo `SpedizioneZona` ha `ha_campo = false`:
+
+- **Andata**: dalla mappa del mondo, solo dall'accampamento (`Mondo.puo_viaggiare`): `Spedizione.parti(id)` e cambio
+  di scena. Lo stato (zaino, equipaggiamento, magazzino, incarichi) vive negli autoload e segue il giocatore. Se la
+  scena viene aperta senza passare dalla mappa, la spedizione parte da sola in `_enter_tree`, prima che nascano i nemici
+  (che leggono il rischio della zona).
+- **Ritorno**: col corno a una pietra, come nella valle; a estrazione finita `Mondo.torna_a_casa()` riapre la scena
+  dell'accampamento. Non si rientra a piedi.
+- **Caduta**: valgono le regole della zona (nella Gola la perdita è vera); chiusa la schermata "Sei caduto" ci si
+  risveglia all'accampamento. Il sacco resta nella zona e si recupera tornandoci in spedizione.
+- **Salvataggio**: "Torna al menu" salva la scena in cui si è; "Continua" riapre la zona lontana ancora in spedizione.
+- Prova: `?scena=demo_gola` nella build web apre la Gola già sbloccata (`tools/demo_gola_test.mjs`), `tests/test_gola.tscn`.
+
+Oggi: Valle innevata (verde, aperta, con l'accampamento) e Gola di Frassino (arancione, zona lontana, si apre con
+l'incarico "Il guardiano del tumulo").
 
 ## Regole della caduta
 
@@ -221,6 +241,10 @@ tumulo", scena non ancora costruita).
 ## Aggiungere una zona, un pezzo da indossare o un contenitore
 
 - **Zona**: un file `data/zone/<id>.json` con `nome`, `rischio` (1-3, sceglie il bottino) e `morte_protetta`.
+  Per renderla giocabile: aggiungerla a `data/spedizione/mondo.json`, costruire `scenes/zone/<id>.tscn` come la Gola
+  (livello con lo script `Valle` e i suoi parametri, `SpedizioneZona` con `ha_campo = false`, almeno una pietra del
+  corno, `zona_sicura` attorno al punto d'arrivo) e mettere il percorso in `scena`. I test di `tests/test_gola.gd`
+  sono il modello: punti raggiungibili, nemici lontani dall'arrivo, segreti dichiarati uguali a quelli in scena.
 - **Pezzo da indossare**: nel `.tres` dell'oggetto impostare `equip_slot` e `max_stack = 1`.
   Per una sacca: `equip_slot = &"sacca"` e `posti_sicuri` (quanti ne aggiunge, fino a 3 in tutto con quello di partenza).
 
