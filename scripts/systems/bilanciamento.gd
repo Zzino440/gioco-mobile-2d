@@ -69,6 +69,23 @@ static func difesa_giocatore() -> int:
 	return _somma_equip(&"defense_bonus")
 
 
+## Probabilità di critico in più data dai pezzi indossati (rune, amuleti), mai oltre CRITICO_EQUIP_MASSIMO.
+const CRITICO_EQUIP_MASSIMO: float = 0.3
+
+
+static func critico_equip() -> float:
+	var albero: SceneTree = Engine.get_main_loop() as SceneTree
+	var spedizione: Node = albero.root.get_node_or_null(^"Spedizione") if albero != null else null
+	if spedizione == null or not spedizione.has_method(&"pezzo_in"):
+		return 0.0
+	var totale: float = 0.0
+	for slot: StringName in SLOT_COMBATTIMENTO:
+		var pezzo: ItemData = spedizione.call(&"pezzo_in", slot) as ItemData
+		if pezzo != null:
+			totale += pezzo.critico_bonus
+	return clampf(totale, 0.0, CRITICO_EQUIP_MASSIMO)
+
+
 ## Danno che resta dopo la difesa: danno x costante / (costante + difesa). Non scende mai sotto 1.
 static func danno_ridotto(danno: int, difesa: int) -> int:
 	if danno <= 0:

@@ -16,7 +16,7 @@ const ERRORI: Dictionary = {1: [6, 10], 2: [4, 7], 3: [3, 5]}
 const ERRORI_VALLE_PEGGIORE: Array[int] = [6, 7]
 const CARTELLA_NEMICI: String = "res://scenes/enemies"
 ## Materiali che per ora non hanno ricette: serviranno nelle zone successive (rune, acciaio stellare).
-const MATERIALI_PER_DOPO: Array[StringName] = [&"acciaio_stellare", &"frammento_runico"]
+const MATERIALI_PER_DOPO: Array[StringName] = [&"acciaio_stellare"]
 
 var _failures: int = 0
 var _checks: int = 0
@@ -174,6 +174,27 @@ func _test_equipaggiamento() -> void:
 		migliore_per_slot[slot] = maxi(int(migliore_per_slot.get(slot, 0)), oggetto.defense_bonus)
 	for slot: StringName in migliore_per_slot:
 		difesa_totale += int(migliore_per_slot[slot])
+	# Rune e amuleti (slot amuleto): ognuno dà qualcosa, ma poco: una runa è una scelta di stile, non un'arma in più.
+	var arma_base: int = ItemDatabase.get_item(&"ascia_del_viandante").attack_bonus
+	for id: StringName in ItemDatabase.all_ids():
+		var runa: ItemData = ItemDatabase.get_item(id)
+		if runa == null or runa.equip_slot != &"amuleto":
+			continue
+		check(runa.attack_bonus > 0 or runa.defense_bonus > 0 or runa.critico_bonus > 0.0, "%s: quello che si porta al collo dà un bonus" % id)
+		check(runa.attack_bonus <= arma_base and runa.defense_bonus <= 10 and runa.critico_bonus <= 0.15, "%s: bonus piccolo (attacco fino a %d, difesa fino a 10, critico fino al 15%%)" % [id, arma_base])
+	check(Bilanciamento.critico_equip() == 0.0, "senza rune addosso il critico non cambia")
+	var corvo: ItemData = ItemDatabase.get_item(&"runa_del_corvo")
+	GameState.inventory.add_item(corvo, 1)
+	Spedizione.equipaggia(corvo)
+	check(is_equal_approx(Bilanciamento.critico_equip(), corvo.critico_bonus), "la runa del corvo indossata alza il critico del %d%%" % roundi(corvo.critico_bonus * 100.0))
+	var attacco_prima: int = Bilanciamento.attacco_giocatore()
+	var ferro: ItemData = ItemDatabase.get_item(&"runa_del_ferro")
+	GameState.inventory.add_item(ferro, 1)
+	Spedizione.equipaggia(ferro)
+	check(Bilanciamento.attacco_giocatore() == attacco_prima + ferro.attack_bonus and Bilanciamento.critico_equip() == 0.0 and GameState.inventory.count(&"runa_del_corvo") == 1, "una runa alla volta: la runa del ferro prende il posto di quella del corvo, che torna nello zaino")
+	Spedizione.togli_equip(&"amuleto")
+	GameState.inventory.remove_item_by_id(&"runa_del_ferro", 1)
+	GameState.inventory.remove_item_by_id(&"runa_del_corvo", 1)
 	# L'armatura aiuta ma non rende immuni: con tutti i pezzi migliori si toglie al massimo metà del danno.
 	check(difesa_totale > 0 and difesa_totale <= 100, "difesa massima ottenibile %d: tra 1 e 100 (mai più di metà danno)" % difesa_totale)
 	# Con l'armatura migliore la valle perdona di più, ma una zona rossa resta pericolosa.

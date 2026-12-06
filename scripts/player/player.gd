@@ -235,7 +235,8 @@ func _colpisci() -> void:
 			var danno: float = float(danno_base)
 			if _attacco_pesante:
 				danno *= moltiplicatore_colpo_pesante
-			var critico: bool = randf() < probabilita_critico
+			# Rune e amuleti indossati alzano la probabilità di critico.
+			var critico: bool = randf() < probabilita_critico + Bilanciamento.critico_equip()
 			if critico:
 				danno *= moltiplicatore_critico
 			corpo.take_damage(maxi(roundi(danno), 1), global_position, critico or _attacco_pesante)

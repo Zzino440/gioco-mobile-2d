@@ -11,7 +11,7 @@ extends Resource
 @export_range(1, 99) var result_amount: int = 1
 ## Ingredienti: id oggetto -> quantità, es. { &"ferro_grezzo": 2, &"legno": 1 }.
 @export var ingredients: Dictionary = {}
-## Scheda in cui compare: "Pozioni", "Armi", "Armature", "Materiali".
+## Scheda in cui compare: "Pozioni", "Armi", "Attrezzi", "Armature", "Rune", "Materiali".
 @export var category: String = "Materiali"
 ## Ordine nella lista (più basso = prima).
 @export var order: int = 0

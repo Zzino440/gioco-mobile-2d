@@ -7,7 +7,7 @@
 script = ExtResource("1_item")
 id = &"amuleto_del_corvo"
 display_name = "Amuleto del corvo"
-description = "Una piuma nera chiusa nell'ambra. Si dice porti fortuna a chi torna."
+description = "Una piuma nera chiusa nell'ambra. Si dice porti fortuna a chi torna. Al collo: colpi critici +6%."
 icon = ExtResource("2_icona")
 category = 2
 max_stack = 1
@@ -17,6 +17,7 @@ effect = &""
 effect_value = 0.0
 rarita = 2
 equip_slot = &"amuleto"
+critico_bonus = 0.06
 smontaggio = {
 "frammento_runico": 2
 }

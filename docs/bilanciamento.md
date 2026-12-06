@@ -117,6 +117,21 @@ Tutto l'equipaggiamento della valle chiede circa 24 ferro grezzo: cinque o sei u
 draugr, che cade da quasi ogni nemico, serve per scudo e corazza: combattere paga in difesa, raccogliere in armi e
 attrezzi. La pelle di lupo per ora esce solo da casse e sacchi (i lupi arriveranno con i nuovi nemici).
 
+## Rune
+
+Una runa è una scelta di stile, non un'arma in più: bonus piccoli (attacco fino al valore dell'ascia del viandante,
+difesa fino a 10, critico fino al 15%; lo controlla `test_bilanciamento`) e una sola alla volta, nello slot dell'amuleto.
+
+| Runa | Bonus | Costo al banco |
+|---|---|---|
+| Runa del ferro | Attacco +3 | 2 frammenti runici, 2 lingotti di ferro |
+| Runa della quercia | Difesa +8 | 2 frammenti runici, 8 legno |
+| Runa del corvo | Critico +10% | 2 frammenti runici, 6 ossa di draugr |
+
+Il frammento runico esce da altari, sarcofagi, forzieri dello jarl e nodi luminosi: nella valle 0-3 a giro, nella Gola
+2-5 (misurato dal bot). Quindi la prima runa arriva con il primo giro nella Gola, ed è il suo premio. L'amuleto del
+corvo, che si trova e non si crea, dà critico +6%. Chi cade nella Gola perde anche la runa, come il resto.
+
 ## Abilità
 
 Un'abilità attiva è un colpo forte ogni tanto, non un secondo attacco: danno tra un colpo normale e il colpo pesante

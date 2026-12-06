@@ -8,7 +8,7 @@ extends RefCounted
 ##     Crafting.craft(ricetta, GameState.inventory, Crafting.scorta_campo())  # al campo usa anche il magazzino
 
 const RECIPES_DIR: String = "res://data/recipes"
-const CATEGORIES: Array[String] = ["Pozioni", "Armi", "Attrezzi", "Armature", "Materiali"]
+const CATEGORIES: Array[String] = ["Pozioni", "Armi", "Attrezzi", "Armature", "Rune", "Materiali"]
 
 static var _recipes: Array[RecipeData] = []
 static var _scanned: bool = false

@@ -34,6 +34,7 @@ const ICONE_CATEGORIE: Dictionary = {
 	"Armi": preload("res://assets/ui/icone/ascia.svg"),
 	"Attrezzi": preload("res://assets/ui/icone/piccone.svg"),
 	"Armature": preload("res://assets/ui/icone/armatura.svg"),
+	"Rune": preload("res://assets/ui/icone/runa.svg"),
 	"Materiali": preload("res://assets/ui/icone/lingotto.svg"),
 }
 const NOMI_SLOT: Dictionary = {
@@ -845,6 +846,8 @@ func _aggiorna_dettaglio() -> void:
 		righe.append("Attacco +%d" % item.attack_bonus)
 	if item.defense_bonus != 0:
 		righe.append("Difesa +%d" % item.defense_bonus)
+	if item.critico_bonus != 0.0:
+		righe.append("Critico +%d%%" % roundi(item.critico_bonus * 100.0))
 	if item.value > 0:
 		righe.append("Valore %d monete" % item.value)
 	_det_extra.text = "   ".join(righe)
