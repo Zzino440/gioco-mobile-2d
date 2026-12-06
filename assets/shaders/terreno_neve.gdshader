@@ -17,6 +17,13 @@ uniform float lato_terreno = 126.0;
 uniform vec3 neve_battuta : source_color = vec3(0.50, 0.52, 0.58);
 uniform vec3 terra : source_color = vec3(0.36, 0.31, 0.27);
 
+// Ombre fisse di alberi, rocce e case (OmbreStatiche, con Bassa e Media): 1 = sole, 0 = ombra.
+// Area: x e z dell'angolo, 1/larghezza, 1/profondità; tutta a zero = spente (Alta usa le ombre vere).
+global uniform sampler2D ombre_statiche : hint_default_white, filter_linear;
+global uniform vec4 ombre_statiche_area;
+// Quanto scuriscono le ombre fisse (vicino alle ombre vere: il sole pesa circa metà della luce).
+uniform float forza_ombre_statiche = 0.42;
+
 varying vec3 pos_mondo;
 
 float casuale(vec2 p) {
@@ -68,6 +75,10 @@ void fragment() {
 	float quanta_roccia = smoothstep(0.35, 0.65, COLOR.r + (grana - 0.5) * 0.5);
 	vec3 colore = mix(neve, roccia, quanta_roccia);
 	colore = mix(colore, riva, COLOR.g * (0.6 + grana * 0.4));
+	if (ombre_statiche_area.z > 0.0) {
+		float sole = texture(ombre_statiche, (p - ombre_statiche_area.xy) * ombre_statiche_area.zw).r;
+		colore *= 1.0 - forza_ombre_statiche * (1.0 - sole);
+	}
 	ALBEDO = colore;
 	// Ondulazioni fini della superficie: la luce radente le fa risaltare.
 	float e = 0.35;

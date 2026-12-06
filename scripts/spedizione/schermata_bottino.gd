@@ -16,6 +16,7 @@ var _radice: Control
 var _titolo: Label
 var _griglia: GridContainer
 var _avviso: Label
+var _spazio: Label
 var _prendi_tutto: Button
 
 
@@ -76,7 +77,7 @@ func _costruisci() -> void:
 	_radice.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(_radice)
 	var fondo: ColorRect = ColorRect.new()
-	fondo.color = Color(0.01, 0.02, 0.04, 0.6)
+	fondo.color = Color(0.01, 0.02, 0.04, 0.74)
 	fondo.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_radice.add_child(fondo) # blocca i tocchi verso il gioco
 	var centro: CenterContainer = CenterContainer.new()
@@ -97,6 +98,12 @@ func _costruisci() -> void:
 	_titolo.theme_type_variation = &"Titolo"
 	_titolo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	colonna.add_child(_titolo)
+	# Quanto posto resta nello zaino: si capisce prima di toccare se entra tutto.
+	_spazio = Label.new()
+	_spazio.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_spazio.add_theme_font_size_override(&"font_size", 20)
+	_spazio.add_theme_color_override(&"font_color", Color(0.72, 0.75, 0.8))
+	colonna.add_child(_spazio)
 	_griglia = GridContainer.new()
 	_griglia.columns = COLONNE
 	_griglia.add_theme_constant_override(&"h_separation", 10)
@@ -134,6 +141,9 @@ func _aggiorna() -> void:
 		chiudi()
 		return
 	_griglia.columns = clampi(_mucchio.contenuto.size(), 1, COLONNE)
+	var inv: Inventory = GameState.inventory
+	var totale: int = inv.max_slots if inv.max_slots > 0 else 0
+	_spazio.text = "Zaino %d / %d · tocca un oggetto per prenderlo" % [inv.slots.size(), totale] if totale > 0 else "Tocca un oggetto per prenderlo"
 	for indice: int in _mucchio.contenuto.size():
 		var oggetto: ItemData = ItemDatabase.get_item(StringName(str(_mucchio.contenuto[indice][0])))
 		if oggetto != null:
@@ -176,9 +186,17 @@ func _crea_cella(oggetto: ItemData, quantita: int, indice: int) -> Control:
 	nome.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	nome.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	nome.custom_minimum_size = Vector2(LATO_SLOT + 36.0, 0)
-	nome.add_theme_font_size_override(&"font_size", 17)
+	nome.add_theme_font_size_override(&"font_size", 20)
 	nome.add_theme_color_override(&"font_color", colore.lightened(0.1))
 	cella.add_child(nome)
+	# La rarità scritta, non solo il colore: si legge anche con poca luce o se si distinguono male i colori.
+	if oggetto.rarita > ItemData.Rarita.COMUNE:
+		var rarita: Label = Label.new()
+		rarita.text = oggetto.nome_rarita()
+		rarita.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		rarita.add_theme_font_size_override(&"font_size", 17)
+		rarita.add_theme_color_override(&"font_color", colore)
+		cella.add_child(rarita)
 	return cella
 
 

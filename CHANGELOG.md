@@ -22,7 +22,7 @@
 
 ## Storia
 
-## [0.21.0] 2026-12-05 — Mini-boss della valle: il Guardiano del tumulo
+## [0.22.0] 2026-12-06 — Mini-boss della valle: il Guardiano del tumulo
 
 **Autore**: Lorenzo Belli con Claude Code
 
@@ -55,6 +55,46 @@
 
   Chi preme solo attacco ora cade una volta contro il Guardiano e perde quasi metà vita al minuto; chi schiva lo batte senza farsi toccare.
 - Screenshot in locale (xvfb) del tumulo con il Guardiano.
+
+## [0.21.1] 2026-12-05 — Ombre fisse per Bassa e Media
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- Bassa e Media non hanno più ombre in tempo reale. Le ombre di ciò che non si muove (alberi, rocce, case, oggetti del campo) si calcolano una volta per zona: in un mondo 3D separato e invisibile una telecamera dall'alto fotografa il terreno con un sole uguale a quello della scena. La foto resta nella scheda video e il terreno e il lago gelato la usano per scurirsi (texture globale `ombre_statiche`, `scripts/effetti/ombre_statiche.gd`). Il calcolo avviene all'entrata nella zona e al cambio di grafica, dietro la schermata "Preparo la grafica…".
+- Media: le ombre in tempo reale costavano quasi metà del lavoro di disegno. Sulla valle nuova si passa da 129 a 73 draw call e da 125k a 72k triangoli. Le ombre ora coprono tutta la zona, non solo i 30 m attorno al giocatore. Bassa, che non aveva ombre, ora le ha quasi gratis. I personaggi tengono la macchia d'ombra finta; con Alta restano le ombre vere.
+- Quando un albero viene abbattuto o una roccia scavata (oggetto nascosto o tolto, più grande di 1,1 m), le ombre si rifanno da sole dopo 0,6 s.
+- Superfici piatte e larghe (il lago) entrano nella foto alla loro altezza: il fondo del lago, più basso delle rive, sarebbe risultato tutto in ombra.
+- AGENTS.md: regola per i nuovi shader del suolo, che devono leggere `ombre_statiche` come il terreno.
+
+### Test eseguiti
+- Test headless (tutte le scene di `tests/`): verdi.
+- `tests/misura_prestazioni.tscn` (xvfb): budget superati 0. Media 73 draw call (main 129), Bassa 67, Alta 220, interfaccia 43.
+- Foto Media e Alta a confronto (accampamento, bosco, lago): ombre fisse simili alle vere, anche per oggetti piccoli (sgabello, incudine).
+- Prova di abbattimento: albero nascosto e albero tolto, ombre rifatte senza di lui (150 oggetti invece di 151).
+- Export web e `tools/smoke_test.mjs` in locale (telefono 16:9): verde; ripetuto con la grafica Bassa, screenshot con le ombre fisse controllati.
+
+## [0.21.0] 2026-12-05 — Avvisi e notifiche leggibili
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- Interfaccia: nuovo componente `Avvisi` (`scripts/ui/avvisi.gd`, figlio dell'autoload `Interfaccia`). I messaggi hanno un riquadro scuro con il filo d'oro, quindi si leggono anche sulla neve.
+  - Banner in alto al centro: `Interfaccia.avviso(testo, secondi, sotto)`. Se ne arriva un altro, aspetta il suo turno.
+  - Notifiche "+3 Legno" a sinistra ogni volta che qualcosa entra nello zaino, con l'icona e nel colore della rarità. Lo stesso oggetto aggiorna il numero; al massimo 3 righe insieme. Gli oggetti iniziali di una nuova partita o di un caricamento non fanno notifica.
+  - "Ora puoi creare: …" quando con quello che hai nello zaino una ricetta diventa possibile.
+  - Conto alla rovescia della barca con una barra che si riempie; in rosso se ti allontani dalla pietra.
+  - Partenza (nome della zona e se è protetta), ritorno con il bottino e caduta: sostituiscono i messaggi provvisori di `comandi_spedizione.gd` (gruppo `ui_spedizione`).
+  - Mentre zaino, bottino o pausa sono aperti gli avvisi sono nascosti e non scadono: si vedono quando torni a giocare.
+- Schermata del bottino più chiara: fondo più scuro (le scritte del mondo non si leggono più dietro), nomi più grandi (20 px), rarità scritta sotto il nome ("Raro", "Epico"…) oltre al colore, riga "Zaino 5 / 24 · tocca un oggetto per prenderlo". Nuovo `ItemData.nome_rarita()`.
+- Zaino: scegliendo un'arma o un'armatura compare il confronto con quella indossata nello stesso posto ("Rispetto a Ascia del viandante: Attacco +10", verde se migliora, rosso se peggiora; "Posto libero" se lì non hai niente). Il nome degli oggetti rari prende il colore della rarità e la rarità è scritta accanto al tipo.
+- Opzioni: vibrazione, grafica, limite e contatore FPS diventano interruttori a segmenti ("Bassa | Media | Alta", "Sì | No"): tutte le scelte sono visibili e quella attiva è d'oro. Prima un pulsante d'oro uguale per tutte non diceva se l'opzione era accesa.
+- Nuovo test headless `tests/test_interfaccia.tscn`, anche in CI.
+
+### Test eseguiti
+- Test headless (8 scene, compresa la nuova): verdi.
+- `tests/misura_prestazioni.tscn` (xvfb): budget superati 0, interfaccia 39 draw call come prima (gli avvisi non costano niente quando non ci sono).
+- Screenshot locali della valle (xvfb, OpenGL): barca, ricetta pronta e tre notifiche; schermata del bottino con oggetti rari; zaino con il confronto dell'ascia runica; opzioni a segmenti.
 
 ## [0.20.1] 2026-12-05 — Economia della valle: l'osso di draugr serve, prezzi delle ricette sulla resa reale
 
