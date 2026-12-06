@@ -33,7 +33,7 @@ func _ready() -> void:
 	health.died.connect(_on_died)
 	_appoggia()
 	# Le impronte della zona esistono da subito: lo shader si prepara insieme al resto, non al primo passo.
-	(func() -> void: Impronte.della_scena(get_tree())).call_deferred()
+	Impronte.della_scena.call_deferred(get_tree())
 
 
 func is_alive() -> bool:

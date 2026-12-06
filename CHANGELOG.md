@@ -67,6 +67,19 @@ Gola di Frassino, stile attacco (tempo per uccisione / danni al minuto / morti):
 
 Gola, stile schiva: prima 4,07-4,16 s e 0-3,7%; dopo 4,47-5,05 s e 0%. Valle, stile attacco: prima 1,57-2,36 s, 90-105%, 2-3 morti; dopo 2,33-2,51 s, 68-110%, 1-3 morti. Valle, stile schiva: prima 3,92-4,8 s e 0-10%; dopo 3,31-4,81 s e 0%.
 
+## [0.31.1] 2026-12-06 — Correzione: errore del motore nella prova "raccolta"
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- Correzione: dalla 0.30.2 la prova nel browser "raccolta" falliva per un errore del motore (`Condition "slot >= slot_max" ... get_instance (object.h:912)`), solo nella build web. La nebbiolina non si collega più al segnale `cambiate` di Impostazioni: controlla il preset due volte al secondo. Non è più segnata `qualita_ignora`: QualitaGrafica la tratta come le altre MultiMesh senza ombre.
+- Per prudenza anche le impronte: la creazione rinviata in `Personaggio._ready` usa la funzione statica `Impronte.della_scena` invece di una funzione anonima che teneva il personaggio.
+
+### Test eseguiti
+- 11 test headless verdi.
+- Impronte e nebbiolina provate di nuovo in locale (foto).
+- Prova nel browser "raccolta" in CI sul branch (`[prova-browser]`).
+
 ## [0.31.0] 2026-12-06 — Rune
 
 **Autore**: Lorenzo Belli con Claude Code
