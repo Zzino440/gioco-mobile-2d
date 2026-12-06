@@ -31,8 +31,9 @@
 - `ModelloPersonaggio` ha nuove opzioni per variare l'aspetto spettrale: `tinta_spettrale`, `alone_spettrale`, `forza_alone` e `pulsazione_alone`. `spettrale.gdshader` ha il nuovo uniform `pulsazione`. È lo stesso shader con altri parametri, quindi niente compilazioni e niente chiamate di disegno in più.
 
 ### Test eseguiti
-- Test headless: combattimento 52, bilanciamento 171 e spedizione valle 65 controlli, 0 falliti.
-- Misure (1280x720), confronto tra main 0.24.0 e questa versione: Alta da 217 a 213 draw call (senza lo scudo), Media da 73 a 72, Bassa ferma a 67. Interfaccia invariata e nessun budget superato.
+- Test headless: tutti i 9 (bilanciamento 171, combattimento 52, incarichi 61, interfaccia 31, raccolta 133, sistemi 164, spedizione 224, spedizione valle 65, tutorial 25 controlli), 0 falliti.
+- Smoke test nel browser in locale su due telefoni: nessun errore.
+- Misure (1280x720), main 0.24.0 → questa versione: Alta 222 → 219 draw call (senza scudo), Media 75 → 76, Bassa 70 → 69 (±1 tra una misura e l'altra), interfaccia 44 → 45. Nessun budget superato.
 - Screenshot del Guardiano accanto a un draugr e al giocatore, controllati a occhio.
 
 ## [0.24.0] 2026-12-06 — Magazzino dell'accampamento
