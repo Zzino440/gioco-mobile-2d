@@ -4,11 +4,34 @@
 	"rischio": 2,
 	"morte_protetta": false,
 	"consigliato": "Armi e corazza di ferro, una sacca sicura",
-	"materiali": ["ferro_grezzo", "osso_di_draugr", "pelle_di_lupo", "frammento_runico"],
-	"segreti": [],
-	"scena": "",
-	"mappa": [0.68, 0.36],
-	"sblocco": { "incarico": "il_guardiano_del_tumulo" },
+	"materiali": [
+		"ferro_grezzo",
+		"osso_di_draugr",
+		"pelle_di_lupo",
+		"frammento_runico"
+	],
+	"segreti": [
+		"gola_nicchia_del_frassino",
+		"gola_sacca_del_fortino"
+	],
+	"scena": "res://scenes/zone/gola_di_frassino.tscn",
+	"mappa": [
+		0.68,
+		0.36
+	],
+	"sblocco": {
+		"incarico": "il_guardiano_del_tumulo"
+	},
 	"come_sbloccare": "Porta a termine l'incarico di Hjalda \"Il guardiano del tumulo\"",
-	"nemici": { "ricomparsa_secondi": 420, "distanza_minima": 25 }
+	"nemici": {
+		"ricomparsa_secondi": 420,
+		"distanza_minima": 25
+	},
+	"zona_sicura": {
+		"centro": [
+			0,
+			25
+		],
+		"raggio": 8
+	}
 }

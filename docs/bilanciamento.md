@@ -117,7 +117,22 @@ Tutto l'equipaggiamento della valle chiede circa 24 ferro grezzo: cinque o sei u
 draugr, che cade da quasi ogni nemico, serve per scudo e corazza: combattere paga in difesa, raccogliere in armi e
 attrezzi. La pelle di lupo per ora esce solo da casse e sacchi (i lupi arriveranno con i nuovi nemici).
 
+## La Gola di Frassino (zona arancione)
+
+Seconda zona, rischio 2: i nemici hanno vita x1,6 e danno x1,5 (un draugr ha 80 di vita: sei colpi con l'ascia di
+ferro, quattro con la runica) e chi cade perde davvero lo zaino. Si entra con l'equipaggiamento di ferro della valle.
+
+- 9 nemici in tre gruppi (imbocco, strettoia, fortino in fondo), nessuno entro 8 m dall'arrivo.
+- 5 contenitori, dal sacco all'ingresso al forziere dello jarl nel fortino; lo scrigno runico sull'altare vuole la
+  chiave della cripta (dal Guardiano del tumulo o dal sarcofago).
+- 4 vene di ferro su 12 nodi di raccolta: qui il ferro si trova più in fretta che nella valle, in cambio del rischio.
+- Due pietre del corno (all'arrivo e a nord-est, prima del fortino) e due segreti.
+
+Il bot per ora gioca solo la valle: finché non gioca anche la Gola, questi numeri seguono la curva sulla carta e
+vanno controllati alla prima prova vera (sei colpi a draugr sono uno sopra la regola dei 3-5).
+
 ## Ancora da fare
 
 - Rame dopo i due attrezzi e pietra oltre gli attrezzi di ferro: servono altri usi (edifici dell'accampamento).
+- Bot playtest nella Gola di Frassino (oggi gioca solo la valle).
 - Quarta arma (acciaio stellare) per le zone rosse, e nemici diversi dai draugr (lupi per le pelli).

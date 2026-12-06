@@ -1,0 +1,25 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/levels/gola_di_frassino.tscn" id="1_level"]
+[ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="2_hud"]
+[ext_resource type="PackedScene" path="res://scenes/combattimento/comandi_combattimento.tscn" id="4_combattimento"]
+[ext_resource type="PackedScene" path="res://scenes/raccolta/raccolta_gola.tscn" id="6_raccolta"]
+[ext_resource type="PackedScene" path="res://scenes/spedizione/spedizione_gola.tscn" id="7_spedizione"]
+[ext_resource type="PackedScene" path="res://scenes/spedizione/comandi_spedizione.tscn" id="8_comandi_spedizione"]
+[ext_resource type="PackedScene" path="res://scenes/spedizione/schermata_bottino.tscn" id="9_schermata_bottino"]
+
+[node name="GolaDiFrassino" type="Node"]
+
+[node name="Zona" parent="." instance=ExtResource("1_level")]
+
+[node name="SpedizioneGola" parent="." instance=ExtResource("7_spedizione")]
+
+[node name="RaccoltaGola" parent="." instance=ExtResource("6_raccolta")]
+
+[node name="Hud" parent="." instance=ExtResource("2_hud")]
+
+[node name="ComandiCombattimento" parent="." instance=ExtResource("4_combattimento")]
+
+[node name="ComandiSpedizione" parent="." instance=ExtResource("8_comandi_spedizione")]
+
+[node name="SchermataBottino" parent="." instance=ExtResource("9_schermata_bottino")]

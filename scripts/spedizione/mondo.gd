@@ -94,6 +94,33 @@ func scheda(id: StringName) -> Dictionary:
 	}
 
 
+## La zona dell'accampamento (la prima dell'elenco): lì si torna col corno o dopo una caduta.
+func casa() -> StringName:
+	return _zone[0] if not _zone.is_empty() else &""
+
+
+## true se la zona si raggiunge in viaggio (scena diversa da quella dell'accampamento).
+func lontana(id: StringName) -> bool:
+	return id != casa() and str(Spedizione.dati_zona(id).get("scena", "")) != str(Spedizione.dati_zona(casa()).get("scena", ""))
+
+
+## Si viaggia solo dall'accampamento, verso una zona aperta e costruita: da una spedizione si torna prima col corno.
+func puo_viaggiare(id: StringName) -> bool:
+	return giocabile(id) and not Spedizione.in_spedizione()
+
+
+## Riporta alla scena dell'accampamento (dopo il corno o una caduta in una zona lontana).
+func torna_a_casa() -> void:
+	var scena: String = str(Spedizione.dati_zona(casa()).get("scena", ""))
+	if scena.is_empty() or not is_inside_tree():
+		return
+	if not Spedizione.in_spedizione():
+		# All'accampamento la zona corrente è quella di casa: i suoi nemici non devono ereditare il rischio dell'altra.
+		Spedizione.zona = casa()
+	print("[gioco] ritorno alla scena dell'accampamento")
+	get_tree().change_scene_to_file.call_deferred(scena)
+
+
 ## Guarda se una zona con requisiti si è appena aperta: la segna nei flag (`zona_aperta:<id>`), avvisa il
 ## giocatore e manda `zona_sbloccata`. Ritorna le zone aperte ora.
 func controlla_sblocchi() -> Array[StringName]:

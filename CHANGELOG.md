@@ -22,6 +22,30 @@
 
 ## Storia
 
+## [0.28.0] 2026-12-06 — Gola di Frassino: la seconda zona e il viaggio
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- Mondo: la **Gola di Frassino** si può giocare. È la prima zona arancione: nemici più duri (vita x1,6, danno x1,5) e chi cade perde davvero lo zaino, tranne i posti sicuri. Una gola stretta tra le rocce con tre gruppi di draugr, cinque contenitori fino al forziere dello jarl nel fortino in fondo, quattro vene di ferro, due pietre del corno e due segreti. Si apre finendo l'incarico di Hjalda "Il guardiano del tumulo".
+- Viaggio: dalla **mappa del mondo** all'accampamento si parte per la Gola; la zona è una scena a sé (`scenes/zone/gola_di_frassino.tscn`) e zaino, equipaggiamento, magazzino e incarichi seguono il giocatore. Si torna col corno a una delle due pietre, oppure, dopo una caduta, ci si risveglia all'accampamento. Si viaggia solo dal campo: in spedizione il pulsante della mappa dice "Prima torna al campo".
+- Codice: `SpedizioneZona.ha_campo` (false per le zone lontane), `Mondo.casa()`, `lontana()`, `puo_viaggiare()`, `torna_a_casa()`; la Gola usa lo stesso generatore della valle con i suoi parametri. Come aggiungere una zona: `docs/spedizione.md`.
+- Prova: `?scena=demo_gola` nella build web apre la Gola già sbloccata.
+- Prestazioni: la Gola è più leggera della valle (Alta 154, Media 60, Bassa 54 draw call 3D; la valle 219, 79, 72). Nessuna luce o effetto nuovo.
+
+### Test eseguiti
+- 10 test headless verdi, con il nuovo `tests/test_gola.tscn` (48 controlli: arrivo in spedizione, rischio dei nemici, punti raggiungibili, segreti, ritorno col corno e dopo la caduta, regole del viaggio).
+- Andata e ritorno provati in locale con `scenes/demo/demo_gola.tscn`; prova nel browser `tools/demo_gola_test.mjs` in CI.
+- Misure (`tests/misura_prestazioni.tscn`) sulla scena della Gola: budget superati 0.
+- Bot playtest 180 s, prima (main 0.27.2) e dopo, soglie rispettate. Il bot gioca solo la valle, che qui non cambia: le differenze sono il suo normale margine tra una corsa e l'altra.
+
+| Stile | Uccisioni | Tempo per uccisione | Colpi subiti | Morti | Risorse/min | Incastrato |
+|---|---|---|---|---|---|---|
+| attacco | 8 → 8 | 1,91 → 2,17 s | 14 → 7 | 2 → 1 | 9,0 → 9,7 | 28 → 32 |
+| schiva | 8 → 10 | 4,71 → 2,63 s | 0 → 1 | 0 → 0 | 7,3 → 10,0 | 26 → 21 |
+| raccoglitore | 7 → 8 | 5,04 → 5,55 s | 1 → 0 | 0 → 0 | 21,7 → 26,0 | 22 → 19 |
+| esploratore | 11 → 9 | 11,24 → 2,31 s | 1 → 0 | 0 → 0 | 17,0 → 16,3 | 22 → 30 |
+
 ## [0.27.2] 2026-12-06 — Colpi che si sentono
 
 **Autore**: Lorenzo Belli con Claude Code

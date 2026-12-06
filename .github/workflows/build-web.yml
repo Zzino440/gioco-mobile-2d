@@ -198,6 +198,9 @@ jobs:
       - name: Test del tutorial della prima zona
         run: godot --headless res://tests/test_tutorial.tscn
 
+      - name: Test della Gola di Frassino (seconda zona, viaggio e ritorno)
+        run: godot --headless res://tests/test_gola.tscn
+
       - name: Esporta per il web
         run: |
           # Il preset Web usa il Godot alleggerito compilato dal job template-web.
@@ -275,6 +278,7 @@ jobs:
           - { nome: spedizione-allungato, script: demo_spedizione_test.mjs, telefoni: telefono-allungato }
           - { nome: spedizione-16-9, script: demo_spedizione_test.mjs, telefoni: telefono-16-9 }
           - { nome: raccolta, script: demo_raccolta_test.mjs, telefoni: "" }
+          - { nome: gola, script: demo_gola_test.mjs, telefoni: "" }
     env:
       PLAYWRIGHT_VERSION: 1.65.2
     steps:
