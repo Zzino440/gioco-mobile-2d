@@ -22,7 +22,7 @@
 
 ## Storia
 
-## [0.27.1] 2026-12-06 — Colpi che si sentono
+## [0.27.2] 2026-12-06 — Colpi che si sentono
 
 **Autore**: Lorenzo Belli con Claude Code
 
@@ -47,6 +47,37 @@
 
   Le differenze stanno nella variabilità normale del bot (non deterministico).
 - Foto a scatti fissi del colpo e della morte di un draugr: scintille e sbuffo sul lato colpito, anima azzurra che sale.
+
+## [0.27.1] 2026-12-06 — Il generatore della valle accetta altre zone
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- Codice: `scripts/levels/valle.gd` non ha più la forma della Valle innevata scritta nelle costanti: dimensioni (`meta_valle`), laghi (`laghi`), seme del paesaggio (`seme`), raggio del punto d'arrivo (`raggio_campo`), accampamento sì o no (`con_accampamento`) e sentieri (`sentieri`) sono campi della scena. I valori predefiniti sono quelli di oggi, quindi la Valle innevata è identica (stessi 362 alberi, stesse draw call). Serve alla Gola di Frassino: sarà una scena con lo stesso script e numeri diversi, così ogni abbellimento del paesaggio vale per tutte le zone. Accordato con il thread grafica.
+- Versione: PATCH, nessun cambiamento visibile.
+
+### Test eseguiti
+- Godot 4.7.2 in locale, senza grafica: `test_spedizione` 254 controlli (6 nuovi: il generatore con i numeri di una gola stretta senza lago né accampamento), `test_spedizione_valle` 83, `test_bilanciamento` 173, `test_combattimento` 56, `test_incarichi` 61, `test_interfaccia` 31, `test_raccolta` 133, `test_sistemi` 164, `test_tutorial` 26, tutti ok.
+- Misura delle draw call in locale, prima e dopo: Alta 220, Media 78-79, Bassa 72, triangoli identici (287,6k / 74k / 66,4k).
+- Bot playtest (180 s per stile), prima (0.26.0):
+
+| Stile | Uccisioni | Tempo per uccisione | Colpi subiti | Danni al minuto (% vita) | Morti | Risorse al minuto | Primo crafting | Zona vista | Incastrato |
+|---|---|---|---|---|---|---|---|---|---|
+| attacco | 8 | 1.65 s | 10 | 65.0 | 1 | 8.7 | 62.6 s (elmo_di_ferro) | 93.0% | 29 |
+| schiva | 8 | 5.11 s | 0 | 0.0 | 0 | 9.3 | n/d | 99.0% | 25 |
+| raccoglitore | 6 | 4.07 s | 1 | 3.3 | 0 | 22.7 | 2.0 s (pozione_cura) | 90.0% | 26 |
+| esploratore | 10 | 3.07 s | 0 | 0.0 | 0 | 18.0 | 14.1 s (bende) | 85.0% | 36 |
+
+- Dopo:
+
+| Stile | Uccisioni | Tempo per uccisione | Colpi subiti | Danni al minuto (% vita) | Morti | Risorse al minuto | Primo crafting | Zona vista | Incastrato |
+|---|---|---|---|---|---|---|---|---|---|
+| attacco | 8 | 2.0 s | 4 | 23.3 | 0 | 10.0 | 30.3 s (lingotto_di_ferro) | 90.0% | 36 |
+| schiva | 8 | 5.89 s | 0 | 0.0 | 0 | 7.3 | n/d | 86.0% | 23 |
+| raccoglitore | 8 | 3.99 s | 0 | 0.0 | 0 | 25.7 | 2.0 s (pozione_cura) | 77.0% | 15 |
+| esploratore | 12 | 4.15 s | 0 | 0.0 | 0 | 26.0 | 31.3 s (lingotto_di_ferro) | 93.0% | 25 |
+
+  Tutte le soglie rispettate; le differenze sono quelle solite tra un giro e l'altro.
 
 ## [0.27.0] 2026-12-06 — Mappa del mondo
 
