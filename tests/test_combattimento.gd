@@ -37,6 +37,7 @@ func _ready() -> void:
 	await _test_bottino(giocatore, nemico)
 	await _test_ricomparsa(giocatore, nemico)
 	await _test_pozione(giocatore)
+	await _test_annuncio_boss(giocatore, nemico, main)
 	await _test_caduta(giocatore, main)
 	GameState.new_game()
 	print("\n%d controlli, %d falliti" % [_checks, _failures])
@@ -222,6 +223,49 @@ func _ostacolo_grande() -> CollisionShape3D:
 			if migliore == null or r > (migliore.shape as CylinderShape3D).radius:
 				migliore = forma
 	return migliore
+
+
+## Titoli dei banner a schermo o in coda.
+func _banner() -> Array[String]:
+	var titoli: Array[String] = []
+	if not Interfaccia.avvisi.testo_banner().is_empty():
+		titoli.append(Interfaccia.avvisi.testo_banner())
+	for voce: Dictionary in Interfaccia.avvisi._coda:
+		titoli.append(str(voce["testo"]))
+	return titoli
+
+
+func _test_annuncio_boss(g: Player, comune: Enemy, main: Node) -> void:
+	print("Annuncio del mini-boss")
+	Interfaccia.avvisi.entra_in_gioco()
+	g.global_position = Vector3(-20, 0, 12)
+	comune.stato = Enemy.Stato.VAGA
+	comune._calma = 0.0
+	comune.allerta()
+	check(_banner().is_empty(), "un nemico comune che si accorge del giocatore non fa annunci")
+	var boss: Enemy = (load("res://scenes/enemies/guardiano_del_tumulo.tscn") as PackedScene).instantiate() as Enemy
+	boss.position = Vector3(-26, 0, 16)
+	main.get_node("SnowyValley").add_child(boss)
+	await _attendi(0.1)
+	boss.stato = Enemy.Stato.VAGA
+	boss._calma = 0.0
+	boss._ultimo_annuncio = -1.0
+	Interfaccia.avvisi.entra_in_gioco()
+	boss.allerta()
+	check(_banner() == ["Guardiano del tumulo"] and not Interfaccia.avvisi._banner_sotto.text.is_empty(), "il Guardiano si annuncia con nome e consiglio quando si accorge del giocatore")
+	Interfaccia.avvisi.entra_in_gioco()
+	boss.stato = Enemy.Stato.VAGA
+	boss._calma = 0.0
+	boss.allerta()
+	check(_banner().is_empty(), "perso e ritrovato subito non si annuncia di nuovo")
+	g.rendi_invulnerabile(3.0)
+	boss.take_damage(99999, g.global_position, true)
+	await _attendi(0.1)
+	check(_banner().has("Guardiano del tumulo sconfitto"), "alla sconfitta un banner lo dice")
+	boss.queue_free()
+	for mucchio: Node in get_tree().get_nodes_in_group(MucchioBottino.GRUPPO_MUCCHI):
+		mucchio.queue_free()
+	await _attendi(0.1)
 
 
 func _test_ia(g: Player, n: Enemy) -> void:

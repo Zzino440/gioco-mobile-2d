@@ -54,7 +54,12 @@ func _ready() -> void:
 	check(tutorial.indice == 5, "legno nello zaino: si passa al rientro")
 	Spedizione.rientrata.emit({})
 	check(not tutorial.attivo() and bool(GameState.get_flag(Tutorial.FLAG_FATTO, false)), "rientro: tutorial finito e segnato nei flag")
-	check(Interfaccia.obiettivo == str(tutorial._dati["fine"]), "a schermo resta il saluto finale")
+	check(Interfaccia.obiettivo.is_empty(), "la riga dell'obiettivo si libera")
+	# Il saluto è un banner: se c'è già quello del ritorno all'accampamento aspetta il suo turno in coda.
+	var in_arrivo: Array = [[Interfaccia.avvisi.testo_banner(), Interfaccia.avvisi._banner_sotto.text]]
+	for voce: Dictionary in Interfaccia.avvisi._coda:
+		in_arrivo.append([voce["testo"], voce["sotto"]])
+	check(in_arrivo.has([str(tutorial._dati["titolo_fine"]), str(tutorial._dati["fine"])]), "il saluto finale arriva come banner")
 
 	print("Ripresa e salto")
 	GameState.new_game()

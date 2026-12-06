@@ -55,6 +55,8 @@ Scala: il giocatore ha 100 punti vita, così le percentuali si leggono a occhio 
 preavviso di almeno 0,8 s, sempre un bottino garantito. Il Guardiano sta al tumulo a nord-ovest della valle, accanto
 al sarcofago e allo scrigno runico: lascia sempre la **chiave della cripta** che apre lo scrigno, più ossa e ferro,
 e ogni tre uccisioni al massimo un pezzo raro. Torna dopo 10 minuti.
+Si annunciano con un banner (nome e una riga di consiglio, campi `annuncio` e `annuncio_sconfitta`) quando si accorgono
+del giocatore, al massimo una volta ogni 45 s, e quando cadono.
 
 Per rischio della zona (`"rischio"` nel file): arancione vita ×1,6 e danno ×1,5; rossa vita ×2,4 e danno ×2.
 

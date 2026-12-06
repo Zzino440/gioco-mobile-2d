@@ -22,7 +22,7 @@
 
 ## Storia
 
-## [0.25.2] 2026-12-06 — Vento nella valle
+## [0.25.3] 2026-12-06 — Vento nella valle
 
 **Autore**: Lorenzo Belli con Claude Code
 
@@ -33,8 +33,40 @@
 
 ### Test eseguiti
 - Test headless: tutti i 9, 0 falliti.
-- Misure (1280x720), main 0.25.1 → questa versione: Media 78 → 79 draw call (refoli), Bassa 71 → 72, Alta 219 → 219, interfaccia invariata. Nessun budget superato.
+- Misure (1280x720), main 0.25.2 → questa versione: Media 78 → 79 draw call (refoli), Bassa 71 → 72, Alta 219 → 219, interfaccia invariata. Nessun budget superato.
 - Animazione di controllo (`anteprime/abbellimento/vento.gif`) guardata a occhio.
+
+## [0.25.2] 2026-12-06 — Il Guardiano si annuncia, il tutorial saluta con un banner
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- Gameplay: quando il Guardiano del tumulo si accorge del giocatore compare il banner in alto con il suo nome e un consiglio ("Si è destato: schiva i suoi colpi, non prenderli a raffica"), con una vibrazione; non si ripete se lo si perde e lo si ritrova entro 45 secondi. Quando cade, un banner ricorda che ha lasciato la chiave della cripta. Vale per ogni nemico con `"boss": true`; i testi sono i campi `annuncio` e `annuncio_sconfitta` in `data/bilanciamento/personaggi.json`.
+- Tutorial: il saluto finale non occupa più la riga dell'obiettivo per 8 secondi: arriva come banner ("Tutorial completato", con il suggerimento sul banco da lavoro) dopo quello del ritorno all'accampamento, e la riga dell'obiettivo si libera subito.
+- Bot playtest: soglia del tempo per uccisione di chi preme solo attacco da 6 a 8 s. Sullo stesso gioco la mediana va da 2,0 a 6,1 s secondo quali nemici incontra il bot (6,12 s è uscito due volte, prima e dopo questa modifica), e a 6 s la CI falliva a caso. Nessun numero del combattimento è cambiato.
+- Versione: PATCH, solo messaggi a schermo: nessuna meccanica nuova.
+
+### Test eseguiti
+- Godot 4.7.2 in locale, senza grafica: `test_combattimento` 56 controlli (4 nuovi: nessun annuncio per i nemici comuni, annuncio del Guardiano, niente ripetizione, banner alla sconfitta), `test_tutorial` 26 (saluto come banner, obiettivo libero), `test_bilanciamento` 173, `test_incarichi` 61, `test_interfaccia` 31, `test_raccolta` 133, `test_sistemi` 164, `test_spedizione` 224, `test_spedizione_valle` 82, tutti ok.
+- Bot playtest (180 s per stile), prima (0.25.0):
+
+| Stile | Uccisioni | Tempo per uccisione | Colpi subiti | Danni al minuto (% vita) | Morti | Risorse al minuto | Primo crafting | Zona vista | Incastrato |
+|---|---|---|---|---|---|---|---|---|---|
+| attacco | 8 | 3.53 s | 10 | 51.7 | 1 | 10.3 | 8.1 s (pozione_cura) | 90.0% | 31 |
+| schiva | 11 | 5.01 s | 1 | 5.0 | 0 | 10.3 | 73.8 s (lingotto_di_ferro) | 45.0% | 29 |
+| raccoglitore | 7 | 3.7 s | 0 | 0.0 | 0 | 21.0 | 2.0 s (pozione_cura) | 86.0% | 19 |
+| esploratore | 10 | 4.51 s | 1 | 3.3 | 0 | 18.0 | 38.4 s (bende) | 88.0% | 21 |
+
+- Dopo:
+
+| Stile | Uccisioni | Tempo per uccisione | Colpi subiti | Danni al minuto (% vita) | Morti | Risorse al minuto | Primo crafting | Zona vista | Incastrato |
+|---|---|---|---|---|---|---|---|---|---|
+| attacco | 9 | 4.37 s | 9 | 43.3 | 1 | 9.0 | 8.1 s (lingotto_di_ferro) | 92.0% | 32 |
+| schiva | 8 | 3.19 s | 1 | 5.0 | 0 | 7.7 | 29.2 s (corazza_di_pelle) | 93.0% | 27 |
+| raccoglitore | 7 | 3.16 s | 2 | 11.7 | 0 | 22.0 | 2.0 s (pozione_cura) | 89.0% | 14 |
+| esploratore | 9 | 2.34 s | 1 | 3.3 | 0 | 17.0 | 19.2 s (lingotto_di_ferro) | 95.0% | 27 |
+
+  Tutte le soglie rispettate.
 
 ## [0.25.1] 2026-12-06 — Luce più calda e neve più bianca
 

@@ -11,6 +11,9 @@ extends Personaggio
 ##   insieme al suo gruppo, solo con il giocatore lontano e fuori dall'inquadratura.
 ## I nemici specifici sono scene che cambiano modello, animazioni e parametri (o estendono questo script).
 
+## Secondi tra un annuncio e l'altro dello stesso mini-boss (se lo si perde e lo si ritrova subito non si ripete).
+const PAUSA_ANNUNCIO: float = 45.0
+
 enum Stato { VAGA, ALLERTA, INSEGUE, CARICA, ATTACCA, COLPITO, RITORNA, MORTO, RINASCE }
 
 @export var chase_speed: float = 4.0
@@ -28,6 +31,10 @@ enum Stato { VAGA, ALLERTA, INSEGUE, CARICA, ATTACCA, COLPITO, RITORNA, MORTO, R
 @export var attesa_ripopolamento: float = 120.0
 ## Se false non ricompare mai (es. i nemici dell'ondata del corno) e non viene ripopolato a una nuova spedizione.
 @export var ricompare: bool = true
+## Solo per i mini-boss ("boss": true nei dati): riga sotto il nome nel banner quando si accorge del giocatore
+## e quando cade. Vuoto = testo generico.
+@export var annuncio: String = ""
+@export var annuncio_sconfitta: String = ""
 ## Per ricomparire il giocatore deve essere almeno a questa distanza (e il punto fuori dall'inquadratura).
 @export var distanza_minima_ricomparsa: float = 25.0
 @export_group("Attacco")
@@ -103,6 +110,7 @@ var _tra_percorsi: float = 0.0
 var _velocita_sicura: Vector3 = Vector3.ZERO
 var _velocita_voluta: Vector3 = Vector3.ZERO
 var _morto_da: float = 0.0
+var _ultimo_annuncio: float = -1.0
 var _controllo_ricomparsa: float = 0.0
 var _addormentato: bool = false
 var _tra_risvegli: float = 0.0
@@ -286,6 +294,7 @@ func allerta(avvisa: bool = false) -> void:
 	if stato != Stato.VAGA or _calma > 0.0:
 		return
 	_cambia_stato(Stato.ALLERTA)
+	_annuncia_boss(false)
 	_senza_bersaglio = 0.0
 	modello.process_mode = Node.PROCESS_MODE_INHERIT
 	_addormentato = false
@@ -483,10 +492,33 @@ func _dopo_il_colpo(_amount: int, _from_position: Vector3) -> void:
 	modello.riproduci(animazione_colpito, 0.05, 1.4, true)
 
 
+## I mini-boss ("boss": true nei dati) si annunciano con un banner quando si accorgono del giocatore
+## (non più di una volta ogni PAUSA_ANNUNCIO secondi) e quando cadono.
+func _annuncia_boss(sconfitto: bool) -> void:
+	var valori: Dictionary = Bilanciamento.nemico(tipo())
+	if not bool(valori.get("boss", false)):
+		return
+	var interfaccia: Node = get_node_or_null(^"/root/Interfaccia")
+	if interfaccia == null or not interfaccia.has_method(&"avviso"):
+		return
+	var nome_boss: String = TabelleBottino.nome(tipo())
+	if sconfitto:
+		interfaccia.call(&"avviso", "%s sconfitto" % nome_boss, 3.5, annuncio_sconfitta if not annuncio_sconfitta.is_empty() else "Fruga i suoi resti")
+		return
+	var adesso: float = Time.get_ticks_msec() / 1000.0
+	if _ultimo_annuncio >= 0.0 and adesso - _ultimo_annuncio < PAUSA_ANNUNCIO:
+		return
+	_ultimo_annuncio = adesso
+	interfaccia.call(&"avviso", nome_boss, 3.0, annuncio if not annuncio.is_empty() else "Si è accorto di te")
+	Impostazioni.vibra(80)
+	print("[gioco] annuncio del boss: %s" % tipo())
+
+
 func _alla_sconfitta() -> void:
 	print("[gioco] %s sconfitto" % name)
 	_togli_indicatore()
 	_lascia_bottino()
+	_annuncia_boss(true)
 	_cambia_stato(Stato.MORTO)
 	collision.set_deferred(&"disabled", true)
 	velocity = Vector3.ZERO
