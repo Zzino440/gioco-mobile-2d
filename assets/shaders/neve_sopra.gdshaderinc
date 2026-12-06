@@ -39,7 +39,12 @@ void vertex() {
 }
 
 void fragment() {
+#ifdef COLORI_VERTICE
+	// Modelli senza texture (assets/models/ambiente/): il colore sta nei vertici.
+	vec4 campione = vec4(COLOR.rgb, 1.0);
+#else
 	vec4 campione = texture(atlante, UV);
+#endif
 #ifdef FOGLIE
 	if (campione.a < 0.45) {
 		discard;

@@ -66,3 +66,8 @@ si possono vedere su <https://quaternius.com/animviewer.html>):
 
 Le due librerie ne contengono altre (nuoto, salto, incantesimi, lavori nei campi...): per aggiungerne una basta metterne il nome
 in `ANIMAZIONI` dentro `tools/crea_personaggi.gd` e rilanciarlo.
+
+## Modelli fatti da noi
+
+I modelli in `assets/models/ambiente/` (alberi, rocce, vene, piante, ghiaccio, contenitori, accampamento, rovine)
+sono originali: li genera `tools/genera_ambiente.py`, senza file o texture di terzi. Elenco in `docs/ambiente.md`.

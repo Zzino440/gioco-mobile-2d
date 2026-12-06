@@ -28,6 +28,8 @@ const MODELLI: String = "res://assets/models/"
 const SHADER_NEVE: Shader = preload("res://assets/shaders/neve_sopra.gdshader")
 const SHADER_FOGLIE: Shader = preload("res://assets/shaders/neve_foglie.gdshader")
 const SHADER_ERBA: Shader = preload("res://assets/shaders/neve_erba.gdshader")
+## Modelli senza texture, con i colori nei vertici (materiale "ColoriVertice", vedi docs/ambiente.md).
+const SHADER_NEVE_COLORI: Shader = preload("res://assets/shaders/neve_sopra_colori.gdshader")
 const TEXTURE_TERRENO: String = "res://assets/textures/terreno/"
 ## Lato dei riquadri in cui sono raggruppati alberi e rocce: quelli fuori dallo schermo non vengono disegnati.
 const LATO_GRUPPO: float = 24.0
@@ -413,12 +415,13 @@ func _materiale_neve(originale: BaseMaterial3D, quantita: float, tinta: Color, b
 	var foglie: bool = originale != null and originale.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED and originale.resource_name.contains("Lea")
 	# L'erba secca ondeggia al vento come le fronde.
 	var erba: bool = not foglie and originale != null and originale.resource_name == "Grass"
+	var colori: bool = not foglie and not erba and originale != null and originale.resource_name == "ColoriVertice"
 	var texture: Texture2D = originale.albedo_texture if originale != null else null
-	var chiave: String = "%s|%.2f|%s|%.2f|%s" % [texture.get_rid() if texture != null else RID(), quantita, tinta_foglie if foglie else tinta, brina, "foglie" if foglie else ("erba" if erba else "")]
+	var chiave: String = "%s|%.2f|%s|%.2f|%s" % [texture.get_rid() if texture != null else RID(), quantita, tinta_foglie if foglie else tinta, brina, "foglie" if foglie else ("erba" if erba else ("colori" if colori else ""))]
 	if _materiali_neve.has(chiave):
 		return _materiali_neve[chiave]
 	var materiale: ShaderMaterial = ShaderMaterial.new()
-	materiale.shader = SHADER_FOGLIE if foglie else (SHADER_ERBA if erba else SHADER_NEVE)
+	materiale.shader = SHADER_FOGLIE if foglie else (SHADER_ERBA if erba else (SHADER_NEVE_COLORI if colori else SHADER_NEVE))
 	materiale.set_shader_parameter(&"atlante", texture)
 	materiale.set_shader_parameter(&"quantita_neve", quantita)
 	materiale.set_shader_parameter(&"tinta", tinta_foglie if foglie else tinta)

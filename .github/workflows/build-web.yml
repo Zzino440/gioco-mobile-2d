@@ -201,6 +201,9 @@ jobs:
       - name: Test della Gola di Frassino (seconda zona, viaggio e ritorno)
         run: godot --headless res://tests/test_gola.tscn
 
+      - name: Test del pacchetto di modelli dell'ambientazione
+        run: godot --headless res://tests/test_ambiente.tscn
+
       - name: Esporta per il web
         run: |
           # Il preset Web usa il Godot alleggerito compilato dal job template-web.

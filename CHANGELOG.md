@@ -22,6 +22,22 @@
 
 ## Storia
 
+## [0.29.1] 2026-12-06 — Pacchetto di modelli dell'ambientazione (non ancora usati in gioco)
+
+**Autore**: Lorenzo Belli con Claude
+
+### Cosa è cambiato
+- Grafica: 83 modelli originali in `assets/models/ambiente/` (pini, betulle, tronchi e ceppi; sassi, massi, rupi, pietre piatte; rocce e vene da scavo di rame, ferro, argento e cristallo di brina in tre stadi; cespugli, erbe, felce; ghiaccio; casse, forzieri, barile, sacco; oggetti dell'accampamento; rovine). Li genera `tools/genera_ambiente.py`: colori nei vertici, nessuna texture, una mesh e un materiale condiviso (`colori_vertice.tres`), da 56 a 750 triangoli l'uno, circa 1 MB in tutto. Elenco, misure e modo d'uso in `docs/ambiente.md`.
+- **Nessuna scena li usa ancora: il gioco è identico a prima.** Sostituire i modelli di oggi (per esempio le rocce da scavo) è un passo a parte, con misure e prove sue.
+- Shader: `neve_sopra_colori.gdshader`, uguale a `neve_sopra.gdshader` ma con il colore preso dai vertici. `Valle._materiale_neve` lo sceglie solo per i materiali che si chiamano `ColoriVertice`; per tutti gli altri modelli non cambia niente (in `neve_sopra.gdshaderinc` la parte nuova sta dietro un `#ifdef`).
+- Test: nuovo `tests/test_ambiente.tscn` (ogni modello è una mesh sola con il materiale condiviso, sotto i 3.000 triangoli, con la base a terra; nella valle prende lo shader nuovo e le rocce di prima tengono il loro), aggiunto alla CI.
+- Versione: PATCH, nessun cambiamento visibile.
+
+### Test eseguiti
+- Godot 4.7.2 in locale, senza grafica: `test_ambiente` 89 controlli, più tutti gli altri test (`sistemi`, `combattimento`, `spedizione`, `spedizione_valle`, `incarichi`, `raccolta`, `bilanciamento`, `interfaccia`, `tutorial`), tutti ok.
+- Modelli guardati uno per uno nelle immagini di `tools/genera_ambiente.py --anteprima` (disegno semplificato, non il motore del gioco): **non ancora visti dentro il gioco con lo shader della neve**, da fare quando si usa il primo.
+- Non rifatti perché la scena di gioco non cambia: misura di chiamate di disegno e triangoli, prove nel browser, bot. Peso: i modelli importati occupano circa 0,8 MB in più nel pacchetto del gioco.
+
 ## [0.29.0] 2026-12-06 — Gola di Frassino: la seconda zona e il viaggio
 
 **Autore**: Lorenzo Belli con Claude Code
