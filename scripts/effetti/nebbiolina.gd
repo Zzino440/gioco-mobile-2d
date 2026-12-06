@@ -19,6 +19,7 @@ const SHADER: Shader = preload("res://assets/shaders/nebbiolina.gdshader")
 var _zona: Node3D
 var _laghi: PackedVector3Array = PackedVector3Array()
 var _livello_acqua: float = 0.0
+var _attesa_qualita: float = 0.5
 
 
 ## `laghi` come in valle.gd: (x, z, raggio); `livello_acqua` è l'altezza del ghiaccio.
@@ -28,8 +29,6 @@ func _init(zona: Node3D = null, laghi: PackedVector3Array = PackedVector3Array()
 	_livello_acqua = livello_acqua
 	name = "Nebbiolina"
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	# Non è un'erba da diradare: la qualità la accende o spegne tutta (vedi _aggiorna_qualita).
-	set_meta(&"qualita_ignora", true)
 
 
 func _ready() -> void:
@@ -62,15 +61,23 @@ func _ready() -> void:
 	if not banchi.is_empty():
 		var mezzo: float = LATO_BANCO * 0.8
 		custom_aabb = AABB(minimo - Vector3(mezzo, 1, mezzo), massimo - minimo + Vector3(mezzo * 2.0, 2, mezzo * 2.0))
-	var impostazioni: Node = get_node_or_null("/root/Impostazioni")
-	if impostazioni != null and impostazioni.has_signal(&"cambiate"):
-		impostazioni.connect(&"cambiate", _aggiorna_qualita)
 	_aggiorna_qualita()
 
 
+## Controlla il preset due volte al secondo invece di collegarsi al segnale di Impostazioni: nella build web
+## il collegamento a un nodo della zona, liberato al cambio di scena, dava un errore del motore (object.h).
+func _process(delta: float) -> void:
+	_attesa_qualita -= delta
+	if _attesa_qualita <= 0.0:
+		_attesa_qualita = 0.5
+		_aggiorna_qualita()
+
+
 func _aggiorna_qualita() -> void:
-	var impostazioni: Node = get_node_or_null("/root/Impostazioni")
-	visible = impostazioni == null or int(impostazioni.get(&"qualita")) >= QualitaGrafica.Livello.MEDIA
+	var impostazioni: Node = get_node_or_null(^"/root/Impostazioni")
+	var accesa: bool = impostazioni == null or int(impostazioni.get(&"qualita")) >= QualitaGrafica.Livello.MEDIA
+	if visible != accesa:
+		visible = accesa
 
 
 ## Banchi come (x, y, z, scala): attorno ai laghi e nelle conche più profonde, mai troppo vicini.
