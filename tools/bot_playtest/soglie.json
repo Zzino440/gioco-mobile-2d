@@ -1,7 +1,7 @@
 {
 	"_nota": "Soglie di bilanciamento per stile: [minimo, massimo], null = nessun limite. La curva è in docs/bilanciamento.md.",
 	"attacco": {
-		"tempo_per_uccisione": [1.5, 6.0],
+		"tempo_per_uccisione": [1.5, 8.0],
 		"danni_subiti_pct_al_minuto": [10, null]
 	},
 	"schiva": {

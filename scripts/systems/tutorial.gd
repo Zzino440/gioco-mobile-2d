@@ -131,21 +131,13 @@ func _chiudi(saltato: bool) -> void:
 	GameState.clear_flag(FLAG_PASSO)
 	print("[gioco] tutorial %s" % ("saltato" if saltato else "finito"))
 	var interfaccia: Node = _nodo(^"/root/Interfaccia")
-	if interfaccia != null and interfaccia.has_method(&"mostra_obiettivo"):
-		var saluto: String = str(_dati.get("fine", ""))
-		if saltato or saluto.is_empty():
-			interfaccia.call(&"nascondi_obiettivo")
-		else:
-			interfaccia.call(&"mostra_obiettivo", saluto, false)
-			get_tree().create_timer(float(_dati.get("secondi_fine", 8.0)), false).timeout.connect(_nascondi_saluto.bind(saluto))
-	finito.emit(saltato)
-
-
-func _nascondi_saluto(saluto: String) -> void:
-	var interfaccia: Node = _nodo(^"/root/Interfaccia")
-	# Solo se a schermo c'è ancora il saluto: un altro sistema potrebbe aver già mostrato un suo obiettivo.
-	if interfaccia != null and str(interfaccia.get(&"obiettivo")) == saluto:
+	if interfaccia != null and interfaccia.has_method(&"nascondi_obiettivo"):
 		interfaccia.call(&"nascondi_obiettivo")
+		# Il saluto è un banner che se ne va da solo: la riga dell'obiettivo resta libera per altro.
+		var saluto: String = str(_dati.get("fine", ""))
+		if not saltato and not saluto.is_empty() and interfaccia.has_method(&"avviso"):
+			interfaccia.call(&"avviso", str(_dati.get("titolo_fine", "Tutorial completato")), float(_dati.get("secondi_fine", 6.0)), saluto)
+	finito.emit(saltato)
 
 
 func _process(_delta: float) -> void:

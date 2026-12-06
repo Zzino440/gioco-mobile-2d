@@ -48,6 +48,8 @@
 		},
 		"guardiano_del_tumulo": {
 			"boss": true,
+			"annuncio": "Si è destato: schiva i suoi colpi, non prenderli a raffica",
+			"annuncio_sconfitta": "Ha lasciato la chiave della cripta",
 			"vita": 180,
 			"attack_damage": 25,
 			"preavviso": 0.9,
