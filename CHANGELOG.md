@@ -22,6 +22,21 @@
 
 ## Storia
 
+## [0.22.2] 2026-12-06 — Terreno più leggero per la scheda video
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- Prestazioni (regressione della 0.21.1 sul telefono, 43 FPS a Media): il collo di bottiglia era la scheda video, non il processore (CPU 3,1 ms su un fotogramma da 23 ms). Il terreno calcolava per ogni pixel un rumore procedurale 9 volte (3 ottave, circa 108 seni per pixel) e i sentieri della 0.20.0 ne avevano aggiunti altri. Ora il rumore è precalcolato in una texture ripetibile 512x512 (`assets/shaders/rumore_terreno.png`, generata da `tools/genera_rumore.py`, global shader `rumore_terreno`): terreno e lago gelato la leggono invece di ricalcolarla. Stesso aspetto: le macchie di neve e i riflessi restano, solo il disegno delle crepe del ghiaccio è leggermente diverso.
+- Neve, foglie innevate e terreno senza riflesso speculare (`specular_disabled`): materiali opachi, differenza non visibile, meno calcoli per pixel.
+- Contatore FPS: su alcuni telefoni Android il tempo GPU arrivava assurdo (735220 ms); ora valori sopra 1 secondo si mostrano come "non disponibile".
+
+### Test eseguiti
+- Prova con lavapipe (stessa inquadratura del campo, Media): tempo GPU 72,6 → circa 61 ms; terreno senza shader 42 ms (era il costo maggiore). Su GPU di telefono il guadagno atteso è maggiore (i seni costano di più).
+- Test headless `tests/` tutti ok; `tests/misura_prestazioni.tscn`: Alta 220, Media 73, Bassa 67 draw call 3D, interfaccia 43, budget superati 0.
+- Export web e `tools/smoke_test.mjs` (telefono 16:9): nessun errore, screenshot controllati.
+- Bot playtest non necessario: nessuna modifica a gameplay o numeri.
+
 ## [0.22.1] 2026-12-06 — Draugr riconoscibili a colpo d'occhio
 
 **Autore**: Lorenzo Belli con Claude Code

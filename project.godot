@@ -12,7 +12,7 @@ config_version=5
 
 config/name="Gioco Mobile 2D"
 config/description="RPG nordico in 3D con vista dall'alto, per Android e iOS"
-config/version="0.22.1"
+config/version="0.22.2"
 run/main_scene="res://scenes/ui/schermata_iniziale.tscn"
 config/quit_on_go_back=false
 config/features=PackedStringArray("4.7", "Mobile")
@@ -97,6 +97,10 @@ posizione_giocatore={
 ombre_statiche={
 "type": "sampler2D",
 "value": ""
+}
+rumore_terreno={
+"type": "sampler2D",
+"value": "res://assets/shaders/rumore_terreno.png"
 }
 ombre_statiche_area={
 "type": "vec4",
