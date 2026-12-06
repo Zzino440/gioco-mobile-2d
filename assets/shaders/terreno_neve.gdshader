@@ -5,8 +5,8 @@ render_mode specular_disabled;
 // Le maschere arrivano dai colori dei vertici (valle.gd): R = roccia, G = riva, B = macchie di neve.
 // I sentieri di neve battuta arrivano da una piccola mappa in scala di grigi su tutto il terreno.
 
-uniform vec3 neve_luce : source_color = vec3(0.78, 0.83, 0.90);
-uniform vec3 neve_ombra : source_color = vec3(0.52, 0.60, 0.72);
+uniform vec3 neve_luce : source_color = vec3(0.86, 0.89, 0.94);
+uniform vec3 neve_ombra : source_color = vec3(0.58, 0.65, 0.77);
 uniform vec3 roccia_chiara : source_color = vec3(0.30, 0.31, 0.34);
 uniform vec3 roccia_scura : source_color = vec3(0.13, 0.14, 0.17);
 uniform vec3 riva : source_color = vec3(0.34, 0.42, 0.50);
