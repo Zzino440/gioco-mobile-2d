@@ -22,6 +22,28 @@
 
 ## Storia
 
+## [0.29.2] 2026-12-06 — Il bot gioca anche la Gola di Frassino
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- Bot playtest: con `--zona=gola_di_frassino` il bot gioca la seconda zona. Ci arriva col corredo di ferro della valle (`tools/bot_playtest/soglie.json`, `zone`: ascia di ferro, elmo, scudo di betulla, corazza di pelle, tre pozioni) e la zona ha le sue soglie. Corno e caduta, che nel gioco riportano alla scena dell'accampamento, per il bot ripartono dal punto d'arrivo. La CI lo fa girare dopo la valle.
+- Bilanciamento: i numeri della Gola sono confermati dal bot e restano quelli della 0.29.0 (tabella sotto). `docs/bilanciamento.md` aggiornato.
+- Interfaccia: il suggerimento "Muoviti con il joystick" non compare più a chi ha finito o saltato il tutorial (lo si vedeva arrivando nella Gola).
+- Bot: la "zona vista" non supera più il 100%.
+
+### Test eseguiti
+- Test headless di interfaccia, tutorial e Gola verdi (gli altri non sono toccati).
+- Bot playtest 180 s nella valle, soglie rispettate (nessun numero della valle cambia: prima e dopo coincidono con la 0.29.0).
+- Bot playtest 180 s nella Gola, quattro semi (0, 1, 2, 3), soglie rispettate con `--severo`. Seme 0 e seme 3:
+
+| Stile | Uccisioni | Tempo per uccisione | Colpi subiti | Danni al minuto (% vita) | Morti | Risorse/min | Zona vista | Incastrato |
+|---|---|---|---|---|---|---|---|---|
+| attacco | 9 / 9 | 2,74 / 5,1 s | 6 / 10 | 26,0 / 48,7 | 0 / 1 | 6,0 / 10,3 | 98% | 7 / 7 |
+| schiva | 9 / 9 | 9,8 / 11,11 s | 0 / 1 | 0,0 / 5,7 | 0 / 0 | 4,3 / 5,7 | 100 / 98% | 2 / 3 |
+| raccoglitore | 9 / 9 | 12,41 / 13,51 s | 0 / 0 | 0,0 / 0,0 | 0 / 0 | 13,0 / 13,7 | 100% | 3 / 1 |
+| esploratore | 13 / 11 | 19,02 / 12,6 s | 0 / 0 | 0,0 / 0,0 | 0 / 0 | 11,0 / 11,0 | 100% | 1 / 3 |
+
 ## [0.29.1] 2026-12-06 — Color grading delle zone
 
 **Autore**: Lorenzo Belli con Claude Code

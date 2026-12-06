@@ -56,8 +56,9 @@ func _ready() -> void:
 	dodge_button.add_child(_ricarica)
 	GameState.inventory.changed.connect(_aggiorna_pozioni)
 	_aggiorna_pozioni()
-	# Con il tutorial in scena l'obiettivo in alto dice già cosa fare.
-	if get_tree().get_first_node_in_group(&"tutorial") != null:
+	# Con il tutorial in scena l'obiettivo in alto dice già cosa fare; chi l'ha finito (o arriva in un'altra zona)
+	# sa già come si gioca.
+	if get_tree().get_first_node_in_group(&"tutorial") != null or GameState.has_flag("tutorial_fatto"):
 		hint.hide()
 		return
 	# Il suggerimento iniziale sparisce dopo qualche secondo.
