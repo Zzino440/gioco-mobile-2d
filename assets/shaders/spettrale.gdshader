@@ -14,6 +14,8 @@ uniform vec3 colore_alone : source_color = vec3(0.35, 0.85, 1.0);
 uniform float forza_alone : hint_range(0.0, 4.0) = 1.6;
 // Più alto = alone più sottile, solo sul contorno.
 uniform float finezza_alone : hint_range(1.0, 8.0) = 3.0;
+// Quanto l'alone respira (0 = fermo): per il mini-boss.
+uniform float pulsazione : hint_range(0.0, 1.0) = 0.0;
 
 vec3 srgb_a_lineare(vec3 c) {
 	return mix(pow((c + vec3(0.055)) / vec3(1.055), vec3(2.4)), c / vec3(12.92), lessThan(c, vec3(0.04045)));
@@ -27,5 +29,6 @@ void fragment() {
 	ROUGHNESS = 0.85;
 	NORMAL_MAP = texture(normale_tex, UV).rgb;
 	float bordo = 1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0);
-	EMISSION = colore_alone * pow(bordo, finezza_alone) * forza_alone;
+	float respiro = 1.0 + pulsazione * sin(TIME * 2.2);
+	EMISSION = colore_alone * pow(bordo, finezza_alone) * forza_alone * respiro;
 }
