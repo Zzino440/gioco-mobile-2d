@@ -16,8 +16,24 @@ uniform float brina : hint_range(0.0, 1.0) = 0.0;
 
 varying float verso_alto;
 varying vec3 pos_mondo;
+#if defined(FOGLIE) || defined(VENTO)
+// Vento: le fronde e l'erba ondeggiano piano, di più in alto (altezza nel modello, fino a 2,5 m).
+// Ogni pianta ha la sua fase (dalla posizione), con una raffica più veloce sopra l'onda lenta.
+uniform float forza_vento = 0.07;
+const vec3 DIREZIONE_VENTO = vec3(0.8, 0.0, 0.6);
+#endif
 
 void vertex() {
+#if defined(FOGLIE) || defined(VENTO)
+	vec3 origine = MODEL_MATRIX[3].xyz;
+	float fase = origine.x * 0.31 + origine.z * 0.23;
+	float onda = sin(TIME * 1.3 + fase) * 0.65 + sin(TIME * 3.1 + fase * 1.7) * 0.35;
+	float piega = clamp(VERTEX.y, 0.0, 2.5) * forza_vento * onda;
+	// Spinta nel verso del mondo, riportata nello spazio del modello (le piante sono ruotate a caso):
+	// trasposta diviso scala al quadrato, più economica dell'inversa (scala quasi uniforme).
+	mat3 base = mat3(MODEL_MATRIX);
+	VERTEX += (transpose(base) * DIREZIONE_VENTO) * (piega / dot(base[0], base[0]));
+#endif
 	verso_alto = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz).y;
 	pos_mondo = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 }

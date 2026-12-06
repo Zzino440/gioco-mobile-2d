@@ -22,6 +22,20 @@
 
 ## Storia
 
+## [0.25.2] 2026-12-06 — Vento nella valle
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- Grafica: i pini, i cespugli e l'erba secca ondeggiano piano al vento, di più in alto. Ogni pianta ha la sua fase e c'è una raffica più veloce sopra l'onda lenta. Il lavoro è tutto nel vertex shader (`neve_sopra.gdshaderinc`, il nuovo `neve_erba.gdshader` per i ciuffi d'erba): niente chiamate di disegno in più.
+- Refoli di neve: sbuffi bassi e trasparenti corrono radenti sul terreno nel verso del vento (`Effetti.refoli()`, 26 particelle attorno alla telecamera, una chiamata di disegno; i preset ne riducono il numero).
+- Le ombre fisse (Bassa e Media) restano ferme: si calcolano una volta sola.
+
+### Test eseguiti
+- Test headless: tutti i 9, 0 falliti.
+- Misure (1280x720), main 0.25.1 → questa versione: Media 78 → 79 draw call (refoli), Bassa 71 → 72, Alta 219 → 219, interfaccia invariata. Nessun budget superato.
+- Animazione di controllo (`anteprime/abbellimento/vento.gif`) guardata a occhio.
+
 ## [0.25.1] 2026-12-06 — Luce più calda e neve più bianca
 
 **Autore**: Lorenzo Belli con Claude Code
