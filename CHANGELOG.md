@@ -46,6 +46,25 @@
 
 Con le pelli la prima ricetta alla portata di chi combatte diventa spesso la corazza di pelle (dopo circa un minuto di gioco simulato). Chi attacca a raffica ha subito meno in queste tre corse: non ho isolato la causa, può essere il percorso diverso o il margine tra le corse.
 
+## [0.32.1] 2026-12-06 — Tasto dell'Urlo di guerra nell'HUD
+
+**Autore**: Claude (thread interfaccia)
+
+### Cosa è cambiato
+- Interfaccia: l'Urlo di guerra ha il suo tasto rotondo nell'HUD con l'icona del corno, a sinistra della
+  schivata, nello stesso stile della Carica con lo scudo: compare quando l'abilità è disponibile, spicchio
+  scuro durante la ricarica, piccolo balzo quando torna pronta. Il pulsante provvisorio PulsanteAbilita2 di
+  ComandiCombattimento lascia il posto a questo.
+- I tasti abilità dell'HUD sono ora una lista (`TASTI_ABILITA` in hud.gd: azione, nodo, posizione): una terza
+  abilità chiede solo una riga e un nodo. `Hud.ricarica_mostrata(azione)` dice cosa mostra lo spicchio (test).
+- Nella build web il gioco segnala la posizione del tasto ("[ui] pos abilita_2").
+
+### Test eseguiti
+- `tests/test_abilita.tscn`: 48 controlli, 0 falliti (nuovi: il tasto dell'urlo compare nell'HUD, il provvisorio
+  sparisce, lo spicchio mostra la ricarica).
+- `tests/test_interfaccia.tscn` 39/0, `tests/test_tutorial.tscn` 26/0.
+- Screenshot con xvfb a 1280x720 e 1600x720 con le due abilità pronte e in ricarica.
+
 ## [0.32.0] 2026-12-06 — Urlo di guerra
 
 **Autore**: Lorenzo Belli con Claude Code

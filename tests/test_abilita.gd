@@ -82,7 +82,7 @@ func _ready() -> void:
 	check(vita - nemico.health.current == atteso, "il nemico travolto prende il danno dell'arma x%.1f una volta sola (%d)" % [float(numeri["moltiplicatore_danno"]), vita - nemico.health.current])
 	check(Abilita.ricarica(CARICA) > 0.8 and not Abilita.pronta(CARICA), "parte la ricarica")
 	await _attendi(0.1)
-	check(float(main.find_child("Hud", true, false).get(&"_ricarica_abilita_valore")) > 0.8, "il tasto dell'Hud mostra lo spicchio della ricarica")
+	check(float(main.find_child("Hud", true, false).call(&"ricarica_mostrata", &"abilita_1")) > 0.8, "il tasto dell'Hud mostra lo spicchio della ricarica")
 	_premi(&"abilita_1")
 	await _attendi(0.15)
 	check(g.stato != Player.Stato.CARICA, "durante la ricarica il tasto non fa niente")
@@ -133,8 +133,10 @@ func _test_urlo(g: Player, nemico: Enemy, main: Node) -> void:
 	await _attendi(0.1)
 	check(Abilita.sbloccata(URLO) and GameState.has_flag("abilita:%s" % URLO), "trovati tutti i segreti della zona l'urlo si sblocca da solo")
 	check(Abilita.disponibile(URLO), "non chiede uno scudo: è disponibile con qualunque equipaggiamento")
-	await _attendi(1.1)
-	check(pulsante.visible, "e il suo tasto compare")
+	await _attendi(0.3)
+	var tasto_hud: TouchScreenButton = main.find_child("Abilita2Button", true, false) as TouchScreenButton
+	check(tasto_hud != null and tasto_hud.visible, "e il suo tasto compare nell'Hud")
+	check(not pulsante.visible, "il pulsante provvisorio lascia il posto a quello dell'Hud")
 
 	nemico.health.reset()
 	nemico._resistenza = 0.0
@@ -148,6 +150,8 @@ func _test_urlo(g: Player, nemico: Enemy, main: Node) -> void:
 	await _attendi(0.15)
 	check(nemico.stato == Enemy.Stato.COLPITO and nemico.health.current == vita, "il nemico vicino perde la carica e resta stordito, senza danni")
 	check(g.stato != Player.Stato.CARICA and not Abilita.pronta(URLO) and Abilita.ricarica(URLO) > 0.9, "il giocatore resta libero e parte la ricarica")
+	await _attendi(0.1)
+	check(float(main.find_child("Hud", true, false).call(&"ricarica_mostrata", &"abilita_2")) > 0.8, "il tasto dell'Hud mostra lo spicchio della ricarica")
 	await _attendi(float(numeri["stordimento"]) * 0.6)
 	check(nemico.stato == Enemy.Stato.COLPITO, "a metà del tempo è ancora stordito")
 	await _attendi(float(numeri["stordimento"]) * 0.6)
