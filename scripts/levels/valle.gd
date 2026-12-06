@@ -80,6 +80,7 @@ func _ready() -> void:
 	_spargi_natura()
 	_nevicata = Effetti.nevicata(Vector3(40.0, 1.0, 30.0), 300)
 	add_child(_nevicata)
+	_crea_vignettatura()
 	# Coperto da "Preparo la grafica…": i primi fotogrammi (materiali, ombre) sono i più lenti.
 	RiscaldamentoShader.avvia(self, true)
 	# Scala della scena 3D, ombre, distanza di disegno e densità dell'erba: le regola il preset
@@ -283,6 +284,32 @@ func _maschere_suolo(punto: Vector3, normale: Vector3) -> Color:
 
 # ---------------------------------------------------------------- lago
 
+## Bordi dello schermo appena più scuri e freddi: raccolgono lo sguardo sul personaggio e danno un'aria
+## più cupa. Un solo rettangolo con una sfumatura (una chiamata di disegno), sotto l'interfaccia.
+func _crea_vignettatura() -> void:
+	var livello: CanvasLayer = CanvasLayer.new()
+	livello.name = "Vignettatura"
+	livello.layer = 1
+	var sfumatura: Gradient = Gradient.new()
+	sfumatura.offsets = PackedFloat32Array([0.0, 0.45, 1.0])
+	sfumatura.colors = PackedColorArray([Color(0.04, 0.06, 0.12, 0.0), Color(0.04, 0.06, 0.12, 0.0), Color(0.04, 0.06, 0.12, 0.62)])
+	var trama: GradientTexture2D = GradientTexture2D.new()
+	trama.gradient = sfumatura
+	trama.fill = GradientTexture2D.FILL_RADIAL
+	trama.fill_from = Vector2(0.5, 0.5)
+	trama.fill_to = Vector2(1.0, 1.0)
+	trama.width = 128
+	trama.height = 128
+	var rettangolo: TextureRect = TextureRect.new()
+	rettangolo.texture = trama
+	rettangolo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	rettangolo.stretch_mode = TextureRect.STRETCH_SCALE
+	rettangolo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	rettangolo.set_anchors_preset(Control.PRESET_FULL_RECT)
+	livello.add_child(rettangolo)
+	add_child(livello)
+
+
 func _crea_lago() -> void:
 	var area: Rect2 = Rect2(LAGHI[0].x, LAGHI[0].y, 0.0, 0.0)
 	for lago: Vector3 in LAGHI:
@@ -444,6 +471,9 @@ func _spargi_natura() -> void:
 	# --- Alberi: boschetti di pini e alberi spogli nella valle, pineta sui pendii attorno.
 	# I modelli sono a grandezza naturale (un pino è alto 7-10 metri). I primi della lista sono i più leggeri:
 	# sui pendii lontani si usano solo quelli.
+	# Ancore: alberi e massi nella valle. Attorno ci finiscono sassi ed erba (gruppetti composti, come
+	# in natura) invece di puntini sparsi a caso sulla neve.
+	var ancore: Array[Vector3] = []
 	var verde: Color = Color(0.50, 0.66, 0.62)
 	var corteccia: Color = Color(0.62, 0.58, 0.58)
 	var alberi: Array[Mesh] = []
@@ -472,6 +502,8 @@ func _spargi_natura() -> void:
 		if _troppo_vicino(punto, occupati, 4.2 if dentro else 3.6) or _troppo_vicino(punto, liberi, 4.5):
 			continue
 		occupati.append(punto)
+		if dentro:
+			ancore.append(Vector3(x, z, 0.8))
 		var tipo: int
 		if not dentro and bordo > 8.0:
 			tipo = _casuale.randi() % 2
@@ -506,6 +538,8 @@ func _spargi_natura() -> void:
 		if _troppo_vicino(punto, occupati, 2.2 + scala * 1.6) or _troppo_vicino(punto, liberi, 4.5):
 			continue
 		occupati.append(punto)
+		if bordo < 2.0:
+			ancore.append(Vector3(x, z, scala * 1.3))
 		(pose_rocce[_casuale.randi() % 3] as Array[Transform3D]).append(_posa(x, z, Vector3(scala, scala * _casuale.randf_range(0.9, 1.5), scala), _casuale.randf() * TAU, 0.25 * scala))
 		if bordo < 3.0 and altezza_in(Vector3(x, 0.0, z)) > LIVELLO_ACQUA:
 			_aggiungi_ostacolo(Vector3(x, altezza_in(Vector3(x, 0.0, z)), z), 1.25 * scala)
@@ -540,8 +574,30 @@ func _spargi_natura() -> void:
 				continue
 			var scala: float = _casuale.randf_range(dati[2], dati[3])
 			pose.append(_posa(x, z, Vector3.ONE * scala, _casuale.randf() * TAU, 0.03))
+		_attorno_alle_ancore(dati, ancore, pose)
 		_crea_gruppo(String(dati[0]).get_file().get_basename(), mesh, pose, false)
 	print("[gioco] natura: %d alberi" % quanti_alberi)
+
+
+## Aggiunge alle pose di una minuzia qualche copia ai piedi di alberi e massi: sassi (più grandi vicino
+## alla roccia) ed erba secca; i cespugli solo ogni tanto. Stessa mesh e stesso gruppo: nessuna chiamata di disegno in più.
+func _attorno_alle_ancore(dati: Array, ancore: Array[Vector3], pose: Array[Transform3D]) -> void:
+	var nome: String = String(dati[0])
+	var probabilita: float = 0.35 if nome.contains("Pebble") else (0.45 if nome.contains("Grass") else 0.08)
+	for ancora: Vector3 in ancore:
+		if _casuale.randf() > probabilita:
+			continue
+		var angolo: float = _casuale.randf() * TAU
+		var distanza: float = ancora.z * 0.6 + _casuale.randf_range(0.3, 1.2)
+		var x: float = ancora.x + cos(angolo) * distanza
+		var z: float = ancora.y + sin(angolo) * distanza
+		var punto: Vector2 = Vector2(x, z)
+		if punto.length() < RAGGIO_CAMPO + 1.5 or _su_piazzola(punto, -1.0) or altezza_in(Vector3(x, 0.0, z)) < LIVELLO_ACQUA + 0.35:
+			continue
+		var scala: float = _casuale.randf_range(dati[2], dati[3])
+		if nome.contains("Pebble"):
+			scala *= clampf(ancora.z * 0.8, 0.8, 1.8)
+		pose.append(_posa(x, z, Vector3.ONE * scala, _casuale.randf() * TAU, 0.03))
 
 
 func _crea_accampamento() -> void:

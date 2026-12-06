@@ -22,6 +22,20 @@
 
 ## Storia
 
+## [0.24.3] 2026-12-06 — Luce più calda e neve più bianca
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- Grafica, luce: il sole è più forte e dorato (energia da 0,8 a 1,1) e la luce ambiente più debole e meno viola. La neve al sole è più bianca, quella in ombra resta azzurra, e il contrasto caldo/freddo è più marcato. Ho ritoccato anche i colori di neve al sole e in ombra in `terreno_neve.gdshader`.
+- Atmosfera: una vignettatura leggera, blu notte, ai bordi dello schermo (`valle.gd`, un rettangolo con sfumatura sotto l'interfaccia, una chiamata di disegno). Porta lo sguardo sul personaggio.
+- Natura: sassi ed erba secca si raggruppano anche ai piedi di alberi e massi, come in natura, invece di stare solo sparsi a puntini. Usano gli stessi MultiMesh, quindi nessuna chiamata di disegno 3D in più.
+
+### Test eseguiti
+- Test headless: tutti i 9, 0 falliti.
+- Misure (1280x720), confronto tra main 0.24.2 e questa versione: Alta da 219 a 216 draw call, Media da 76 a 76 (73k triangoli), Bassa da 69 a 70 (la differenza di ±1 è normale tra una misura e l'altra), interfaccia da 44 a 47 (+1 della vignettatura, il resto è variazione). Nessun budget superato.
+- Screenshot prima e dopo (campo, ovest, est) con grafica Media, controllati a occhio.
+
 ## [0.24.2] 2026-12-06 — Aspetto da mini-boss per il Guardiano del tumulo
 
 **Autore**: Lorenzo Belli con Claude Code

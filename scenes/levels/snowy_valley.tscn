@@ -12,8 +12,8 @@
 background_mode = 1
 background_color = Color(0.36, 0.43, 0.54, 1)
 ambient_light_source = 2
-ambient_light_color = Color(0.45, 0.55, 0.78, 1)
-ambient_light_energy = 0.9
+ambient_light_color = Color(0.52, 0.6, 0.8, 1)
+ambient_light_energy = 0.72
 tonemap_mode = 2
 tonemap_white = 1.4
 glow_enabled = true
@@ -40,8 +40,8 @@ environment = SubResource("Environment_valle")
 
 [node name="Sole" type="DirectionalLight3D" parent="."]
 transform = Transform3D(0.573576, 0.434084, -0.694680, -0.000000, 0.848048, 0.529919, 0.819152, -0.303949, 0.486420, 0, 20, 0)
-light_color = Color(1, 0.8, 0.6, 1)
-light_energy = 0.8
+light_color = Color(1, 0.84, 0.66, 1)
+light_energy = 1.1
 shadow_enabled = true
 shadow_bias = 0.06
 shadow_normal_bias = 1.2
