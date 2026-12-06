@@ -22,6 +22,21 @@
 
 ## Storia
 
+## [0.27.0] 2026-12-06 — Mappa del mondo
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- UI: nuova **mappa del mondo** a tutto schermo (`scripts/ui/schermata_mappa.gd`, nodo `SchermataMappa` dell'autoload Interfaccia, gruppo `ui_mondo` con `apri_mappa()`). Si apre toccando la minimappa o con "Mappa del mondo" nel menu di pausa; il gioco resta in pausa e il 3D dietro si spegne.
+- Sulla pergamena ogni zona ha un segno colorato per rischio (verde, arancione, rossa; grigio con la chiave se è chiusa; l'elmo dove ti trovi) con il nome sotto. Le zone appena aperte pulsano con "Nuova!".
+- Toccando una zona, la scheda a destra mostra rischio, se cadendo si perde lo zaino, descrizione, equipaggiamento consigliato, materiali (icone), segreti trovati e come aprirla. Il pulsante dice "Sei qui", "Chiusa", "In arrivo" (zona aperta ma non ancora costruita) o "Viaggia": il viaggio dura 1,6 s con una barra, poi parte la spedizione e si carica la scena della zona.
+- Legge solo l'autoload `Mondo` (contratto in `docs/spedizione.md`).
+- Grafica: la pergamena (`assets/ui/mappa_mondo.png`, 1280x720, importata con compressione con perdita: 116 KB) è disegnata da `tools/genera_mappa_mondo.py`: isola innevata con boschi di pini, catene di monti, il lago gelato della valle, coste e rosa dei venti, tutto procedurale e rigenerabile.
+
+### Test eseguiti
+- Tutti i test headless verdi; nuovi controlli in `test_interfaccia` (gruppo `ui_mondo`, pausa, un segno per zona fuori dalla scheda, zona chiusa non raggiungibile, chiusura che fa riprendere il gioco).
+- Prova nel browser locale (`smoke_test.mjs`, telefono allungato): nuovo passo che apre la mappa dal menu di pausa e la chiude; nessun errore. Foto controllate.
+
 ## [0.26.0] 2026-12-06 — Le zone del mondo: dati, sblocchi e schede per la mappa
 
 **Autore**: Lorenzo Belli con Claude Code

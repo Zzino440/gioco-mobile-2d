@@ -90,6 +90,7 @@ I test controllano che ogni ricetta usi oggetti esistenti, che ogni oggetto abbi
 - **Minimappa**: mostra nemici (gruppo `enemies`), interagibili e qualsiasi nodo 3D nel gruppo `punti_mappa`.
 - **Vigore**: la barra gialla sotto la vita compare se il giocatore ha un figlio con `max_stamina`, `current`
   e segnale `changed(attuale, massimo)`.
+- **Mappa del mondo**: `Interfaccia.apri_mappa()` (o `get_tree().call_group(&"ui_mondo", &"apri_mappa")`) apre `SchermataMappa`; si apre anche toccando la minimappa e dal menu di pausa. Legge `Mondo.scheda(id)`; la pergamena si rigenera con `python3 tools/genera_mappa_mondo.py` (le zone non sono disegnate lì: la posizione è il campo `mappa` di `data/zone/<id>.json`).
 - **Avvisi**: `Interfaccia.avviso("Testo", secondi, "riga piccola")` mostra un banner in alto al centro (in coda se
   ce n'è già uno). Le notifiche "+N oggetto", "Ora puoi creare" e i messaggi della spedizione sono automatici
   (`scripts/ui/avvisi.gd`): non serve chiamarli.

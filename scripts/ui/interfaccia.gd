@@ -32,6 +32,7 @@ var _vigore_collegato: Node = null
 @onready var menu_pausa: MenuPausa = $MenuPausa
 @onready var zaino: SchermataZaino = $SchermataZaino
 @onready var avvisi: Avvisi = $Avvisi
+@onready var mappa: SchermataMappa = $SchermataMappa
 
 
 func _ready() -> void:
@@ -39,6 +40,11 @@ func _ready() -> void:
 	hud.pausa_richiesta.connect(metti_in_pausa)
 	hud.zaino_richiesto.connect(apri_zaino)
 	zaino.chiusa.connect(riprendi)
+	mappa.chiusa.connect(riprendi)
+	hud.mappa_richiesta.connect(apri_mappa)
+	menu_pausa.mappa_richiesta.connect(func() -> void:
+		menu_pausa.hide()
+		mappa.apri())
 	menu_pausa.riprendi_richiesto.connect(riprendi)
 	menu_pausa.menu_richiesto.connect(torna_al_menu)
 	menu_pausa.salta_richiesto.connect(_salta_obiettivo)
@@ -160,6 +166,17 @@ func apri_magazzino() -> void:
 	_apri_schermata_zaino(SchermataZaino.Scheda.MAGAZZINO)
 
 
+## Apre la mappa del mondo (tocco sulla minimappa, "Mappa del mondo" nel menu di pausa, gruppo "ui_mondo").
+func apri_mappa() -> void:
+	if not _in_gioco or get_tree().paused:
+		return
+	get_tree().paused = true
+	hud.hide()
+	mappa.apri()
+	Impostazioni.vibra(15)
+	pausa_cambiata.emit(true)
+
+
 func _apri_schermata_zaino(scheda: SchermataZaino.Scheda) -> void:
 	if not _in_gioco or get_tree().paused:
 		return
@@ -174,6 +191,7 @@ func _apri_schermata_zaino(scheda: SchermataZaino.Scheda) -> void:
 func riprendi() -> void:
 	menu_pausa.hide()
 	zaino.hide()
+	mappa.hide()
 	hud.show()
 	if get_tree().paused:
 		get_tree().paused = false
