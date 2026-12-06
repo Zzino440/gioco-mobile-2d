@@ -55,6 +55,31 @@
 | raccoglitore | 12,41 / 13,51 → 6,6 / 8,08 s | 0 / 0 → 0 / 0 | 0,0 → 0,0 | 0 / 0 → 0 / 0 |
 | esploratore | 19,02 / 12,6 → 7,7 / 5,28 s | 0 / 0 → 0 / 0 | 0,0 → 0,0 | 0 / 0 → 0 / 0 |
 
+## [0.29.3] 2026-12-06 — Impronte nella neve
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- Grafica: giocatore e nemici lasciano **impronte di stivale nella neve** (una ogni 0,62 m, alternando i piedi), inclinate come il pendio, che sbiadiscono e spariscono dopo 7 s (`scripts/effetti/impronte.gd`, `assets/shaders/impronta.gdshader`). Valgono in ogni zona con terreno (valle e Gola di Frassino).
+- Una sola MultiMesh per zona (una draw call quando ce ne sono a schermo), con un anello di posti riusati dal più vecchio: 128 su Alta, meno su Media e Bassa (la "densità" del preset). I passi oltre 28 m dal giocatore non lasciano impronte.
+- L'impronta scurisce il suolo con alfa premoltiplicato (forma calcolata dagli UV, senza texture), quindi eredita luce, ombre fisse e color grading. `blend_mul` sarebbe stato più semplice ma nel renderer Compatibility con il bagliore acceso (Alta) disegna rettangoli neri.
+- La MultiMesh nasce con i personaggi: lo shader si prepara all'ingresso della zona, non al primo passo.
+
+### Test eseguiti
+- 10 test headless verdi.
+- Misure (`tests/misura_prestazioni.tscn`): Alta 221, Media 79, Bassa 72 draw call 3D, interfaccia 46; budget superati 0.
+- Bot playtest 180 s, prima (main 0.29.1) e dopo, soglie rispettate:
+
+| Stile | Uccisioni | Tempo per uccisione | Colpi subiti | Morti | Risorse/min | Incastrato |
+|---|---|---|---|---|---|---|
+| attacco | 10 → 8 | 2,63 → 2,17 s | 19 → 6 | 3 → 0 | 6,7 → 11,0 | 28 → 35 |
+| schiva | 8 → 8 | 4,27 → 4,84 s | 0 → 0 | 0 → 0 | 7,3 → 6,7 | 21 → 26 |
+| raccoglitore | 6 → 6 | 5,8 → 2,97 s | 0 → 0 | 0 → 0 | 24,3 → 23,0 | 24 → 28 |
+| esploratore | 9 → 12 | 2,91 → 2,96 s | 0 → 1 | 0 → 0 | 16,7 → 21,7 | 28 → 21 |
+
+  Le impronte non toccano il gioco: le differenze sono la variabilità normale del bot.
+- Foto su Media e Alta di un giro del giocatore: impronte nella direzione di marcia, nessun rettangolo nero.
+
 ## [0.29.2] 2026-12-06 — Il bot gioca anche la Gola di Frassino
 
 **Autore**: Lorenzo Belli con Claude Code

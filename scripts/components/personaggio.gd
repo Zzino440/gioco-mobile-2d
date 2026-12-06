@@ -19,6 +19,11 @@ var _spinta: Vector3 = Vector3.ZERO
 ## Secondi in cui i colpi non hanno effetto (schivata, appena colpito, appena tornato in vita).
 var _invulnerabile: float = 0.0
 var _terreno: Node = null
+## Strada fatta dall'ultima impronta e piede della prossima (vedi Impronte).
+var _strada_passo: float = 0.0
+var _piede_sinistro: bool = false
+## Metri tra un'impronta e l'altra (alternando i piedi).
+const PASSO_IMPRONTE: float = 0.62
 
 @onready var health: Health = $Health
 @onready var modello: ModelloPersonaggio = $Modello
@@ -27,6 +32,8 @@ var _terreno: Node = null
 func _ready() -> void:
 	health.died.connect(_on_died)
 	_appoggia()
+	# Le impronte della zona esistono da subito: lo shader si prepara insieme al resto, non al primo passo.
+	(func() -> void: Impronte.della_scena(get_tree())).call_deferred()
 
 
 func is_alive() -> bool:
@@ -92,8 +99,24 @@ func _muovi(velocita_piana: Vector3, delta: float) -> void:
 	_invulnerabile = maxf(_invulnerabile - delta, 0.0)
 	_spinta = _spinta.move_toward(Vector3.ZERO, knockback_strength * 4.0 * delta)
 	velocity = Vector3(velocita_piana.x + _spinta.x, 0.0, velocita_piana.z + _spinta.z)
+	var prima: Vector3 = global_position
 	move_and_slide()
 	_appoggia()
+	_lascia_impronte(prima)
+
+
+## Un'impronta ogni PASSO_IMPRONTE metri percorsi, alternando i piedi.
+func _lascia_impronte(prima: Vector3) -> void:
+	var spostamento: Vector3 = global_position - prima
+	spostamento.y = 0.0
+	var fatto: float = spostamento.length()
+	if fatto < 0.0005 or not is_alive():
+		return
+	_strada_passo += fatto
+	if _strada_passo >= PASSO_IMPRONTE:
+		_strada_passo = fmod(_strada_passo, PASSO_IMPRONTE)
+		_piede_sinistro = not _piede_sinistro
+		Impronte.passo(self, global_position, spostamento, _piede_sinistro)
 
 
 ## Gira dolcemente il modello verso `direzione`.
