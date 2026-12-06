@@ -2,7 +2,7 @@ extends Node
 ## Demo della spedizione nella valle vera, per la prova automatica e per provarla sul telefono:
 ## aggiungi ?scena=demo_spedizione all'indirizzo della build web.
 ## Il giocatore parte allo stendardo degli incarichi; accettato un incarico e chiusa la schermata viene
-## portato accanto a un sacco del viandante; aperto quello, alla pietra del corno.
+## portato accanto a un sacco del viandante; aperto quello, a un segreto e poi alla pietra del corno a ovest.
 ## Senza i nemici della valle e con un'estrazione più corta, così la prova è sempre uguale.
 ## Scrive in console dove si trova il pulsante "interagisci" ("[demo] pos interagisci x y larghezza").
 
@@ -23,7 +23,7 @@ func _ready() -> void:
 	_giocatore = get_tree().get_first_node_in_group(&"player") as Player
 	_zona = main.get_node("SpedizioneValle")
 	_provvisorio = main.get_node("ComandiSpedizione/PulsanteInteragisci") as TouchScreenButton
-	var pietra: PuntoEstrazione = _zona.get_node("PietraDelCorno") as PuntoEstrazione
+	var pietra: PuntoEstrazione = _zona.get_node("PietraDelCornoOvest") as PuntoEstrazione
 	pietra.durata_resistenza = 6.0
 	Spedizione.contenitore_aperto.connect(_dopo_il_contenitore)
 	Incarichi.incarico_accettato.connect(_dopo_l_incarico, CONNECT_ONE_SHOT)
@@ -73,5 +73,9 @@ func _dopo_il_contenitore(_tipo: StringName, _contenuto: Array, _raro: bool) -> 
 	# Il tempo di vedere il bottino volare nello zaino, poi alla pietra del corno.
 	await get_tree().create_timer(3.5).timeout
 	_giocatore.rendi_invulnerabile(60.0)
-	_porta_vicino(_zona.get_node("PietraDelCorno") as Node3D)
+	# Di passaggio da un segreto: basta arrivarci vicino per scoprirlo.
+	_porta_vicino(_zona.get_node("SegretoDelLago") as Node3D)
+	print("[demo] al segreto")
+	await get_tree().create_timer(4.0).timeout
+	_porta_vicino(_zona.get_node("PietraDelCornoOvest") as Node3D)
 	print("[demo] alla pietra del corno")

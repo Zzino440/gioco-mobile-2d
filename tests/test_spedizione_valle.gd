@@ -26,6 +26,7 @@ func _ready() -> void:
 	await _test_partenza_e_contenitore(giocatore, zona)
 	await _test_corno(giocatore, zona)
 	await _test_ritorno_a_piedi(giocatore, zona)
+	await _test_segreti_e_seconda_uscita(giocatore, zona)
 	await _test_caduta_e_sacco(giocatore, zona)
 	GameState.new_game()
 	print("\n%d controlli, %d falliti" % [_checks, _failures])
@@ -196,6 +197,56 @@ func _test_ritorno_a_piedi(g: Player, zona: SpedizioneZona) -> void:
 	await _attendi(0.2)
 	check(Spedizione.fase == Spedizione.Fase.ACCAMPAMENTO, "rientrare nell'accampamento conclude la spedizione")
 	check(Spedizione.magazzino.count(&"ferro_grezzo") == in_magazzino + 2, "e deposita i materiali")
+
+
+func _test_segreti_e_seconda_uscita(g: Player, zona: SpedizioneZona) -> void:
+	print("Segreti e seconda uscita")
+	var segreti: Array[Node] = get_tree().get_nodes_in_group(Segreto.GRUPPO)
+	check(segreti.size() == 2 and Segreto.conta(get_tree()) == Vector2i(0, 2), "nella valle ci sono due segreti, nessuno ancora trovato")
+	var chiavi: Dictionary = {}
+	for nodo: Node in segreti:
+		var s: Segreto = nodo as Segreto
+		chiavi[s.chiave()] = true
+		var lontano: bool = Vector2(s.global_position.x - zona.centro_campo.x, s.global_position.z - zona.centro_campo.z).length() > 20.0
+		var esistono: bool = not s.oggetti.is_empty()
+		for voce: Array in s.oggetti:
+			esistono = esistono and ItemDatabase.get_item(StringName(str(voce[0]))) != null and int(voce[1]) > 0
+		check(s.id != &"" and lontano and esistono, "%s: ha un nome unico, è lontano dal campo e il bottino esiste" % s.name)
+	check(chiavi.size() == segreti.size(), "ogni segreto ha il suo flag")
+	var segreto: Segreto = zona.get_node("SegretoDelLago") as Segreto
+	var mucchi_prima: int = get_tree().get_nodes_in_group(MucchioBottino.GRUPPO_MUCCHI).size()
+	g.global_position = segreto.global_position + Vector3(segreto.raggio + 3.0, 0, 0)
+	await _attendi(0.2)
+	check(Spedizione.in_spedizione() and segreto.stato() == 0 and get_tree().get_nodes_in_group(MucchioBottino.GRUPPO_MUCCHI).size() == mucchi_prima, "da qualche metro il segreto non si scopre")
+	var pelli: int = GameState.inventory.count(&"pelle_di_lupo")
+	await _vicino_a(g, segreto, Vector3(-1.5, 0, 0))
+	check(segreto.stato() == Segreto.TROVATO and Segreto.conta(get_tree()) == Vector2i(1, 2), "arrivandoci vicino lo si scopre (1 di 2)")
+	check(is_instance_valid(segreto._mucchio) and segreto._mucchio.nome == segreto.nome and GameState.inventory.count(&"pelle_di_lupo") == pelli, "compare un mucchio da saccheggiare, niente entra nello zaino da solo")
+	# Bottino lasciato a terra e partita ricaricata: il mucchio torna, senza contare due volte.
+	segreto._mucchio.free()
+	await _attendi(0.2)
+	check(is_instance_valid(segreto._mucchio) and Segreto.conta(get_tree()) == Vector2i(1, 2), "se il bottino non è stato preso lo si ritrova")
+	segreto._mucchio.prendi_tutto()
+	await _attendi(0.2)
+	check(segreto.stato() == Segreto.PRESO and GameState.inventory.count(&"pelle_di_lupo") == pelli + 2, "preso il bottino il segreto è chiuso")
+	g.global_position = segreto.global_position + Vector3(8, 0, 0)
+	await _attendi(0.1)
+	await _vicino_a(g, segreto, Vector3(-1.5, 0, 0))
+	check(not is_instance_valid(segreto._mucchio) or segreto._mucchio.is_queued_for_deletion(), "tornandoci non dà altro")
+	# Seconda pietra del corno, a ovest: funziona come la prima.
+	var pietra: PuntoEstrazione = zona.get_node("PietraDelCornoOvest") as PuntoEstrazione
+	var prima: PuntoEstrazione = zona.get_node("PietraDelCorno") as PuntoEstrazione
+	check(pietra.global_position.x < -15.0 and prima.global_position.x > 15.0, "le due uscite sono ai lati opposti della valle")
+	pietra.durata_resistenza = 1.0
+	await _vicino_a(g, pietra)
+	check(Interagibile.piu_vicino(get_tree(), g.global_position) == pietra, "alla pietra a ovest si può suonare il corno")
+	g.rendi_invulnerabile(5.0)
+	pietra.interagisci(g)
+	await _attendi(1.6)
+	check(Spedizione.fase == Spedizione.Fase.ACCAMPAMENTO and g.global_position.length() < zona.raggio_campo, "anche da ovest si torna all'accampamento")
+	check(get_tree().get_nodes_in_group(&"enemies").is_empty(), "e l'ondata se ne va")
+	GameState.inventory.remove_item_by_id(&"pelle_di_lupo", GameState.inventory.count(&"pelle_di_lupo"))
+	await _attendi(0.3)
 
 
 func _test_caduta_e_sacco(g: Player, zona: SpedizioneZona) -> void:

@@ -1,8 +1,9 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://scripts/spedizione/spedizione_zona.gd" id="1_script"]
 [ext_resource type="PackedScene" path="res://scenes/spedizione/contenitore_bottino.tscn" id="2_contenitore"]
 [ext_resource type="PackedScene" path="res://scenes/spedizione/punto_estrazione.tscn" id="3_uscita"]
+[ext_resource type="Script" path="res://scripts/spedizione/segreto.gd" id="4_segreto"]
 
 [node name="SpedizioneValle" type="Node3D"]
 script = ExtResource("1_script")
@@ -41,3 +42,20 @@ rischio = 2
 
 [node name="PietraDelCorno" parent="." instance=ExtResource("3_uscita")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19, 0, 12)
+
+[node name="PietraDelCornoOvest" parent="." instance=ExtResource("3_uscita")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26, 0, 12)
+
+[node name="SegretoDelTumulo" type="Node3D" parent="." groups=["punti_liberi"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -29, 0, -17)
+script = ExtResource("4_segreto")
+id = &"valle_offerta_del_tumulo"
+nome = "Offerta dimenticata"
+oggetti = [["frammento_runico", 2], ["lingotto_di_ferro", 2], ["pozione_cura", 1]]
+
+[node name="SegretoDelLago" type="Node3D" parent="." groups=["punti_liberi"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 0, -20.5)
+script = ExtResource("4_segreto")
+id = &"valle_scorta_del_pescatore"
+nome = "Scorta del pescatore"
+oggetti = [["pelle_di_lupo", 2], ["idromele", 2], ["bende", 2]]

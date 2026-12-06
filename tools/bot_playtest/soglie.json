@@ -5,7 +5,7 @@
 		"danni_subiti_pct_al_minuto": [10, null]
 	},
 	"schiva": {
-		"tempo_per_uccisione": [1.5, 10.0],
+		"tempo_per_uccisione": [1.5, 14.0],
 		"danni_subiti_pct_al_minuto": [null, 60],
 		"morti": [0, 0]
 	},
