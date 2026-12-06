@@ -52,6 +52,25 @@
 | raccoglitore | 9 → 9 | 6,6 → 17,18 s | 0 → 1 | 0 → 0 |
 | esploratore | 12 → 10 | 7,7 → 5,13 s | 0 → 0 | 0 → 0 |
 
+## [0.30.1] 2026-12-06 — Tasto dell'abilità nell'HUD
+
+**Autore**: Claude (thread interfaccia)
+
+### Cosa è cambiato
+- Interfaccia: la "Carica con lo scudo" ha il suo tasto rotondo nell'HUD, nello stesso stile di attacco e
+  schivata, con l'icona dello scudo, a ventaglio tra pozione e schivata. Compare solo quando l'abilità è
+  sbloccata e si indossa uno scudo (`Abilita.disponibile`), mentre si ricarica ha lo spicchio scuro
+  (`Abilita.ricarica`) e quando torna pronta fa un piccolo balzo.
+- Il tasto si aggiorna subito allo sblocco e al cambio di equipaggiamento, così il pulsante provvisorio di
+  ComandiCombattimento non compare più nemmeno per un attimo (lascia il posto a quello dell'HUD).
+- Nella build web il gioco segnala la posizione del tasto ("[ui] pos abilita") per le prove nel browser.
+
+### Test eseguiti
+- `tests/test_abilita.tscn`: 28 controlli, 0 falliti (nuovi: il tasto dell'HUD compare, il provvisorio sparisce,
+  lo spicchio mostra la ricarica, togliendo lo scudo sparisce).
+- `tests/test_interfaccia.tscn` 39/0, `tests/test_sistemi.tscn` 166/0, `tests/test_tutorial.tscn` senza errori.
+- Screenshot con xvfb (1280x720) con l'abilità sbloccata e lo scudo indossato, pronta e in ricarica.
+
 ## [0.30.0] 2026-12-06 — Prima abilità: Carica con lo scudo
 
 **Autore**: Lorenzo Belli con Claude Code
