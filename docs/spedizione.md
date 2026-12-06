@@ -49,6 +49,8 @@ Spedizione.valore_a_rischio()              # quanto si perderebbe cadendo adesso
 
 Spedizione.deposita(oggetto, 3)            # zaino → magazzino (solo all'accampamento)
 Spedizione.preleva(oggetto, 3)             # magazzino → zaino (solo all'accampamento)
+# Nel gioco: forziere MagazzinoCampo nell'accampamento → Interfaccia.apri_magazzino() (scheda Magazzino dello zaino).
+# Al campo il banco usa anche il magazzino: Crafting.craft(ricetta, GameState.inventory, Crafting.scorta_campo())
 Spedizione.possiede(&"ferro_grezzo")       # copie in zaino, sacca, magazzino e addosso
 
 Spedizione.equipaggia(oggetto)             # dallo zaino; equipaggia(oggetto, Spedizione.magazzino) dal magazzino

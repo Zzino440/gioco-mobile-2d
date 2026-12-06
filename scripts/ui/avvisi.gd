@@ -67,6 +67,7 @@ func _ready() -> void:
 	_disponi()
 	GameState.inventory.item_added.connect(_su_oggetto_aggiunto)
 	GameState.inventory.changed.connect(func() -> void: _ricette_da_controllare = true)
+	Spedizione.magazzino.changed.connect(func() -> void: _ricette_da_controllare = true)
 	Spedizione.partita.connect(_su_partita)
 	Spedizione.corno_interrotto.connect(func(_z: StringName) -> void: avviso("Ti sei allontanato", 3.5, "Il corno va suonato di nuovo"))
 	Spedizione.estrazione_in_corso.connect(_su_estrazione)
@@ -328,8 +329,9 @@ func _scadenze(delta: float) -> void:
 
 func _calcola_ricette_pronte() -> Dictionary:
 	var pronte: Dictionary = {}
+	var scorta: Inventory = Crafting.scorta_campo()
 	for ricetta: RecipeData in Crafting.available_recipes():
-		if Crafting.can_craft(ricetta, GameState.inventory):
+		if Crafting.can_craft(ricetta, GameState.inventory, scorta):
 			pronte[ricetta.id] = true
 	return pronte
 
@@ -382,7 +384,7 @@ func _su_rientro(riepilogo: Dictionary) -> void:
 		parti.append("%d %s" % [int(voce[1]), oggetto.display_name if oggetto != null else str(voce[0])])
 	if bottino.size() > 3:
 		parti.append("e altro")
-	avviso("Bottino portato a casa!", 5.0, "%s · i materiali sono in magazzino" % ", ".join(parti), COLORE_ORO)
+	avviso("Bottino portato a casa!", 5.0, "%s · i materiali sono nel magazzino del campo" % ", ".join(parti), COLORE_ORO)
 
 
 func _su_caduta(esito: Dictionary) -> void:

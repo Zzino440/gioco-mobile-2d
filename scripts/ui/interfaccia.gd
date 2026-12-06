@@ -154,6 +154,11 @@ func apri_banco() -> void:
 	_apri_schermata_zaino(SchermataZaino.Scheda.BANCO)
 
 
+## Apre il magazzino dell'accampamento (il forziere MagazzinoCampo).
+func apri_magazzino() -> void:
+	_apri_schermata_zaino(SchermataZaino.Scheda.MAGAZZINO)
+
+
 func _apri_schermata_zaino(scheda: SchermataZaino.Scheda) -> void:
 	if not _in_gioco or get_tree().paused:
 		return

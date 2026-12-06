@@ -19,6 +19,7 @@ func _ready() -> void:
 	await _test_barca(avvisi)
 	_test_confronto()
 	await _test_hud()
+	await _test_magazzino()
 	GameState.new_game()
 	print("\n%d controlli, %d falliti" % [_checks, _failures])
 	get_tree().quit(1 if _failures > 0 else 0)
@@ -129,3 +130,38 @@ func _test_hud() -> void:
 	check(barra.get(&"_vignetta").visible, "con poca vita i bordi diventano rossi")
 	Interfaccia.imposta_salute(100, 100)
 	check(not barra.get(&"_vignetta").visible, "con la vita piena il bordo rosso sparisce")
+
+
+func _test_magazzino() -> void:
+	GameState.new_game()
+	var zaino: SchermataZaino = Interfaccia.zaino
+	check(Spedizione.fase == Spedizione.Fase.ACCAMPAMENTO, "si parte dall'accampamento")
+	GameState.inventory.add_item_by_id(&"legno", 5)
+	GameState.inventory.add_item_by_id(&"erbe", 2)
+	GameState.inventory.add_item_by_id(&"pozione_cura", 1)
+	Interfaccia.apri_magazzino()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	check(zaino.visible and zaino.scheda == SchermataZaino.Scheda.MAGAZZINO, "il forziere apre la scheda Magazzino")
+	var indice: int = -1
+	for i: int in GameState.inventory.slots.size():
+		if (GameState.inventory.slots[i]["item"] as ItemData).id == &"legno":
+			indice = i
+	zaino._sposta_dallo_zaino(indice)
+	check(GameState.inventory.count(&"legno") == 0 and Spedizione.magazzino.count(&"legno") == 5, "toccando il legno nello zaino va tutto nel magazzino")
+	zaino._sposta_dal_magazzino(0)
+	check(GameState.inventory.count(&"legno") == 5 and Spedizione.magazzino.count(&"legno") == 0, "toccandolo nel magazzino torna nello zaino")
+	zaino._deposita_materiali()
+	check(GameState.inventory.count(&"legno") == 0 and Spedizione.magazzino.count(&"erbe") == 2, "\"Deposita i materiali\" svuota lo zaino dei materiali")
+	check(GameState.inventory.count(&"pozione_cura") > 0, "le pozioni restano nello zaino")
+	# Il banco conta anche il magazzino: con le erbe tutte in magazzino la pozione si può creare.
+	Spedizione.magazzino.add_item_by_id(&"erbe", 4)
+	var pozione: RecipeData = Crafting.get_recipe(&"pozione_cura")
+	check(Crafting.can_craft(pozione, GameState.inventory, Crafting.scorta_campo()), "al campo il banco vede le erbe del magazzino")
+	Interfaccia.riprendi()
+	Spedizione.parti(&"valle_innevata")
+	check(Crafting.scorta_campo() == null, "in spedizione il magazzino non si usa")
+	Interfaccia.apri_magazzino()
+	await get_tree().process_frame
+	check(not zaino.visible or zaino.scheda != SchermataZaino.Scheda.MAGAZZINO, "in spedizione la scheda Magazzino non si apre")
+	Interfaccia.riprendi()

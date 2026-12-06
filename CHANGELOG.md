@@ -22,6 +22,23 @@
 
 ## Storia
 
+## [0.23.0] 2026-12-06 — Magazzino dell'accampamento
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- Gameplay/UI: al ritorno da una spedizione i materiali andavano in magazzino, ma nel gioco non c'era modo di vederlo e il banco usava solo lo zaino, quindi sembravano spariti. Ora nell'accampamento, davanti alla casa lunga, c'è un forziere "Magazzino" (`scripts/spedizione/magazzino_campo.gd`, segno d'oro sopra): avvicinandosi compare il pulsante "Magazzino".
+- Zaino: nuova scheda **Magazzino**, visibile solo all'accampamento (`Interfaccia.apri_magazzino()`). Mostra zaino a sinistra e magazzino a destra: toccando un oggetto si sposta tutta la pila dall'altra parte. Il pulsante "Deposita i materiali" mette via tutti i materiali in un colpo.
+- Banco da lavoro: all'accampamento gli ingredienti si contano e si prendono anche dal magazzino (prima dallo zaino, poi dal magazzino). Se lo zaino è pieno, l'oggetto creato va in magazzino. `Crafting.max_crafts/can_craft/craft` accettano una scorta facoltativa (`Crafting.scorta_campo()`). Anche l'avviso "Ora puoi creare" conta il magazzino.
+- Minimappa: banco e magazzino hanno la loro icona su un disco scuro (variabile `icona_mappa`), così si trovano a colpo d'occhio. Gli altri punti d'oro sono un po' più piccoli e affollano meno.
+- Nuova icona `forziere` (`tools/genera_icone.py`). Le icone delle schede dello zaino ora si vedono (prima sparivano dietro il testo).
+
+### Test eseguiti
+- Tutti i test headless verdi; nuovi controlli in `test_sistemi` (crafting con il magazzino: ordine di consumo, risultato in magazzino con zaino pieno) e `test_interfaccia` (scheda Magazzino: deposita, preleva, "Deposita i materiali", banco che vede il magazzino, niente magazzino in spedizione).
+- Prova nel browser locale (`smoke_test.mjs`, telefono allungato): nuovo passo che apre la scheda Magazzino, deposita e riprende un oggetto; nessun errore. Foto controllate.
+- Misura: interfaccia 44 draw call (budget 50/100); scena 3D media 75, bassa 70, alta 219.
+- Bot playtest (180 s), prima e dopo: nessuna soglia superata. Prima: attacco 2,0 s/uccisione, raccoglitore 22,3 risorse/min, esploratore 78% zona. Dopo: attacco 2,0 s, raccoglitore 23,3 risorse/min, esploratore 85% (il bot non è del tutto deterministico).
+
 ## [0.22.2] 2026-12-06 — Terreno più leggero per la scheda video
 
 **Autore**: Lorenzo Belli con Claude Code

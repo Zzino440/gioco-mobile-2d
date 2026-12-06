@@ -1,4 +1,4 @@
-[gd_scene load_steps=12 format=3]
+[gd_scene load_steps=13 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/levels/snowy_valley.tscn" id="1_level"]
 [ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="2_hud"]
@@ -11,6 +11,7 @@
 [ext_resource type="PackedScene" path="res://scenes/spedizione/bacheca_incarichi.tscn" id="20_bacheca"]
 [ext_resource type="PackedScene" path="res://scenes/spedizione/schermata_incarichi.tscn" id="21_schermata_incarichi"]
 [ext_resource type="Script" path="res://scripts/systems/tutorial.gd" id="10_tutorial"]
+[ext_resource type="Script" path="res://scripts/spedizione/magazzino_campo.gd" id="22_magazzino"]
 
 [node name="Main" type="Node"]
 
@@ -34,6 +35,10 @@ script = ExtResource("3_banco")
 
 [node name="BachecaIncarichi" parent="." instance=ExtResource("20_bacheca")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 0, 4.6)
+
+[node name="MagazzinoCampo" type="Node3D" parent="." groups=["punti_liberi"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.7, 0, -6.6)
+script = ExtResource("22_magazzino")
 
 [node name="SchermataIncarichi" parent="." instance=ExtResource("21_schermata_incarichi")]
 

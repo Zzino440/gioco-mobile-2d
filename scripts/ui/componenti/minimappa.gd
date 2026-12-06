@@ -4,6 +4,8 @@ extends Control
 ## come la telecamera), i nemici sono punti rossi, le cose con cui interagire punti d'oro.
 ## Chi è fuori dal cerchio resta sul bordo, così si vede da che parte arriva.
 ## Per far comparire altro sulla mappa: aggiungere il nodo 3D al gruppo "punti_mappa".
+## I posti importanti (banco, magazzino) hanno una variabile `icona_mappa: Texture2D`: al posto del punto
+## si disegna l'icona su un disco scuro, così si riconoscono a colpo d'occhio.
 
 ## Metri di mondo mostrati dal centro al bordo.
 @export var raggio_metri: float = 24.0
@@ -14,6 +16,8 @@ const PUNTO: Texture2D = preload("res://assets/ui/cornici/mappa_punto.png")
 const FRECCIA: Texture2D = preload("res://assets/ui/cornici/mappa_freccia.png")
 const COLORE_NEMICO: Color = Color(0.92, 0.3, 0.26)
 const COLORE_PUNTO: Color = Color(0.96, 0.8, 0.45)
+const COLORE_DISCO: Color = Color(0.08, 0.07, 0.06, 0.92)
+const LATO_ICONA: float = 30.0
 ## Ogni quanto si ridisegna: la mappa non serve a 60 fotogrammi e ogni disegno costa.
 const INTERVALLO: float = 0.2
 
@@ -67,10 +71,20 @@ func _draw() -> void:
 			if nemico == null or (nemico.has_method(&"is_alive") and not nemico.is_alive()):
 				continue
 			_punto(centro, raggio, scala, nemico.global_position, COLORE_NEMICO, 9.0)
+		var con_icona: Array[Node3D] = []
 		for gruppo: StringName in [&"interagibili", &"punti_mappa"]:
 			for nodo: Node in get_tree().get_nodes_in_group(gruppo):
 				if nodo is Node3D and (nodo as Node3D).is_visible_in_tree():
-					_punto(centro, raggio, scala, (nodo as Node3D).global_position, COLORE_PUNTO, 8.0)
+					if nodo.get(&"icona_mappa") is Texture2D:
+						if not con_icona.has(nodo):
+							con_icona.append(nodo)
+					else:
+						_punto(centro, raggio, scala, (nodo as Node3D).global_position, COLORE_PUNTO, 6.0)
+		# Prima tutti i dischi (stessa texture dei punti: si raggruppano), poi le icone.
+		for nodo: Node3D in con_icona:
+			draw_texture_rect(PUNTO, _rettangolo_icona(centro, raggio, scala, nodo.global_position, 1.0), false, COLORE_DISCO)
+		for nodo: Node3D in con_icona:
+			draw_texture_rect(nodo.get(&"icona_mappa"), _rettangolo_icona(centro, raggio, scala, nodo.global_position, 0.8), false)
 		_freccia(centro)
 	draw_texture_rect(ANELLO, quadrato, false)
 
@@ -82,6 +96,15 @@ func _punto(centro: Vector2, raggio: float, scala: float, posizione: Vector3, co
 	if fuori:
 		p = p.normalized() * (raggio - r)
 	draw_texture_rect(PUNTO, Rect2(centro + p - Vector2(r, r), Vector2(r, r) * 2.0), false, Color(colore, 0.6 if fuori else 1.0))
+
+
+func _rettangolo_icona(centro: Vector2, raggio: float, scala: float, posizione: Vector3, parte: float) -> Rect2:
+	var r: float = LATO_ICONA / 2.0
+	var d: Vector3 = posizione - _giocatore.global_position
+	var p: Vector2 = Vector2(d.x, d.z) * scala
+	if p.length() > raggio - r:
+		p = p.normalized() * (raggio - r)
+	return Rect2(centro + p - Vector2(r, r) * parte, Vector2(r, r) * 2.0 * parte)
 
 
 func _freccia(centro: Vector2) -> void:
