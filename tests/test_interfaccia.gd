@@ -21,6 +21,7 @@ func _ready() -> void:
 	await _test_hud()
 	await _test_banner_e_obiettivo()
 	await _test_magazzino()
+	await _test_mappa()
 	GameState.new_game()
 	print("\n%d controlli, %d falliti" % [_checks, _failures])
 	get_tree().quit(1 if _failures > 0 else 0)
@@ -180,3 +181,25 @@ func _test_banner_e_obiettivo() -> void:
 	check(not banner.get_global_rect().intersects(obiettivo.get_global_rect()), "il banner della zona non copre l'obiettivo del tutorial (%s / %s)" % [banner.get_global_rect(), obiettivo.get_global_rect()])
 	Interfaccia.nascondi_obiettivo()
 	await _aspetta(2.5)
+
+
+func _test_mappa() -> void:
+	GameState.new_game()
+	var mappa: SchermataMappa = Interfaccia.mappa
+	check(mappa.is_in_group(&"ui_mondo") and mappa.has_method(&"apri_mappa"), "la mappa del mondo sta nel gruppo ui_mondo con apri_mappa()")
+	get_tree().call_group(&"ui_mondo", &"apri_mappa")
+	await get_tree().process_frame
+	await get_tree().process_frame
+	check(mappa.visible and get_tree().paused, "apri_mappa apre la mappa e mette in pausa")
+	for id: StringName in Mondo.zone():
+		check(mappa.posizione_di("mappa_zona_%s" % id).x >= 0.0, "la zona %s ha il suo segno sulla mappa" % id)
+	var lato: float = get_viewport().get_visible_rect().size.x - SchermataMappa.LARGHEZZA_SCHEDA - 36.0
+	for id: StringName in Mondo.zone():
+		check(mappa.posizione_di("mappa_zona_%s" % id).x < lato, "il segno di %s non finisce sotto la scheda" % id)
+	mappa._mostra_scheda(&"gola_di_frassino")
+	var azione: Button = mappa.get(&"_s_azione")
+	if not Mondo.sbloccata(&"gola_di_frassino"):
+		check(azione.disabled and azione.text == "Chiusa", "una zona chiusa non si può raggiungere")
+	mappa.chiudi()
+	await get_tree().process_frame
+	check(not mappa.visible and not get_tree().paused, "chiudendo la mappa si torna a giocare")

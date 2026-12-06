@@ -172,7 +172,10 @@ for (const p of phones) {
 	// Menu di pausa, poi si riprende.
 	await premi("pausa");
 	await page.screenshot({ path: `${outDir}/${p.name}-5-pausa.png` });
-	await premi("riprendi");
+	// Dal menu di pausa si apre la mappa del mondo; chiudendola si torna a giocare.
+	await premi("pausa_mappa", 1500);
+	await page.screenshot({ path: `${outDir}/${p.name}-5b-mappa.png` });
+	await premi("mappa_chiudi", 800);
 
 	// Zaino: si sceglie il primo oggetto, poi al banco da lavoro si sceglie una ricetta (a inizio partita mancano i materiali: si trovano col bottino)
 	// (la nuova partita dà bacche e muschio: GameState.STARTING_ITEMS).
@@ -211,5 +214,5 @@ for (const [name, ok] of Object.entries(moved)) {
 	if (!ok) errors.push(`[${name}] il personaggio non si è spostato con il joystick`);
 }
 fs.writeFileSync(`${outDir}/${scelti.length ? `errori-${scelti.join("-")}` : "errori"}.txt`, errors.join("\n") || "nessun errore\n");
-console.log(errors.length ? errors.join("\n") : "Nessun errore: joystick, attacco, schivata, magazzino, zaino e banco da lavoro funzionano su tutti i telefoni.");
+console.log(errors.length ? errors.join("\n") : "Nessun errore: joystick, attacco, schivata, magazzino, mappa del mondo, zaino e banco da lavoro funzionano su tutti i telefoni.");
 process.exit(errors.length ? 1 : 0);
