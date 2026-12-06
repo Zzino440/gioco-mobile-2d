@@ -80,6 +80,22 @@ jobs:
           grep '^- ' build/bot/bot_playtest.md | sed 's/^- /::warning title=Bilanciamento fuori soglia::/' || true
           exit $esito
 
+      - name: Il bot gioca la Gola di Frassino (zona arancione, col corredo di ferro)
+        env:
+          SECONDI: ${{ inputs.secondi || '180' }}
+          STILI: ${{ inputs.stili || 'attacco,schiva,raccoglitore,esploratore' }}
+          SEVERO: ${{ inputs.severo || env.SEVERO_PREDEFINITO }}
+        run: |
+          severo=""
+          [ "$SEVERO" = "true" ] && severo="--severo"
+          esito=0
+          godot --headless --fixed-fps 60 res://tools/bot_playtest/bot_playtest.tscn -- \
+            "--stili=$STILI" "--secondi=$SECONDI" --zona=gola_di_frassino --report=build/bot_gola $severo | grep -v '^\[gioco\]' || esito=${PIPESTATUS[0]}
+          test -f build/bot_gola/bot_playtest.md
+          cat build/bot_gola/bot_playtest.md >> "$GITHUB_STEP_SUMMARY"
+          grep '^- ' build/bot_gola/bot_playtest.md | sed 's/^- /::warning title=Bilanciamento fuori soglia (Gola)::/' || true
+          exit $esito
+
       - uses: actions/upload-artifact@v4
         if: always()
         with:

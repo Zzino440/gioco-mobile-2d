@@ -128,11 +128,12 @@ ferro, quattro con la runica) e chi cade perde davvero lo zaino. Si entra con l'
 - 4 vene di ferro su 12 nodi di raccolta: qui il ferro si trova più in fretta che nella valle, in cambio del rischio.
 - Due pietre del corno (all'arrivo e a nord-est, prima del fortino) e due segreti.
 
-Il bot per ora gioca solo la valle: finché non gioca anche la Gola, questi numeri seguono la curva sulla carta e
-vanno controllati alla prima prova vera (sei colpi a draugr sono uno sopra la regola dei 3-5).
+Il bot la gioca con `--zona=gola_di_frassino`: arriva col corredo di ferro della valle (ascia di ferro, elmo, scudo
+di betulla, corazza di pelle, tre pozioni; `soglie.json`, `zone`) e ha le sue soglie. Con quel corredo un draugr cade
+in 2,5-5 s a chi attacca a raffica, che subisce il 25-60% della vita al minuto e ogni tanto cade; chi schiva non
+subisce quasi niente, come nella valle. La differenza con la valle la fa la posta: qui lo zaino si perde davvero.
 
 ## Ancora da fare
 
 - Rame dopo i due attrezzi e pietra oltre gli attrezzi di ferro: servono altri usi (edifici dell'accampamento).
-- Bot playtest nella Gola di Frassino (oggi gioca solo la valle).
 - Quarta arma (acciaio stellare) per le zone rosse, e nemici diversi dai draugr (lupi per le pelli).

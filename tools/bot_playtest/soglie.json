@@ -17,5 +17,28 @@
 	"esploratore": {
 		"esplorazione_pct": [60, null],
 		"morti": [0, 0]
+	},
+	"zone": {
+		"gola_di_frassino": {
+			"_nota": "Zona arancione (--zona=gola_di_frassino). Il bot ci arriva col corredo di ferro della valle.",
+			"corredo": { "ascia_di_ferro": 1, "elmo_di_ferro": 1, "scudo_di_betulla": 1, "corazza_di_pelle": 1, "pozione_cura": 3 },
+			"attacco": {
+				"tempo_per_uccisione": [1.5, 8.0],
+				"danni_subiti_pct_al_minuto": [15, null]
+			},
+			"schiva": {
+				"tempo_per_uccisione": [1.5, 14.0],
+				"danni_subiti_pct_al_minuto": [null, 60],
+				"morti": [0, 0]
+			},
+			"raccoglitore": {
+				"risorse_al_minuto": [6, 30],
+				"morti": [0, 0]
+			},
+			"esploratore": {
+				"esplorazione_pct": [60, null],
+				"morti": [0, 0]
+			}
+		}
 	}
 }
