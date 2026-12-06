@@ -22,7 +22,7 @@
 
 ## Storia
 
-## [0.27.3] 2026-12-06 — Color grading della valle
+## [0.28.1] 2026-12-06 — Color grading della valle
 
 **Autore**: Lorenzo Belli con Claude Code
 
@@ -35,6 +35,20 @@
 - 9 test headless verdi.
 - Misure (`tests/misura_prestazioni.tscn`): Alta 220, Media 79, Bassa 72 draw call 3D, interfaccia 46; budget superati 0.
 - Foto prima/dopo con Media e Alta all'accampamento, nel bosco e vicino ai draugr; con la tabella neutra l'immagine resta uguale (orientamento della tabella corretto).
+
+## [0.28.0] 2026-12-06 — Zaino e menu in stile moderno
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- UI: tutte le schermate (zaino, banco, magazzino, bottino, incarichi, pausa, opzioni) passano allo stile "nordico moderno" dell'HUD: vetro scuro con angoli tondi e un filo d'oro sottile, niente più telai di ferro, borchie e nodi agli angoli. Le schede in alto hanno una riga d'oro sotto quella attiva; i pulsanti d'oro sono pieni e lisci. Stesse dimensioni e margini delle cornici di prima (`tools/genera_ui.py`, funzioni `*_moderno`), quindi il tema non cambia.
+- Zaino: le caselle degli oggetti rari, epici e leggendari hanno una cornice e un velo del colore della rarità (anche nel magazzino e negli indossati). Sotto il titolo una barra mostra quanto è pieno lo zaino (rossa quando restano 2 posti). Nuovo pulsante "Ordina": prima l'equipaggiamento, poi consumabili e materiali, i più rari prima (`Inventory.ordina()`).
+- Menu di pausa più compatto: con la voce "Mappa del mondo" non usciva più dallo schermo.
+
+### Test eseguiti
+- Tutti i test headless verdi; nuovi controlli in `test_sistemi` per `Inventory.ordina()`.
+- Prova nel browser locale (`smoke_test.mjs`, telefono allungato): nessun errore. Foto controllate.
+- Misura: interfaccia 45 draw call (budget 50/100).
 
 ## [0.27.2] 2026-12-06 — Colpi che si sentono
 
