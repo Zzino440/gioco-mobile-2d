@@ -6,6 +6,7 @@ extends Node3D
 ## Uso (dalla cartella del progetto, dopo `godot --headless --import`):
 ##   godot --headless --fixed-fps 60 res://tools/bot_playtest/bot_playtest.tscn -- \
 ##       --stili=attacco,schiva,raccoglitore,esploratore --secondi=120 --report=build/bot --severo
+##       --zona=gola_di_frassino (un'altra zona della mappa del mondo, col corredo e le soglie di soglie.json "zone")
 ##
 ## Stili:
 ## - attacco: va dal nemico più vicino e preme attacco a raffica, senza mai schivare (il giocatore distratto);
@@ -52,6 +53,10 @@ var _celle_totali: int = 0
 var _tappe: Array[Vector3] = []
 var _ignorati: Dictionary = {}
 var _morto_da: float = -1.0
+## Zona da giocare (--zona=<id>): vuota = la scena di gioco con l'accampamento e la valle.
+var _zona: StringName = &""
+var _zona_lontana: bool = false
+var _riparti: bool = false
 var _ultima_pos: Vector3
 var _ultimo_controllo: float = 0.0
 var _fermo: int = 0
@@ -97,6 +102,8 @@ func _leggi_argomenti() -> void:
 				_cartella_report = valore
 			"seme":
 				_seme = int(valore)
+			"zona":
+				_zona = StringName(valore)
 			"severo":
 				_severo = true
 
@@ -124,9 +131,22 @@ func _gioca(stile: String) -> Dictionary:
 	_stile = stile
 	seed(_seme)
 	GameState.new_game()
-	_gioco = (load(SCENA_GIOCO) as PackedScene).instantiate()
+	var scena: String = SCENA_GIOCO
+	_zona_lontana = false
+	if _zona != &"":
+		var scena_zona: String = str(Spedizione.dati_zona(_zona).get("scena", ""))
+		if scena_zona.is_empty():
+			push_error("bot: la zona '%s' non ha una scena" % _zona)
+			return {"stile": stile, "errore": "zona senza scena"}
+		scena = scena_zona
+		_zona_lontana = Mondo.lontana(_zona)
+		if _zona_lontana:
+			_prepara_viaggio()
+	_gioco = (load(scena) as PackedScene).instantiate()
 	add_child(_gioco)
 	await get_tree().create_timer(0.5).timeout
+	if _zona_lontana:
+		_resta_nella_zona()
 	_g = get_tree().get_first_node_in_group(&"player") as Node3D
 	_terreno = get_tree().get_first_node_in_group(&"terreno")
 	if _g == null:
@@ -147,6 +167,50 @@ func _gioca(stile: String) -> Dictionary:
 	return risultato
 
 
+## Chi parte per una zona lontana ci arriva con quello che la scheda della zona consiglia: il corredo che si
+## costruisce nella zona prima (soglie.json, "corredo" della zona). Così il bot misura la zona come la gioca
+## chi ci arriva preparato, non con l'ascia del viandante.
+func _prepara_viaggio() -> void:
+	var soglie: Variant = JSON.parse_string(FileAccess.get_file_as_string(FILE_SOGLIE))
+	var corredo: Dictionary = {}
+	if soglie is Dictionary:
+		corredo = ((soglie as Dictionary).get("zone", {}) as Dictionary).get(String(_zona), {}).get("corredo", {})
+	for id: String in corredo:
+		var oggetto: ItemData = ItemDatabase.get_item(StringName(id))
+		if oggetto == null:
+			push_error("bot: oggetto del corredo sconosciuto '%s'" % id)
+			continue
+		GameState.inventory.add_item(oggetto, int(corredo[id]))
+		if oggetto.equip_slot != &"":
+			Spedizione.equipaggia(oggetto)
+	Spedizione.parti(_zona)
+
+
+## In una zona lontana il corno e la caduta riportano alla scena dell'accampamento: qui il bot resta nella zona
+## e riparte dal punto d'arrivo, come chi torna subito in viaggio (quello che ha perso cadendo resta perso).
+func _resta_nella_zona() -> void:
+	var giocatore: Node = get_tree().get_first_node_in_group(&"player")
+	if giocatore != null and giocatore.is_connected(&"rinato", Mondo.torna_a_casa):
+		giocatore.disconnect(&"rinato", Mondo.torna_a_casa)
+	for collegamento: Dictionary in Spedizione.rientrata.get_connections():
+		var chiamata: Callable = collegamento["callable"]
+		if chiamata.get_object() is SpedizioneZona:
+			Spedizione.rientrata.disconnect(chiamata)
+	if not Spedizione.rientrata.is_connected(_su_rientro_lontano):
+		Spedizione.rientrata.connect(_su_rientro_lontano)
+	if giocatore != null and not giocatore.is_connected(&"rinato", _su_rinato_lontano):
+		giocatore.connect(&"rinato", _su_rinato_lontano)
+
+
+func _su_rientro_lontano(_riepilogo: Dictionary) -> void:
+	_m.ritorni = int(_m.get("ritorni", 0)) + 1
+	_riparti = true
+
+
+func _su_rinato_lontano() -> void:
+	_riparti = true
+
+
 func _azzera() -> void:
 	_t = 0.0
 	_tappa_corrente = Vector3.INF
@@ -159,6 +223,7 @@ func _azzera() -> void:
 	_ignorati.clear()
 	_aggiunti.clear()
 	_morto_da = -1.0
+	_riparti = false
 	_ultima_pos = _g.global_position
 	_ultimo_controllo = 0.0
 	_fermo = 0
@@ -285,6 +350,12 @@ func _physics_process(delta: float) -> void:
 	_t += delta
 	_rilascia_movimento()
 	_misura(delta)
+	if _riparti and _morto_da < 0.0:
+		_riparti = false
+		if not Spedizione.in_spedizione():
+			Spedizione.parti(_zona)
+		_g.global_position = _g.get(&"_punto_rinascita")
+		_ultima_pos = _g.global_position
 	if _morto_da >= 0.0:
 		# Come il giocatore vero: guarda la schermata un paio di secondi e poi torna all'accampamento.
 		if _t - _morto_da > 2.5 and _g.has_method(&"rinasci"):
@@ -666,7 +737,7 @@ func _riassunto() -> Dictionary:
 		"contenitori_aperti": _m.contenitori_aperti,
 		"tempo_primo_crafting": _m.tempo_primo_crafting,
 		"prima_ricetta": _m.prima_ricetta,
-		"esplorazione_pct": snappedf(100.0 * _celle_viste.size() / maxi(_celle_totali, 1), 1.0) if _celle_totali > 0 else null,
+		"esplorazione_pct": minf(snappedf(100.0 * _celle_viste.size() / maxi(_celle_totali, 1), 1.0), 100.0) if _celle_totali > 0 else null,
 		"distanza": snappedf(_m.distanza, 1.0),
 		"volte_bloccato": _m.volte_bloccato,
 		"schermate_aperte": _m.schermate_aperte,
@@ -686,6 +757,9 @@ func _scrivi_report(risultati: Array[Dictionary]) -> int:
 	var fuori: Array[String] = []
 	for r: Dictionary in risultati:
 		var limiti: Dictionary = soglie.get(str(r.get("stile", "")), {})
+		if _zona != &"":
+			# Una zona diversa dalla prima ha le sue soglie (soglie.json, "zone").
+			limiti = ((soglie.get("zone", {}) as Dictionary).get(String(_zona), {}) as Dictionary).get(str(r.get("stile", "")), {})
 		for misura: String in limiti:
 			var valore: Variant = r.get(misura)
 			if valore == null:
@@ -695,7 +769,7 @@ func _scrivi_report(risultati: Array[Dictionary]) -> int:
 				fuori.append("%s: %s = %s, atteso %s" % [r.stile, misura, str(valore), _testo_limite(limite)])
 	var versione: String = str(ProjectSettings.get_setting("application/config/version", "?"))
 	var righe: PackedStringArray = PackedStringArray()
-	righe.append("## Bot playtest, versione %s" % versione)
+	righe.append("## Bot playtest, versione %s%s" % [versione, (", zona %s" % _zona) if _zona != &"" else ""])
 	righe.append("")
 	righe.append("| Stile | Uccisioni | Tempo per uccisione | Colpi subiti | Danni al minuto (% vita) | Morti | Risorse al minuto | Primo crafting | Zona vista | Incastrato |")
 	righe.append("|---|---|---|---|---|---|---|---|---|---|")

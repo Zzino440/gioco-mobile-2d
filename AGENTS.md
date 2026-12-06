@@ -111,7 +111,9 @@ godot --headless --fixed-fps 60 res://tools/bot_playtest/bot_playtest.tscn -- --
 ```
 
 It simulates 12 minutes of play in about 30 seconds. Options: `--stili=attacco,schiva`, `--seme=N`, `--severo`
-(exit code 1 when a threshold is broken).
+(exit code 1 when a threshold is broken), `--zona=gola_di_frassino` (plays another zone of the world map: the bot
+arrives with the gear listed for that zone in `soglie.json` under `zone`, and that zone's own thresholds apply).
+A change to a zone other than the first must run the bot with that zone too.
 
 - Any change to combat, enemies, loot, gathering, recipes, the zone layout or the numbers in `data/` must run it
   before and after, and put the two tables in the pull request and the "tests run" of the CHANGELOG entry.
