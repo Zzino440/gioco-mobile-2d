@@ -16,9 +16,12 @@ const MARGIN := Vector2(190, 170)
 const OFFSET_SCHIVATA := Vector2(-180, 40)
 const OFFSET_POZIONE := Vector2(-140, -130)
 const OFFSET_INTERAGISCI := Vector2(-20, -230)
-## Tasto della prima abilità (autoload Abilita), a sinistra tra schivata e pozione.
-const OFFSET_ABILITA := Vector2(-262, -52)
-const AZIONE_ABILITA: StringName = &"abilita_1"
+## Tasti delle abilità (autoload Abilita): azione di input, nodo, posizione. La prima a ventaglio tra schivata e
+## pozione, la seconda più a sinistra, accanto alla schivata.
+const TASTI_ABILITA: Array = [
+	[&"abilita_1", ^"AbilitaButton", Vector2(-262, -52)],
+	[&"abilita_2", ^"Abilita2Button", Vector2(-306, 64)],
+]
 const RAGGIO_INTERAZIONE_PREDEFINITO: float = 2.5
 ## Altezza del segno sopra l'oggetto con cui si può interagire, in metri.
 const ALTEZZA_SEGNO: float = 2.3
@@ -29,7 +32,6 @@ const SEGNO_ICONA: Texture2D = preload("res://assets/ui/icone/mano.svg")
 @onready var attack_button: TouchScreenButton = $AttackButton
 @onready var dodge_button: TouchScreenButton = $DodgeButton
 @onready var potion_button: TouchScreenButton = $PotionButton
-@onready var abilita_button: TouchScreenButton = $AbilitaButton
 @onready var interact_button: TouchScreenButton = $InteractButton
 @onready var potion_count: Label = $PotionButton/Quantita
 @onready var interact_label: Label = $InteractButton/Testo
@@ -40,8 +42,10 @@ var _interagibile: Node3D
 var _segno: TextureRect
 var _ricarica: Node2D
 var _ricarica_valore: float = 0.0
-var _ricarica_abilita: Node2D
-var _ricarica_abilita_valore: float = 0.0
+## Per ogni tasto abilità: pulsante, nodo che disegna lo spicchio e ultimo valore di ricarica disegnato.
+var _abilita_pulsanti: Array[TouchScreenButton] = []
+var _abilita_spicchi: Array[Node2D] = []
+var _abilita_valori: PackedFloat32Array = PackedFloat32Array()
 var _controllo_abilita: float = 0.0
 var _tempo: float = 0.0
 
@@ -61,14 +65,18 @@ func _ready() -> void:
 	_ricarica.position = dodge_button.texture_normal.get_size() / 2.0
 	_ricarica.draw.connect(_disegna_ricarica)
 	dodge_button.add_child(_ricarica)
-	_ricarica_abilita = Node2D.new()
-	_ricarica_abilita.position = abilita_button.texture_normal.get_size() / 2.0
-	_ricarica_abilita.draw.connect(func() -> void:
-		_disegna_spicchio(_ricarica_abilita, abilita_button, _ricarica_abilita_valore))
-	abilita_button.add_child(_ricarica_abilita)
-	abilita_button.visible = false
-	# Appena si sblocca l'abilità o si cambia equipaggiamento il tasto si aggiorna subito: l'Hud viene prima di
-	# ComandiCombattimento nella scena, così il pulsante provvisorio trova già il nostro e non compare.
+	for i: int in TASTI_ABILITA.size():
+		var pulsante: TouchScreenButton = get_node(TASTI_ABILITA[i][1])
+		var spicchio: Node2D = Node2D.new()
+		spicchio.position = pulsante.texture_normal.get_size() / 2.0
+		spicchio.draw.connect(func() -> void: _disegna_spicchio(spicchio, pulsante, _abilita_valori[i]))
+		pulsante.add_child(spicchio)
+		pulsante.visible = false
+		_abilita_pulsanti.append(pulsante)
+		_abilita_spicchi.append(spicchio)
+		_abilita_valori.append(0.0)
+	# Appena si sblocca un'abilità o si cambia equipaggiamento i tasti si aggiornano subito: l'Hud viene prima di
+	# ComandiCombattimento nella scena, così i pulsanti provvisori trovano già i nostri e non compare.
 	var abilita: Node = get_node_or_null(^"/root/Abilita")
 	if abilita != null:
 		abilita.connect(&"abilita_sbloccata", func(_id: StringName) -> void: _aggiorna_abilita_subito())
@@ -156,25 +164,41 @@ func _disegna_spicchio(nodo: Node2D, pulsante: TouchScreenButton, valore: float)
 ## mentre si ricarica ha lo spicchio scuro, e quando torna pronta fa un piccolo balzo.
 func _aggiorna_abilita(delta: float) -> void:
 	var abilita: Node = get_node_or_null(^"/root/Abilita")
-	if abilita == null or not InputMap.has_action(AZIONE_ABILITA):
+	if abilita == null:
 		return
-	var id: StringName = abilita.call(&"del_tasto", AZIONE_ABILITA)
 	_controllo_abilita -= delta
-	if _controllo_abilita <= 0.0:
+	var controlla: bool = _controllo_abilita <= 0.0
+	if controlla:
 		_controllo_abilita = 0.25
-		var disponibile: bool = id != &"" and bool(abilita.call(&"disponibile", id))
-		if disponibile != abilita_button.visible:
-			abilita_button.visible = disponibile
-			if disponibile:
-				PuntiProva.segnala("abilita", abilita_button)
-	if not abilita_button.visible:
-		return
-	var valore: float = float(abilita.call(&"ricarica", id))
-	if absf(valore - _ricarica_abilita_valore) > 0.005 or (valore == 0.0 and _ricarica_abilita_valore != 0.0):
-		if valore == 0.0 and _ricarica_abilita_valore > 0.0:
-			_balzo(abilita_button)
-		_ricarica_abilita_valore = valore
-		_ricarica_abilita.queue_redraw()
+	for i: int in _abilita_pulsanti.size():
+		var azione: StringName = TASTI_ABILITA[i][0]
+		var pulsante: TouchScreenButton = _abilita_pulsanti[i]
+		if not InputMap.has_action(azione):
+			continue
+		var id: StringName = abilita.call(&"del_tasto", azione)
+		if controlla:
+			var disponibile: bool = id != &"" and bool(abilita.call(&"disponibile", id))
+			if disponibile != pulsante.visible:
+				pulsante.visible = disponibile
+				if disponibile:
+					PuntiProva.segnala("abilita" if i == 0 else "abilita_%d" % (i + 1), pulsante)
+		if not pulsante.visible:
+			continue
+		var valore: float = float(abilita.call(&"ricarica", id))
+		var prima: float = _abilita_valori[i]
+		if absf(valore - prima) > 0.005 or (valore == 0.0 and prima != 0.0):
+			if valore == 0.0 and prima > 0.0:
+				_balzo(pulsante)
+			_abilita_valori[i] = valore
+			_abilita_spicchi[i].queue_redraw()
+
+
+## Ricarica che il tasto dell'abilità mostra ora (da 1 a 0), per i test.
+func ricarica_mostrata(azione: StringName) -> float:
+	for i: int in TASTI_ABILITA.size():
+		if TASTI_ABILITA[i][0] == azione:
+			return _abilita_valori[i]
+	return 0.0
 
 
 func _aggiorna_abilita_subito() -> void:
@@ -197,7 +221,8 @@ func _layout() -> void:
 	_centra(attack_button, centro)
 	_centra(dodge_button, centro + OFFSET_SCHIVATA)
 	_centra(potion_button, centro + OFFSET_POZIONE)
-	_centra(abilita_button, centro + OFFSET_ABILITA)
+	for i: int in TASTI_ABILITA.size():
+		_centra(get_node(TASTI_ABILITA[i][1]) as TouchScreenButton, centro + (TASTI_ABILITA[i][2] as Vector2))
 	_centra(interact_button, centro + OFFSET_INTERAGISCI)
 	hint.size.x = size.x - hint.position.x * 2.0
 	PuntiProva.segnala("attacco", attack_button)
