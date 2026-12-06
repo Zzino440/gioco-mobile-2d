@@ -111,6 +111,25 @@ func clear() -> void:
 	emit_changed()
 
 
+## Riordina gli slot: prima l'equipaggiamento, poi consumabili, materiali e oggetti di missione;
+## a parità i più rari prima, poi per nome. Non cambia le quantità.
+func ordina() -> void:
+	const ORDINE: Array[int] = [ItemData.Category.EQUIPAGGIAMENTO, ItemData.Category.CONSUMABILE, ItemData.Category.MATERIALE, ItemData.Category.MISSIONE]
+	slots.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		var ia: ItemData = a["item"]
+		var ib: ItemData = b["item"]
+		var ca: int = ORDINE.find(ia.category)
+		var cb: int = ORDINE.find(ib.category)
+		if ca != cb:
+			return ca < cb
+		if ia.rarita != ib.rarita:
+			return ia.rarita > ib.rarita
+		if ia.display_name != ib.display_name:
+			return ia.display_name < ib.display_name
+		return int(a["quantity"]) > int(b["quantity"]))
+	emit_changed()
+
+
 func is_full() -> bool:
 	return max_slots > 0 and slots.size() >= max_slots
 

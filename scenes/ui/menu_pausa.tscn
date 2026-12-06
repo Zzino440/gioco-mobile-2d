@@ -37,12 +37,12 @@ layout_mode = 2
 
 [node name="Voci" type="VBoxContainer" parent="Centro/Pannello"]
 layout_mode = 2
-theme_override_constants/separation = 18
+theme_override_constants/separation = 12
 
 [node name="Titolo" type="Label" parent="Centro/Pannello/Voci"]
 layout_mode = 2
 theme_type_variation = &"Titolo"
-theme_override_font_sizes/font_size = 52
+theme_override_font_sizes/font_size = 44
 text = "Pausa"
 horizontal_alignment = 1
 
@@ -51,33 +51,33 @@ layout_mode = 2
 
 [node name="Riprendi" type="Button" parent="Centro/Pannello/Voci"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 84)
+custom_minimum_size = Vector2(0, 70)
 layout_mode = 2
 theme_type_variation = &"PulsanteOro"
 text = "Riprendi"
 
 [node name="Mappa" type="Button" parent="Centro/Pannello/Voci"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 84)
+custom_minimum_size = Vector2(0, 70)
 layout_mode = 2
 text = "Mappa del mondo"
 
 [node name="Opzioni" type="Button" parent="Centro/Pannello/Voci"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 84)
+custom_minimum_size = Vector2(0, 70)
 layout_mode = 2
 text = "Opzioni"
 
 [node name="SaltaTutorial" type="Button" parent="Centro/Pannello/Voci"]
 unique_name_in_owner = true
 visible = false
-custom_minimum_size = Vector2(0, 84)
+custom_minimum_size = Vector2(0, 70)
 layout_mode = 2
 text = "Salta il tutorial"
 
 [node name="TornaAlMenu" type="Button" parent="Centro/Pannello/Voci"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 84)
+custom_minimum_size = Vector2(0, 70)
 layout_mode = 2
 text = "Torna al menu"
 
