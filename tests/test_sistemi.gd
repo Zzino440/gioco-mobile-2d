@@ -152,14 +152,14 @@ func _test_dialogo_hjalda() -> void:
 	DialogueManager.advance()
 	check(not DialogueManager.is_active(), "il dialogo finisce")
 
-	GameState.inventory.add_item_by_id(&"pelle_di_lupo", 3)
+	GameState.inventory.add_item_by_id(&"pelle_di_lupo", 5)
 	GameState.inventory.add_item_by_id(&"chiave_della_cripta")
 	DialogueManager.start("hjalda_fabbra")
 	check(lines[-1]["text"].begins_with("Di nuovo tu"), "seconda volta: saluto diverso")
 	DialogueManager.advance()
-	check(lines[-1]["choices"].size() == 3, "con 3 pelli compare lo scambio")
+	check(lines[-1]["choices"].size() == 3, "con 5 pelli compare lo scambio")
 	DialogueManager.choose(0)
-	check(GameState.inventory.count(&"pelle_di_lupo") == 0 and GameState.inventory.count(&"ascia_runica") == 1, "scambio: pelli via, ascia nello zaino")
+	check(GameState.inventory.count(&"pelle_di_lupo") == 0 and GameState.inventory.count(&"ascia_di_ferro") == 1 and GameState.has_flag("ascia_da_hjalda"), "scambio: pelli via, ascia di ferro nello zaino, una volta sola")
 	DialogueManager.advance()
 	DialogueManager.choose(0) # cripta
 	check(lines[-1]["text"].begins_with("Quella chiave"), "con la chiave: ramo 'cripta_chiave'")

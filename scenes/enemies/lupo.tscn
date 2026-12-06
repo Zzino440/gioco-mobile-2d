@@ -1,0 +1,53 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/enemy.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/components/modello_personaggio.gd" id="2_modello"]
+[ext_resource type="PackedScene" path="res://assets/models/personaggi/draugr_minore.scn" id="3_modello"]
+[ext_resource type="Script" path="res://scripts/components/health.gd" id="4_health"]
+[ext_resource type="Script" path="res://scripts/ui/barra_vita_nemico.gd" id="5_barra"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_corpo"]
+radius = 0.4
+height = 1.3
+
+[node name="Lupo" type="CharacterBody3D"]
+collision_layer = 4
+collision_mask = 7
+motion_mode = 1
+script = ExtResource("1_script")
+animazione_attesa = &"Zombie_Idle_Loop"
+animazione_cammino = &"Zombie_Walk_Fwd_Loop"
+animazione_corsa = &"Sprint_Loop"
+animazione_attacco = &"Zombie_Scratch"
+animazione_colpito = &"Hit_Head"
+momento_impatto_animazione = 0.6
+animazione_morte = &"Death01"
+animazione_rinascita = &"LayToIdle"
+
+[node name="Modello" type="Node3D" parent="."]
+transform = Transform3D(0.72, 0, 0, 0, 0.72, 0, 0, 0, 0.72, 0, 0, 0)
+script = ExtResource("2_modello")
+spettrale = true
+tinta_spettrale = Color(0.5, 0.44, 0.38, 1)
+alone_spettrale = Color(1, 0.62, 0.25, 1)
+forza_alone = 0.7
+alias = {
+"Hit_A": "Hit_Head",
+"Hit_B": "Hit_Chest"
+}
+ritmo = {
+"Sprint_Loop": 1.15,
+"Zombie_Walk_Fwd_Loop": 1.2
+}
+
+[node name="DraugrMinore" parent="Modello" instance=ExtResource("3_modello")]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.65, 0)
+shape = SubResource("CapsuleShape3D_corpo")
+
+[node name="Health" type="Node" parent="."]
+script = ExtResource("4_health")
+
+[node name="BarraVita" type="Node2D" parent="."]
+script = ExtResource("5_barra")

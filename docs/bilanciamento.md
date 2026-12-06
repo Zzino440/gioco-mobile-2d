@@ -115,7 +115,10 @@ successive stanno in `MATERIALI_PER_DOPO`). Un giro completo della valle rende c
 
 Tutto l'equipaggiamento della valle chiede circa 24 ferro grezzo: cinque o sei uscite, cioè 30-40 minuti. L'osso di
 draugr, che cade da quasi ogni nemico, serve per scudo e corazza: combattere paga in difesa, raccogliere in armi e
-attrezzi. La pelle di lupo per ora esce solo da casse e sacchi (i lupi arriveranno con i nuovi nemici).
+attrezzi. La pelle di lupo esce dai lupi (65% a lupo, un branco di tre a sud-est della valle: circa due pelli a giro), oltre che da
+casse e sacchi. Il lupo è il nemico veloce: 26 di vita (tre colpi con l'ascia del viandante), 10 di danno come il draugr
+minore, ma corre quasi quanto il giocatore (5,2 contro 5,5), avvisa per mezzo secondo e morde ogni 1,3 s. Da Hjalda
+cinque pelli valgono, una volta sola, un'ascia di ferro: il ponte verso la Gola.
 
 ## Rune
 
