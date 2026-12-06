@@ -265,6 +265,11 @@ func _puo_schivare() -> bool:
 
 
 ## Rotola nella direzione del joystick (o in avanti se è fermo) senza subire danni per un attimo.
+## Per l'interfaccia: quanto manca prima di poter schivare di nuovo, da 1 (appena partita) a 0 (pronta).
+func ricarica_schivata() -> float:
+	return clampf(_pausa_schivata_left / maxf(pausa_schivata + durata_schivata, 0.01), 0.0, 1.0)
+
+
 func _inizia_schivata(spinta: Vector3) -> void:
 	_direzione_schivata = spinta.normalized() if spinta.length() > 0.2 else direzione
 	direzione = _direzione_schivata
