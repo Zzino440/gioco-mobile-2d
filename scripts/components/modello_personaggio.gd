@@ -16,6 +16,12 @@ extends Node3D
 ## Aspetto dei non morti: il corpo diventa grigio azzurro con un alone luminoso sul contorno
 ## (assets/shaders/spettrale.gdshader), così da lontano non si confonde col giocatore.
 @export var spettrale: bool = false
+## Varianti dell'aspetto spettrale (es. il mini-boss): tinta dei vestiti, colore e forza dell'alone,
+## pulsazione dell'alone (0 = fermo). Stesso shader: nessuna compilazione o chiamata di disegno in più.
+@export var tinta_spettrale: Color = Color(0.62, 0.74, 0.86)
+@export var alone_spettrale: Color = Color(0.35, 0.85, 1.0)
+@export var forza_alone: float = 1.6
+@export var pulsazione_alone: float = 0.0
 
 const SHADER_SPETTRALE: Shader = preload("res://assets/shaders/spettrale.gdshader")
 ## Un materiale spettrale per texture, condiviso da tutti i personaggi che la usano.
@@ -167,17 +173,23 @@ func _rendi_spettrale() -> void:
 			var originale: StandardMaterial3D = parte.mesh.surface_get_material(superficie) as StandardMaterial3D
 			if originale == null or originale.resource_name != "corpo":
 				continue
-			parte.set_surface_override_material(superficie, materiale_spettrale(originale))
+			parte.set_surface_override_material(superficie, _materiale_spettrale(originale))
 
 
-## Materiale spettrale fatto dal materiale "corpo" dell'atlante (stesse texture).
-static func materiale_spettrale(originale: StandardMaterial3D) -> ShaderMaterial:
-	var chiave: RID = originale.albedo_texture.get_rid() if originale.albedo_texture else RID()
+## Materiale spettrale fatto dal materiale "corpo" dell'atlante (stesse texture), condiviso da chi ha
+## la stessa texture e gli stessi parametri.
+func _materiale_spettrale(originale: StandardMaterial3D) -> ShaderMaterial:
+	var chiave: Array = [originale.albedo_texture.get_rid() if originale.albedo_texture else RID(),
+		tinta_spettrale, alone_spettrale, forza_alone, pulsazione_alone]
 	if _materiali_spettrali.has(chiave):
 		return _materiali_spettrali[chiave]
 	var materiale: ShaderMaterial = ShaderMaterial.new()
 	materiale.shader = SHADER_SPETTRALE
 	materiale.set_shader_parameter(&"albedo_tex", originale.albedo_texture)
 	materiale.set_shader_parameter(&"normale_tex", originale.normal_texture)
+	materiale.set_shader_parameter(&"tinta_fredda", tinta_spettrale)
+	materiale.set_shader_parameter(&"colore_alone", alone_spettrale)
+	materiale.set_shader_parameter(&"forza_alone", forza_alone)
+	materiale.set_shader_parameter(&"pulsazione", pulsazione_alone)
 	_materiali_spettrali[chiave] = materiale
 	return materiale

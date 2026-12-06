@@ -22,6 +22,19 @@
 
 ## Storia
 
+## [0.24.1] 2026-12-06 — Aspetto da mini-boss per il Guardiano del tumulo
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- Grafica: il Guardiano del tumulo non sembra più un draugr ingrandito. Ha un corpo scuro color ardesia, un alone verde spettrale più forte che pulsa piano e un'ascia grande una volta e mezza. Non ha più lo scudo di legno, che era quello del giocatore.
+- `ModelloPersonaggio` ha nuove opzioni per variare l'aspetto spettrale: `tinta_spettrale`, `alone_spettrale`, `forza_alone` e `pulsazione_alone`. `spettrale.gdshader` ha il nuovo uniform `pulsazione`. È lo stesso shader con altri parametri, quindi niente compilazioni e niente chiamate di disegno in più.
+
+### Test eseguiti
+- Test headless: combattimento 52, bilanciamento 171 e spedizione valle 65 controlli, 0 falliti.
+- Misure (1280x720), confronto tra main 0.23.0 e questa versione: Alta da 217 a 213 draw call (senza lo scudo), Media da 73 a 72, Bassa ferma a 67. Interfaccia invariata e nessun budget superato.
+- Screenshot del Guardiano accanto a un draugr e al giocatore, controllati a occhio.
+
 ## [0.23.0] 2026-12-06 — Mini-boss della valle: il Guardiano del tumulo
 
 **Autore**: Lorenzo Belli con Claude Code
