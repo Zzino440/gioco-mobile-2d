@@ -20,7 +20,8 @@
 	},
 	"zone": {
 		"gola_di_frassino": {
-			"_nota": "Zona arancione (--zona=gola_di_frassino). Il bot ci arriva col corredo di ferro della valle.",
+			"_nota": "Zona arancione (--zona=gola_di_frassino). Il bot ci arriva col corredo di ferro della valle e con i segreti della valle già trovati ('flag'), cioè con tutte e due le abilità.",
+			"flag": { "segreto:valle_offerta_del_tumulo": 2, "segreto:valle_scorta_del_pescatore": 2 },
 			"corredo": { "ascia_di_ferro": 1, "elmo_di_ferro": 1, "scudo_di_betulla": 1, "corazza_di_pelle": 1, "pozione_cura": 3 },
 			"attacco": {
 				"tempo_per_uccisione": [1.5, 8.0],

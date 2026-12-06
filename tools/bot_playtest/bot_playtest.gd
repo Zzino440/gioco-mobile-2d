@@ -174,7 +174,12 @@ func _prepara_viaggio() -> void:
 	var soglie: Variant = JSON.parse_string(FileAccess.get_file_as_string(FILE_SOGLIE))
 	var corredo: Dictionary = {}
 	if soglie is Dictionary:
-		corredo = ((soglie as Dictionary).get("zone", {}) as Dictionary).get(String(_zona), {}).get("corredo", {})
+		var della_zona: Dictionary = ((soglie as Dictionary).get("zone", {}) as Dictionary).get(String(_zona), {})
+		corredo = della_zona.get("corredo", {})
+		# Quello che chi arriva qui ha già fatto nelle zone prima (es. segreti trovati, che sbloccano un'abilità).
+		var flag: Dictionary = della_zona.get("flag", {})
+		for nome: String in flag:
+			GameState.set_flag(nome, flag[nome])
 	for id: String in corredo:
 		var oggetto: ItemData = ItemDatabase.get_item(StringName(id))
 		if oggetto == null:

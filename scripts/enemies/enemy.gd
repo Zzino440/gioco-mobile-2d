@@ -97,6 +97,8 @@ var _attesa_vaga: float = 0.0
 var _tempo_stato: float = 0.0
 var _pausa_attacco: float = 0.0
 var _resistenza: float = 0.0
+## Quanto dura lo stato COLPITO in corso (un colpo forte: DURATA_STORDIMENTO; un urlo: di più).
+var _durata_colpito: float = DURATA_STORDIMENTO
 var _calma: float = 0.0
 var _senza_bersaglio: float = 0.0
 var _indicatore: MeshInstance3D
@@ -212,7 +214,7 @@ func _physics_process(delta: float) -> void:
 			_ritorna(delta)
 		Stato.COLPITO:
 			_muovi(Vector3.ZERO, delta)
-			if _tempo_stato >= DURATA_STORDIMENTO:
+			if _tempo_stato >= _durata_colpito:
 				_cambia_stato(Stato.INSEGUE)
 		Stato.CARICA:
 			# Fermo e girato dove colpirà: chi è dentro la zona rossa ha il tempo di uscirne.
@@ -491,8 +493,29 @@ func _dopo_il_colpo(_amount: int, _from_position: Vector3) -> void:
 		return
 	_togli_indicatore()
 	_resistenza = resistenza_dopo_stordimento
+	_durata_colpito = DURATA_STORDIMENTO
 	_cambia_stato(Stato.COLPITO)
 	modello.riproduci(animazione_colpito, 0.05, 1.4, true)
+
+
+## Stordisce senza fare danno (urlo di guerra): il nemico perde la carica e resta fermo per `secondi`
+## (i mini-boss per `secondi_boss`), poi torna a inseguire. Ritorna false se non ha avuto effetto.
+func stordisci(secondi: float, secondi_boss: float = -1.0) -> bool:
+	if not is_alive() or stato == Stato.MORTO or stato == Stato.RINASCE:
+		return false
+	var durata: float = secondi
+	if secondi_boss >= 0.0 and bool(Bilanciamento.nemico(tipo()).get("boss", false)):
+		durata = secondi_boss
+	if durata <= 0.0:
+		return false
+	_togli_indicatore()
+	_calma = 0.0
+	_resistenza = durata + resistenza_dopo_stordimento
+	_durata_colpito = durata
+	_cambia_stato(Stato.COLPITO)
+	modello.riproduci(animazione_colpito, 0.05, 1.0, true)
+	Combattimento.scritta(get_parent(), centro() + Vector3.UP * 1.2, "Stordito", Color(1.0, 0.85, 0.45))
+	return true
 
 
 ## I mini-boss ("boss": true nei dati) si annunciano con un banner quando si accorgono del giocatore

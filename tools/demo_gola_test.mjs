@@ -55,6 +55,7 @@ for (const p of phones) {
 	await attendi("[demo] gola pronta", 150000, "la Gola di Frassino non si è aperta");
 	if (!log.some((t) => t.includes("spedizione partita: gola_di_frassino"))) errors.push(`[${p.name}] arrivando nella gola non si è in spedizione`);
 	await attendi("[demo] abilità pronta: true, tasto in vista: true", 20000, "con incarico fatto e scudo indossato il tasto della carica con lo scudo non si vede");
+	await attendi("[demo] urlo pronto: true, tasto in vista: true", 20000, "con tutti i segreti della valle trovati il tasto dell'urlo di guerra non si vede");
 	await page.waitForTimeout(4000);
 	await page.screenshot({ path: `${outDir}/${p.name}-gola-1-arrivo.png` });
 	// La demo torna col corno: deve riaprirsi la scena dell'accampamento.
