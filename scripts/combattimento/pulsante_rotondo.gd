@@ -3,7 +3,7 @@ extends TouchScreenButton
 ## Pulsante tondo disegnato da codice (niente immagini), nello stile del pulsante d'attacco.
 ## Il centro del pulsante è la posizione del nodo. Usato per schivata e pozione rapida.
 
-enum Icona { SCHIVATA, POZIONE, SCUDO }
+enum Icona { SCHIVATA, POZIONE, SCUDO, URLO }
 
 @export var raggio: float = 64.0
 @export var icona: Icona = Icona.SCHIVATA
@@ -38,7 +38,7 @@ func _draw() -> void:
 	var premuto: bool = is_pressed()
 	var trasparenza: float = 0.45 if spento else 0.85
 	draw_circle(Vector2.ZERO, raggio, Color(0.08, 0.1, 0.14, 0.35))
-	if icona == Icona.SCUDO:
+	if icona == Icona.SCUDO or icona == Icona.URLO:
 		# Come i pulsanti del nuovo Hud: fondo scuro e bordo dorato.
 		draw_circle(Vector2.ZERO, raggio * 0.94, Color(0.2, 0.24, 0.3, 0.95) if premuto else Color(0.1, 0.12, 0.17, 0.88))
 		draw_arc(Vector2.ZERO, raggio * 0.94, 0.0, TAU, 48, Color(0.8, 0.66, 0.4, trasparenza + 0.1), 3.0, true)
@@ -69,6 +69,11 @@ func _draw() -> void:
 			draw_arc(Vector2(-r * 0.08, 0), r * 0.36, 0.0, TAU, 32, colore, 5.0, true)
 			draw_circle(Vector2(-r * 0.08, 0), r * 0.1, colore)
 			draw_colored_polygon(PackedVector2Array([Vector2(r * 0.62, 0), Vector2(r * 0.36, -r * 0.2), Vector2(r * 0.36, r * 0.2)]), colore)
+		Icona.URLO:
+			# Un corno che suona: cono e tre onde.
+			draw_colored_polygon(PackedVector2Array([Vector2(-r * 0.5, -r * 0.1), Vector2(-r * 0.05, -r * 0.32), Vector2(-r * 0.05, r * 0.32), Vector2(-r * 0.5, r * 0.1)]), colore)
+			for i: int in 3:
+				draw_arc(Vector2(-r * 0.05, 0), r * (0.2 + 0.16 * i), -PI * 0.3, PI * 0.3, 12, colore, 4.0, true)
 	if ricarica > 0.0:
 		var punti: PackedVector2Array = PackedVector2Array([Vector2.ZERO])
 		var passi: int = maxi(int(40.0 * ricarica), 2)

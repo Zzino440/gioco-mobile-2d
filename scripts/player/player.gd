@@ -278,6 +278,8 @@ func _inizia_abilita(id: StringName) -> void:
 	match id:
 		&"carica_con_lo_scudo":
 			_inizia_carica(Abilita.dati(id))
+		&"urlo_di_guerra":
+			_urla(Abilita.dati(id))
 	abilita_usata.emit(id)
 	print("[gioco] abilità: %s" % id)
 
@@ -294,6 +296,26 @@ func _inizia_carica(numeri: Dictionary) -> void:
 	modello.riproduci(animazione_corsa, 0.05, 2.2, true)
 	Effetti.sbuffo(get_parent(), global_position + Vector3.UP * 0.2, Color(1.0, 0.9, 0.7, 0.9), 14, 3.0)
 	Impostazioni.vibra(30)
+
+
+## Urlo di guerra: nessun danno, ma chi è attorno resta stordito e perde la carica. Si usa anche mentre si colpisce:
+## è il respiro in mezzo a un gruppo, quando rotolare via non basta.
+func _urla(numeri: Dictionary) -> void:
+	var raggio: float = float(numeri.get("raggio", 6.0))
+	var storditi: int = 0
+	for nemico: Node in get_tree().get_nodes_in_group(&"enemies"):
+		var corpo: Node3D = nemico as Node3D
+		if corpo == null or not corpo.has_method(&"stordisci"):
+			continue
+		var distanza: Vector3 = corpo.global_position - global_position
+		distanza.y = 0.0
+		if distanza.length() <= raggio and corpo.stordisci(float(numeri.get("stordimento", 2.0)), float(numeri.get("stordimento_boss", -1.0))):
+			storditi += 1
+	Effetti.sbuffo(get_parent(), global_position + Vector3.UP * 0.4, Color(1.0, 0.85, 0.5, 0.9), 26, 7.0)
+	Combattimento.scritta(get_parent(), centro() + Vector3.UP * 1.3, "Urlo di guerra!", Color(1.0, 0.85, 0.45), true)
+	camera.scossa(0.3)
+	Impostazioni.vibra(60)
+	print("[gioco] urlo di guerra: %d nemici storditi" % storditi)
 
 
 func _travolgi() -> void:

@@ -85,9 +85,14 @@ Oggi c'è **Carica con lo scudo** (`abilita_1`, tasto L sulla tastiera): scatto 
 dell'arma x1,5 a chi si incontra, vale come colpo forte (ferma chi sta caricando) ma non protegge, ricarica 8 s. Si sblocca con
 l'incarico "Il guardiano del tumulo" e chiede uno scudo indossato.
 
-Il tasto provvisorio è `PulsanteAbilita1` in `scenes/combattimento/comandi_combattimento.tscn`: sparisce da solo se
+**Urlo di guerra** (`abilita_2`, tasto U): stordisce per 2 s i nemici entro 6 m (1 s i boss), senza danno, ricarica
+18 s. Non chiede equipaggiamento e si sblocca trovando tutti i segreti della Valle innevata: lo sblocco
+`{"segreti_zona": "<zona>"}` guarda `Mondo.segreti(zona)`. Lo stordimento passa da `Enemy.stordisci(secondi, secondi_boss)`,
+che ferma anche un colpo in preparazione e poi dà al nemico la solita resistenza allo stordimento.
+
+I tasti provvisori sono `PulsanteAbilita1` e `PulsanteAbilita2` in `scenes/combattimento/comandi_combattimento.tscn`: spariscono da soli se
 l'Hud ha un `TouchScreenButton` con la stessa azione. Per un'abilità nuova: una voce nel JSON, un'azione di input
-(`abilita_2`), un ramo in `Player._inizia_abilita`, e il bot la usa già (preme il tasto di ogni abilità pronta).
+(`abilita_3`), un ramo in `Player._inizia_abilita`, e il bot la usa già (preme il tasto di ogni abilità pronta).
 
 ## Banco da lavoro (ricette)
 

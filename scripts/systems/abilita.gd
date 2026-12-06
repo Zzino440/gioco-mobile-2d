@@ -26,6 +26,7 @@ func _ready() -> void:
 		push_error("Abilita: %s manca o non è un JSON valido" % FILE)
 	GameState.new_game_started.connect(azzera_ricariche)
 	Incarichi.incarico_completato.connect(func(_id: StringName, _premi: Dictionary) -> void: controlla_sblocchi())
+	GameState.flag_changed.connect(_su_flag)
 
 
 func _process(delta: float) -> void:
@@ -33,6 +34,12 @@ func _process(delta: float) -> void:
 		_ricariche[id] = float(_ricariche[id]) - delta
 		if float(_ricariche[id]) <= 0.0:
 			_ricariche.erase(id)
+
+
+func _su_flag(nome: String, _valore: Variant) -> void:
+	# Un segreto trovato può sbloccare un'abilità; il controllo parte dopo che il segreto ha mostrato il suo avviso.
+	if nome.begins_with("segreto:"):
+		controlla_sblocchi.call_deferred()
 
 
 func elenco() -> Array[StringName]:
@@ -62,6 +69,11 @@ func sbloccata(id: StringName) -> bool:
 		return false
 	if sblocco.has("flag") and not GameState.has_flag(str(sblocco["flag"])):
 		return false
+	if sblocco.has("segreti_zona"):
+		# Tutti i segreti di una zona: l'esplorazione paga con un'abilità, non solo con il bottino.
+		var segreti: Vector2i = Mondo.segreti(StringName(str(sblocco["segreti_zona"])))
+		if segreti.y <= 0 or segreti.x < segreti.y:
+			return false
 	return true
 
 

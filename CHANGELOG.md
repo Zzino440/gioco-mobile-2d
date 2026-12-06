@@ -22,6 +22,32 @@
 
 ## Storia
 
+## [0.32.0] 2026-12-06 — Urlo di guerra
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- Combattimento: seconda abilità attiva, l'**Urlo di guerra**. Stordisce per 2 secondi i nemici entro 6 metri (1 secondo i boss), non fa danno, si ricarica in 18 secondi. È l'abilità per uscire da un accerchiamento: ferma anche chi sta preparando un colpo.
+- Progressione: l'urlo è il premio dell'esplorazione. Si sblocca trovando **tutti i segreti della Valle innevata** e non chiede equipaggiamento (la carica con lo scudo resta legata all'incarico del Guardiano e allo scudo).
+- Comandi: secondo tasto abilità (azione `abilita_2`, tasto U sulla tastiera), provvisorio accanto alla schivata finché l'Hud non ha il suo; mostra lo spicchio della ricarica.
+- Nemici: lo stordimento ha una durata propria (`Enemy.stordisci(secondi, secondi_boss)`), poi vale la solita resistenza allo stordimento, così non si può tenere fermo un nemico a oltranza.
+- Codice: sblocco `{"segreti_zona": "<zona>"}` in `data/abilita/abilita.json` (`Abilita.sbloccata` guarda `Mondo.segreti`), `docs/sistemi.md` e `docs/bilanciamento.md` aggiornati. Nessuna draw call in più: l'effetto usa lo sbuffo e il testo che c'erano già.
+
+### Test eseguiti
+- 11 test headless verdi; `test_abilita` (46 controlli) copre numeri, sblocco con i segreti, tasto in vista, stordimento senza danno, durata e nemici fuori raggio.
+- Schermata con i due tasti abilità controllata in locale (nessuna sovrapposizione con l'Hud); la prova del browser della Gola aspetta anche il tasto dell'urlo.
+- Bot playtest 180 s, semi 0-2, prima (0.31.0) e dopo, soglie rispettate in tutte le corse. Nella valle il bot non ha l'urlo (non trova tutti i segreti): le differenze sono il margine tra una corsa e l'altra. Nella Gola arriva con l'urlo e lo usa 13-14 volte in quattro stili (di solito su 1-2 nemici).
+
+Gola di Frassino, stile attacco (tempo per uccisione / danni al minuto / morti):
+
+| Seme | Prima | Dopo |
+|---|---|---|
+| 0 | 1,9 s / 18,7% / 0 | 3,2 s / 22,3% / 0 |
+| 1 | 2,85 s / 24,3% / 0 | 2,05 s / 26,3% / 0 |
+| 2 | 3,44 s / 95,0% / 2 | 2,82 s / 15,0% / 0 |
+
+Gola, stile schiva: prima 4,07-4,16 s e 0-3,7%; dopo 4,47-5,05 s e 0%. Valle, stile attacco: prima 1,57-2,36 s, 90-105%, 2-3 morti; dopo 2,33-2,51 s, 68-110%, 1-3 morti. Valle, stile schiva: prima 3,92-4,8 s e 0-10%; dopo 3,31-4,81 s e 0%.
+
 ## [0.31.1] 2026-12-06 — Correzione: errore del motore nella prova "raccolta"
 
 **Autore**: Lorenzo Belli con Claude Code

@@ -26,6 +26,13 @@ action = "abilita_1"
 raggio = 50.0
 icona = 2
 
+[node name="PulsanteAbilita2" type="TouchScreenButton" parent="."]
+visible = false
+script = ExtResource("2_pulsante")
+action = "abilita_2"
+raggio = 50.0
+icona = 3
+
 [node name="SchermataCaduta" type="Control" parent="."]
 anchors_preset = 15
 anchor_right = 1.0

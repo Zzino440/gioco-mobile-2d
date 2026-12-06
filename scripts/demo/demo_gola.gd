@@ -20,6 +20,8 @@ func _ready() -> void:
 		Incarichi.completati.append(incarico)
 	Mondo.controlla_sblocchi()
 	# Con l'incarico fatto e uno scudo indossato c'è anche la prima abilità: il suo tasto si deve vedere.
+	for segreto: Variant in Spedizione.dati_zona(Mondo.casa()).get("segreti", []):
+		GameState.set_flag("segreto:%s" % str(segreto), Segreto.PRESO)
 	Abilita.controlla_sblocchi()
 	var scudo: ItemData = ItemDatabase.get_item(&"scudo_di_betulla")
 	GameState.inventory.add_item(scudo, 1)
@@ -38,6 +40,8 @@ func _prosegui() -> void:
 	print("[demo] gola pronta: %d nemici" % get_tree().get_nodes_in_group(&"enemies").size())
 	var tasto: Node = get_tree().current_scene.find_child("PulsanteAbilita1", true, false)
 	print("[demo] abilità pronta: %s, tasto in vista: %s" % [Abilita.pronta(&"carica_con_lo_scudo"), tasto != null and (tasto as CanvasItem).is_visible_in_tree()])
+	var tasto_urlo: Node = get_tree().current_scene.find_child("PulsanteAbilita2", true, false)
+	print("[demo] urlo pronto: %s, tasto in vista: %s" % [Abilita.pronta(&"urlo_di_guerra"), tasto_urlo != null and (tasto_urlo as CanvasItem).is_visible_in_tree()])
 	if not ritorno_automatico:
 		queue_free()
 		return

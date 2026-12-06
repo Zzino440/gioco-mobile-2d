@@ -4,6 +4,7 @@ extends Node
 ## Uso: godot --headless --path . res://tests/test_abilita.tscn
 
 const CARICA: StringName = &"carica_con_lo_scudo"
+const URLO: StringName = &"urlo_di_guerra"
 
 var _failures: int = 0
 var _checks: int = 0
@@ -107,10 +108,59 @@ func _ready() -> void:
 	await _attendi(0.1)
 	check(g.stato != Player.Stato.CARICA, "e il tasto non fa niente")
 
+	await _test_urlo(g, nemico, main)
+
 	GameState.new_game()
 	Incarichi.completati.erase(String(incarico))
 	print("\n%d controlli, %d falliti" % [_checks, _failures])
 	get_tree().quit(1 if _failures > 0 else 0)
+
+
+func _test_urlo(g: Player, nemico: Enemy, main: Node) -> void:
+	print("Urlo di guerra")
+	var numeri: Dictionary = Abilita.dati(URLO)
+	var pulsante: PulsanteRotondo = main.find_child("PulsanteAbilita2", true, false) as PulsanteRotondo
+	check(float(numeri["stordimento"]) >= 1.0 and float(numeri["stordimento"]) <= 3.0 and float(numeri["stordimento_boss"]) < float(numeri["stordimento"]), "stordisce tra 1 e 3 secondi, i mini-boss di meno")
+	check(float(numeri["ricarica"]) >= 4.0 * float(numeri["stordimento"]), "la ricarica è almeno quattro volte lo stordimento: non si tiene un nemico fermo per sempre")
+	check(not Abilita.sbloccata(URLO) and pulsante != null and not pulsante.visible, "all'inizio non è sbloccato e il tasto non si vede")
+	var segreti: Array = Spedizione.dati_zona(StringName(str(numeri["sblocco"]["segreti_zona"]))).get("segreti", [])
+	check(segreti.size() >= 2, "la zona che lo sblocca ha almeno due segreti")
+	GameState.set_flag("segreto:%s" % str(segreti[0]), Segreto.TROVATO)
+	await _attendi(0.1)
+	check(not Abilita.sbloccata(URLO), "con un segreto solo non basta")
+	for i: int in range(1, segreti.size()):
+		GameState.set_flag("segreto:%s" % str(segreti[i]), Segreto.TROVATO)
+	await _attendi(0.1)
+	check(Abilita.sbloccata(URLO) and GameState.has_flag("abilita:%s" % URLO), "trovati tutti i segreti della zona l'urlo si sblocca da solo")
+	check(Abilita.disponibile(URLO), "non chiede uno scudo: è disponibile con qualunque equipaggiamento")
+	await _attendi(1.1)
+	check(pulsante.visible, "e il suo tasto compare")
+
+	nemico.health.reset()
+	nemico._resistenza = 0.0
+	g.global_position = Vector3(-20, 0, 15)
+	g._appoggia()
+	nemico.global_position = g.global_position + Vector3(3.0, 0, 0)
+	nemico._cambia_stato(Enemy.Stato.CARICA)
+	var vita: int = nemico.health.current
+	await _attendi(0.05)
+	_premi(&"abilita_2")
+	await _attendi(0.15)
+	check(nemico.stato == Enemy.Stato.COLPITO and nemico.health.current == vita, "il nemico vicino perde la carica e resta stordito, senza danni")
+	check(g.stato != Player.Stato.CARICA and not Abilita.pronta(URLO) and Abilita.ricarica(URLO) > 0.9, "il giocatore resta libero e parte la ricarica")
+	await _attendi(float(numeri["stordimento"]) * 0.6)
+	check(nemico.stato == Enemy.Stato.COLPITO, "a metà del tempo è ancora stordito")
+	await _attendi(float(numeri["stordimento"]) * 0.6)
+	check(nemico.stato != Enemy.Stato.COLPITO, "finito il tempo si riprende")
+	Abilita.azzera_ricariche()
+	nemico.global_position = g.global_position + Vector3(float(numeri["raggio"]) + 3.0, 0, 0)
+	nemico.calma(0.0)
+	nemico._cambia_stato(Enemy.Stato.INSEGUE)
+	await _attendi(0.05)
+	_premi(&"abilita_2")
+	await _attendi(0.15)
+	check(nemico.stato != Enemy.Stato.COLPITO, "chi è fuori dal raggio non viene stordito")
+	Abilita.azzera_ricariche()
 
 
 func check(condition: bool, what: String) -> void:

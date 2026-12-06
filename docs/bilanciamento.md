@@ -137,6 +137,8 @@ corvo, che si trova e non si crea, dà critico +6%. Chi cade nella Gola perde an
 Un'abilità attiva è un colpo forte ogni tanto, non un secondo attacco: danno tra un colpo normale e il colpo pesante
 (x1,5 contro x2), ricarica tra 4 e 30 secondi (`test_abilita`). La carica con lo scudo (8 s) vale come colpo forte e
 ferma un nemico che sta caricando, ma non protegge (niente invulnerabilità): la schivata difende, la carica attacca.
+L'urlo di guerra è l'abilità di controllo: nessun danno, 2 s di stordimento entro 6 m (1 s ai boss) ogni 18 s, cioè
+un nemico resta fermo al massimo un nono del tempo; serve a uscire da un accerchiamento, non a tenere fermo un boss.
 Nella Gola il bot la usa 4-6 volte in tre minuti e chi attacca a raffica uccide in 2,5-3,4 s (prima 2,7-5,1 s)
 subendo il 13-53% della vita al minuto (prima 26-60%). Le soglie della Gola tengono conto dei pochi nemici (nove in
 tre minuti): danni minimi di chi attacca a raffica 10% come nella valle, tempo per uccisione di chi schiva fino a 18 s
