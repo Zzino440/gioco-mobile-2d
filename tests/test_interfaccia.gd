@@ -18,6 +18,7 @@ func _ready() -> void:
 	await _test_ricetta_pronta(avvisi)
 	await _test_barca(avvisi)
 	_test_confronto()
+	await _test_hud()
 	GameState.new_game()
 	print("\n%d controlli, %d falliti" % [_checks, _failures])
 	get_tree().quit(1 if _failures > 0 else 0)
@@ -107,3 +108,24 @@ func _test_confronto() -> void:
 	var elmo: ItemData = ItemDatabase.get_item(&"elmo_di_ferro")
 	if Spedizione.pezzo_in(elmo.equip_slot) == null:
 		check(zaino._testo_confronto(elmo).contains("Posto libero"), "un elmo senza elmo indossato dice \"Posto libero\"")
+
+
+func _test_hud() -> void:
+	var barra: BarraStato = Interfaccia.hud
+	var zaino: PulsanteIcona = barra.get_node(^"%Zaino")
+	zaino.novita = false
+	GameState.inventory.add_item_by_id(&"legno", 1)
+	check(zaino.novita, "un oggetto preso giocando accende il pallino sullo zaino")
+	Interfaccia.apri_zaino()
+	await get_tree().process_frame
+	check(not zaino.novita, "aprendo lo zaino il pallino si spegne")
+	Interfaccia.riprendi()
+	barra.imposta_obiettivo("Prova")
+	var obiettivo: Label = barra.get_node(^"%Obiettivo")
+	check(obiettivo.visible and obiettivo.size.x < BarraStato.LARGHEZZA_OBIETTIVO, "il riquadro dell'obiettivo si stringe sul testo corto (%d px)" % obiettivo.size.x)
+	barra.imposta_obiettivo("")
+	check(not obiettivo.visible, "obiettivo vuoto: riquadro nascosto")
+	Interfaccia.imposta_salute(20, 100)
+	check(barra.get(&"_vignetta").visible, "con poca vita i bordi diventano rossi")
+	Interfaccia.imposta_salute(100, 100)
+	check(not barra.get(&"_vignetta").visible, "con la vita piena il bordo rosso sparisce")

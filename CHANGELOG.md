@@ -22,7 +22,7 @@
 
 ## Storia
 
-## [0.22.0] 2026-12-06 — Mini-boss della valle: il Guardiano del tumulo
+## [0.23.0] 2026-12-06 — Mini-boss della valle: il Guardiano del tumulo
 
 **Autore**: Lorenzo Belli con Claude Code
 
@@ -55,6 +55,29 @@
 
   Chi preme solo attacco ora cade una volta contro il Guardiano e perde quasi metà vita al minuto; chi schiva lo batte senza farsi toccare.
 - Screenshot in locale (xvfb) del tumulo con il Guardiano.
+
+## [0.22.0] 2026-12-05 — HUD nordico moderno
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- HUD rifatto nello stile "nordico moderno" scelto da Lorenzo sul mockup B: vetro scuro traslucido con un filo d'oro sottile al posto di ferro, borchie e rune. Le schermate (zaino, banco, menu) restano ornate. Texture rigenerate da `tools/genera_ui.py` (stessi nomi di file).
+  - Pulsanti d'azione, medaglione, minimappa e joystick più leggeri e puliti; zaino e menu diventano riquadri arrotondati.
+  - Barre di vita e vigore sottili e arrotondate, disegnate con uno StyleBoxFlat (via `barra.png`).
+  - "Interagisci" diventa una pillola d'oro con l'icona e la scritta dentro ("Forgia", "Saccheggia"), sopra la pozione.
+  - Un segno galleggia sopra l'oggetto con cui puoi interagire.
+  - Sulla schivata uno spicchio scuro si richiude mentre si ricarica (`Player.ricarica_schivata()`).
+  - Pallino rosso sullo zaino quando prendi qualcosa di nuovo; si spegne aprendolo.
+  - Bordi dello schermo che pulsano di rosso sotto il 30% di vita.
+  - Nome della zona sotto la minimappa ("Accampamento", "Valle innevata").
+  - L'obiettivo del tutorial sta in un riquadro scuro che si adatta al testo (stesso contratto: `BarraStato.imposta_obiettivo`).
+- Le notifiche degli oggetti partono un po' più in basso (y 240) per non toccare l'obiettivo.
+
+### Test eseguiti
+- Test headless (9 scene): verdi; `tests/test_interfaccia.tscn` controlla anche pallino dello zaino, riquadro dell'obiettivo e bordo rosso.
+- `tests/misura_prestazioni.tscn` (xvfb): budget superati 0, interfaccia 43 draw call (prima 39; limite di avviso 50).
+- Export web con il template leggero e `tools/smoke_test.mjs` (telefono allungato): verde, screenshot controllati.
+- Screenshot locali (xvfb, OpenGL): pillola "Forgia" e segno sul banco, ricarica della schivata, vita al 22%.
 
 ## [0.21.1] 2026-12-05 — Ombre fisse per Bassa e Media
 

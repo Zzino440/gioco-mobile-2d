@@ -1,7 +1,7 @@
 @tool
 class_name BarraRisorsa
 extends Control
-## Barra di vita o vigore con cornice di ferro (assets/ui/cornici/barra.png).
+## Barra di vita o vigore, sottile e arrotondata, disegnata con uno StyleBoxFlat (nessuna texture).
 ## Quando il valore scende, la parte persa resta chiara per un attimo e poi si svuota,
 ## così il colpo si nota anche con la coda dell'occhio.
 
@@ -25,23 +25,14 @@ var massimo: float = 100.0
 var valore: float = 100.0
 var _valore_ritardato: float = 100.0
 var _tween: Tween
-var _cornice: NinePatchRect
 var _numeri: Label
+var _stile: StyleBoxFlat = StyleBoxFlat.new()
 
-const BORDO: float = 7.0
+const BORDO: float = 3.0
 
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_cornice = NinePatchRect.new()
-	_cornice.texture = preload("res://assets/ui/cornici/barra.png")
-	_cornice.patch_margin_left = 14
-	_cornice.patch_margin_right = 14
-	_cornice.patch_margin_top = 12
-	_cornice.patch_margin_bottom = 12
-	_cornice.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_cornice.set_anchors_preset(Control.PRESET_FULL_RECT)
-	add_child(_cornice, false, Node.INTERNAL_MODE_FRONT)
 	_numeri = Label.new()
 	_numeri.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_numeri.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -87,15 +78,26 @@ func _draw() -> void:
 	var interno: Rect2 = Rect2(Vector2(BORDO, BORDO), size - Vector2(BORDO, BORDO) * 2.0)
 	if interno.size.x <= 0.0 or interno.size.y <= 0.0:
 		return
-	draw_rect(interno, Color(0.04, 0.05, 0.07, 0.92))
+	# Bordo: pillola scura con un filo chiaro appena visibile.
+	_stile.set_corner_radius_all(floori(size.y * 0.5))
+	_stile.bg_color = Color(0.03, 0.04, 0.06, 0.85)
+	_stile.border_color = Color(1, 1, 1, 0.16)
+	_stile.set_border_width_all(1)
+	draw_style_box(_stile, Rect2(Vector2.ZERO, size))
+	_stile.set_border_width_all(0)
+	_stile.set_corner_radius_all(floori(interno.size.y * 0.5))
 	var parte_ritardata: float = clampf(_valore_ritardato / massimo, 0.0, 1.0)
 	var parte: float = clampf(valore / massimo, 0.0, 1.0)
+	# Sotto una certa larghezza l'arrotondamento non ci sta: si allarga fino al diametro.
+	var minimo: float = interno.size.y
 	if parte_ritardata > parte:
-		draw_rect(Rect2(interno.position, Vector2(interno.size.x * parte_ritardata, interno.size.y)), colore_perdita)
+		_stile.bg_color = colore_perdita
+		draw_style_box(_stile, Rect2(interno.position, Vector2(maxf(minimo, interno.size.x * parte_ritardata), interno.size.y)))
 	if parte <= 0.0:
 		return
-	# Riempimento con sfumatura verticale e riflesso in alto.
-	var pieno: Rect2 = Rect2(interno.position, Vector2(interno.size.x * parte, interno.size.y))
-	var punti: PackedVector2Array = PackedVector2Array([pieno.position, Vector2(pieno.end.x, pieno.position.y), pieno.end, Vector2(pieno.position.x, pieno.end.y)])
-	draw_polygon(punti, PackedColorArray([colore_alto, colore_alto, colore_basso, colore_basso]))
-	draw_rect(Rect2(pieno.position + Vector2(0, 2), Vector2(pieno.size.x, maxf(2.0, pieno.size.y * 0.18))), Color(1, 1, 1, 0.22))
+	var pieno: Rect2 = Rect2(interno.position, Vector2(maxf(minimo, interno.size.x * parte), interno.size.y))
+	_stile.bg_color = colore_alto
+	_stile.border_color = colore_basso
+	_stile.border_width_bottom = maxi(2, roundi(interno.size.y * 0.22))
+	draw_style_box(_stile, pieno)
+	_stile.border_width_bottom = 0
