@@ -1,9 +1,10 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://scripts/levels/valle.gd" id="1_script"]
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="2_player"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/draugr.tscn" id="3_draugr"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/draugr_minore.tscn" id="4_minore"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/guardiano_del_tumulo.tscn" id="30_guardiano"]
 [ext_resource type="Script" path="res://scripts/enemies/navigazione_nemici.gd" id="20_navigazione"]
 [ext_resource type="PackedScene" path="res://scenes/combattimento/manichino.tscn" id="21_manichino"]
 
@@ -52,7 +53,7 @@ directional_shadow_fade_start = 0.85
 
 [node name="Player" parent="." instance=ExtResource("2_player")]
 
-[node name="Draugr1" parent="." instance=ExtResource("3_draugr")]
+[node name="GuardianoDelTumulo" parent="." instance=ExtResource("30_guardiano")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25, 0, -12)
 
 [node name="Draugr2" parent="." instance=ExtResource("3_draugr")]

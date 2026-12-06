@@ -27,7 +27,7 @@ stesso nome (`"vita"` va nel componente `Health`). Il tipo di un nemico è `Enem
 Decise con Lorenzo il 05/12/2026. `tests/test_bilanciamento.tscn` le controlla su tutti i dati e blocca la build
 se un numero esce dalla curva.
 
-1. **Un nemico comune cade in 3-5 colpi** con l'arma adatta alla zona (viandante nella verde, ferro
+1. **Un nemico comune cade in 3-5 colpi** (i mini-boss hanno regole loro, più sotto) con l'arma adatta alla zona (viandante nella verde, ferro
    nell'arancione, runica nella rossa). A mani nude ne servono al massimo il doppio.
 2. **Il giocatore regge 6-7 errori nella valle** contro il nemico più forte, 4-7 nelle zone arancioni, 3-5 nelle
    rosse (colpi presi senza armatura).
@@ -48,6 +48,13 @@ Scala: il giocatore ha 100 punti vita, così le percentuali si leggono a occhio 
 | Giocatore, corredo base | 100 | 10 / 10 / 20 | | 4 a mani nude; critico 12%, danno doppio |
 | Draugr minore | 30 | 10 | 0,6 s | Veloce: cade con una serie da tre |
 | Draugr | 50 | 15 | 0,7 s | Serie da tre più un colpo |
+
+| Guardiano del tumulo (mini-boss) | 180 | 25 | 0,9 s | 13-14 colpi, stende in 4 errori; colpo largo 2,1 m |
+
+**Mini-boss** (`"boss": true` nel file): scontro lungo ma leggibile, 10-16 colpi con l'arma della zona, 3-5 errori,
+preavviso di almeno 0,8 s, sempre un bottino garantito. Il Guardiano sta al tumulo a nord-ovest della valle, accanto
+al sarcofago e allo scrigno runico: lascia sempre la **chiave della cripta** che apre lo scrigno, più ossa e ferro,
+e ogni tre uccisioni al massimo un pezzo raro. Torna dopo 10 minuti.
 
 Per rischio della zona (`"rischio"` nel file): arancione vita ×1,6 e danno ×1,5; rossa vita ×2,4 e danno ×2.
 
