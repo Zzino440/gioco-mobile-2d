@@ -183,6 +183,11 @@ func _prepara_viaggio() -> void:
 		GameState.inventory.add_item(oggetto, int(corredo[id]))
 		if oggetto.equip_slot != &"":
 			Spedizione.equipaggia(oggetto)
+	# Chi è arrivato fin qui ha finito l'incarico che apre la zona (e con lui quello che l'incarico sblocca).
+	var incarico: String = str((Spedizione.dati_zona(_zona).get("sblocco", {}) as Dictionary).get("incarico", ""))
+	if not incarico.is_empty() and not Incarichi.completati.has(incarico):
+		Incarichi.completati.append(incarico)
+		Incarichi.incarico_completato.emit(StringName(incarico), {})
 	Spedizione.parti(_zona)
 
 
@@ -215,6 +220,7 @@ func _azzera() -> void:
 	_t = 0.0
 	_tappa_corrente = Vector3.INF
 	_m = {"uccisioni": 0, "colpi_subiti": 0, "danni_subiti": 0, "morti": 0, "schivate": 0, "pozioni_usate": 0,
+"abilita_usate": 0,
 		"nodi_abbattuti": 0, "contenitori_aperti": 0, "distanza": 0.0, "vita_minima_pct": 100.0, "volte_bloccato": 0, "schermate_aperte": 0, "bottini_presi": 0, "bottini_lasciati": 0,
 		"tempo_primo_crafting": null, "prima_ricetta": ""}
 	_primo_colpo.clear()
@@ -242,6 +248,8 @@ func _collega() -> void:
 		_g.connect(&"sconfitto", _su_giocatore_caduto)
 	if _g.has_signal(&"schivata"):
 		_g.connect(&"schivata", _su_schivata)
+	if _g.has_signal(&"abilita_usata"):
+		_g.connect(&"abilita_usata", _su_abilita_usata)
 	GameState.inventory.item_added.connect(_su_oggetto_aggiunto)
 	GameState.inventory.item_used.connect(_su_oggetto_usato)
 	if Raccolta.has_signal(&"nodo_raccolto"):
@@ -393,6 +401,9 @@ func _physics_process(delta: float) -> void:
 
 
 func _combatti(nemico: Node3D, distanza: float) -> void:
+	# Chi ha un'abilità pronta la usa appena il nemico è a portata di scatto, come fa chi ha un tasto in più.
+	if distanza <= 4.0 and _usa_abilita():
+		return
 	# I corpi si fermano l'uno contro l'altro a circa 2 metri: da lì il colpo arriva già (portata 1,3 + raggio 1,7).
 	if distanza > DISTANZA_ATTACCO:
 		_vai_verso(nemico.global_position, nemico)
@@ -617,6 +628,23 @@ func _bevi_se_serve() -> void:
 
 # ---------------------------------------------------------------- comandi
 
+## Preme il tasto della prima abilità pronta (se il gioco ha le abilità). Ritorna true se l'ha premuto.
+func _usa_abilita() -> bool:
+	var abilita: Node = get_node_or_null(^"/root/Abilita")
+	if abilita == null:
+		return false
+	for id: StringName in abilita.call(&"elenco"):
+		if abilita.call(&"pronta", id):
+			_premi(StringName(str((abilita.call(&"dati", id) as Dictionary).get("tasto", ""))))
+			return true
+	return false
+
+
+func _su_abilita_usata(_id: StringName) -> void:
+	if _attivo:
+		_m.abilita_usate += 1
+
+
 func _premi(azione: StringName) -> void:
 	var evento: InputEventAction = InputEventAction.new()
 	evento.action = azione
@@ -729,6 +757,7 @@ func _riassunto() -> Dictionary:
 		"vita_minima_pct": snappedf(_m.vita_minima_pct, 1.0),
 		"morti": _m.morti,
 		"schivate": _m.schivate,
+		"abilita_usate": _m.abilita_usate,
 		"pozioni_usate": _m.pozioni_usate,
 		"risorse_al_minuto": snappedf(risorse / minuti, 0.1),
 		"valore_al_minuto": snappedf(valore / minuti, 0.1),

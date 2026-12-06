@@ -58,6 +58,32 @@ Lo tiene l'autoload `Spedizione` (vedi `docs/spedizione.md`): `Spedizione.equipa
 Un oggetto si indossa se ha `equip_slot` (uno di `arma`, `scudo`, `elmo`, `corazza`, `stivali`, `amuleto`, `sacca`)
 e `max_stack = 1`; `attack_bonus` / `defense_bonus` sono i bonus mostrati nello zaino.
 
+## Abilità attive (autoload `Abilita`)
+
+`scripts/systems/abilita.gd` + `data/abilita/abilita.json`. La forza del personaggio viene da equipaggiamento e
+abilità, non dai livelli: un'abilità si sblocca con un incarico (`sblocco`, come le zone) e vale finché si indossa
+il pezzo del suo stile (`richiede_slot`, es. lo scudo). Cosa fa lo esegue `player.gd` (`_inizia_abilita`).
+
+```gdscript
+Abilita.elenco()              # Array[StringName]
+Abilita.dati(id)              # nome, descrizione, tasto (azione di input), ricarica, come_sbloccare, numeri
+Abilita.sbloccata(id)         # requisiti soddisfatti
+Abilita.disponibile(id)       # sbloccata e con il pezzo giusto indossato: solo così il tasto si vede
+Abilita.pronta(id)            # disponibile e non in ricarica
+Abilita.ricarica(id)          # da 1 (appena usata) a 0 (pronta), per il tasto
+Abilita.del_tasto(azione)     # l'abilità di un'azione ("abilita_1")
+Abilita.abilita_sbloccata     # segnale (id); c'è già il banner "Nuova abilità"
+Abilita.abilita_usata         # segnale (id)
+```
+
+Oggi c'è **Carica con lo scudo** (`abilita_1`, tasto L sulla tastiera): scatto di 5 m verso il nemico vicino, danno
+dell'arma x1,5 a chi si incontra, vale come colpo forte (ferma chi sta caricando) ma non protegge, ricarica 8 s. Si sblocca con
+l'incarico "Il guardiano del tumulo" e chiede uno scudo indossato.
+
+Il tasto provvisorio è `PulsanteAbilita1` in `scenes/combattimento/comandi_combattimento.tscn`: sparisce da solo se
+l'Hud ha un `TouchScreenButton` con la stessa azione. Per un'abilità nuova: una voce nel JSON, un'azione di input
+(`abilita_2`), un ramo in `Player._inizia_abilita`, e il bot la usa già (preme il tasto di ogni abilità pronta).
+
 ## Banco da lavoro (ricette)
 
 Una ricetta è un file `.tres` in `data/recipes/` con script `RecipeData`

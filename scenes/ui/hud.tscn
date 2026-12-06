@@ -1,4 +1,4 @@
-[gd_scene load_steps=19 format=3]
+[gd_scene load_steps=21 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/hud.gd" id="1_script"]
 [ext_resource type="Script" path="res://scripts/ui/touch_joystick.gd" id="2_joystick"]
@@ -13,6 +13,7 @@
 [ext_resource type="Texture2D" path="res://assets/ui/icone/mano.svg" id="11_mano"]
 [ext_resource type="Texture2D" path="res://assets/ui/cornici/pillola.png" id="12_pillola"]
 [ext_resource type="Texture2D" path="res://assets/ui/cornici/pillola_premuto.png" id="13_pillola_premuto"]
+[ext_resource type="Texture2D" path="res://assets/ui/icone/scudo.svg" id="14_scudo"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_grande"]
 radius = 96.0
@@ -22,6 +23,9 @@ radius = 62.0
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_pozione"]
 radius = 56.0
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_abilita"]
+radius = 60.0
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_interagisci"]
 size = Vector2(256, 72)
@@ -94,6 +98,18 @@ offset_right = 126.0
 offset_bottom = 114.0
 text = "0"
 label_settings = SubResource("LabelSettings_numero")
+
+[node name="AbilitaButton" type="TouchScreenButton" parent="."]
+visible = false
+texture_normal = ExtResource("6_piccolo")
+texture_pressed = ExtResource("7_piccolo_premuto")
+shape = SubResource("CircleShape2D_abilita")
+action = "abilita_1"
+
+[node name="Icona" type="Sprite2D" parent="AbilitaButton"]
+position = Vector2(64, 64)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("14_scudo")
 
 [node name="InteractButton" type="TouchScreenButton" parent="."]
 texture_normal = ExtResource("12_pillola")

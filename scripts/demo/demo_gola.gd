@@ -19,6 +19,11 @@ func _ready() -> void:
 	if not incarico.is_empty() and not Incarichi.completati.has(incarico):
 		Incarichi.completati.append(incarico)
 	Mondo.controlla_sblocchi()
+	# Con l'incarico fatto e uno scudo indossato c'è anche la prima abilità: il suo tasto si deve vedere.
+	Abilita.controlla_sblocchi()
+	var scudo: ItemData = ItemDatabase.get_item(&"scudo_di_betulla")
+	GameState.inventory.add_item(scudo, 1)
+	Spedizione.equipaggia(scudo)
 	Spedizione.parti(ZONA)
 	# Questo nodo sopravvive al cambio di scena: serve a far partire il ritorno.
 	_prosegui.call_deferred()
@@ -31,6 +36,8 @@ func _prosegui() -> void:
 	get_tree().change_scene_to_file(str(Spedizione.dati_zona(ZONA)["scena"]))
 	await _attendi_scena(str(Spedizione.dati_zona(ZONA)["scena"]))
 	print("[demo] gola pronta: %d nemici" % get_tree().get_nodes_in_group(&"enemies").size())
+	var tasto: Node = get_tree().current_scene.find_child("PulsanteAbilita1", true, false)
+	print("[demo] abilità pronta: %s, tasto in vista: %s" % [Abilita.pronta(&"carica_con_lo_scudo"), tasto != null and (tasto as CanvasItem).is_visible_in_tree()])
 	if not ritorno_automatico:
 		queue_free()
 		return
