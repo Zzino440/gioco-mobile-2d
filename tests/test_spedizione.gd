@@ -88,7 +88,7 @@ func _test_mondo() -> void:
 	Incarichi.incarico_completato.emit(StringName(incarico), {})
 	check(aperte == [ZONA_VERA] and Mondo.sbloccata(ZONA_VERA) and GameState.has_flag("zona_aperta:%s" % ZONA_VERA), "finito l'incarico la gola si apre e lo si segnala una volta")
 	check(Mondo.controlla_sblocchi().is_empty() and aperte.size() == 1, "non lo si annuncia due volte")
-	check(Mondo.scheda(ZONA_VERA)["sbloccata"] and not Mondo.scheda(ZONA_VERA)["giocabile"], "aperta ma non ancora giocabile finché manca la scena")
+	check(Mondo.scheda(ZONA_VERA)["sbloccata"] and Mondo.scheda(ZONA_VERA)["giocabile"], "aperta e giocabile: la gola ha la sua scena")
 	Mondo.zona_sbloccata.disconnect(ascolto)
 	Incarichi.completati.erase(incarico)
 	GameState.new_game()

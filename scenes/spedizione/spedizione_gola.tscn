@@ -1,0 +1,50 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/spedizione/spedizione_zona.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://scenes/spedizione/contenitore_bottino.tscn" id="2_contenitore"]
+[ext_resource type="PackedScene" path="res://scenes/spedizione/punto_estrazione.tscn" id="3_uscita"]
+[ext_resource type="Script" path="res://scripts/spedizione/segreto.gd" id="4_segreto"]
+
+[node name="SpedizioneGola" type="Node3D"]
+script = ExtResource("1_script")
+zona = &"gola_di_frassino"
+ha_campo = false
+
+[node name="SaccoIngresso" parent="." instance=ExtResource("2_contenitore")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 0, 20)
+
+[node name="CassaEst" parent="." instance=ExtResource("2_contenitore")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, 8)
+tipo = &"cassa_di_legno"
+
+[node name="AltareRunico" parent="." instance=ExtResource("2_contenitore")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1.5)
+tipo = &"altare_runico"
+
+[node name="Sarcofago" parent="." instance=ExtResource("2_contenitore")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0, -9)
+tipo = &"sarcofago"
+
+[node name="ForziereDelloJarl" parent="." instance=ExtResource("2_contenitore")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -23)
+tipo = &"forziere_dello_jarl"
+
+[node name="PietraDelCorno" parent="." instance=ExtResource("3_uscita")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 0, 26)
+
+[node name="PietraDelCornoNord" parent="." instance=ExtResource("3_uscita")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0, -16)
+
+[node name="SegretoDellaNicchia" type="Node3D" parent="." groups=["punti_liberi"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.5, 0, 9)
+script = ExtResource("4_segreto")
+id = &"gola_nicchia_del_frassino"
+nome = "Nicchia del fabbro"
+oggetti = [["lingotto_di_ferro", 3], ["frammento_runico", 2], ["pozione_cura", 2]]
+
+[node name="SegretoDelFortino" type="Node3D" parent="." groups=["punti_liberi"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.5, 0, -23)
+script = ExtResource("4_segreto")
+id = &"gola_sacca_del_fortino"
+nome = "Sacca del disertore"
+oggetti = [["sacca_di_pelle", 1], ["idromele", 2], ["osso_di_draugr", 3]]

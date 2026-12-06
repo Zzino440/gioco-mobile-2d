@@ -1,0 +1,49 @@
+extends Node
+## Demo della seconda zona, per la prova automatica e per provarla sul telefono:
+## aggiungi ?scena=demo_gola all'indirizzo della build web.
+## Apre la Gola di Frassino come dopo un viaggio dalla mappa (incarico del Guardiano già fatto, tutorial saltato).
+## Con ?scena=demo_gola la prova automatica aspetta "[demo] gola pronta"; dopo ATTESA_RITORNO secondi la demo
+## torna col corno, per provare anche il ritorno alla scena dell'accampamento ("[demo] tornato al campo").
+## Sul telefono si gioca normalmente: il ritorno automatico parte solo se `ritorno_automatico` è true.
+
+const ZONA: StringName = &"gola_di_frassino"
+const ATTESA_RITORNO: float = 10.0
+
+@export var ritorno_automatico: bool = true
+
+
+func _ready() -> void:
+	GameState.new_game()
+	GameState.set_flag("tutorial_fatto", true)
+	var incarico: String = str((Spedizione.dati_zona(ZONA).get("sblocco", {}) as Dictionary).get("incarico", ""))
+	if not incarico.is_empty() and not Incarichi.completati.has(incarico):
+		Incarichi.completati.append(incarico)
+	Mondo.controlla_sblocchi()
+	Spedizione.parti(ZONA)
+	# Questo nodo sopravvive al cambio di scena: serve a far partire il ritorno.
+	_prosegui.call_deferred()
+
+
+func _prosegui() -> void:
+	var albero: SceneTree = get_tree()
+	get_parent().remove_child(self)
+	albero.root.add_child(self)
+	get_tree().change_scene_to_file(str(Spedizione.dati_zona(ZONA)["scena"]))
+	await _attendi_scena(str(Spedizione.dati_zona(ZONA)["scena"]))
+	print("[demo] gola pronta: %d nemici" % get_tree().get_nodes_in_group(&"enemies").size())
+	if not ritorno_automatico:
+		queue_free()
+		return
+	await get_tree().create_timer(ATTESA_RITORNO, false).timeout
+	if Spedizione.fase == Spedizione.Fase.IN_SPEDIZIONE and Spedizione.zona == ZONA:
+		Spedizione.suona_corno()
+		Spedizione.completa_estrazione()
+	await _attendi_scena(str(Spedizione.dati_zona(Mondo.casa())["scena"]))
+	print("[demo] tornato al campo")
+	queue_free()
+
+
+func _attendi_scena(percorso: String) -> void:
+	while get_tree().current_scene == null or get_tree().current_scene.scene_file_path != percorso or get_tree().get_first_node_in_group(&"player") == null:
+		await get_tree().process_frame
+	await get_tree().create_timer(0.5, false).timeout
