@@ -22,6 +22,19 @@
 
 ## Storia
 
+## [0.30.3] 2026-12-06 — Correzione: errore del motore nella prova "raccolta"
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- Correzione: dalla 0.30.2 la prova nel browser "raccolta" falliva per un errore del motore (`Condition "slot >= slot_max" ... get_instance (object.h:912)`), solo nella build web. La nebbiolina non si collega più al segnale `cambiate` di Impostazioni: controlla il preset due volte al secondo. Non è più segnata `qualita_ignora`: QualitaGrafica la tratta come le altre MultiMesh senza ombre.
+- Per prudenza anche le impronte: la creazione rinviata in `Personaggio._ready` usa la funzione statica `Impronte.della_scena` invece di una funzione anonima che teneva il personaggio.
+
+### Test eseguiti
+- 11 test headless verdi.
+- Impronte e nebbiolina provate di nuovo in locale (foto).
+- Prova nel browser "raccolta" in CI sul branch (`[prova-browser]`).
+
 ## [0.31.0] 2026-12-06 — Rune
 
 **Autore**: Lorenzo Belli con Claude Code
