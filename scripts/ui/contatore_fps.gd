@@ -70,7 +70,7 @@ func _process(delta: float) -> void:
 		roundi(fps), ms, roundi(picco_ms), draw, roundi(triangoli / 1000.0), Impostazioni.nome_qualita(),
 		roundi(get_tree().root.scaling_3d_scale * 100.0)]
 	# Alcuni telefoni e browser non danno il tempo della GPU (risulta 0): lo si dice invece di mostrare 0.
-	_testo.text += "\nDisegno: CPU %.1f ms  ·  GPU %s" % [cpu_ms, "%.1f ms" % gpu_ms if gpu_ms > 0.01 else "non disponibile"]
+	_testo.text += "\nDisegno: CPU %.1f ms  ·  GPU %s" % [cpu_ms, "%.1f ms" % gpu_ms if gpu_ms > 0.01 and gpu_ms < 1000.0 else "non disponibile"]
 	# Verde se si tiene il limite scelto, giallo se si perde poco, rosso se rallenta.
 	var obiettivo: float = float(Engine.max_fps) if Engine.max_fps > 0 else 60.0
 	var colore: Color = Color(0.75, 1.0, 0.7)

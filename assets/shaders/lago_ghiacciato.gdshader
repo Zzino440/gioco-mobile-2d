@@ -20,16 +20,13 @@ uniform float forza_ombre_statiche = 0.42;
 
 varying vec3 pos_mondo;
 
-float casuale(vec2 p) {
-	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
-}
+// Rumore precalcolato (tools/genera_rumore.py, variabile globale del progetto): prima si calcolava qui a ogni pixel
+// e a ogni fotogramma, quasi metà del lavoro della scheda video sul telefono. Si ripete ogni 16 unità.
+// R = strati (tre ottave), G e B = rilievo per le ondulazioni, A = rumore a un'ottava.
+global uniform sampler2D rumore_terreno : filter_linear_mipmap, repeat_enable;
 
 float rumore(vec2 p) {
-	vec2 i = floor(p);
-	vec2 f = fract(p);
-	f = f * f * (3.0 - 2.0 * f);
-	return mix(mix(casuale(i), casuale(i + vec2(1.0, 0.0)), f.x),
-			mix(casuale(i + vec2(0.0, 1.0)), casuale(i + vec2(1.0, 1.0)), f.x), f.y);
+	return texture(rumore_terreno, p * 0.0625).a;
 }
 
 // Linee sottili dove il rumore passa per 0,5: sembrano crepe nel ghiaccio.
