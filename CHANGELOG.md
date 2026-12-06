@@ -32,8 +32,8 @@
 - Le ombre fisse (Bassa e Media) restano ferme: si calcolano una volta sola.
 
 ### Test eseguiti
-- Test headless: tutti i 9, 0 falliti.
-- Misure (1280x720), main 0.25.2 → questa versione: Media 78 → 79 draw call (refoli), Bassa 71 → 72, Alta 219 → 219, interfaccia invariata. Nessun budget superato.
+- Test headless: tutti i 9, 0 falliti. Smoke test nel browser in locale su due telefoni: nessun errore.
+- Misure (1280x720), main 0.25.2 → questa versione: Media 78 → 79 draw call (refoli), Bassa 71 → 71, Alta 219 → 220, interfaccia invariata. Nessun budget superato.
 - Animazione di controllo (`anteprime/abbellimento/vento.gif`) guardata a occhio.
 
 ## [0.25.2] 2026-12-06 — Il Guardiano si annuncia, il tutorial saluta con un banner
