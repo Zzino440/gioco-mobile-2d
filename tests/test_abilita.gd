@@ -58,7 +58,9 @@ func _ready() -> void:
 	Spedizione.equipaggia(ItemDatabase.get_item(&"scudo_di_betulla"))
 	await _attendi(0.1)
 	check(Abilita.disponibile(CARICA) and Abilita.pronta(CARICA), "con lo scudo indossato è pronta")
-	check(pulsante.visible, "e il pulsante compare")
+	var tasto_hud: TouchScreenButton = main.find_child("AbilitaButton", true, false) as TouchScreenButton
+	check(tasto_hud != null and tasto_hud.visible, "e il tasto dell'Hud compare")
+	check(not pulsante.visible, "il pulsante provvisorio lascia il posto a quello dell'Hud")
 
 	print("Carica con lo scudo")
 	g.global_position = Vector3(-20, 0, 15)
@@ -79,7 +81,7 @@ func _ready() -> void:
 	check(vita - nemico.health.current == atteso, "il nemico travolto prende il danno dell'arma x%.1f una volta sola (%d)" % [float(numeri["moltiplicatore_danno"]), vita - nemico.health.current])
 	check(Abilita.ricarica(CARICA) > 0.8 and not Abilita.pronta(CARICA), "parte la ricarica")
 	await _attendi(0.1)
-	check(pulsante.ricarica > 0.8, "il pulsante mostra la ricarica")
+	check(float(main.find_child("Hud", true, false).get(&"_ricarica_abilita_valore")) > 0.8, "il tasto dell'Hud mostra lo spicchio della ricarica")
 	_premi(&"abilita_1")
 	await _attendi(0.15)
 	check(g.stato != Player.Stato.CARICA, "durante la ricarica il tasto non fa niente")
@@ -100,7 +102,7 @@ func _ready() -> void:
 	Abilita.azzera_ricariche()
 	Spedizione.togli_equip(&"scudo")
 	await _attendi(0.1)
-	check(not Abilita.disponibile(CARICA) and not pulsante.visible, "tolto lo scudo l'abilità e il pulsante spariscono")
+	check(not Abilita.disponibile(CARICA) and not pulsante.visible and not tasto_hud.visible, "tolto lo scudo l'abilità e il pulsante spariscono")
 	_premi(&"abilita_1")
 	await _attendi(0.1)
 	check(g.stato != Player.Stato.CARICA, "e il tasto non fa niente")
