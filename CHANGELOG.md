@@ -56,6 +56,20 @@
   Chi preme solo attacco ora cade una volta contro il Guardiano e perde quasi metà vita al minuto; chi schiva lo batte senza farsi toccare.
 - Screenshot in locale (xvfb) del tumulo con il Guardiano.
 
+## [0.22.1] 2026-12-06 — Draugr riconoscibili a colpo d'occhio
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- Grafica: i draugr non si confondono più col giocatore. Il corpo usa il nuovo shader `assets/shaders/spettrale.gdshader`: vestiti e pelle sbiaditi verso un grigio azzurro freddo e un alone azzurro luminoso sul contorno della sagoma (fresnel), che si vede anche da lontano e con grafica Bassa. Restano la postura curva da zombie e gli occhi che brillano.
+- Il draugr grande non porta più lo scudo di legno, che era identico a quello del giocatore: ora tiene solo l'ascia.
+- `ModelloPersonaggio.spettrale` (opzione nelle scene dei nemici) sostituisce il materiale "corpo" dell'atlante con quello spettrale, condiviso per texture. Non aggiunge chiamate di disegno, e il riscaldamento degli shader lo prepara già all'avvio.
+
+### Test eseguiti
+- Test headless: tutti i 9 (bilanciamento 148, combattimento 52, incarichi 60, interfaccia 21, raccolta 133, sistemi 159, spedizione 223, spedizione valle 65, tutorial 25 controlli), 0 falliti.
+- Misure (1280x720), main 0.22.0 → questa versione: Alta 219 → 213 draw call (senza scudo), Media 73 → 73, Bassa 67 → 67, interfaccia 44 → 43. Nessun budget superato.
+- Screenshot prima/dopo dalla telecamera di gioco (Media e Bassa) controllati a occhio.
+
 ## [0.22.0] 2026-12-05 — HUD nordico moderno
 
 **Autore**: Lorenzo Belli con Claude Code

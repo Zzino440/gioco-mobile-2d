@@ -28,6 +28,7 @@ animazione_rinascita = &"LayToIdle"
 [node name="Modello" type="Node3D" parent="."]
 transform = Transform3D(1.4, 0, 0, 0, 1.4, 0, 0, 0, 1.4, 0, 0, 0)
 script = ExtResource("2_modello")
+spettrale = true
 alias = {
 "Hit_A": "Hit_Chest",
 "Hit_B": "Hit_Head"
