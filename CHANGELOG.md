@@ -22,6 +22,19 @@
 
 ## Storia
 
+## [0.34.0] 2026-12-06 — "Ora puoi creare" al ritorno
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- Ciclo di gioco: tornando all'accampamento, dopo il banner del bottino ne arriva un secondo, **"Ora puoi creare"**, con le ricette diventate possibili grazie a quello che si è portato a casa (al massimo tre nomi, poi "e altre N") e l'invito ad andare al banco da lavoro. Si annunciano solo le ricette che alla partenza non erano possibili, contando zaino e magazzino insieme.
+- Codice: `Spedizione.ricette_possibili()`, campo `ricette_nuove` nel riepilogo del segnale `rientrata` (`docs/spedizione.md`). Se la partita viene caricata a metà spedizione non si annuncia niente. Nessun elemento grafico nuovo: usa il banner che c'era già.
+
+### Test eseguiti
+- 11 test headless verdi; `test_spedizione` (269 controlli) copre la ricetta nuova, quella già possibile alla partenza e la partita caricata a metà.
+- Banner controllato in una schermata in locale ("Bende, Corazza di pelle · vai al banco da lavoro").
+- Bot playtest 180 s, seme 0, valle e Gola: soglie rispettate. I numeri di gioco non cambiano (nessun dato toccato); nella valle il bot ha ricevuto l'annuncio 7 volte in 12 minuti simulati.
+
 ## [0.33.0] 2026-12-06 — Lupi
 
 **Autore**: Lorenzo Belli con Claude Code
