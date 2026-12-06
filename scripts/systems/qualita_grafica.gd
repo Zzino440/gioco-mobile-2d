@@ -34,14 +34,15 @@ const NOMI: PackedStringArray = ["Bassa", "Media", "Alta"]
 ## distanza: moltiplica distanza di disegno e foschia; densita: frazione di erba e sassi disegnati;
 ## particelle: frazione delle particelle; altezza_3d: oltre questa altezza in pixel la scena 3D
 ## viene disegnata più piccola e ingrandita; lod: soglia dei livelli di dettaglio delle mesh (più alta =
-## modelli semplificati prima); msaa: antialiasing; bagliore: glow dell'ambiente.
+## modelli semplificati prima); msaa: antialiasing (sulle GPU dei telefoni, che disegnano a riquadri, si
+## risolve dentro il chip e costa poco; rende lisci i bordi anche con la scena 3D ridotta al 60%); bagliore: glow dell'ambiente.
 const PRESET: Array[Dictionary] = [
 	{"ombre": false, "ombre_atlante": 1024, "ombre_morbide": 0, "ombre_divise": false, "ombre_raggio": 0.0, "ombre_minime": 0.0, "ombre_finte": true, "ombre_statiche": true, "distanza": 0.65, "densita": 0.3,
 		"particelle": 0.5, "altezza_3d": 540.0, "lod": 4.0, "msaa": Viewport.MSAA_DISABLED, "bagliore": false},
 	{"ombre": false, "ombre_atlante": 1024, "ombre_morbide": 0, "ombre_divise": false, "ombre_raggio": 30.0, "ombre_minime": 1.1, "ombre_finte": true, "ombre_statiche": true, "distanza": 0.85, "densita": 0.6,
-		"particelle": 0.75, "altezza_3d": 720.0, "lod": 2.0, "msaa": Viewport.MSAA_DISABLED, "bagliore": false},
+		"particelle": 0.75, "altezza_3d": 720.0, "lod": 2.0, "msaa": Viewport.MSAA_2X, "bagliore": false},
 	{"ombre": true, "ombre_atlante": 2048, "ombre_morbide": 1, "ombre_divise": true, "ombre_raggio": 0.0, "ombre_minime": 0.0, "ombre_finte": false, "ombre_statiche": false, "distanza": 1.0, "densita": 1.0,
-		"particelle": 1.0, "altezza_3d": 900.0, "lod": 1.0, "msaa": Viewport.MSAA_2X, "bagliore": true},
+		"particelle": 1.0, "altezza_3d": 900.0, "lod": 1.0, "msaa": Viewport.MSAA_4X, "bagliore": true},
 ]
 
 ## Sotto questa quantità le particelle (fiamme, scintille) non vengono ridotte: sono già poche.
