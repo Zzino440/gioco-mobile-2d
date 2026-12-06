@@ -103,6 +103,7 @@ func _ready() -> void:
 	add_child(_nevicata)
 	_refoli = Effetti.refoli(Vector3(34.0, 0.4, 24.0), 26)
 	add_child(_refoli)
+	add_child(Nebbiolina.new(self, laghi, LIVELLO_ACQUA))
 	_crea_vignettatura()
 	# Coperto da "Preparo la grafica…": i primi fotogrammi (materiali, ombre) sono i più lenti.
 	RiscaldamentoShader.avvia(self, true)
