@@ -22,7 +22,7 @@
 
 ## Storia
 
-## [0.28.0] 2026-12-06 — Gola di Frassino: la seconda zona e il viaggio
+## [0.29.0] 2026-12-06 — Gola di Frassino: la seconda zona e il viaggio
 
 **Autore**: Lorenzo Belli con Claude Code
 
@@ -45,6 +45,20 @@
 | schiva | 8 → 10 | 4,71 → 2,63 s | 0 → 1 | 0 → 0 | 7,3 → 10,0 | 26 → 21 |
 | raccoglitore | 7 → 8 | 5,04 → 5,55 s | 1 → 0 | 0 → 0 | 21,7 → 26,0 | 22 → 19 |
 | esploratore | 11 → 9 | 11,24 → 2,31 s | 1 → 0 | 0 → 0 | 17,0 → 16,3 | 22 → 30 |
+
+## [0.28.0] 2026-12-06 — Zaino e menu in stile moderno
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- UI: tutte le schermate (zaino, banco, magazzino, bottino, incarichi, pausa, opzioni) passano allo stile "nordico moderno" dell'HUD: vetro scuro con angoli tondi e un filo d'oro sottile, niente più telai di ferro, borchie e nodi agli angoli. Le schede in alto hanno una riga d'oro sotto quella attiva; i pulsanti d'oro sono pieni e lisci. Stesse dimensioni e margini delle cornici di prima (`tools/genera_ui.py`, funzioni `*_moderno`), quindi il tema non cambia.
+- Zaino: le caselle degli oggetti rari, epici e leggendari hanno una cornice e un velo del colore della rarità (anche nel magazzino e negli indossati). Sotto il titolo una barra mostra quanto è pieno lo zaino (rossa quando restano 2 posti). Nuovo pulsante "Ordina": prima l'equipaggiamento, poi consumabili e materiali, i più rari prima (`Inventory.ordina()`).
+- Menu di pausa più compatto: con la voce "Mappa del mondo" non usciva più dallo schermo.
+
+### Test eseguiti
+- Tutti i test headless verdi; nuovi controlli in `test_sistemi` per `Inventory.ordina()`.
+- Prova nel browser locale (`smoke_test.mjs`, telefono allungato): nessun errore. Foto controllate.
+- Misura: interfaccia 45 draw call (budget 50/100).
 
 ## [0.27.2] 2026-12-06 — Colpi che si sentono
 

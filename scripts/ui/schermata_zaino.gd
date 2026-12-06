@@ -60,6 +60,10 @@ var _pagina_banco: Control
 var _griglia: GridContainer
 var _scorrimento_borsa: ScrollContainer
 var _titolo_borsa: Label
+var _barra_borsa: ProgressBar
+var _ordina: Button
+## Una cornice colorata per rarità, condivisa da tutte le caselle (così il motore le raggruppa).
+var _stili_rarita: Dictionary = {}
 var _slot_equip: Dictionary = {}
 var _statistiche: Label
 var _det_icona: TextureRect
@@ -326,8 +330,27 @@ func _costruisci_zaino() -> Control:
 	borsa.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	borsa.add_theme_constant_override(&"separation", 10)
 	riga.add_child(borsa)
+	var testa_borsa: HBoxContainer = HBoxContainer.new()
+	testa_borsa.add_theme_constant_override(&"separation", 12)
+	borsa.add_child(testa_borsa)
 	_titolo_borsa = _etichetta("Zaino", &"Titolo", 26)
-	borsa.add_child(_titolo_borsa)
+	_titolo_borsa.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	testa_borsa.add_child(_titolo_borsa)
+	_ordina = Button.new()
+	_ordina.text = "Ordina"
+	_ordina.custom_minimum_size = Vector2(150, 56)
+	_ordina.add_theme_font_size_override(&"font_size", 22)
+	_ordina.pressed.connect(func() -> void:
+		Impostazioni.vibra(15)
+		_indice_scelto = -1
+		GameState.inventory.ordina())
+	testa_borsa.add_child(_ordina)
+	# Quanto è pieno lo zaino: oro, rossa quando restano 2 posti o meno.
+	_barra_borsa = ProgressBar.new()
+	_barra_borsa.custom_minimum_size = Vector2(0, 8)
+	_barra_borsa.show_percentage = false
+	_barra_borsa.max_value = 1.0
+	borsa.add_child(_barra_borsa)
 	_scorrimento_borsa = ScrollContainer.new()
 	_scorrimento_borsa.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_scorrimento_borsa.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -532,6 +555,36 @@ func _etichetta(testo: String, variante: StringName, dimensione: int) -> Label:
 	return l
 
 
+## Cornice e velo del colore della rarità sopra la casella (niente per gli oggetti comuni).
+func _segna_rarita(casella: Button, item: ItemData) -> void:
+	var segno: Panel = casella.get_node_or_null(^"Rarita") as Panel
+	var visibile: bool = item != null and item.rarita > ItemData.Rarita.COMUNE
+	if segno == null:
+		if not visibile:
+			return
+		segno = Panel.new()
+		segno.name = "Rarita"
+		segno.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		segno.set_anchors_preset(Control.PRESET_FULL_RECT)
+		segno.offset_left = 4
+		segno.offset_top = 4
+		segno.offset_right = -4
+		segno.offset_bottom = -4
+		casella.add_child(segno)
+	segno.visible = visibile
+	if not visibile:
+		return
+	if not _stili_rarita.has(item.rarita):
+		var stile: StyleBoxFlat = StyleBoxFlat.new()
+		var colore: Color = item.colore_rarita()
+		stile.bg_color = Color(colore, 0.14)
+		stile.border_color = Color(colore, 0.85)
+		stile.set_border_width_all(2)
+		stile.set_corner_radius_all(12)
+		_stili_rarita[item.rarita] = stile
+	segno.add_theme_stylebox_override(&"panel", _stili_rarita[item.rarita])
+
+
 func _icona_grande() -> TextureRect:
 	var t: TextureRect = TextureRect.new()
 	t.custom_minimum_size = Vector2(88, 88)
@@ -657,10 +710,12 @@ func _riempi_griglia(griglia: GridContainer, inventario: Inventory, posti: int, 
 			b.icon = (inventario.slots[i]["item"] as ItemData).icon
 			b.disabled = false
 			q.text = str(quante) if quante > 1 else ""
+			_segna_rarita(b, inventario.slots[i]["item"])
 		else:
 			b.icon = null
 			b.disabled = true
 			q.text = ""
+			_segna_rarita(b, null)
 
 
 func _sposta_dallo_zaino(indice: int) -> void:
@@ -709,6 +764,9 @@ func _aggiorna_zaino() -> void:
 	var inv: Inventory = GameState.inventory
 	var totale: int = inv.max_slots if inv.max_slots > 0 else maxi(inv.slots.size(), 24)
 	_titolo_borsa.text = "Zaino  %d / %d" % [inv.slots.size(), totale]
+	_barra_borsa.value = float(inv.slots.size()) / float(maxi(totale, 1))
+	_barra_borsa.modulate = Color(1.0, 0.55, 0.5) if totale - inv.slots.size() <= 2 else Color.WHITE
+	_ordina.disabled = inv.slots.size() < 2
 	if _indice_scelto >= inv.slots.size():
 		_indice_scelto = -1
 	while _griglia.get_child_count() < totale:
@@ -728,14 +786,17 @@ func _aggiorna_zaino() -> void:
 			b.icon = item.icon
 			b.disabled = false
 			q.text = str(quante) if quante > 1 else ""
+			_segna_rarita(b, item)
 		else:
 			b.icon = null
 			b.disabled = true
 			q.text = ""
+			_segna_rarita(b, null)
 		b.set_pressed_no_signal(i == _indice_scelto)
 	for slot: StringName in _slot_equip:
 		var b: Button = _slot_equip[slot]
 		var item: ItemData = _pezzo(slot)
+		_segna_rarita(b, item)
 		b.icon = item.icon if item != null and item.icon != null else ICONE_SLOT[slot]
 		b.modulate = Color.WHITE
 		b.self_modulate = Color.WHITE if item != null else Color(1, 1, 1, 1)
@@ -745,7 +806,7 @@ func _aggiorna_zaino() -> void:
 		b.set_pressed_no_signal(slot == _equip_scelto)
 	var attacco: int = _bonus(&"attacco")
 	var difesa: int = _bonus(&"difesa")
-	_statistiche.text = "Attacco  +%d\nDifesa   +%d" % [attacco, difesa]
+	_statistiche.text = "Attacco  +%d\nDifesa  +%d" % [attacco, difesa]
 	_aggiorna_dettaglio()
 
 
