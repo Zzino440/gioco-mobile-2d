@@ -1,14 +1,16 @@
 class_name SchermataZaino
 extends Control
-## Schermata a tutto schermo con due schede:
+## Schermata a tutto schermo con tre schede:
 ## - Zaino: equipaggiamento indossato a sinistra, oggetti al centro, dettagli e azioni a destra.
 ## - Banco da lavoro: categorie, ricette (data/recipes/) e ingredienti con quello che manca in rosso.
+##   All'accampamento conta anche il magazzino (Crafting.scorta_campo()).
+## - Magazzino (solo all'accampamento): zaino a sinistra, magazzino a destra; toccando un oggetto si sposta.
 ## La apre e chiude l'autoload Interfaccia (il gioco resta in pausa mentre è aperta).
 ## La struttura è costruita da codice perché quasi tutto dipende dai dati (oggetti, ricette).
 
 signal chiusa
 
-enum Scheda { ZAINO, BANCO }
+enum Scheda { ZAINO, BANCO, MAGAZZINO }
 
 const LATO_SLOT: float = 84.0
 const SPAZIO_SLOT: int = 6
@@ -77,6 +79,13 @@ var _ric_testo: Label
 var _ric_ingredienti: VBoxContainer
 var _ric_crea: Button
 var _ric_messaggio: Label
+var _pagina_magazzino: Control
+var _griglia_mag_zaino: GridContainer
+var _griglia_mag: GridContainer
+var _titolo_mag_zaino: Label
+var _titolo_mag: Label
+var _mag_messaggio: Label
+var _mag_deposita: Button
 
 
 func _ready() -> void:
@@ -84,6 +93,8 @@ func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	_costruisci()
 	GameState.inventory.changed.connect(_aggiorna)
+	Spedizione.magazzino.changed.connect(_aggiorna)
+	Spedizione.fase_cambiata.connect(func(_f: Variant) -> void: _aggiorna_schede())
 	Spedizione.equipaggiamento_cambiato.connect(func(_slot: StringName) -> void: _aggiorna())
 	get_viewport().size_changed.connect(_adatta)
 	# Qualunque modo di nasconderlo (chiudi, Interfaccia.riprendi, cambio scena) riaccende il 3D.
@@ -97,6 +108,10 @@ func apri(quale: Scheda = Scheda.ZAINO) -> void:
 	_indice_scelto = -1
 	_equip_scelto = &""
 	_ric_messaggio.text = ""
+	_mag_messaggio.text = "Tocca un oggetto per spostarlo"
+	_aggiorna_schede()
+	if quale == Scheda.MAGAZZINO and not _al_campo():
+		quale = Scheda.ZAINO
 	mostra_scheda(quale)
 	_ferma_3d()
 	show()
@@ -117,6 +132,7 @@ func mostra_scheda(quale: Scheda) -> void:
 	scheda = quale
 	_pagina_zaino.visible = quale == Scheda.ZAINO
 	_pagina_banco.visible = quale == Scheda.BANCO
+	_pagina_magazzino.visible = quale == Scheda.MAGAZZINO
 	for k: Scheda in _schede:
 		(_schede[k] as Button).set_pressed_no_signal(k == quale)
 	_aggiorna()
@@ -124,11 +140,15 @@ func mostra_scheda(quale: Scheda) -> void:
 		var albero: SceneTree = get_tree()
 		await albero.process_frame
 		if is_inside_tree():
+			if scheda == Scheda.MAGAZZINO:
+				_colonne_magazzino()
+				_aggiorna_magazzino()
+				await albero.process_frame
 			_segnala_posizioni()
 
 
 func _segnala_posizioni() -> void:
-	for nome: String in ["chiudi", "scheda_banco", "scheda_zaino", "azione", "crea", "slot_0", "slot_1", "ricetta_0", "ricetta_1"]:
+	for nome: String in ["chiudi", "scheda_banco", "scheda_zaino", "scheda_magazzino", "azione", "crea", "slot_0", "slot_1", "ricetta_0", "ricetta_1", "mag_zaino_0", "mag_0", "deposita"]:
 		var p: Vector2 = posizione_di(nome)
 		if p.x >= 0.0 and OS.has_feature("web"):
 			print("[ui] pos %s %d %d %d" % [nome, roundi(p.x), roundi(p.y), roundi(get_viewport_rect().size.x)])
@@ -141,6 +161,8 @@ func posizione_di(nome: String) -> Vector2:
 		"chiudi": nodo = find_child("Chiudi", true, false) as Control
 		"scheda_banco": nodo = _schede[Scheda.BANCO]
 		"scheda_zaino": nodo = _schede[Scheda.ZAINO]
+		"scheda_magazzino": nodo = _schede[Scheda.MAGAZZINO] if (_schede[Scheda.MAGAZZINO] as Control).visible else null
+		"deposita": nodo = _mag_deposita if _pagina_magazzino.visible else null
 		"crea": nodo = _ric_crea
 		"azione": nodo = _det_azione
 		_:
@@ -148,6 +170,11 @@ func posizione_di(nome: String) -> Vector2:
 				var i: int = int(nome.trim_prefix("slot_"))
 				if i < _griglia.get_child_count():
 					nodo = _griglia.get_child(i) as Control
+			elif nome.begins_with("mag_zaino_") or nome.begins_with("mag_"):
+				var griglia: GridContainer = _griglia_mag_zaino if nome.begins_with("mag_zaino_") else _griglia_mag
+				var m: int = int(nome.get_slice("_", nome.get_slice_count("_") - 1))
+				if _pagina_magazzino.visible and m < griglia.get_child_count():
+					nodo = griglia.get_child(m) as Control
 			elif nome.begins_with("ricetta_"):
 				var r: int = int(nome.trim_prefix("ricetta_"))
 				if r < _lista_ricette.get_child_count():
@@ -228,6 +255,7 @@ func _costruisci() -> void:
 	colonna.add_child(testa)
 	_schede[Scheda.ZAINO] = _scheda("Zaino", preload("res://assets/ui/icone/zaino.svg"), Scheda.ZAINO)
 	_schede[Scheda.BANCO] = _scheda("Banco da lavoro", preload("res://assets/ui/icone/incudine.svg"), Scheda.BANCO)
+	_schede[Scheda.MAGAZZINO] = _scheda("Magazzino", preload("res://assets/ui/icone/forziere.svg"), Scheda.MAGAZZINO)
 	for k: Scheda in _schede:
 		testa.add_child(_schede[k])
 	var spazio: Control = Control.new()
@@ -249,7 +277,8 @@ func _costruisci() -> void:
 	corpo.add_child(pagine)
 	_pagina_zaino = _costruisci_zaino()
 	_pagina_banco = _costruisci_banco()
-	for pagina: Control in [_pagina_zaino, _pagina_banco]:
+	_pagina_magazzino = _costruisci_magazzino()
+	for pagina: Control in [_pagina_zaino, _pagina_banco, _pagina_magazzino]:
 		pagina.set_anchors_preset(Control.PRESET_FULL_RECT)
 		pagine.add_child(pagina)
 
@@ -259,7 +288,7 @@ func _scheda(testo: String, icona: Texture2D, quale: Scheda) -> Button:
 	b.theme_type_variation = &"Scheda"
 	b.text = testo
 	b.icon = icona
-	b.expand_icon = true
+	b.expand_icon = false # con expand_icon il testo si prende tutto lo spazio e l'icona sparisce
 	b.toggle_mode = true
 	b.custom_minimum_size = Vector2(0, 76)
 	b.add_theme_constant_override(&"icon_max_width", 40)
@@ -442,6 +471,58 @@ func _costruisci_banco() -> Control:
 	return riga
 
 
+## Due griglie affiancate: zaino a sinistra, magazzino a destra. In mezzo, il pulsante per depositare
+## in un colpo tutti i materiali. Toccando un oggetto si sposta tutta la pila dall'altra parte.
+func _costruisci_magazzino() -> Control:
+	var colonna: VBoxContainer = VBoxContainer.new()
+	colonna.add_theme_constant_override(&"separation", 10)
+	var riga: HBoxContainer = HBoxContainer.new()
+	riga.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	riga.add_theme_constant_override(&"separation", 20)
+	colonna.add_child(riga)
+	var parti: Array = []
+	for lato: int in 2:
+		var pannello: VBoxContainer = VBoxContainer.new()
+		pannello.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		pannello.add_theme_constant_override(&"separation", 10)
+		riga.add_child(pannello)
+		var titolo: Label = _etichetta("", &"Titolo", 26)
+		pannello.add_child(titolo)
+		var scorrimento: ScrollContainer = ScrollContainer.new()
+		scorrimento.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		scorrimento.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+		pannello.add_child(scorrimento)
+		var griglia: GridContainer = GridContainer.new()
+		griglia.columns = 5
+		griglia.add_theme_constant_override(&"h_separation", SPAZIO_SLOT)
+		griglia.add_theme_constant_override(&"v_separation", SPAZIO_SLOT)
+		scorrimento.add_child(griglia)
+		parti.append([titolo, griglia])
+		if lato == 0:
+			riga.add_child(VSeparator.new())
+	_titolo_mag_zaino = parti[0][0]
+	_griglia_mag_zaino = parti[0][1]
+	_titolo_mag = parti[1][0]
+	_griglia_mag = parti[1][1]
+	var piede: HBoxContainer = HBoxContainer.new()
+	piede.add_theme_constant_override(&"separation", 16)
+	colonna.add_child(piede)
+	_mag_messaggio = _etichetta("", &"Sottotitolo", 22)
+	_mag_messaggio.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_mag_messaggio.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	piede.add_child(_mag_messaggio)
+	_mag_deposita = Button.new()
+	_mag_deposita.theme_type_variation = &"PulsanteOro"
+	_mag_deposita.text = "Deposita i materiali"
+	_mag_deposita.icon = preload("res://assets/ui/icone/forziere.svg")
+	_mag_deposita.expand_icon = false
+	_mag_deposita.add_theme_constant_override(&"icon_max_width", 40)
+	_mag_deposita.custom_minimum_size = Vector2(320, 72)
+	_mag_deposita.pressed.connect(_deposita_materiali)
+	piede.add_child(_mag_deposita)
+	return colonna
+
+
 func _etichetta(testo: String, variante: StringName, dimensione: int) -> Label:
 	var l: Label = Label.new()
 	l.text = testo
@@ -509,13 +590,119 @@ func _adatta() -> void:
 		return
 	var larghezza: float = _scorrimento_borsa.size.x - 14.0
 	_griglia.columns = maxi(4, floori((larghezza + SPAZIO_SLOT) / (LATO_SLOT + SPAZIO_SLOT)))
+	_colonne_magazzino()
+	if scheda == Scheda.MAGAZZINO:
+		_aggiorna_magazzino()
 
 
 func _aggiorna() -> void:
-	if scheda == Scheda.ZAINO:
-		_aggiorna_zaino()
+	match scheda:
+		Scheda.ZAINO: _aggiorna_zaino()
+		Scheda.BANCO: _aggiorna_banco()
+		Scheda.MAGAZZINO: _aggiorna_magazzino()
+
+
+func _colonne_magazzino() -> void:
+	for griglia: GridContainer in [_griglia_mag_zaino, _griglia_mag]:
+		var spazio: float = (griglia.get_parent() as Control).size.x - 14.0
+		if spazio > 0.0:
+			griglia.columns = maxi(3, floori((spazio + SPAZIO_SLOT) / (LATO_SLOT + SPAZIO_SLOT)))
+
+
+func _al_campo() -> bool:
+	return Spedizione.fase == Spedizione.Fase.ACCAMPAMENTO
+
+
+## La scheda Magazzino c'è solo all'accampamento; se si parte mentre è aperta si torna allo zaino.
+func _aggiorna_schede() -> void:
+	var campo: bool = _al_campo()
+	(_schede[Scheda.MAGAZZINO] as Control).visible = campo
+	if not campo and scheda == Scheda.MAGAZZINO and visible:
+		mostra_scheda(Scheda.ZAINO)
+
+
+func _aggiorna_magazzino() -> void:
+	var zaino: Inventory = GameState.inventory
+	var posti: int = zaino.max_slots if zaino.max_slots > 0 else maxi(zaino.slots.size(), 24)
+	_titolo_mag_zaino.text = "Zaino  %d / %d" % [zaino.slots.size(), posti]
+	_riempi_griglia(_griglia_mag_zaino, zaino, posti, _sposta_dallo_zaino)
+	var magazzino: Inventory = Spedizione.magazzino
+	var colonne: int = maxi(_griglia_mag.columns, 1)
+	var righe: int = maxi(ceili(float(magazzino.slots.size() + 1) / colonne), 4)
+	var tipi: int = magazzino.slots.size()
+	_titolo_mag.text = "Magazzino  ·  vuoto" if tipi == 0 else ("Magazzino  ·  %d %s" % [tipi, "oggetto" if tipi == 1 else "oggetti"])
+	_riempi_griglia(_griglia_mag, magazzino, righe * colonne, _sposta_dal_magazzino)
+	var materiali: bool = false
+	for voce: Dictionary in zaino.slots:
+		materiali = materiali or (voce["item"] as ItemData).category == ItemData.Category.MATERIALE
+	_mag_deposita.disabled = not materiali
+
+
+## Mostra `inventario` in `griglia` con `posti` caselle; toccando una casella piena si chiama `azione(indice)`.
+func _riempi_griglia(griglia: GridContainer, inventario: Inventory, posti: int, azione: Callable) -> void:
+	while griglia.get_child_count() < posti:
+		var nuovo: Button = _nuovo_slot()
+		nuovo.toggle_mode = false
+		nuovo.pressed.connect(func() -> void: azione.call(nuovo.get_index()))
+		griglia.add_child(nuovo)
+	while griglia.get_child_count() > posti:
+		var ultimo: Node = griglia.get_child(griglia.get_child_count() - 1)
+		griglia.remove_child(ultimo)
+		ultimo.queue_free()
+	for i: int in posti:
+		var b: Button = griglia.get_child(i) as Button
+		var q: Label = b.get_node(^"Quantita") as Label
+		if i < inventario.slots.size():
+			var quante: int = inventario.slots[i]["quantity"]
+			b.icon = (inventario.slots[i]["item"] as ItemData).icon
+			b.disabled = false
+			q.text = str(quante) if quante > 1 else ""
+		else:
+			b.icon = null
+			b.disabled = true
+			q.text = ""
+
+
+func _sposta_dallo_zaino(indice: int) -> void:
+	if indice >= GameState.inventory.slots.size():
+		return
+	var voce: Dictionary = GameState.inventory.slots[indice]
+	var oggetto: ItemData = voce["item"]
+	var spostati: int = Spedizione.deposita(oggetto, int(voce["quantity"]))
+	_esito_spostamento(oggetto, spostati, "Messo nel magazzino", "Non si può depositare qui")
+
+
+func _sposta_dal_magazzino(indice: int) -> void:
+	if indice >= Spedizione.magazzino.slots.size():
+		return
+	var voce: Dictionary = Spedizione.magazzino.slots[indice]
+	var oggetto: ItemData = voce["item"]
+	var spostati: int = Spedizione.preleva(oggetto, int(voce["quantity"]))
+	_esito_spostamento(oggetto, spostati, "Preso", "Zaino pieno")
+
+
+func _esito_spostamento(oggetto: ItemData, spostati: int, fatto: String, fallito: String) -> void:
+	if spostati > 0:
+		print("[gioco] magazzino: %s %d %s" % [fatto.to_lower(), spostati, oggetto.id])
+		Impostazioni.vibra(15)
+		_mag_messaggio.add_theme_color_override(&"font_color", COLORE_OK)
+		_mag_messaggio.text = "%s: %s%s" % [fatto, oggetto.display_name, " ×%d" % spostati if spostati > 1 else ""]
 	else:
-		_aggiorna_banco()
+		_mag_messaggio.add_theme_color_override(&"font_color", COLORE_MANCA)
+		_mag_messaggio.text = fallito
+	_aggiorna_magazzino()
+
+
+func _deposita_materiali() -> void:
+	var spostati: Array = Spedizione.deposita_bottino()
+	var totale: int = 0
+	for voce: Array in spostati:
+		totale += int(voce[1])
+	print("[gioco] magazzino: depositati %d materiali" % totale)
+	Impostazioni.vibra(25)
+	_mag_messaggio.add_theme_color_override(&"font_color", COLORE_OK if totale > 0 else COLORE_MANCA)
+	_mag_messaggio.text = "Depositati %d materiali" % totale if totale > 0 else "Nessun materiale da depositare"
+	_aggiorna_magazzino()
 
 
 func _aggiorna_zaino() -> void:
@@ -640,13 +827,14 @@ func _aggiorna_banco() -> void:
 		_lista_ricette.remove_child(figlio)
 		figlio.queue_free()
 	var ricette: Array[RecipeData] = Crafting.available_recipes(_categoria)
+	var scorta: Inventory = Crafting.scorta_campo()
 	if _ricetta_scelta == null or not ricette.has(_ricetta_scelta):
 		_ricetta_scelta = ricette[0] if not ricette.is_empty() else null
 	for ricetta: RecipeData in ricette:
 		var item: ItemData = ricetta.result_item()
 		if item == null:
 			continue
-		var possibili: int = Crafting.max_crafts(ricetta, GameState.inventory)
+		var possibili: int = Crafting.max_crafts(ricetta, GameState.inventory, scorta)
 		var b: Button = Button.new()
 		b.theme_type_variation = &"Slot"
 		b.toggle_mode = true
@@ -692,11 +880,12 @@ func _aggiorna_ricetta() -> void:
 	_ric_icona.texture = item.icon
 	_ric_nome.text = item.display_name + (" ×%d" % ricetta.result_amount if ricetta.result_amount > 1 else "")
 	_ric_testo.text = item.description
-	_ric_ingredienti.add_child(_etichetta("Servono", &"Sottotitolo", 22))
+	var scorta: Inventory = Crafting.scorta_campo()
+	_ric_ingredienti.add_child(_etichetta("Servono (zaino + magazzino)" if scorta != null else "Servono (nello zaino)", &"Sottotitolo", 22))
 	for id: Variant in ricetta.ingredients:
 		var ingrediente: ItemData = ItemDatabase.get_item(StringName(str(id)))
 		var serve: int = int(ricetta.ingredients[id])
-		var ho: int = GameState.inventory.count(StringName(str(id)))
+		var ho: int = Crafting.conta(StringName(str(id)), GameState.inventory, scorta)
 		var r: HBoxContainer = HBoxContainer.new()
 		r.add_theme_constant_override(&"separation", 10)
 		var t: TextureRect = TextureRect.new()
@@ -712,7 +901,7 @@ func _aggiorna_ricetta() -> void:
 		conto.add_theme_color_override(&"font_color", COLORE_OK if ho >= serve else COLORE_MANCA)
 		r.add_child(conto)
 		_ric_ingredienti.add_child(r)
-	_ric_crea.disabled = not Crafting.can_craft(ricetta, GameState.inventory)
+	_ric_crea.disabled = not Crafting.can_craft(ricetta, GameState.inventory, scorta)
 
 
 # ---------------------------------------------------------------- azioni
@@ -772,14 +961,17 @@ func _crea() -> void:
 	var ricetta: RecipeData = _ricetta_scelta
 	if ricetta == null:
 		return
-	if Crafting.craft(ricetta, GameState.inventory):
+	var scorta: Inventory = Crafting.scorta_campo()
+	var zaino_prima: int = GameState.inventory.count(ricetta.result)
+	if Crafting.craft(ricetta, GameState.inventory, scorta):
 		print("[gioco] creato: ", ricetta.result)
+		var nel_magazzino: bool = GameState.inventory.count(ricetta.result) - zaino_prima < ricetta.result_amount
 		Impostazioni.vibra(40)
 		_aggiorna_banco()
 		_ric_messaggio.add_theme_color_override(&"font_color", COLORE_OK)
-		_ric_messaggio.text = "Creato: %s" % ricetta.result_item().display_name
+		_ric_messaggio.text = "Creato: %s%s" % [ricetta.result_item().display_name, " (nel magazzino)" if nel_magazzino else ""]
 		_ric_icona.scale = Vector2.ONE * 1.3
 		create_tween().tween_property(_ric_icona, "scale", Vector2.ONE, 0.25).set_trans(Tween.TRANS_BACK)
 	else:
 		_ric_messaggio.add_theme_color_override(&"font_color", COLORE_MANCA)
-		_ric_messaggio.text = "Mancano ingredienti" if not Crafting.can_craft(ricetta, GameState.inventory) else "Zaino pieno"
+		_ric_messaggio.text = "Mancano ingredienti" if not Crafting.can_craft(ricetta, GameState.inventory, scorta) else "Zaino pieno"

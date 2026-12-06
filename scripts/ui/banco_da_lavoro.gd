@@ -6,6 +6,8 @@ extends Node3D
 
 var raggio_interazione: float = 2.8
 var testo_interazione: String = "Forgia"
+## Letta dalla minimappa: l'incudine al posto del punto d'oro.
+var icona_mappa: Texture2D = preload("res://assets/ui/icone/incudine.svg")
 
 var _runa: MeshInstance3D
 var _tempo: float = 0.0

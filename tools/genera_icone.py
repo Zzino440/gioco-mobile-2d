@@ -96,6 +96,17 @@ ICONE: dict[str, tuple[str, tuple[str, ...]]] = {
 		'<rect x="74" y="18" width="28" height="92" rx="8" fill="url(#acciaio)"/>',
 		("acciaio",),
 	),
+	# Forziere del magazzino: coperchio bombato di legno, fasce di ferro e serratura d'oro.
+	"forziere": (
+		'<path d="M18 56 C18 30 110 30 110 56 Z" fill="url(#legno)"/>'
+		'<rect x="18" y="56" width="92" height="52" rx="6" fill="url(#legno)"/>'
+		'<path d="M18 62 L110 62" stroke-width="8"/>'
+		'<path d="M18 62 L110 62" stroke="url(#ferro)" stroke-width="4"/>'
+		'<path d="M38 36 L38 108 M90 36 L90 108" stroke-width="12"/>'
+		'<path d="M38 38 L38 106 M90 38 L90 106" stroke="url(#ferro)" stroke-width="6"/>'
+		'<rect x="54" y="54" width="20" height="26" rx="4" fill="url(#oro)"/>',
+		("legno", "ferro", "oro"),
+	),
 	"incudine": (
 		'<path d="M14 36 L96 36 C108 36 116 42 118 50 L80 56 L76 76 L92 92 L92 108 L36 108 L36 92 L52 76 L48 56 C30 56 18 50 14 36 Z" fill="url(#ferro)"/>'
 		'<path d="M22 40 L94 40" stroke="#ffffff" stroke-width="3" opacity="0.6"/>'
