@@ -32,8 +32,9 @@
 - Natura: sassi ed erba secca si raggruppano anche ai piedi di alberi e massi, come in natura, invece di stare solo sparsi a puntini. Usano gli stessi MultiMesh, quindi nessuna chiamata di disegno 3D in più.
 
 ### Test eseguiti
-- Test headless: tutti i 9, 0 falliti.
-- Misure (1280x720), confronto tra main 0.25.0 e questa versione: Alta da 219 a 216 draw call, Media da 76 a 76 (73k triangoli), Bassa da 69 a 70 (la differenza di ±1 è normale tra una misura e l'altra), interfaccia da 44 a 47 (+1 della vignettatura, il resto è variazione). Nessun budget superato.
+- Test headless: tutti i 9 (spedizione valle 82 controlli), 0 falliti.
+- Smoke test nel browser in locale su due telefoni: nessun errore.
+- Misure (1280x720), main 0.25.0 → questa versione: Alta 221 → 219 draw call, Media 76 → 78 (72,6k → 74k triangoli: i gruppetti di sassi ed erba rendono visibili più gruppi MultiMesh), Bassa 69 → 71, interfaccia 44 → 45 (vignettatura). Nessun budget superato.
 - Screenshot prima e dopo (campo, ovest, est) con grafica Media, controllati a occhio.
 
 ## [0.25.0] 2026-12-06 — Due segreti e una seconda uscita nella valle
