@@ -115,6 +115,33 @@ static func nevicata(dimensioni: Vector3, quantita: int) -> CPUParticles3D:
 	return p
 
 
+## Refoli di neve: sbuffi bassi e trasparenti che corrono radenti sul terreno nel verso del vento
+## (lo stesso dei pini e dell'erba, vedi neve_sopra.gdshaderinc). Una sola chiamata di disegno.
+static func refoli(dimensioni: Vector3, quantita: int) -> CPUParticles3D:
+	var p := CPUParticles3D.new()
+	var quadrato := _quadrato(1.1, Color.WHITE)
+	quadrato.size = Vector2(2.0, 0.6)
+	p.mesh = quadrato
+	p.amount = quantita
+	p.lifetime = 3.2
+	p.preprocess = 3.2
+	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	p.emission_box_extents = dimensioni * 0.5
+	p.direction = Vector3(0.8, 0.05, 0.6)
+	p.spread = 8.0
+	p.initial_velocity_min = 3.0
+	p.initial_velocity_max = 5.0
+	p.gravity = Vector3.ZERO
+	p.scale_amount_min = 0.6
+	p.scale_amount_max = 1.4
+	var g := Gradient.new()
+	g.offsets = PackedFloat32Array([0.0, 0.3, 0.7, 1.0])
+	g.colors = PackedColorArray([Color(0.92, 0.95, 1.0, 0.0), Color(0.92, 0.95, 1.0, 0.4), Color(0.92, 0.95, 1.0, 0.3), Color(0.92, 0.95, 1.0, 0.0)])
+	p.color_ramp = g
+	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return p
+
+
 ## Fiamme di un falò.
 ## Filo di fumo che sale lento da un comignolo e piega col vento: poche particelle grandi e trasparenti.
 static func fumo() -> CPUParticles3D:
