@@ -22,6 +22,20 @@
 
 ## Storia
 
+## [0.24.1] 2026-12-06 — Bordi lisci e ombre senza scalini
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- Grafica: antialiasing MSAA 2x con Media (prima spento) e 4x con Alta (prima 2x). Il renderer dei telefoni (Compatibility) non ha FXAA, SMAA, TAA né upscaling FSR: l'MSAA è l'unico antialiasing disponibile. Sulle GPU dei telefoni, che disegnano a riquadri, Godot lo risolve dentro il chip (EXT_multisampled_render_to_texture) e costa poco; se servisse, la risoluzione dinamica compensa. Rende lisci i contorni anche con la scena 3D ridotta al 60%.
+- Ombre fisse (Bassa e Media): la foto delle ombre usa il filtro più morbido (PCF alta qualità) solo mentre si calcola, poi torna quello del preset. Le ombre a terra non hanno più i bordi a scalini, senza costi durante il gioco.
+
+### Test eseguiti
+- Prova con lavapipe a 2400x1080, scala 3D 60%: screenshot con MSAA spento/2x/4x e ombre fisse prima/dopo, controllati.
+- Test headless `tests/` tutti ok; `tests/misura_prestazioni.tscn`: Alta 222, Media 75, Bassa 69 draw call 3D, interfaccia 45, budget superati 0.
+- Export web e `tools/smoke_test.mjs` (telefono 16:9): nessun errore, screenshot controllati.
+- Bot playtest non necessario: nessuna modifica a gameplay o numeri.
+
 ## [0.24.0] 2026-12-06 — Magazzino dell'accampamento
 
 **Autore**: Lorenzo Belli con Claude Code
