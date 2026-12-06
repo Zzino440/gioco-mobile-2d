@@ -22,6 +22,40 @@
 
 ## Storia
 
+## [0.23.0] 2026-12-06 — Mini-boss della valle: il Guardiano del tumulo
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- Gameplay: al tumulo a nord-ovest della valle, accanto al sarcofago e allo scrigno runico, c'è ora un mini-boss, il Guardiano del tumulo (un draugr più grande, al posto di uno dei due draugr di guardia). Ha 180 punti vita, colpisce forte (25) e largo, ma con un preavviso lungo (0,9 s): va schivato, non preso a raffica. Torna dopo 10 minuti.
+- Bottino: il Guardiano lascia sempre la chiave della cripta, che apre lo scrigno runico lì accanto (prima la chiave usciva solo per fortuna dai sarcofagi), più ossa e ferro; ogni tre uccisioni al massimo esce un pezzo raro (elmo di ferro o frammento runico). Così la valle ha una meta: tumulo, guardiano, scrigno.
+- Incarichi: nuovo incarico di Hjalda, "Il guardiano del tumulo" (dopo quello del sarcofago): aprire lo scrigno runico, cioè battere il Guardiano per la chiave. Ricompensa: 3 lingotti di ferro e fiducia.
+- Dati: numeri in `data/bilanciamento/personaggi.json` con `"boss": true`, bottino in `data/bottino/nemici.json`, scena `scenes/enemies/guardiano_del_tumulo.tscn`. Regole dei mini-boss in `docs/bilanciamento.md` e in `test_bilanciamento` (10-16 colpi, 3-5 errori, bottino garantito).
+- Versione: MINOR, nemico nuovo.
+
+### Test eseguiti
+- Godot 4.7.2 in locale, senza grafica: `test_bilanciamento` 171 controlli, `test_combattimento` 52 (ora sceglie un draugr comune), `test_sistemi` 159, `test_tutorial` 25, `test_spedizione` 224, `test_spedizione_valle` 65, `test_incarichi` 61, `test_raccolta` 133, tutti ok.
+- Bot playtest (180 s per stile), prima:
+
+| Stile | Uccisioni | Tempo per uccisione | Colpi subiti | Danni al minuto (% vita) | Morti | Risorse al minuto | Primo crafting | Zona vista | Incastrato |
+|---|---|---|---|---|---|---|---|---|---|
+| attacco | 8 | 2.72 s | 4 | 16.7 | 0 | 4.3 | 8.1 s (lingotto_di_ferro) | 90.0% | 43 |
+| schiva | 8 | 2.71 s | 0 | 0.0 | 0 | 3.0 | n/d | 81.0% | 20 |
+| raccoglitore | 8 | 5.31 s | 0 | 0.0 | 0 | 22.0 | 2.0 s (pozione_cura) | 82.0% | 16 |
+| esploratore | 10 | 3.57 s | 1 | 3.3 | 0 | 15.7 | 23.2 s (lingotto_di_ferro) | 92.0% | 27 |
+
+  Dopo (tutte le soglie rispettate):
+
+| Stile | Uccisioni | Tempo per uccisione | Colpi subiti | Danni al minuto (% vita) | Morti | Risorse al minuto | Primo crafting | Zona vista | Incastrato |
+|---|---|---|---|---|---|---|---|---|---|
+| attacco | 11 | 1.84 s | 10 | 46.7 | 1 | 7.7 | 8.1 s (pozione_cura) | 90.0% | 32 |
+| schiva | 8 | 7.61 s | 0 | 0.0 | 0 | 11.0 | 93.1 s (lingotto_di_ferro) | 92.0% | 13 |
+| raccoglitore | 8 | 4.88 s | 1 | 5.0 | 0 | 24.7 | 9.1 s (pozione_cura) | 84.0% | 15 |
+| esploratore | 6 | 10.96 s | 0 | 0.0 | 0 | 12.7 | 35.4 s (bende) | 88.0% | 36 |
+
+  Chi preme solo attacco ora cade una volta contro il Guardiano e perde quasi metà vita al minuto; chi schiva lo batte senza farsi toccare.
+- Screenshot in locale (xvfb) del tumulo con il Guardiano.
+
 ## [0.22.2] 2026-12-06 — Terreno più leggero per la scheda video
 
 **Autore**: Lorenzo Belli con Claude Code
