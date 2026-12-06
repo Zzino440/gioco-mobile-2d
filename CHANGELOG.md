@@ -32,8 +32,8 @@
 - `ModelloPersonaggio.spettrale` (opzione nelle scene dei nemici) sostituisce il materiale "corpo" dell'atlante con quello spettrale, condiviso per texture. Non aggiunge chiamate di disegno, e il riscaldamento degli shader lo prepara già all'avvio.
 
 ### Test eseguiti
-- Test headless: combattimento 52, spedizione valle 65, bilanciamento 93 controlli, 0 falliti.
-- Misure (1280x720), main 0.22.0 → questa versione: MISURE
+- Test headless: tutti i 9 (bilanciamento 148, combattimento 52, incarichi 60, interfaccia 21, raccolta 133, sistemi 159, spedizione 223, spedizione valle 65, tutorial 25 controlli), 0 falliti.
+- Misure (1280x720), main 0.22.0 → questa versione: Alta 219 → 213 draw call (senza scudo), Media 73 → 73, Bassa 67 → 67, interfaccia 44 → 43. Nessun budget superato.
 - Screenshot prima/dopo dalla telecamera di gioco (Media e Bassa) controllati a occhio.
 
 ## [0.22.0] 2026-12-05 — HUD nordico moderno
