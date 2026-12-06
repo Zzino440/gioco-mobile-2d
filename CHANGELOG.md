@@ -22,7 +22,7 @@
 
 ## Storia
 
-## [0.30.3] 2026-12-06 — Correzione: errore del motore nella prova "raccolta"
+## [0.31.1] 2026-12-06 — Correzione: errore del motore nella prova "raccolta"
 
 **Autore**: Lorenzo Belli con Claude Code
 
