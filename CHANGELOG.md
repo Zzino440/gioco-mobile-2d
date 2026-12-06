@@ -22,6 +22,30 @@
 
 ## Storia
 
+## [0.33.0] 2026-12-06 — Lupi
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- Nemici: arrivano i **lupi**, il primo nemico veloce. Un branco di tre a sud-est della Valle innevata: poca vita (26, tre colpi con l'ascia del viandante), stesso danno del draugr minore (10), ma corrono quasi quanto il giocatore, avvisano per mezzo secondo e mordono ogni 1,3 s. Il modello è un segnaposto (il draugr minore rimpicciolito e scuro): quello vero arriva con la grafica.
+- Bottino: i lupi lasciano la **pelle di lupo** (65%), che finora usciva solo da casse e segreti. Bende, corazza di pelle e l'incarico "Pelli per l'inverno" di Sigrun ora si fanno andando a caccia.
+- Economia: lo scambio di Hjalda era un resto della prima demo (3 pelli per un'ascia runica, l'arma migliore, quante volte si voleva). Ora chiede 5 pelli e dà, una volta sola, un'**ascia di ferro**: l'arma giusta per la Gola di Frassino.
+- Codice: `scenes/enemies/lupo.tscn`, voce `lupo` in `data/bilanciamento/personaggi.json` e `data/bottino/nemici.json`; `docs/bilanciamento.md` aggiornato.
+
+### Test eseguiti
+- 11 test headless verdi; `test_bilanciamento` (221 controlli) applica al lupo le regole della curva (colpi per ucciderlo, errori concessi, preavviso, fuga a piedi) e ha chiesto di alzare vita, danno e preavviso rispetto alla prima stesura. `test_sistemi` copre il nuovo scambio.
+- Schermata del branco controllata in locale; la prova del browser dei sistemi usa il nuovo scambio.
+- Bot playtest 180 s nella valle, semi 0-2, prima (0.32.0) e dopo, soglie rispettate in tutte le corse. La Gola non cambia.
+
+| Stile | Prima: uccisioni / tempo per uccisione / danni al minuto / morti | Dopo |
+|---|---|---|
+| attacco | 8-14 / 2,33-2,51 s / 68-110% / 1-3 | 11 / 2,12-2,55 s / 43-55% / 1 |
+| schiva | 8 / 3,31-4,81 s / 0% / 0 | 11 / 2,47-8,29 s / 0-8% / 0 |
+| raccoglitore | 6-8 / 3,69-8,19 s / 0-8% / 0 | 9-10 / 3,05-6,58 s / 0% / 0 |
+| esploratore | 8-11 / 3,83-8,76 s / 0% / 0 | 12-14 / 6,58-20,26 s / 0-8% / 0 |
+
+Con le pelli la prima ricetta alla portata di chi combatte diventa spesso la corazza di pelle (dopo circa un minuto di gioco simulato). Chi attacca a raffica ha subito meno in queste tre corse: non ho isolato la causa, può essere il percorso diverso o il margine tra le corse.
+
 ## [0.32.0] 2026-12-06 — Urlo di guerra
 
 **Autore**: Lorenzo Belli con Claude Code

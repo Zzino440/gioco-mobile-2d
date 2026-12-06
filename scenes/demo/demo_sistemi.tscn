@@ -25,6 +25,7 @@ tap_to_pick = true
 [node name="PelleB" parent="Pickups" instance=ExtResource("3_pickup")]
 position = Vector2(280, 240)
 item = ExtResource("5_pelle")
+amount = 3
 tap_to_pick = true
 
 [node name="Idromele" parent="Pickups" instance=ExtResource("3_pickup")]

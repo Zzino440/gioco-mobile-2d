@@ -1,4 +1,30 @@
 {
+	"lupo": {
+		"nome": "Lupo",
+		"tiri": [
+			1,
+			1
+		],
+		"garantiti": [],
+		"voci": [
+			{
+				"oggetto": "pelle_di_lupo",
+				"peso": 65,
+				"quantita": [
+					1,
+					1
+				]
+			},
+			{
+				"oggetto": "",
+				"peso": 35,
+				"quantita": [
+					1,
+					1
+				]
+			}
+		]
+	},
 	"draugr": {
 		"nome": "Draugr",
 		"tiri": [

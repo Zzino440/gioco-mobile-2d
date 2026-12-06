@@ -89,7 +89,7 @@ for (const p of phones) {
 	await next();                    // "Sono Hjalda..."
 	await next();                    // "Che ti serve?" con 4 scelte
 	await page.screenshot({ path: `${outDir}/${p.name}-demo-3-scelte.png` });
-	await choose(1);                 // "Ecco 3 pelli di lupo."
+	await choose(1);                 // "Ecco 5 pelli di lupo."
 	await next();                    // torna al menu
 	await choose(0);                 // "Hai una pozione per il viaggio?"
 	await next();                    // menu: ora 2 scelte (cripta, niente)
@@ -107,7 +107,7 @@ for (const p of phones) {
 	await page.screenshot({ path: `${outDir}/${p.name}-demo-5-caricato.png` });
 
 	console.log(`[${p.name}] salvato:  ${saved}\n[${p.name}] nuova:    ${afterNew}\n[${p.name}] caricato: ${loaded}`);
-	if (!saved || !saved.includes("ascia_runica:1")) fail(`dopo il dialogo manca l'ascia nello zaino: ${saved}`);
+	if (!saved || !saved.includes("ascia_di_ferro:1")) fail(`dopo il dialogo manca l'ascia nello zaino: ${saved}`);
 	if (!saved || !saved.includes("a_terra=0")) fail(`non tutti gli oggetti sono stati raccolti: ${saved}`);
 	if (!afterNew || !afterNew.includes("zaino= ")) fail(`"Nuova partita" non svuota lo zaino: ${afterNew}`);
 	if (loaded !== saved) fail(`lo stato caricato è diverso da quello salvato:\n  salvato:  ${saved}\n  caricato: ${loaded}`);
