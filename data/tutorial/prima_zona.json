@@ -8,6 +8,7 @@
 		{ "id": "bottino", "testo": "Fruga ciò che è caduto a terra e prendilo", "evento": "bottino_preso" },
 		{ "id": "rientro", "testo": "Torna all'accampamento con il bottino, a piedi o suonando il corno", "evento": "rientro" }
 	],
-	"fine": "Ben fatto! Al banco da lavoro i materiali diventano equipaggiamento",
-	"secondi_fine": 8.0
+	"titolo_fine": "Tutorial completato",
+	"fine": "Al banco da lavoro i materiali diventano equipaggiamento",
+	"secondi_fine": 6.0
 }
