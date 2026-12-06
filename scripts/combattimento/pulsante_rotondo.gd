@@ -3,7 +3,7 @@ extends TouchScreenButton
 ## Pulsante tondo disegnato da codice (niente immagini), nello stile del pulsante d'attacco.
 ## Il centro del pulsante è la posizione del nodo. Usato per schivata e pozione rapida.
 
-enum Icona { SCHIVATA, POZIONE }
+enum Icona { SCHIVATA, POZIONE, SCUDO }
 
 @export var raggio: float = 64.0
 @export var icona: Icona = Icona.SCHIVATA
@@ -12,6 +12,12 @@ var contatore: int = -1:
 	set(valore):
 		contatore = valore
 		queue_redraw()
+## Ricarica in corso, da 1 (appena usato) a 0 (pronto): uno spicchio scuro copre il pulsante e si ritira.
+var ricarica: float = 0.0:
+	set(valore):
+		if not is_equal_approx(ricarica, valore):
+			ricarica = valore
+			queue_redraw()
 ## Il pulsante sembra spento (es. nessuna pozione), ma resta premibile.
 var spento: bool = false:
 	set(valore):
@@ -32,8 +38,13 @@ func _draw() -> void:
 	var premuto: bool = is_pressed()
 	var trasparenza: float = 0.45 if spento else 0.85
 	draw_circle(Vector2.ZERO, raggio, Color(0.08, 0.1, 0.14, 0.35))
-	draw_circle(Vector2.ZERO, raggio * 0.94, Color(0.45, 0.5, 0.6, trasparenza * (1.0 if premuto else 0.75)))
-	draw_arc(Vector2.ZERO, raggio * 0.94, 0.0, TAU, 48, Color(0.92, 0.96, 1.0, trasparenza), 4.0, true)
+	if icona == Icona.SCUDO:
+		# Come i pulsanti del nuovo Hud: fondo scuro e bordo dorato.
+		draw_circle(Vector2.ZERO, raggio * 0.94, Color(0.2, 0.24, 0.3, 0.95) if premuto else Color(0.1, 0.12, 0.17, 0.88))
+		draw_arc(Vector2.ZERO, raggio * 0.94, 0.0, TAU, 48, Color(0.8, 0.66, 0.4, trasparenza + 0.1), 3.0, true)
+	else:
+		draw_circle(Vector2.ZERO, raggio * 0.94, Color(0.45, 0.5, 0.6, trasparenza * (1.0 if premuto else 0.75)))
+		draw_arc(Vector2.ZERO, raggio * 0.94, 0.0, TAU, 48, Color(0.92, 0.96, 1.0, trasparenza), 4.0, true)
 	var colore: Color = Color(0.96, 0.98, 1.0, trasparenza)
 	var r: float = raggio
 	match icona:
@@ -53,6 +64,17 @@ func _draw() -> void:
 			draw_arc(Vector2(0, r * 0.12), r * 0.32, 0.0, TAU, 32, colore, 4.0, true)
 			draw_rect(Rect2(-r * 0.1, -r * 0.42, r * 0.2, r * 0.26), colore)
 			draw_rect(Rect2(-r * 0.15, -r * 0.5, r * 0.3, r * 0.1), Color(0.6, 0.42, 0.25, trasparenza))
+		Icona.SCUDO:
+			# Scudo tondo con borchia e una freccia in avanti: la carica.
+			draw_arc(Vector2(-r * 0.08, 0), r * 0.36, 0.0, TAU, 32, colore, 5.0, true)
+			draw_circle(Vector2(-r * 0.08, 0), r * 0.1, colore)
+			draw_colored_polygon(PackedVector2Array([Vector2(r * 0.62, 0), Vector2(r * 0.36, -r * 0.2), Vector2(r * 0.36, r * 0.2)]), colore)
+	if ricarica > 0.0:
+		var punti: PackedVector2Array = PackedVector2Array([Vector2.ZERO])
+		var passi: int = maxi(int(40.0 * ricarica), 2)
+		for i: int in passi + 1:
+			punti.append(Vector2.from_angle(-PI * 0.5 + TAU * ricarica * float(i) / passi) * r * 0.94)
+		draw_colored_polygon(punti, Color(0.02, 0.03, 0.05, 0.7))
 	if contatore >= 0:
 		var font: Font = ThemeDB.fallback_font
 		var testo: String = str(contatore)

@@ -19,6 +19,13 @@ action = "use_potion"
 raggio = 48.0
 icona = 1
 
+[node name="PulsanteAbilita1" type="TouchScreenButton" parent="."]
+visible = false
+script = ExtResource("2_pulsante")
+action = "abilita_1"
+raggio = 50.0
+icona = 2
+
 [node name="SchermataCaduta" type="Control" parent="."]
 anchors_preset = 15
 anchor_right = 1.0

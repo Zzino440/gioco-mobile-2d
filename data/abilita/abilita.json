@@ -1,0 +1,17 @@
+{
+	"_nota": "Abilità attive del giocatore. 'tasto' è l'azione di input; 'richiede_slot' è lo slot che deve essere occupato (lo stile d'arma); 'sblocco' come per le zone (incarico, flag). I numeri seguono docs/bilanciamento.md.",
+	"carica_con_lo_scudo": {
+		"nome": "Carica con lo scudo",
+		"descrizione": "Scatti in avanti dietro lo scudo: chi trovi sulla strada viene colpito forte e perde la sua carica.",
+		"tasto": "abilita_1",
+		"richiede_slot": "scudo",
+		"sblocco": { "incarico": "il_guardiano_del_tumulo" },
+		"come_sbloccare": "Porta a termine l'incarico di Hjalda \"Il guardiano del tumulo\"",
+		"ricarica": 8.0,
+		"distanza": 5.0,
+		"durata": 0.3,
+		"raggio": 1.5,
+		"moltiplicatore_danno": 1.5,
+		"invulnerabilita": 0.0
+	}
+}

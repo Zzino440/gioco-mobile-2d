@@ -11,8 +11,10 @@ extends Personaggio
 signal attacked
 signal schivata
 signal rinato
+## È partita un'abilità attiva (vedi l'autoload Abilita).
+signal abilita_usata(id: StringName)
 
-enum Stato { LIBERO, ATTACCO, SCHIVATA, COLPITO, MORTO }
+enum Stato { LIBERO, ATTACCO, SCHIVATA, COLPITO, MORTO, CARICA }
 
 @export_group("Attacco")
 ## Tempo minimo tra due attacchi, in secondi.
@@ -77,6 +79,10 @@ var _prossimo_attacco: int = 0
 var _attacco_pesante: bool = false
 var _direzione_schivata: Vector3 = Vector3.BACK
 var _schivata_annunciata: bool = false
+var _abilita_richiesta: StringName = &""
+## Carica con lo scudo in corso: i numeri dell'abilità e chi è già stato travolto.
+var _carica: Dictionary = {}
+var _travolti: Array[int] = []
 var _partenza: Vector3
 ## Dove si torna dopo essere caduti: l'accampamento, cioè il punto in cui il giocatore sta nella scena.
 var _punto_rinascita: Vector3
@@ -116,6 +122,10 @@ func _input(event: InputEvent) -> void:
 		_schivata_richiesta = true
 	elif event.is_action_pressed(&"use_potion"):
 		usa_pozione()
+	else:
+		for id: StringName in Abilita.elenco():
+			if event.is_action_pressed(StringName(str(Abilita.dati(id).get("tasto", "")))):
+				_abilita_richiesta = id
 
 
 func _physics_process(delta: float) -> void:
@@ -128,6 +138,9 @@ func _physics_process(delta: float) -> void:
 	var in_corsa: bool = false
 	if _schivata_richiesta and _puo_schivare():
 		_inizia_schivata(spinta)
+	elif _abilita_richiesta != &"" and (stato == Stato.LIBERO or stato == Stato.ATTACCO) and Abilita.usa(_abilita_richiesta):
+		_inizia_abilita(_abilita_richiesta)
+	_abilita_richiesta = &""
 	match stato:
 		Stato.LIBERO:
 			if spinta.length() > 0.1:
@@ -155,6 +168,13 @@ func _physics_process(delta: float) -> void:
 			in_corsa = true
 			if _tempo_stato >= durata_schivata:
 				_cambia_stato(Stato.LIBERO)
+		Stato.CARICA:
+			var durata_carica: float = maxf(float(_carica.get("durata", 0.3)), 0.05)
+			_muovi(direzione * float(_carica.get("distanza", 5.0)) / durata_carica, delta)
+			in_corsa = true
+			_travolgi()
+			if _tempo_stato >= durata_carica:
+				_cambia_stato(Stato.LIBERO)
 		Stato.COLPITO:
 			_muovi(Vector3.ZERO, delta)
 			if _tempo_stato >= DURATA_STORDIMENTO:
@@ -165,7 +185,7 @@ func _physics_process(delta: float) -> void:
 		_attacco_richiesto = false
 	_schivata_richiesta = false
 	_scia.emitting = in_corsa
-	if stato == Stato.SCHIVATA:
+	if stato == Stato.SCHIVATA or stato == Stato.CARICA:
 		modello.rotation.y = atan2(direzione.x, direzione.z)
 	else:
 		_gira(delta)
@@ -248,6 +268,52 @@ func _mira_al_nemico_vicino() -> void:
 		migliore = NodoRaccolta.piu_vicino(get_tree(), global_position, auto_aim_range * 0.6)
 	if migliore != null:
 		_guarda_verso(migliore.global_position)
+
+
+# ---------------------------------------------------------------- abilità
+
+## Fa partire un'abilità attiva già "pagata" (Abilita.usa ha fatto partire la ricarica).
+func _inizia_abilita(id: StringName) -> void:
+	match id:
+		&"carica_con_lo_scudo":
+			_inizia_carica(Abilita.dati(id))
+	abilita_usata.emit(id)
+	print("[gioco] abilità: %s" % id)
+
+
+## Carica con lo scudo: uno scatto verso il nemico più vicino (o dove si guarda) che colpisce forte chi incontra.
+## Un colpo forte interrompe la carica dei nemici: è la risposta a un draugr che sta per colpire, senza rotolare via.
+func _inizia_carica(numeri: Dictionary) -> void:
+	_carica = numeri
+	_travolti.clear()
+	_attacco_richiesto = false
+	_mira_al_nemico_vicino()
+	_cambia_stato(Stato.CARICA)
+	rendi_invulnerabile(float(numeri.get("invulnerabilita", 0.0)))
+	modello.riproduci(animazione_corsa, 0.05, 2.2, true)
+	Effetti.sbuffo(get_parent(), global_position + Vector3.UP * 0.2, Color(1.0, 0.9, 0.7, 0.9), 14, 3.0)
+	Impostazioni.vibra(30)
+
+
+func _travolgi() -> void:
+	var danno: int = maxi(roundi(Bilanciamento.attacco_giocatore() * float(_carica.get("moltiplicatore_danno", 1.0))), 1)
+	var raggio: float = float(_carica.get("raggio", 1.5))
+	for nemico: Node in get_tree().get_nodes_in_group(&"enemies") + get_tree().get_nodes_in_group(&"bersagli"):
+		var corpo: Node3D = nemico as Node3D
+		if corpo == null or not corpo.has_method(&"take_damage") or _travolti.has(corpo.get_instance_id()):
+			continue
+		if corpo.has_method(&"is_alive") and not corpo.is_alive():
+			continue
+		var distanza: Vector3 = corpo.global_position - (global_position + direzione * 0.6)
+		distanza.y = 0.0
+		if distanza.length() > raggio:
+			continue
+		_travolti.append(corpo.get_instance_id())
+		# Vale come colpo forte: ferma chi stava caricando.
+		corpo.take_damage(danno, global_position, true)
+		camera.scossa(0.32)
+		Combattimento.fermo_immagine(get_tree(), 0.075)
+		Impostazioni.vibra(45)
 
 
 # ---------------------------------------------------------------- schivata

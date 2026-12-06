@@ -2,7 +2,8 @@
 // Uso: node tools/demo_gola_test.mjs <cartella_build_web> <cartella_screenshot>
 // Apre index.html?scena=demo_gola su due telefoni simulati: la gola si deve aprire già in spedizione, e quando
 // la demo torna col corno si deve riaprire la scena dell'accampamento. Fallisce anche per errori nella console.
-// Screenshot: arrivo nella gola, ritorno all'accampamento.
+// Con l'incarico fatto e lo scudo indossato si deve vedere anche il tasto della prima abilità.
+// Screenshot: arrivo nella gola (con il tasto dell'abilità), ritorno all'accampamento.
 import { chromium } from "playwright";
 import http from "node:http";
 import fs from "node:fs";
@@ -53,6 +54,7 @@ for (const p of phones) {
 	await page.goto("http://localhost:8062/index.html?scena=demo_gola");
 	await attendi("[demo] gola pronta", 150000, "la Gola di Frassino non si è aperta");
 	if (!log.some((t) => t.includes("spedizione partita: gola_di_frassino"))) errors.push(`[${p.name}] arrivando nella gola non si è in spedizione`);
+	await attendi("[demo] abilità pronta: true, tasto in vista: true", 20000, "con incarico fatto e scudo indossato il tasto della carica con lo scudo non si vede");
 	await page.waitForTimeout(4000);
 	await page.screenshot({ path: `${outDir}/${p.name}-gola-1-arrivo.png` });
 	// La demo torna col corno: deve riaprirsi la scena dell'accampamento.

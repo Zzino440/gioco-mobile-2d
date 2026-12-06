@@ -24,10 +24,10 @@
 			"corredo": { "ascia_di_ferro": 1, "elmo_di_ferro": 1, "scudo_di_betulla": 1, "corazza_di_pelle": 1, "pozione_cura": 3 },
 			"attacco": {
 				"tempo_per_uccisione": [1.5, 8.0],
-				"danni_subiti_pct_al_minuto": [15, null]
+				"danni_subiti_pct_al_minuto": [10, null]
 			},
 			"schiva": {
-				"tempo_per_uccisione": [1.5, 14.0],
+				"tempo_per_uccisione": [1.5, 18.0],
 				"danni_subiti_pct_al_minuto": [null, 60],
 				"morti": [0, 0]
 			},
