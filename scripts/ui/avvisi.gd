@@ -14,7 +14,7 @@ const GRUPPO_UI_SPEDIZIONE: StringName = &"ui_spedizione"
 ## Distanza dall'alto del banner: sotto la riga di vita, zaino e minimappa.
 const ALTO_BANNER: float = 112.0
 ## Le notifiche degli oggetti partono da qui (sotto l'obiettivo del tutorial) e scendono.
-const ALTO_NOTIFICHE: float = 226.0
+const ALTO_NOTIFICHE: float = 240.0
 const MAX_NOTIFICHE: int = 3
 const MAX_CODA: int = 3
 const DURATA_NOTIFICA: float = 2.6
