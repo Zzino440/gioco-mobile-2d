@@ -129,6 +129,8 @@ static func calcola(scena: Node, escludi: Callable, contenitore: Node) -> SubVie
 			finestra.add_child(copia)
 	# Mappa delle ombre più fitta solo per questa foto (con Bassa e Media il sole vero non la usa).
 	RenderingServer.directional_shadow_atlas_set_size(4096, true)
+	# Bordi morbidi solo per la foto: si calcola una volta, quindi il filtro più fine non costa niente in gioco.
+	RenderingServer.directional_soft_shadow_filter_set_quality(RenderingServer.SHADOW_QUALITY_SOFT_HIGH)
 	contenitore.add_child(finestra)
 	# UPDATE_ONCE: si disegna una volta sola, poi la foto resta lì senza costare niente.
 	await RenderingServer.frame_post_draw
