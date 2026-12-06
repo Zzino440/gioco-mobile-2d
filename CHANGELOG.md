@@ -22,6 +22,38 @@
 
 ## Storia
 
+## [0.26.0] 2026-12-06 — Le zone del mondo: dati, sblocchi e schede per la mappa
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- Gameplay: primo passo della mappa del mondo. Il gioco ora sa quali zone esistono, quali sono aperte e perché: la Valle innevata (verde, aperta dall'inizio) e la Gola di Frassino (arancione, qui chi cade lascia a terra quello che porta), che si apre portando a termine l'incarico di Hjalda "Il guardiano del tumulo". Quando una zona si apre compare il banner "Nuova zona sulla mappa". La Gola non è ancora visitabile: la sua scena e la schermata della mappa arrivano con le prossime versioni.
+- Codice: nuovo autoload `Mondo` (`scripts/spedizione/mondo.gd`): `zone()`, `sbloccata()`, `giocabile()`, `segreti()`, `scheda()` (nome, descrizione, colore del rischio, materiali, equipaggiamento consigliato, segreti trovati, come aprirla, posto sulla mappa) e segnale `zona_sbloccata`. Solo logica e dati: nessun nodo in scena, nessuna draw call.
+- Dati: `data/spedizione/mondo.json` (elenco e ordine delle zone); i file in `data/zone/` hanno ora descrizione, materiali, segreti, scena, posto sulla mappa e requisiti di sblocco. Aggiungere una zona resta un file dati più una scena. Contratto in `docs/spedizione.md`.
+- Versione: MINOR, sistema nuovo.
+
+### Test eseguiti
+- Godot 4.7.2 in locale, senza grafica: `test_spedizione` 248 controlli (24 nuovi: schede complete per ogni zona, materiali e incarichi che esistono, valle aperta, gola chiusa che dice come aprirla, sblocco annunciato una volta sola, segreti contati dai flag), `test_spedizione_valle` 83 (i segreti della scena sono quelli elencati nei dati), `test_bilanciamento` 173, `test_combattimento` 56, `test_incarichi` 61, `test_interfaccia` 31, `test_raccolta` 133, `test_sistemi` 164, `test_tutorial` 26, tutti ok.
+- Bot playtest (180 s per stile): la valle non cambia. Prima (0.25.2):
+
+| Stile | Uccisioni | Tempo per uccisione | Colpi subiti | Danni al minuto (% vita) | Morti | Risorse al minuto | Primo crafting | Zona vista | Incastrato |
+|---|---|---|---|---|---|---|---|---|---|
+| attacco | 11 | 3.68 s | 11 | 53.3 | 1 | 9.3 | 22.1 s (corazza_di_pelle) | 90.0% | 29 |
+| schiva | 8 | 6.46 s | 0 | 0.0 | 0 | 9.0 | n/d | 90.0% | 16 |
+| raccoglitore | 6 | 3.1 s | 0 | 0.0 | 0 | 23.0 | 9.1 s (pozione_cura) | 89.0% | 26 |
+| esploratore | 12 | 5.82 s | 0 | 0.0 | 0 | 19.0 | 19.2 s (pozione_cura) | 92.0% | 29 |
+
+- Dopo:
+
+| Stile | Uccisioni | Tempo per uccisione | Colpi subiti | Danni al minuto (% vita) | Morti | Risorse al minuto | Primo crafting | Zona vista | Incastrato |
+|---|---|---|---|---|---|---|---|---|---|
+| attacco | 8 | 2.21 s | 8 | 43.3 | 1 | 10.3 | 8.1 s (lingotto_di_ferro) | 90.0% | 31 |
+| schiva | 8 | 6.76 s | 0 | 0.0 | 0 | 10.3 | 91.1 s (pozione_cura) | 90.0% | 23 |
+| raccoglitore | 7 | 4.61 s | 2 | 6.7 | 0 | 23.0 | 9.1 s (pozione_cura) | 85.0% | 21 |
+| esploratore | 11 | 5.16 s | 0 | 0.0 | 0 | 17.7 | 19.2 s (lingotto_di_ferro) | 95.0% | 20 |
+
+  Tutte le soglie rispettate.
+
 ## [0.25.2] 2026-12-06 — Il Guardiano si annuncia, il tutorial saluta con un banner
 
 **Autore**: Lorenzo Belli con Claude Code

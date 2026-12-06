@@ -1,6 +1,14 @@
 {
 	"nome": "Gola di Frassino",
+	"descrizione": "Una gola stretta battuta dal vento, piena di draugr e di ferro buono. Qui chi cade lascia a terra quello che porta.",
 	"rischio": 2,
 	"morte_protetta": false,
+	"consigliato": "Armi e corazza di ferro, una sacca sicura",
+	"materiali": ["ferro_grezzo", "osso_di_draugr", "pelle_di_lupo", "frammento_runico"],
+	"segreti": [],
+	"scena": "",
+	"mappa": [0.68, 0.36],
+	"sblocco": { "incarico": "il_guardiano_del_tumulo" },
+	"come_sbloccare": "Porta a termine l'incarico di Hjalda \"Il guardiano del tumulo\"",
 	"nemici": { "ricomparsa_secondi": 420, "distanza_minima": 25 }
 }

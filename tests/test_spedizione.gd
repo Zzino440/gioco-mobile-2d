@@ -21,6 +21,7 @@ func _ready() -> void:
 	Spedizione.rientrata.connect(func(_r: Dictionary) -> void: _segnali.append("rientrata"))
 	Spedizione.caduta.connect(func(_e: Dictionary) -> void: _segnali.append("caduta"))
 	_test_zone_valide()
+	_test_mondo()
 	_test_partenza_e_ritorno()
 	_test_magazzino()
 	_test_equipaggiamento()
@@ -48,6 +49,48 @@ func check(condition: bool, what: String) -> void:
 
 func _ogg(id: StringName) -> ItemData:
 	return ItemDatabase.get_item(id)
+
+
+func _test_mondo() -> void:
+	print("Mappa del mondo: zone, schede e sblocchi")
+	GameState.new_game()
+	var zone: Array[StringName] = Mondo.zone()
+	check(zone.size() >= 2 and zone[0] == ZONA_SICURA and zone.has(ZONA_VERA), "la mappa elenca le zone, la valle per prima")
+	var posti: Dictionary = {}
+	for id: StringName in zone:
+		var scheda: Dictionary = Mondo.scheda(id)
+		var dati: Dictionary = Spedizione.dati_zona(id)
+		check(Spedizione.esiste_zona(id) and not str(scheda["descrizione"]).is_empty() and not str(scheda["consigliato"]).is_empty(), "zona %s: esiste, ha descrizione ed equipaggiamento consigliato" % id)
+		check((scheda["materiali"] as Array).size() == (dati.get("materiali", []) as Array).size() and not (scheda["materiali"] as Array).is_empty(), "zona %s: i materiali indicati sono oggetti veri" % id)
+		var punto: Vector2 = scheda["mappa"]
+		check(punto.x > 0.05 and punto.x < 0.95 and punto.y > 0.05 and punto.y < 0.95 and not posti.has(punto), "zona %s: ha un posto suo sulla mappa" % id)
+		posti[punto] = true
+		check(scheda["colore"] == Mondo.COLORI[int(dati["rischio"])] and scheda["protetta"] == Spedizione.morte_protetta(id), "zona %s: colore e protezione seguono i dati" % id)
+		var sblocco: Dictionary = dati.get("sblocco", {})
+		check(not sblocco.has("incarico") or not Incarichi.dati(StringName(str(sblocco["incarico"]))).is_empty(), "zona %s: l'incarico che la apre esiste" % id)
+		check(sblocco.is_empty() or not str(dati.get("come_sbloccare", "")).is_empty(), "zona %s: se è chiusa dice come aprirla" % id)
+		check(str(dati.get("scena", "")).is_empty() or ResourceLoader.exists(str(dati["scena"])), "zona %s: la scena indicata esiste" % id)
+	check(Mondo.scheda(&"zona_inventata").is_empty() and not Mondo.sbloccata(&"zona_inventata"), "una zona che non esiste non ha scheda e non è aperta")
+	var valle: Dictionary = Mondo.scheda(ZONA_SICURA)
+	check(valle["sbloccata"] and valle["giocabile"] and valle["colore"] == "verde" and str(valle["come_sbloccare"]).is_empty(), "la valle è verde, aperta e giocabile dall'inizio")
+	check(valle["segreti_totali"] == 2 and valle["segreti_trovati"] == 0, "la valle ha due segreti, nessuno trovato")
+	GameState.set_flag("segreto:valle_scorta_del_pescatore", Segreto.TROVATO)
+	check(Mondo.segreti(ZONA_SICURA) == Vector2i(1, 2), "un segreto trovato si conta anche dalla mappa")
+	var gola: Dictionary = Mondo.scheda(ZONA_VERA)
+	check(not gola["sbloccata"] and not gola["giocabile"] and gola["colore"] == "arancione" and not str(gola["come_sbloccare"]).is_empty(), "la gola è arancione, chiusa, e dice come aprirla")
+	var aperte: Array[StringName] = []
+	var ascolto: Callable = func(id: StringName) -> void: aperte.append(id)
+	Mondo.zona_sbloccata.connect(ascolto)
+	check(Mondo.controlla_sblocchi().is_empty() and aperte.is_empty(), "senza requisiti non si apre niente")
+	var incarico: String = str((Spedizione.dati_zona(ZONA_VERA)["sblocco"] as Dictionary)["incarico"])
+	Incarichi.completati.append(incarico)
+	Incarichi.incarico_completato.emit(StringName(incarico), {})
+	check(aperte == [ZONA_VERA] and Mondo.sbloccata(ZONA_VERA) and GameState.has_flag("zona_aperta:%s" % ZONA_VERA), "finito l'incarico la gola si apre e lo si segnala una volta")
+	check(Mondo.controlla_sblocchi().is_empty() and aperte.size() == 1, "non lo si annuncia due volte")
+	check(Mondo.scheda(ZONA_VERA)["sbloccata"] and not Mondo.scheda(ZONA_VERA)["giocabile"], "aperta ma non ancora giocabile finché manca la scena")
+	Mondo.zona_sbloccata.disconnect(ascolto)
+	Incarichi.completati.erase(incarico)
+	GameState.new_game()
 
 
 func _test_zone_valide() -> void:

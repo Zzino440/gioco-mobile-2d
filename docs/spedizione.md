@@ -181,6 +181,33 @@ il pulsante sparisce se esiste un `TouchScreenButton` con l'azione `interagisci`
 Contenitori e pietra sono nel gruppo `punti_liberi`: la valle non ci fa crescere alberi e rocce sopra.
 Il figlio `Modello` di ogni scena è un segnaposto da sostituire con un modello vero (per i contenitori, con un figlio `Coperchio` da far ruotare).
 
+
+## Mappa del mondo (autoload `Mondo`)
+
+`scripts/spedizione/mondo.gd` dice quali zone esistono, quali sono aperte e cosa mostrare di ognuna. È solo logica:
+la schermata della mappa (thread interfaccia) legge le schede, il viaggio arriva con le scene delle zone nuove.
+
+- Elenco e ordine: `data/spedizione/mondo.json` (`"zone": [...]`). Ogni zona è `data/zone/<id>.json` con, oltre a
+  `nome`, `rischio`, `morte_protetta` e `nemici`: `descrizione`, `consigliato`, `materiali` (id di oggetti),
+  `segreti` (gli `id` dei nodi `Segreto` della scena), `scena` (vuota finché la zona non è costruita), `mappa`
+  (`[x, y]` da 0 a 1 sulla pergamena), `sblocco` e `come_sbloccare`.
+- `sblocco`: vuoto = aperta dall'inizio; altrimenti `{ "incarico": id }`, `{ "flag": nome }`, `{ "oggetto": id }`
+  (tutte le condizioni insieme).
+
+```gdscript
+Mondo.zone()                  # Array[StringName], nell'ordine della mappa
+Mondo.sbloccata(id)           # requisiti soddisfatti
+Mondo.giocabile(id)           # aperta e con la scena pronta
+Mondo.segreti(id)             # Vector2i(trovati, totale), anche da un'altra zona
+Mondo.scheda(id)              # { id, nome, descrizione, rischio, colore ("verde"/"arancione"/"rossa"), protetta,
+                              #   consigliato, materiali: Array[ItemData], segreti_trovati, segreti_totali,
+                              #   sbloccata, giocabile, come_sbloccare, mappa: Vector2 }
+Mondo.zona_sbloccata          # segnale (id): una zona si è appena aperta; c'è già il banner "Nuova zona sulla mappa"
+```
+
+Oggi: Valle innevata (verde, aperta) e Gola di Frassino (arancione, si apre con l'incarico "Il guardiano del
+tumulo", scena non ancora costruita).
+
 ## Regole della caduta
 
 - Nelle zone con `"morte_protetta": true` (la valle innevata, prima zona) non si perde niente: si torna solo all'accampamento.
