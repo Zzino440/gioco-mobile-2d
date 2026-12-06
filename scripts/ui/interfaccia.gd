@@ -118,6 +118,7 @@ func mostra_obiettivo(testo: String, saltabile: bool = false) -> void:
 	obiettivo = testo
 	hud.imposta_obiettivo(testo)
 	menu_pausa.imposta_salta(saltabile and not testo.is_empty())
+	avvisi.ridisponi.call_deferred() # il banner si sposta per non coprire l'obiettivo
 
 
 func nascondi_obiettivo() -> void:

@@ -15,6 +15,9 @@ const GRUPPO_UI_SPEDIZIONE: StringName = &"ui_spedizione"
 const ALTO_BANNER: float = 112.0
 ## Le notifiche degli oggetti partono da qui (sotto l'obiettivo del tutorial) e scendono.
 const ALTO_NOTIFICHE: float = 240.0
+## Spazio lasciato a destra per minimappa, zaino e menu quando il banner si sposta accanto all'obiettivo.
+const MARGINE_MINIMAPPA: float = 330.0
+const LARGHEZZA_MINIMA_BANNER: float = 380.0
 const MAX_NOTIFICHE: int = 3
 const MAX_CODA: int = 3
 const DURATA_NOTIFICA: float = 2.6
@@ -198,19 +201,45 @@ func _etichetta(dimensione: int) -> Label:
 	return l
 
 
+## Rimette a posto banner e notifiche (es. quando compare o sparisce l'obiettivo del tutorial).
+func ridisponi() -> void:
+	_disponi()
+
+
 func _disponi() -> void:
 	var area: Vector2 = get_viewport_rect().size
 	var larghezza: float = clampf(area.x - 600.0, 420.0, 700.0)
 	var x: float = (area.x - larghezza) * 0.5
+	var alto: float = ALTO_BANNER
+	# L'obiettivo del tutorial sta a sinistra alla stessa altezza: il banner si sposta alla sua destra
+	# (più stretto) o, se non c'è posto, sotto di lui.
+	var obiettivo: Rect2 = _rettangolo_obiettivo()
+	if obiettivo.size.x > 0.0 and x < obiettivo.end.x + 16.0:
+		var destra: float = area.x - MARGINE_MINIMAPPA
+		var libera: float = destra - (obiettivo.end.x + 16.0)
+		if libera >= LARGHEZZA_MINIMA_BANNER:
+			x = obiettivo.end.x + 16.0
+			larghezza = minf(larghezza, libera)
+		else:
+			alto = obiettivo.end.y + 10.0
 	# Le scritte che vanno a capo hanno bisogno di una larghezza fissa, altrimenti il riquadro cresce in altezza.
 	var interno: float = larghezza - _stile.content_margin_left - _stile.content_margin_right
 	for l: Label in [_barca_testo, _banner_testo, _banner_sotto]:
 		l.custom_minimum_size.x = interno
 	_barca.reset_size()
 	_banner.reset_size()
-	_barca.position = Vector2(x, ALTO_BANNER)
-	_banner.position = Vector2(x, ALTO_BANNER + (_barca.size.y + 10.0 if _barca.visible else 0.0))
+	_barca.position = Vector2(x, alto)
+	_banner.position = Vector2(x, alto + (_barca.size.y + 10.0 if _barca.visible else 0.0))
 	_colonna.position = Vector2(20.0 + _margine_sinistro(), ALTO_NOTIFICHE)
+
+
+## Il riquadro dell'obiettivo del tutorial (BarraStato, %Obiettivo) se è visibile, altrimenti vuoto.
+func _rettangolo_obiettivo() -> Rect2:
+	var barra: Node = get_parent().get(&"hud") if get_parent() != null else null
+	var etichetta: Control = barra.get_node_or_null(^"%Obiettivo") as Control if barra != null else null
+	if etichetta == null or not etichetta.is_visible_in_tree():
+		return Rect2()
+	return etichetta.get_global_rect()
 
 
 ## Sui telefoni con il foro della fotocamera a sinistra le notifiche si spostano dentro l'area sicura.

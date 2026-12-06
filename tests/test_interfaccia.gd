@@ -19,6 +19,7 @@ func _ready() -> void:
 	await _test_barca(avvisi)
 	_test_confronto()
 	await _test_hud()
+	await _test_banner_e_obiettivo()
 	await _test_magazzino()
 	GameState.new_game()
 	print("\n%d controlli, %d falliti" % [_checks, _failures])
@@ -165,3 +166,17 @@ func _test_magazzino() -> void:
 	await get_tree().process_frame
 	check(not zaino.visible or zaino.scheda != SchermataZaino.Scheda.MAGAZZINO, "in spedizione la scheda Magazzino non si apre")
 	Interfaccia.riprendi()
+
+
+func _test_banner_e_obiettivo() -> void:
+	var avvisi: Avvisi = Interfaccia.avvisi
+	Interfaccia.mostra_obiettivo("1/6  Muoviti con il joystick a sinistra, poi colpisci il manichino")
+	await get_tree().process_frame
+	await get_tree().process_frame
+	avvisi.avviso("Valle innevata", 2.0, "Zona protetta: cadendo non perdi niente")
+	await _aspetta(0.4)
+	var banner: Control = avvisi.get(&"_banner")
+	var obiettivo: Control = Interfaccia.hud.get_node(^"%Obiettivo")
+	check(not banner.get_global_rect().intersects(obiettivo.get_global_rect()), "il banner della zona non copre l'obiettivo del tutorial (%s / %s)" % [banner.get_global_rect(), obiettivo.get_global_rect()])
+	Interfaccia.nascondi_obiettivo()
+	await _aspetta(2.5)
