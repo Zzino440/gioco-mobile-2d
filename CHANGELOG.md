@@ -22,6 +22,21 @@
 
 ## Storia
 
+## [0.25.1] 2026-12-06 — Luce più calda e neve più bianca
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- Grafica, luce: il sole è più forte e dorato (energia da 0,8 a 1,1) e la luce ambiente più debole e meno viola. La neve al sole è più bianca, quella in ombra resta azzurra, e il contrasto caldo/freddo è più marcato. Ho ritoccato anche i colori di neve al sole e in ombra in `terreno_neve.gdshader`.
+- Atmosfera: una vignettatura leggera, blu notte, ai bordi dello schermo (`valle.gd`, un rettangolo con sfumatura sotto l'interfaccia, una chiamata di disegno). Porta lo sguardo sul personaggio.
+- Natura: sassi ed erba secca si raggruppano anche ai piedi di alberi e massi, come in natura, invece di stare solo sparsi a puntini. Usano gli stessi MultiMesh, quindi nessuna chiamata di disegno 3D in più.
+
+### Test eseguiti
+- Test headless: tutti i 9 (spedizione valle 82 controlli), 0 falliti.
+- Smoke test nel browser in locale su due telefoni: nessun errore.
+- Misure (1280x720), main 0.25.0 → questa versione: Alta 221 → 219 draw call, Media 76 → 78 (72,6k → 74k triangoli: i gruppetti di sassi ed erba rendono visibili più gruppi MultiMesh), Bassa 69 → 71, interfaccia 44 → 45 (vignettatura). Nessun budget superato.
+- Screenshot prima e dopo (campo, ovest, est) con grafica Media, controllati a occhio.
+
 ## [0.25.0] 2026-12-06 — Due segreti e una seconda uscita nella valle
 
 **Autore**: Lorenzo Belli con Claude Code
