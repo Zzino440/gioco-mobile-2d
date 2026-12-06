@@ -22,6 +22,39 @@
 
 ## Storia
 
+## [0.30.0] 2026-12-06 — Prima abilità: Carica con lo scudo
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- Combattimento: la prima **abilità attiva**, la **Carica con lo scudo**. Uno scatto di 5 metri verso il nemico vicino: chi è sulla strada prende il danno dell'arma x1,5 e, se stava caricando un colpo, viene fermato. Ricarica 8 secondi. Non protegge: la schivata difende, la carica attacca.
+- Progressione: l'abilità si sblocca finendo l'incarico "Il guardiano del tumulo" (banner "Nuova abilità") e serve uno scudo indossato: è l'abilità dello stile ascia e scudo. Niente livelli: la forza viene da equipaggiamento e abilità (`docs/design.md`).
+- Comandi: tasto nuovo tra pozione e schivata, con lo spicchio della ricarica; compare solo quando l'abilità è sbloccata e lo scudo è indossato (tasto L sulla tastiera). È provvisorio come gli altri di `ComandiCombattimento`: lascia il posto a un tasto dell'Hud con l'azione `abilita_1`.
+- Codice: autoload `Abilita` (`scripts/systems/abilita.gd`) e `data/abilita/abilita.json`; `docs/sistemi.md` spiega come aggiungerne un'altra.
+- Bot playtest: usa ogni abilità pronta quando il nemico è a portata; nella Gola arriva con l'incarico fatto. Soglie della Gola: danni minimi di chi attacca a raffica 10% al minuto come nella valle (era 15%, scelto su quattro corse; con nove nemici in tre minuti il valore va dal 13 al 55%), tempo per uccisione di chi schiva fino a 18 s (era 14: i nemici hanno vita x1,6 e il conto comprende il tempo passato a rotolare).
+- Prestazioni: nessuna draw call in più finché il tasto non è in vista, poi una.
+
+### Test eseguiti
+- 11 test headless verdi, con il nuovo `tests/test_abilita.tscn` (27 controlli: dati, sblocco, scudo richiesto, scatto, danno una volta sola, ricarica, carica nemica fermata, tasto).
+- Prova nel browser `demo_gola_test.mjs`: nella Gola con incarico fatto e scudo il tasto si deve vedere.
+- Bot playtest 180 s nella valle, prima e dopo (lì l'abilità non è ancora sbloccata: le differenze sono il margine tra una corsa e l'altra), soglie rispettate:
+
+| Stile | Uccisioni | Tempo per uccisione | Colpi subiti | Morti |
+|---|---|---|---|---|
+| attacco | 8 → 8 | 2,16 → 2,17 s | 8 → 7 | 1 → 1 |
+| schiva | 8 → 8 | 5,33 → 4,93 s | 0 → 0 | 0 → 0 |
+| raccoglitore | 6 → 7 | 5,85 → 3,26 s | 0 → 0 | 0 → 0 |
+| esploratore | 13 → 10 | 10,84 → 2,74 s | 0 → 0 | 0 → 0 |
+
+- Bot playtest 180 s nella Gola, prima (0.29.2) e dopo, semi 0 / 3; dopo anche semi 1 e 2, tutti verdi con `--severo`:
+
+| Stile | Tempo per uccisione | Colpi subiti | Danni al minuto (% vita) | Morti |
+|---|---|---|---|---|
+| attacco | 2,74 / 5,1 → 2,06 / 3,29 s | 6 / 10 → 3 / 7 | 26,0 / 48,7 → 13,0 / 29,7 | 0 / 1 → 0 / 0 |
+| schiva | 9,8 / 11,11 → 5,03 / 7,29 s | 0 / 1 → 0 / 0 | 0,0 / 5,7 → 0,0 / 0,0 | 0 / 0 → 0 / 0 |
+| raccoglitore | 12,41 / 13,51 → 6,6 / 8,08 s | 0 / 0 → 0 / 0 | 0,0 → 0,0 | 0 / 0 → 0 / 0 |
+| esploratore | 19,02 / 12,6 → 7,7 / 5,28 s | 0 / 0 → 0 / 0 | 0,0 → 0,0 | 0 / 0 → 0 / 0 |
+
 ## [0.29.2] 2026-12-06 — Il bot gioca anche la Gola di Frassino
 
 **Autore**: Lorenzo Belli con Claude Code

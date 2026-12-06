@@ -117,6 +117,16 @@ Tutto l'equipaggiamento della valle chiede circa 24 ferro grezzo: cinque o sei u
 draugr, che cade da quasi ogni nemico, serve per scudo e corazza: combattere paga in difesa, raccogliere in armi e
 attrezzi. La pelle di lupo per ora esce solo da casse e sacchi (i lupi arriveranno con i nuovi nemici).
 
+## Abilità
+
+Un'abilità attiva è un colpo forte ogni tanto, non un secondo attacco: danno tra un colpo normale e il colpo pesante
+(x1,5 contro x2), ricarica tra 4 e 30 secondi (`test_abilita`). La carica con lo scudo (8 s) vale come colpo forte e
+ferma un nemico che sta caricando, ma non protegge (niente invulnerabilità): la schivata difende, la carica attacca.
+Nella Gola il bot la usa 4-6 volte in tre minuti e chi attacca a raffica uccide in 2,5-3,4 s (prima 2,7-5,1 s)
+subendo il 13-53% della vita al minuto (prima 26-60%). Le soglie della Gola tengono conto dei pochi nemici (nove in
+tre minuti): danni minimi di chi attacca a raffica 10% come nella valle, tempo per uccisione di chi schiva fino a 18 s
+(i nemici hanno vita x1,6 e il conto comprende il tempo passato a rotolare via).
+
 ## La Gola di Frassino (zona arancione)
 
 Seconda zona, rischio 2: i nemici hanno vita x1,6 e danno x1,5 (un draugr ha 80 di vita: sei colpi con l'ascia di
