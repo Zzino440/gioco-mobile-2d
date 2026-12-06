@@ -22,6 +22,20 @@
 
 ## Storia
 
+## [0.29.1] 2026-12-06 — Color grading delle zone
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- Grafica: **color grading** con una tabella colori 3D (`assets/textures/lut_valle.png`, 32x32x32, 14 KB) nell'`adjustment_color_correction` dell'Environment della valle e della Gola di Frassino. Ombre e toni bassi verso il blu-verde freddo; fuoco, legno, pelle, lanterne e oro più saturi e appena ambrati, così spiccano sulla neve, che resta bianco-azzurra. Il ciano degli aloni spettrali resta acceso (i draugr si riconoscono), il resto è un filo meno saturo per un'atmosfera più cupa.
+- La tabella si rigenera con `python3 tools/genera_lut.py` (`--neutra` scrive quella identità per confrontare). Importata come Texture3D senza perdita (32 fette orizzontali).
+- Prestazioni: nessuna draw call in più. La correzione avviene nel passaggio finale che c'era già (tonemap + regolazioni): una lettura di texture per pixel.
+
+### Test eseguiti
+- 9 test headless verdi.
+- Misure (`tests/misura_prestazioni.tscn`): Alta 220, Media 79, Bassa 72 draw call 3D, interfaccia 46; budget superati 0.
+- Foto prima/dopo con Media e Alta all'accampamento, nel bosco e vicino ai draugr; con la tabella neutra l'immagine resta uguale (orientamento della tabella corretto).
+
 ## [0.29.0] 2026-12-06 — Gola di Frassino: la seconda zona e il viaggio
 
 **Autore**: Lorenzo Belli con Claude Code
