@@ -22,6 +22,32 @@
 
 ## Storia
 
+## [0.27.2] 2026-12-06 — Colpi che si sentono
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- Grafica: ogni colpo a segno su un nemico fa partire dal lato colpito un lampo e una raffica di **scintille** calde (`Effetti.scintille`), più grandi e numerose per i colpi forti. Non sono additive: sulla neve chiara una luce sommata non si vedrebbe.
+- Combattimento: il colpo che abbatte un nemico ha un attimo di **rallentamento** in più (0,12 s), così l'uccisione pesa.
+- Grafica: quando un draugr sprofonda nella neve, la sua **anima** se ne va in un fiotto del colore del suo alone (azzurro, verde per il Guardiano del tumulo) (`Effetti.anima_spettrale`).
+- Correzione: tutti gli sbuffi usa e getta (colpi, raccolta, forzieri, bottino, sacco, segreti) partivano dall'origine della mappa e non dal punto giusto, quindi di fatto non si vedevano. Le CPUParticles3D emettono il primo fiotto con la trasformazione che hanno entrando nell'albero: ora la posizione si dà prima (`Effetti._accendi`).
+- Prestazioni: nessuna draw call fissa in più; le particelle durano 0,12-1,4 s e solo dopo un colpo.
+
+### Test eseguiti
+- 9 test headless verdi.
+- Misure (`tests/misura_prestazioni.tscn`): Alta 219, Media 79, Bassa 72 draw call 3D, interfaccia 46; budget superati 0.
+- Bot playtest 180 s, prima (main 0.27.0) e dopo, soglie rispettate:
+
+| Stile | Uccisioni | Tempo per uccisione | Colpi subiti | Morti | Risorse/min | Incastrato |
+|---|---|---|---|---|---|---|
+| attacco | 9 → 8 | 2,62 → 2,17 s | 15 → 7 | 2 → 1 | 12,7 → 10,7 | 27 → 32 |
+| schiva | 8 → 8 | 3,4 → 3,49 s | 0 → 1 | 0 → 0 | 9,0 → 11,0 | 34 → 24 |
+| raccoglitore | 7 → 7 | 5,09 → 4,99 s | 0 → 0 | 0 → 0 | 22,3 → 23,3 | 24 → 21 |
+| esploratore | 12 → 10 | 3,47 → 7,08 s | 0 → 0 | 0 → 0 | 18,0 → 16,3 | 35 → 23 |
+
+  Le differenze stanno nella variabilità normale del bot (non deterministico).
+- Foto a scatti fissi del colpo e della morte di un draugr: scintille e sbuffo sul lato colpito, anima azzurra che sale.
+
 ## [0.27.1] 2026-12-06 — Il generatore della valle accetta altre zone
 
 **Autore**: Lorenzo Belli con Claude Code

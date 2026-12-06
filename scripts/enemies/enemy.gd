@@ -473,6 +473,9 @@ func take_damage(amount: int, from_position: Vector3, critico: bool = false) -> 
 		return
 	print("[gioco] %s colpito, vita %d/%d" % [name, maxi(health.current - amount, 0), health.max_health])
 	Effetti.sbuffo(get_parent(), centro(), Color(0.85, 0.95, 1.0), 16 if critico else 10, 5.0 if critico else 4.0)
+	# Le scintille partono dal lato colpito, un po' più in basso del numero del danno che le coprirebbe.
+	var verso_colpo: Vector3 = (from_position - global_position) * Vector3(1, 0, 1)
+	Effetti.scintille(get_parent(), centro() + verso_colpo.normalized() * 0.45 + Vector3.DOWN * 0.35, critico)
 	_ultimo_colpo_forte = critico
 	super(amount, from_position, critico)
 
@@ -524,11 +527,16 @@ func _alla_sconfitta() -> void:
 	velocity = Vector3.ZERO
 	modello.riproduci(animazione_morte, 0.1, 1.0, true)
 	_morto_da = 0.0
+	# Il colpo che abbatte pesa di più: un attimo di rallentamento in più.
+	Combattimento.fermo_immagine(get_tree(), 0.12, 0.12)
 	if _agente.is_valid():
 		NavigationServer2D.agent_set_avoidance_enabled(_agente, false)
 	# Resta a terra un momento e sprofonda nella neve. Ricompare molto più tardi (vedi _aspetta_ricomparsa).
 	var tween: Tween = create_tween()
 	tween.tween_interval(maxf(modello.durata(animazione_morte), 0.8) + 0.8)
+	if modello.spettrale:
+		# Mentre sprofonda, l'anima del non morto se ne va in un fiotto di luce del suo alone.
+		tween.tween_callback(func() -> void: Effetti.anima_spettrale(get_parent(), global_position + Vector3.UP * 0.6, modello.alone_spettrale))
 	tween.tween_property(modello, "position:y", -2.2, 0.9).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
 	tween.tween_callback(modello.hide)
 
