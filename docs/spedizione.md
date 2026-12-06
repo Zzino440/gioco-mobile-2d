@@ -162,6 +162,14 @@ Le scene stanno in `scenes/spedizione/` e non toccano la scena del paesaggio: `s
 - **`punto_estrazione.tscn`**: la pietra del corno. Campi: `durata_resistenza`, `raggio_resistenza`, `tolleranza_fuori`,
   `scena_nemico`, `nemici_ondata`, `distanza_ondata`. I nemici dell'ondata non lasciano bottino e spariscono alla fine.
 - **`sacco_caduto.tscn`**: compare dove si è caduti quando `Spedizione.ha_sacco(zona)`.
+- **`Segreto`** (`scripts/spedizione/segreto.gd`, un `Node3D` con lo script, gruppi `segreti` e `punti_liberi`): un ometto
+  di sassi fuori dai sentieri. Campi: `id` (unico in tutto il gioco), `nome`, `oggetti` (`[[id, quantità]...]`, bottino
+  fisso), `raggio`. Chi ci arriva vicino in spedizione lo scopre una volta per partita: compare un `MucchioBottino` da
+  saccheggiare e l'avviso "Segreto trovato · 1 di 2". Stato nel flag `segreto:<id>` (1 trovato, 2 preso);
+  `Segreto.conta(albero)` ritorna (trovati, totale) per l'interfaccia. Non è un `Interagibile`: lo è il mucchio.
+
+Una zona può avere più pietre del corno: nella valle sono due, `PietraDelCorno` a sud-est e `PietraDelCornoOvest` a
+sud-ovest, vicino al tumulo, così dopo il Guardiano non serve riattraversare la valle.
 
 Tutti estendono **`Interagibile`**: finché sono utilizzabili stanno nel gruppo `interagibili` e hanno
 `interagisci(giocatore)`, `raggio_interazione` e `testo_interazione`. È l'accordo con l'Hud, che mostra il pulsante

@@ -71,12 +71,18 @@ Tempi che chiudono i trucchi: un nemico caduto torna alla partenza successiva so
 (`attesa_ripopolamento`), altrimenti con la ricomparsa normale della zona (300 s); un contenitore aperto si riempie
 alla prima partenza dopo 300 s di gioco (`contenitori_secondi`).
 
+Segreti: bottino fisso, una volta per partita, sempre migliore di un contenitore comune della zona ma senza pezzi
+unici (nella valle: 2 frammenti runici, 2 lingotti e una pozione dietro il tumulo; 2 pelli di lupo, idromele e bende
+dietro il lago). Non contano nell'economia ripetibile.
+
 ## Come si prova
 
 - `godot --headless res://tests/test_bilanciamento.tscn`: le regole qui sopra, in un secondo.
 - Bot playtest (`tools/bot_playtest/`, istruzioni in `AGENTS.md`): quattro stili giocano la valle e misurano tempo
   per uccisione, danni subiti, morti, risorse al minuto, primo oggetto creabile, zona vista. Le soglie di
   `soglie.json` seguono questa curva: chi preme solo attacco deve subire danni, chi schiva non deve morire.
+  Il tempo per uccisione è la mediana sui nemici della zona (quelli dell'ondata del corno non contano) e cambia
+  molto da un giro all'altro secondo chi incontra il bot: le soglie sul tempo sono larghe apposta.
 - Ogni modifica a combattimento, nemici, bottino, raccolta, ricette o numeri in `data/` riporta la tabella del bot
   prima e dopo nella PR e nel CHANGELOG.
 
