@@ -1,4 +1,5 @@
 shader_type spatial;
+render_mode specular_disabled;
 // Terreno della valle: neve vera (texture fotografiche di Poly Haven) con cumuli e piccole ondulazioni,
 // chiazze di erba secca che spunta, roccia sulle pareti ripide, riva bagnata vicino al lago.
 // Le maschere arrivano dai colori dei vertici (valle.gd): R = roccia, G = riva, B = macchie di neve.
@@ -26,20 +27,13 @@ uniform float forza_ombre_statiche = 0.42;
 
 varying vec3 pos_mondo;
 
-float casuale(vec2 p) {
-	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
-}
-
-float rumore(vec2 p) {
-	vec2 i = floor(p);
-	vec2 f = fract(p);
-	f = f * f * (3.0 - 2.0 * f);
-	return mix(mix(casuale(i), casuale(i + vec2(1.0, 0.0)), f.x),
-			mix(casuale(i + vec2(0.0, 1.0)), casuale(i + vec2(1.0, 1.0)), f.x), f.y);
-}
+// Rumore precalcolato (tools/genera_rumore.py, variabile globale del progetto): prima si calcolava qui a ogni pixel
+// e a ogni fotogramma, quasi metà del lavoro della scheda video sul telefono. Si ripete ogni 16 unità.
+// R = strati (tre ottave), G e B = rilievo per le ondulazioni, A = rumore a un'ottava.
+global uniform sampler2D rumore_terreno : filter_linear_mipmap, repeat_enable;
 
 float strati(vec2 p) {
-	return rumore(p) * 0.55 + rumore(p * 2.3 + 17.0) * 0.3 + rumore(p * 5.1 + 43.0) * 0.15;
+	return texture(rumore_terreno, p * 0.0625).r;
 }
 
 void vertex() {
@@ -81,11 +75,9 @@ void fragment() {
 	}
 	ALBEDO = colore;
 	// Ondulazioni fini della superficie: la luce radente le fa risaltare.
-	float e = 0.35;
-	float h0 = strati(p * 0.9);
-	float hx = strati((p + vec2(e, 0.0)) * 0.9);
-	float hz = strati((p + vec2(0.0, e)) * 0.9);
-	vec3 n = normalize(vec3((h0 - hx) * 1.3, 1.0, (h0 - hz) * 1.3));
+	// Differenze del rumore già pronte nella texture (canali G e B).
+	vec2 pendenza = texture(rumore_terreno, p * 0.9 * 0.0625).gb - 0.5;
+	vec3 n = normalize(vec3(pendenza.x * 1.3, 1.0, pendenza.y * 1.3));
 	NORMAL = normalize(mix(NORMAL, (VIEW_MATRIX * vec4(normalize(vec3(n.x, 1.0, n.z)), 0.0)).xyz, 0.35 * (1.0 - quanta_roccia) * (1.0 - sentiero * 0.6)));
 	ROUGHNESS = mix(0.82, 0.95, quanta_roccia);
 	SPECULAR = mix(0.35, 0.15, quanta_roccia);
