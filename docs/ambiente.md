@@ -12,7 +12,7 @@ scelta da fare modello per modello (vedi "Come usarli").
 - **Formato**: `.glb`, Y in alto, misure in metri, origine al centro della base, base a y = 0.
 - **Una mesh, un materiale, nessuna texture**: i colori stanno nei vertici e tutti i modelli condividono
   `colori_vertice.tres`. Ogni modello costa una chiamata di disegno e il pacchetto intero pesa circa 1 MB.
-- **Leggeri**: da 56 a 520 triangoli (limite del progetto per gli oggetti: 3.000).
+- **Leggeri**: da 56 a 750 triangoli (limite del progetto per gli oggetti: 3.000).
 - **Neve**: non è nel modello. Nella valle la mette `Valle.mesh_innevata()` come per gli altri modelli: per i
   materiali che si chiamano `ColoriVertice` usa `neve_sopra_colori.gdshader`, che è `neve_sopra.gdshader` con il
   colore preso dai vertici invece che dalla texture (stesso buco quando il modello copre il giocatore).
