@@ -52,6 +52,21 @@
 | raccoglitore | 9 → 9 | 6,6 → 17,18 s | 0 → 1 | 0 → 0 |
 | esploratore | 12 → 10 | 7,7 → 5,13 s | 0 → 0 | 0 → 0 |
 
+## [0.30.2] 2026-12-06 — Nebbiolina a terra
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- Grafica: **nebbiolina a terra**, banchi bassi e sfilacciati che scorrono col vento sui laghi ghiacciati, lungo le loro rive e nelle conche più profonde della zona (`scripts/effetti/nebbiolina.gd`, `assets/shaders/nebbiolina.gdshader`). Le conche si trovano da sole dal terreno (fondo almeno 25 cm sotto i dintorni, lontano dai pendii dei bordi), quindi valgono anche nella Gola di Frassino.
+- Solo con grafica **Media e Alta**: su Bassa resta spenta, e si accende o spegne al cambio di preset.
+- Prestazioni: una MultiMesh per zona (una draw call), al massimo 11 quad. Il disegno del banco legge due volte la texture del rumore del terreno che è già in memoria: nessuna texture nuova, niente luce né ombre.
+- `valle.gd`: una riga crea la nebbiolina dopo il terreno.
+
+### Test eseguiti
+- 10 test headless verdi.
+- Misure (`tests/misura_prestazioni.tscn`): Alta 221, Media 81, Bassa 73 draw call 3D, interfaccia 47; budget superati 0.
+- Foto su Media e Alta al lago, nelle conche e nella Gola di Frassino.
+
 ## [0.30.1] 2026-12-06 — Tasto dell'abilità nell'HUD
 
 **Autore**: Claude (thread interfaccia)
