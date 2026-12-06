@@ -56,6 +56,12 @@ layout_mode = 2
 theme_type_variation = &"PulsanteOro"
 text = "Riprendi"
 
+[node name="Mappa" type="Button" parent="Centro/Pannello/Voci"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 84)
+layout_mode = 2
+text = "Mappa del mondo"
+
 [node name="Opzioni" type="Button" parent="Centro/Pannello/Voci"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 84)

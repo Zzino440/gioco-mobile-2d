@@ -1,4 +1,4 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/interfaccia.gd" id="1_interfaccia"]
 [ext_resource type="PackedScene" path="res://scenes/ui/barra_stato.tscn" id="2_hud"]
@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/schermata_zaino.tscn" id="4_zaino"]
 [ext_resource type="Script" path="res://scripts/ui/avvisi.gd" id="5_avvisi"]
 [ext_resource type="Theme" path="res://assets/ui/tema_invernale.tres" id="6_tema"]
+[ext_resource type="Script" path="res://scripts/ui/schermata_mappa.gd" id="7_mappa"]
 
 [node name="Interfaccia" type="CanvasLayer"]
 process_mode = 3
@@ -25,6 +26,15 @@ theme = ExtResource("6_tema")
 script = ExtResource("5_avvisi")
 
 [node name="SchermataZaino" parent="." instance=ExtResource("4_zaino")]
+
+[node name="SchermataMappa" type="Control" parent="."]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("7_mappa")
 
 [node name="MenuPausa" parent="." instance=ExtResource("3_pausa")]
 visible = false

@@ -5,6 +5,8 @@ extends Control
 
 signal pausa_richiesta
 signal zaino_richiesto
+## Toccata la minimappa: si apre la mappa del mondo.
+signal mappa_richiesta
 
 ## Margine dai bordi dello schermo, in pixel del gioco.
 const MARGINE: int = 20
@@ -23,6 +25,13 @@ var _zona: Label
 func _ready() -> void:
 	%Pausa.pressed.connect(pausa_richiesta.emit)
 	%Zaino.pressed.connect(zaino_richiesto.emit)
+	var minimappa: Control = $Margini/BarraSuperiore/Minimappa
+	minimappa.mouse_filter = Control.MOUSE_FILTER_STOP
+	minimappa.gui_input.connect(func(evento: InputEvent) -> void:
+		if (evento is InputEventScreenTouch and not (evento as InputEventScreenTouch).pressed) \
+				or (evento is InputEventMouseButton and not (evento as InputEventMouseButton).pressed and (evento as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT):
+			Impostazioni.vibra(10)
+			mappa_richiesta.emit())
 	barra_vigore.visible = false
 	get_viewport().size_changed.connect(_applica_area_sicura)
 	_applica_area_sicura()
