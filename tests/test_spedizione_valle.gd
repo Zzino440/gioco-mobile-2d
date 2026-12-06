@@ -213,6 +213,13 @@ func _test_segreti_e_seconda_uscita(g: Player, zona: SpedizioneZona) -> void:
 			esistono = esistono and ItemDatabase.get_item(StringName(str(voce[0]))) != null and int(voce[1]) > 0
 		check(s.id != &"" and lontano and esistono, "%s: ha un nome unico, è lontano dal campo e il bottino esiste" % s.name)
 	check(chiavi.size() == segreti.size(), "ogni segreto ha il suo flag")
+	var elencati: Array = Spedizione.dati_zona(zona.zona).get("segreti", [])
+	var in_scena: Array = []
+	for nodo: Node in segreti:
+		in_scena.append(String((nodo as Segreto).id))
+	elencati.sort()
+	in_scena.sort()
+	check(elencati == in_scena and Mondo.segreti(zona.zona) == Vector2i(0, 2), "i segreti della scena sono quelli elencati nei dati della zona (per la mappa del mondo)")
 	var segreto: Segreto = zona.get_node("SegretoDelLago") as Segreto
 	var mucchi_prima: int = get_tree().get_nodes_in_group(MucchioBottino.GRUPPO_MUCCHI).size()
 	g.global_position = segreto.global_position + Vector3(segreto.raggio + 3.0, 0, 0)
