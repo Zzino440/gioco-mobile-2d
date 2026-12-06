@@ -46,6 +46,19 @@ static func _quadrato(lato: float, colore: Color, additivo: bool = false) -> Qua
 	return mesh
 
 
+## Mette una particella usa e getta nel punto dato, la accende e la elimina quando ha finito.
+## La posizione va data PRIMA di entrare nell'albero: le CPUParticles3D emettono il primo fiotto
+## con la trasformazione che hanno entrando, e impostarla dopo le faceva partire dall'origine.
+static func _accendi(p: CPUParticles3D, genitore: Node, posizione: Vector3) -> void:
+	if genitore is Node3D and (genitore as Node3D).is_inside_tree():
+		p.position = (genitore as Node3D).global_transform.affine_inverse() * posizione
+	else:
+		p.position = posizione
+	genitore.add_child(p)
+	p.emitting = true
+	p.finished.connect(p.queue_free)
+
+
 static func _sfumatura(da: Color, a: Color) -> Gradient:
 	var g := Gradient.new()
 	g.set_color(0, da)
@@ -70,10 +83,68 @@ static func sbuffo(genitore: Node, posizione: Vector3, colore: Color, quantita: 
 	p.scale_amount_max = 1.2
 	p.color_ramp = _sfumatura(colore, Color(colore, 0.0))
 	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	genitore.add_child(p)
-	p.global_position = posizione
-	p.emitting = true
-	p.finished.connect(p.queue_free)
+	_accendi(p, genitore, posizione)
+
+
+## Scintille di un colpo andato a segno: un lampo che si allarga e schegge luminose che schizzano
+## via. Colori caldi, non additivi: sulla neve chiara una luce sommata non si vedrebbe.
+## Più grandi e numerose per i colpi forti. Si eliminano da sole.
+static func scintille(genitore: Node, posizione: Vector3, forte: bool = false) -> void:
+	var colore: Color = Color(1.0, 0.42, 0.12) if forte else Color(1.0, 0.68, 0.22)
+	var lampo := CPUParticles3D.new()
+	lampo.mesh = _quadrato(1.3 if forte else 0.9, Color.WHITE)
+	lampo.amount = 1
+	lampo.lifetime = 0.12
+	lampo.one_shot = true
+	lampo.explosiveness = 1.0
+	lampo.gravity = Vector3.ZERO
+	lampo.initial_velocity_min = 0.0
+	lampo.initial_velocity_max = 0.0
+	var crescita := Curve.new()
+	crescita.add_point(Vector2(0.0, 0.5))
+	crescita.add_point(Vector2(1.0, 1.4))
+	lampo.scale_amount_curve = crescita
+	lampo.color_ramp = _sfumatura(Color(colore, 0.8), Color(colore, 0.0))
+	var schegge := CPUParticles3D.new()
+	schegge.mesh = _quadrato(0.18, Color.WHITE)
+	schegge.amount = 14 if forte else 8
+	schegge.lifetime = 0.3
+	schegge.one_shot = true
+	schegge.explosiveness = 1.0
+	schegge.direction = Vector3.UP
+	schegge.spread = 90.0
+	schegge.initial_velocity_min = 4.0
+	schegge.initial_velocity_max = 8.0 if forte else 6.0
+	schegge.gravity = Vector3(0, -12.0, 0)
+	schegge.color_ramp = _sfumatura(colore, Color(colore, 0.0))
+	for p: CPUParticles3D in [lampo, schegge]:
+		p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_accendi(p, genitore, posizione)
+
+
+## L'anima di un non morto che se ne va: un fiotto del colore del suo alone che sale e si disperde
+## (non additivo, per restare visibile sulla neve).
+static func anima_spettrale(genitore: Node, posizione: Vector3, colore: Color) -> void:
+	var p := CPUParticles3D.new()
+	p.mesh = _quadrato(0.5, Color.WHITE)
+	p.amount = 18
+	p.lifetime = 1.4
+	p.one_shot = true
+	p.explosiveness = 0.7
+	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	p.emission_sphere_radius = 0.45
+	p.direction = Vector3.UP
+	p.spread = 25.0
+	p.initial_velocity_min = 1.2
+	p.initial_velocity_max = 2.6
+	p.gravity = Vector3(0.3, 0.8, 0.2)
+	var curva := Curve.new()
+	curva.add_point(Vector2(0.0, 1.0))
+	curva.add_point(Vector2(1.0, 0.3))
+	p.scale_amount_curve = curva
+	p.color_ramp = _sfumatura(Color(colore, 0.85), Color(colore, 0.0))
+	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_accendi(p, genitore, posizione)
 
 
 ## Neve sollevata dai piedi: si accende e spegne con `emitting`.
