@@ -23,6 +23,13 @@ const RAGGIO_CAMPO: float = 8.0
 const SEME: int = 7
 ## Varianti dell'abete a fronde, dalla più leggera (i pendii lontani usano solo le prime due).
 const ABETI: Array[String] = ["abete_giovane", "abete_rado", "abete_piegato", "abete_medio", "abete_folto"]
+## Modelli della natura fatti in casa (tools/natura/genera_natura.py).
+const SPOGLI: Array[String] = ["albero_spoglio_1", "albero_spoglio_2", "albero_spoglio_3", "albero_spoglio_4", "albero_spoglio_5"]
+const MASSI: Array[String] = ["masso_1", "masso_2", "masso_3"]
+## Tinte dei modelli nostri: le texture sono chiare e neutre, il tono freddo della valle lo dà la tinta.
+const CORTECCIA_SPOGLI: Color = Color(0.62, 0.58, 0.58)
+const TINTA_PIETRA: Color = Color(0.5, 0.53, 0.6)
+const TINTA_CESPUGLIO: Color = Color(0.85, 0.9, 0.85)
 ## Altezza degli alberi spogli, come un abete medio.
 const ALTEZZA_SPOGLI: float = 4.6
 ## Tinta delle fronde dell'abete (la texture è già verde-azzurra, i pini Quaternius invece vanno scuriti).
@@ -515,8 +522,8 @@ func _spargi_natura() -> void:
 	for nome: String in ABETI:
 		alberi.append(_mesh_innevata("natura/%s.gltf" % nome, 0.4, CORTECCIA_ABETE, 0.42, TINTA_ABETE))
 	var primo_spoglio: int = alberi.size()
-	for nome: String in ["DeadTree_1", "DeadTree_2", "DeadTree_3", "DeadTree_4", "DeadTree_5"]:
-		alberi.append(_mesh_innevata("natura/%s.gltf" % nome, 0.62, Color(0.6, 0.58, 0.6), 0.25))
+	for nome: String in SPOGLI:
+		alberi.append(_mesh_innevata("natura/%s.gltf" % nome, 0.62, CORTECCIA_SPOGLI, 0.25))
 	var pose_alberi: Array = []
 	for i: int in alberi.size():
 		pose_alberi.append([] as Array[Transform3D])
@@ -548,7 +555,7 @@ func _spargi_natura() -> void:
 			tipo = _casuale.randi() % primo_spoglio
 		var scala: float = _casuale.randf_range(0.85, 1.2) * (1.0 if dentro else _casuale.randf_range(1.0, 1.3))
 		if tipo >= primo_spoglio:
-			# Gli alberi spogli Quaternius sono alti 9-16 m: riportati all'altezza degli abeti.
+			# Gli alberi spogli hanno altezze diverse (anche quello spezzato): riportati tutti all'altezza degli abeti.
 			scala *= ALTEZZA_SPOGLI / alberi[tipo].get_aabb().size.y
 		(pose_alberi[tipo] as Array[Transform3D]).append(_posa(x, z, Vector3(scala, scala * _casuale.randf_range(0.95, 1.2), scala), _casuale.randf() * TAU, 0.15))
 		if bordo < 3.0:
@@ -560,8 +567,8 @@ func _spargi_natura() -> void:
 
 	# --- Rocce: massi nella valle, grandi speroni sui pendii.
 	var rocce: Array[Mesh] = []
-	for nome: String in ["Rock_Medium_1", "Rock_Medium_2", "Rock_Medium_3"]:
-		rocce.append(_mesh_innevata("natura/%s.gltf" % nome, 0.2, Color(0.5, 0.53, 0.6)))
+	for nome: String in MASSI:
+		rocce.append(_mesh_innevata("natura/%s.gltf" % nome, 0.2, TINTA_PIETRA))
 	var pose_rocce: Array = [[] as Array[Transform3D], [] as Array[Transform3D], [] as Array[Transform3D]]
 	for tentativo: int in 320:
 		var x: float = _casuale.randf_range(-limite, limite)
@@ -584,15 +591,16 @@ func _spargi_natura() -> void:
 
 	# --- Piccole cose che rompono il bianco: ciuffi d'erba secca e sassi. Non bloccano il passo.
 	var minuzie: Array = [
-		["natura/Grass_Wispy_Tall.gltf", 260, 0.5, 0.9, Color(0.82, 0.74, 0.52), 0.12],
-		["natura/Grass_Wispy_Short.gltf", 260, 0.5, 0.9, Color(0.78, 0.72, 0.55), 0.12],
-		["natura/Grass_Common_Short.gltf", 200, 0.5, 0.8, Color(0.75, 0.7, 0.5), 0.12],
-		["natura/Pebble_Round_1.gltf", 45, 0.6, 1.3, Color(0.5, 0.52, 0.58), 0.15],
-		["natura/Pebble_Round_3.gltf", 45, 0.6, 1.3, Color(0.5, 0.52, 0.58), 0.15],
-		["natura/Pebble_Square_1.gltf", 45, 0.6, 1.3, Color(0.5, 0.52, 0.58), 0.15],
-		["natura/Pebble_Square_4.gltf", 45, 0.6, 1.3, Color(0.5, 0.52, 0.58), 0.15],
+		["natura/erba_alta.gltf", 260, 0.65, 1.05, Color(0.84, 0.75, 0.54), 0.03],
+		["natura/erba_bassa.gltf", 260, 0.65, 1.05, Color(0.8, 0.73, 0.56), 0.03],
+		["natura/erba_rada.gltf", 200, 0.65, 1.0, Color(0.78, 0.71, 0.52), 0.03],
+		["natura/sasso_1.gltf", 45, 0.6, 1.3, TINTA_PIETRA, 0.15],
+		["natura/sasso_2.gltf", 45, 0.6, 1.3, TINTA_PIETRA, 0.15],
+		["natura/sasso_3.gltf", 45, 0.6, 1.3, TINTA_PIETRA, 0.15],
+		["natura/sasso_4.gltf", 45, 0.6, 1.3, TINTA_PIETRA, 0.15],
 		# Cespugli bassi coperti di neve: rompono le distese bianche senza bloccare il passo.
-		["natura/Bush_Common.gltf", 70, 0.55, 1.0, Color(0.8, 0.85, 0.8), 0.45],
+		["natura/cespuglio_1.gltf", 35, 0.55, 1.0, TINTA_CESPUGLIO, 0.3],
+		["natura/cespuglio_2.gltf", 35, 0.55, 1.0, TINTA_CESPUGLIO, 0.3],
 	]
 	for dati: Array in minuzie:
 		var mesh: Mesh = _mesh_innevata(dati[0], dati[5], dati[4], 0.0, dati[4])
@@ -603,10 +611,10 @@ func _spargi_natura() -> void:
 			if (con_accampamento and Vector2(x, z).distance_to(FUOCO) < 2.5) or _su_piazzola(Vector2(x, z), -1.0) or altezza_in(Vector3(x, 0.0, z)) < LIVELLO_ACQUA + 0.35:
 				continue
 			# L'erba cresce a macchie, dove la neve è più rada.
-			if String(dati[0]).contains("Grass") and _rumore_fine.get_noise_2d(x * 0.5 + 40.0, z * 0.5) < 0.0:
+			if String(dati[0]).contains("erba_") and _rumore_fine.get_noise_2d(x * 0.5 + 40.0, z * 0.5) < 0.0:
 				continue
 			# I cespugli restano fuori dal campo, dove si cammina di più.
-			if String(dati[0]).contains("Bush") and Vector2(x, z).length() < raggio_campo + 1.5:
+			if String(dati[0]).contains("cespuglio") and Vector2(x, z).length() < raggio_campo + 1.5:
 				continue
 			var scala: float = _casuale.randf_range(dati[2], dati[3])
 			pose.append(_posa(x, z, Vector3.ONE * scala, _casuale.randf() * TAU, 0.03))
@@ -619,7 +627,7 @@ func _spargi_natura() -> void:
 ## alla roccia) ed erba secca; i cespugli solo ogni tanto. Stessa mesh e stesso gruppo: nessuna chiamata di disegno in più.
 func _attorno_alle_ancore(dati: Array, ancore: Array[Vector3], pose: Array[Transform3D]) -> void:
 	var nome: String = String(dati[0])
-	var probabilita: float = 0.35 if nome.contains("Pebble") else (0.45 if nome.contains("Grass") else 0.08)
+	var probabilita: float = 0.35 if nome.contains("sasso_") else (0.45 if nome.contains("erba_") else 0.08)
 	for ancora: Vector3 in ancore:
 		if _casuale.randf() > probabilita:
 			continue
@@ -631,7 +639,7 @@ func _attorno_alle_ancore(dati: Array, ancore: Array[Vector3], pose: Array[Trans
 		if punto.length() < raggio_campo + 1.5 or _su_piazzola(punto, -1.0) or altezza_in(Vector3(x, 0.0, z)) < LIVELLO_ACQUA + 0.35:
 			continue
 		var scala: float = _casuale.randf_range(dati[2], dati[3])
-		if nome.contains("Pebble"):
+		if nome.contains("sasso_"):
 			scala *= clampf(ancora.z * 0.8, 0.8, 1.8)
 		pose.append(_posa(x, z, Vector3.ONE * scala, _casuale.randf() * TAU, 0.03))
 

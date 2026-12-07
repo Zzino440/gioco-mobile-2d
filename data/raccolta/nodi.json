@@ -87,7 +87,7 @@
 			"colore_vena": [0.8, 0.33, 0.12],
 			"forma": "vena",
 			"neve": { "quantita": 0.2, "tinta": [0.5, 0.53, 0.6] },
-			"modelli": ["natura/Rock_Medium_2.gltf"],
+			"modelli": ["natura/masso_2.gltf"],
 			"scala": 0.9,
 			"raggio": 1.0
 		},
@@ -105,7 +105,7 @@
 			"colore_vena": [0.62, 0.66, 0.74],
 			"forma": "vena",
 			"neve": { "quantita": 0.2, "tinta": [0.5, 0.53, 0.6] },
-			"modelli": ["natura/Rock_Medium_3.gltf"],
+			"modelli": ["natura/masso_3.gltf"],
 			"scala": 1.0,
 			"raggio": 1.0
 		},
@@ -123,7 +123,7 @@
 			"colore_vena": [0.45, 0.7, 1.0],
 			"forma": "vena",
 			"neve": { "quantita": 0.2, "tinta": [0.5, 0.53, 0.6] },
-			"modelli": ["natura/Rock_Medium_1.gltf"],
+			"modelli": ["natura/masso_1.gltf"],
 			"scala": 1.1,
 			"raggio": 1.0
 		},
