@@ -190,6 +190,13 @@ func _scheda(id: StringName, stato: Incarichi.Stato) -> Control:
 			voce.add_theme_color_override(&"font_color", COLORE_OK if fatto else Color.WHITE)
 		voce.add_theme_font_size_override(&"font_size", 19)
 		testi.add_child(voce)
+		if not fatto and not str(obiettivo.get("dove", "")).is_empty():
+			var dove: Label = Label.new()
+			dove.text = "   %s" % str(obiettivo["dove"])
+			dove.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			dove.add_theme_font_size_override(&"font_size", 17)
+			dove.add_theme_color_override(&"font_color", COLORE_SPENTO)
+			testi.add_child(dove)
 	var premio: Label = Label.new()
 	premio.text = "Ricompensa: %s" % _testo_ricompense(dati.get("ricompense", {}))
 	premio.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
