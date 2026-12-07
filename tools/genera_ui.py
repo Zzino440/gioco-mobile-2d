@@ -458,7 +458,7 @@ def _riduci_rett(img: Image.Image, w: int, h: int, nome: str) -> None:
     img.resize((w, h), Image.LANCZOS).save(os.path.join(CARTELLA, nome))
 
 
-# ---------------------------------------------------------------- stile "ghiaccio" (dal 0.41)
+# ---------------------------------------------------------------- stile "ghiaccio" (dal 0.42)
 # Ispirato all'impostazione delle schermate di Frostborn (pannelli quasi neri, linee sottili, angoli a squadra,
 # caselle quadrate, scelta in azzurro ghiaccio) ma disegnato da zero qui: nessuna immagine presa dal gioco.
 ACCENTO = (95, 214, 230, 255)
@@ -571,7 +571,7 @@ def schermate_ghiaccio() -> None:
 
 def main() -> None:
     os.makedirs(CARTELLA, exist_ok=True)
-    # Schermate: stile ghiaccio (dal 0.41). Le funzioni *_moderno restano per riferimento.
+    # Schermate: stile ghiaccio (dal 0.42). Le funzioni *_moderno restano per riferimento.
     schermate_ghiaccio()
     # HUD nordico moderno (vetro scuro e filo d'oro sottile).
     disco_moderno("azione_grande.png", 200, 4)
