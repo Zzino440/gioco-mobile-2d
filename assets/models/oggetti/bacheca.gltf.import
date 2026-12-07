@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://ckj3ptgcptrpg"
-path="res://.godot/imported/Cauldron.gltf-13c973ca0ad76cbc764d4747d527f72d.scn"
+uid="uid://bhyb0rswgyhj3"
+path="res://.godot/imported/bacheca.gltf-9f9571728fbb436b4830a47bf0249d9f.scn"
 
 [deps]
 
-source_file="res://assets/models/oggetti/Cauldron.gltf"
-dest_files=["res://.godot/imported/Cauldron.gltf-13c973ca0ad76cbc764d4747d527f72d.scn"]
+source_file="res://assets/models/oggetti/bacheca.gltf"
+dest_files=["res://.godot/imported/bacheca.gltf-9f9571728fbb436b4830a47bf0249d9f.scn"]
 
 [params]
 

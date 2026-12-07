@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://ca1ypgnr45u5o"
-path="res://.godot/imported/Banner_2.gltf-a4fa2a7ecd16b824b1f982c7252a2872.scn"
+uid="uid://et5qq4hp3i11"
+path="res://.godot/imported/carretto.gltf-1831cac78e628166de8e8136162ffc00.scn"
 
 [deps]
 
-source_file="res://assets/models/oggetti/Banner_2.gltf"
-dest_files=["res://.godot/imported/Banner_2.gltf-a4fa2a7ecd16b824b1f982c7252a2872.scn"]
+source_file="res://assets/models/oggetti/carretto.gltf"
+dest_files=["res://.godot/imported/carretto.gltf-1831cac78e628166de8e8136162ffc00.scn"]
 
 [params]
 

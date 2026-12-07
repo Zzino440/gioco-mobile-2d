@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://xyltmueb8bqf"
-path="res://.godot/imported/Prop_WoodenFence_Extension1.gltf-6f28b9696d12282b9f9f94b27d4dad21.scn"
+uid="uid://ctkpgaejse428"
+path="res://.godot/imported/stendardo.gltf-2238d1901108e50904d45488871c2a21.scn"
 
 [deps]
 
-source_file="res://assets/models/villaggio/Prop_WoodenFence_Extension1.gltf"
-dest_files=["res://.godot/imported/Prop_WoodenFence_Extension1.gltf-6f28b9696d12282b9f9f94b27d4dad21.scn"]
+source_file="res://assets/models/oggetti/stendardo.gltf"
+dest_files=["res://.godot/imported/stendardo.gltf-2238d1901108e50904d45488871c2a21.scn"]
 
 [params]
 

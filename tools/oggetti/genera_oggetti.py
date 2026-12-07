@@ -25,7 +25,8 @@ LATO = 512
 # Riquadri dell'atlante in coordinate UV (u0, v0, u1, v1), v = 0 in basso. Un margine evita le sbavature.
 M = 0.012
 ASSI = (0.0 + M, 0.5 + M, 0.5 - M, 1.0 - M)       # assi di legno verticali
-TELA = (0.5 + M, 0.5 + M, 1.0 - M, 1.0 - M)       # tela di sacco
+TELA = (0.5 + M, 0.75 + M, 1.0 - M, 1.0 - M)      # tela di sacco
+STOFFA = (0.5 + M, 0.5 + M, 1.0 - M, 0.75 - M)    # stoffa tinta di rosso scuro, con l'orlo chiaro: stendardi e tende
 FERRO = (0.0 + M, 0.0 + M, 0.5 - M, 0.25 - M)     # ferro battuto
 CORDA = (0.0 + M, 0.25 + M, 0.5 - M, 0.5 - M)     # corda ritorta
 COPERCHIO = (0.5 + M, 0.0 + M, 1.0 - M, 0.5 - M)  # assi viste di testa: coperchi e fondi
@@ -110,6 +111,21 @@ def _corda(rng: np.random.Generator, alto: int, largo: int) -> np.ndarray:
 	return np.array((0.3, 0.24, 0.16)) + (np.array((0.72, 0.62, 0.44)) - np.array((0.3, 0.24, 0.16))) * np.clip(valore, 0, 1)[..., None]
 
 
+def _stoffa(rng: np.random.Generator, alto: int, largo: int) -> np.ndarray:
+	"""Stoffa di lana tinta: rosso scuro un po' stinto, trama fine, orlo color lino in basso e una riga a metà."""
+	y, x = np.mgrid[0:alto, 0:largo]
+	macchie = np.asarray(Image.fromarray(rng.integers(0, 255, (5, 9), dtype=np.uint8)).resize((largo, alto), Image.BICUBIC)).astype(np.float64) / 255
+	trama = 0.5 + 0.5 * np.sin(x * math.tau / 3.0) * np.sin(y * math.tau / 3.0)
+	pieghe = np.sin(x * math.tau / largo * 5 + macchie * 2.5)
+	valore = 0.55 + 0.2 * (macchie - 0.5) + 0.06 * (trama - 0.5) + 0.1 * pieghe + rng.normal(0, 0.02, (alto, largo))
+	rgb = np.array((0.22, 0.05, 0.05)) + (np.array((0.62, 0.17, 0.13)) - np.array((0.22, 0.05, 0.05))) * np.clip(valore, 0, 1)[..., None]
+	lino = np.array((0.74, 0.66, 0.5)) * (0.8 + 0.25 * np.clip(valore, 0, 1))[..., None]
+	v = y / alto  # 0 in alto nell'immagine = v 1 del riquadro
+	riga = ((v > 0.82) & (v < 0.9)) | ((v > 0.46) & (v < 0.49))
+	rgb[riga] = lino[riga]
+	return rgb
+
+
 def atlante() -> None:
 	rng = np.random.default_rng(7)
 	meta = LATO // 2
@@ -117,7 +133,9 @@ def atlante() -> None:
 	tela = np.zeros((LATO, LATO, 3))
 	# riga 0 dell'immagine = v 1: la metà alta dell'atlante sta nelle prime righe
 	tela[0:meta, 0:meta] = _assi(rng, meta, 6, True, (0.62, 0.48, 0.34), (0.2, 0.14, 0.1))
-	tela[0:meta, meta:LATO] = _tela(rng, meta)
+	grezza = _tela(rng, meta)
+	tela[0:quarto, meta:LATO] = np.asarray(Image.fromarray((np.clip(grezza, 0, 1) * 255).astype(np.uint8)).resize((meta, quarto), Image.LANCZOS)).astype(np.float64) / 255
+	tela[quarto:meta, meta:LATO] = _stoffa(rng, quarto, meta)
 	tela[meta:LATO, meta:LATO] = _assi(rng, meta, 5, False, (0.54, 0.41, 0.29), (0.17, 0.12, 0.09))
 	tela[meta:meta + quarto, 0:meta] = _corda(rng, quarto, meta)
 	tela[meta + quarto:LATO, 0:meta] = _ferro(rng, quarto, meta)
@@ -569,6 +587,155 @@ def rastrelliera() -> Forma:
 	return forma
 
 
+def _telo(forma: Forma, punto, nu: int, nv: int, riquadro: tuple) -> None:
+	"""Telo sottile visto dai due lati: `punto(u, v)` dà la posizione, u e v tra 0 e 1. Le due facce hanno vertici loro."""
+	for verso in (1, -1):
+		griglia = [[forma.vertice(punto(i / nu, j / nv)) for i in range(nu + 1)] for j in range(nv + 1)]
+		for j in range(nv):
+			for i in range(nu):
+				angoli = [griglia[j][i], griglia[j][i + 1], griglia[j + 1][i + 1], griglia[j + 1][i]]
+				uv = [_uv(riquadro, i / nu, j / nv), _uv(riquadro, (i + 1) / nu, j / nv), _uv(riquadro, (i + 1) / nu, (j + 1) / nv), _uv(riquadro, i / nu, (j + 1) / nv)]
+				if verso < 0:
+					angoli.reverse()
+					uv.reverse()
+				forma.faccia(angoli, uv)
+
+
+def _ruota(forma: Forma, centro: tuple, r: float, largo: float) -> None:
+	"""Ruota di carro con l'asse lungo Y: cerchione di legno, mozzo e sei raggi."""
+	LATI = 12
+	cx, cy, cz = centro
+
+	def giro(raggio: float, y: float) -> list:
+		return [forma.vertice((cx + raggio * math.cos(k / LATI * math.tau), cy + y, cz + raggio * math.sin(k / LATI * math.tau))) for k in range(LATI)]
+
+	def striscia(a: list, b: list) -> None:
+		for k in range(LATI):
+			k2 = (k + 1) % LATI
+			forma.faccia((a[k], a[k2], b[k2], b[k]), (_uv(ASSI, 0.02, k / LATI), _uv(ASSI, 0.02, (k + 1) / LATI), _uv(ASSI, 0.15, (k + 1) / LATI), _uv(ASSI, 0.15, k / LATI)))
+
+	m = largo / 2
+	fuori_a, fuori_b = giro(r, -m), giro(r, m)
+	dentro_a, dentro_b = giro(r - 0.09, -m), giro(r - 0.09, m)
+	striscia(fuori_b, fuori_a)
+	striscia(dentro_a, dentro_b)
+	striscia(fuori_a, dentro_a)
+	striscia(dentro_b, fuori_b)
+	# cerchio di ferro appena più largo del legno
+	ferro_a, ferro_b = giro(r + 0.012, -m * 0.8), giro(r + 0.012, m * 0.8)
+	for k in range(LATI):
+		k2 = (k + 1) % LATI
+		forma.faccia((ferro_b[k], ferro_b[k2], ferro_a[k2], ferro_a[k]), _ferro_uv(0, 0, 1, 1))
+	# mozzo
+	mozzo_a, mozzo_b = giro(0.09, -m * 1.5), giro(0.09, m * 1.5)
+	striscia(mozzo_b, mozzo_a)
+	for bordo, y, verso in ((mozzo_a, -m * 1.5, 1), (mozzo_b, m * 1.5, -1)):
+		mezzo = forma.vertice((cx, cy + y, cz))
+		for k in range(LATI):
+			k2 = (k + 1) % LATI
+			terna = (bordo[k], bordo[k2], mezzo) if verso > 0 else (bordo[k2], bordo[k], mezzo)
+			forma.faccia(terna, _ferro_uv(0, 0, 1, 1)[:3])
+	for k in range(6):
+		a = k / 6 * math.tau + 0.2
+		_trave(forma, (cx + 0.07 * math.cos(a), cy, cz + 0.07 * math.sin(a)), (cx + (r - 0.07) * math.cos(a), cy, cz + (r - 0.07) * math.sin(a)), 0.022, teste=False)
+
+
+def stendardo() -> Forma:
+	"""Stendardo da campo: palo piantato a terra, traverso e drappo rosso a coda di rondine. Alto 2,6 m."""
+	forma = Forma()
+	_trave(forma, (0, 0, 0), (0.0, 0.0, 2.6), 0.04)
+	_trave(forma, (-0.48, 0, 2.42), (0.48, 0, 2.42), 0.028)
+
+	def punto(u: float, v: float) -> tuple:
+		# v = 0 in basso; il fondo è a coda di rondine e il drappo si gonfia un poco
+		fondo = 1.2 + 0.28 * (1.0 - abs(u - 0.5) * 2.0)
+		z = fondo + (2.4 - fondo) * v
+		return ((u - 0.5) * 0.84, -0.05 - 0.06 * math.sin(u * math.pi) * (1.0 - v) - 0.02 * math.sin(u * 9.0 + v * 4.0) * (1.0 - v), z)
+
+	_telo(forma, punto, 6, 5, STOFFA)
+	return forma
+
+
+def bacheca() -> Forma:
+	"""Bacheca degli incarichi: due pali, tavolato, tettuccio e tre pergamene appese. 1,8 x 2,0 m."""
+	forma = Forma()
+	for sx in (-1, 1):
+		_trave(forma, (sx * 0.72, 0, 0), (sx * 0.7, 0, 1.95), 0.05)
+	blocco(forma, (0, 0.0, 1.22), (0.68, 0.03, 0.46), ASSI, larga_u=1.0)
+	blocco(forma, (0, 0.0, 1.99), (0.92, 0.16, 0.035), COPERCHIO, piega=0.0)
+	fogli = [(-0.36, 1.32, 0.17, 0.22, 0.06), (0.08, 1.2, 0.2, 0.26, -0.05), (0.42, 1.36, 0.13, 0.17, 0.09)]
+	for x, z, mx, mz, storto in fogli:
+		blocco(forma, (x, -0.036, z), (mx, 0.006, mz), TELA, piega=storto, senza=("y+",), larga_u=0.5)
+	return forma
+
+
+def steccato(pali: int = 2) -> Forma:
+	"""Tratto di steccato lungo 2 m: pali appuntiti e due correnti un po' storti. Con `pali` = 1 è la prolunga."""
+	forma = Forma()
+	for sx in ((-1, 1) if pali == 2 else (1,)):
+		_trave(forma, (sx * 0.94, 0, 0), (sx * 0.95, 0.01 * sx, 0.84 if sx > 0 else 0.8), 0.045)
+	blocco(forma, (0, -0.035, 0.6), (1.03, 0.018, 0.05), ASSI, piega=0.012, larga_u=1.0 / 6.0)
+	blocco(forma, (0, -0.035, 0.3), (1.03, 0.018, 0.045), ASSI, piega=-0.015, larga_u=1.0 / 6.0)
+	return forma
+
+
+def carro() -> Forma:
+	"""Carro a due ruote con le stanghe a terra: pianale di assi, sponde su montanti, ruote a raggi. 4,0 x 1,6 x 1,3 m."""
+	forma = Forma()
+	_piano(forma, 2.4, 1.2, 0.78, 0.06, 4)
+	for sy in (-1, 1):
+		blocco(forma, (0, sy * 0.6, 0.98), (1.2, 0.022, 0.09), ASSI, larga_u=1.0 / 6.0)
+		blocco(forma, (0, sy * 0.6, 1.2), (1.2, 0.022, 0.07), ASSI, larga_u=1.0 / 6.0)
+		for x in (-1.1, 0.0, 1.1):
+			_trave(forma, (x, sy * 0.635, 0.7), (x, sy * 0.64, 1.3), 0.03)
+		_trave(forma, (1.15, sy * 0.42, 0.74), (2.75, sy * 0.36, 0.06), 0.04)
+		_ruota(forma, (-0.15, sy * 0.74, 0.52), 0.52, 0.08)
+	blocco(forma, (-1.2, 0, 1.05), (0.022, 0.6, 0.2), ASSI, larga_u=1.0 / 6.0)
+	_trave(forma, (-0.15, -0.72, 0.52), (-0.15, 0.72, 0.52), 0.04, teste=False)
+	for x in (-0.9, 0.7):
+		_trave(forma, (x, -0.55, 0.69), (x, 0.55, 0.69), 0.04, 0.03, teste=False)
+	return forma
+
+
+def bancarella(ruote: bool = False) -> Forma:
+	"""Bancarella: banco di assi, quattro pali e la tenda rossa che scende sul davanti. 2,6 x 1,4 x 2,5 m.
+	Con `ruote` è il carretto dell'ambulante: due ruote da un lato, due gambe e le stanghe dall'altro."""
+	forma = Forma()
+	mx, my = 1.2, 0.55
+	banco_z = 0.95
+	_piano(forma, mx * 2 + 0.2, my * 2 + 0.2, banco_z, 0.06, 3)
+	for sx in (-1, 1):
+		for sy in (-1, 1):
+			cima = 2.45 if sy > 0 else 2.05
+			base = 0.0 if not (ruote and sx < 0) else banco_z - 0.3
+			_trave(forma, (sx * mx, sy * my, base), (sx * mx, sy * my, cima), 0.04)
+		_trave(forma, (sx * mx, -my, 2.02), (sx * mx, my, 2.42), 0.03, teste=False)
+		_trave(forma, (sx * mx, -my, banco_z - 0.12), (sx * mx, my, banco_z - 0.12), 0.035, 0.03, teste=False)
+	for sy, z in ((-1, 2.03), (1, 2.43)):
+		_trave(forma, (-mx - 0.1, sy * my, z), (mx + 0.1, sy * my, z), 0.03)
+	_trave(forma, (-mx, my, banco_z - 0.12), (mx, my, banco_z - 0.12), 0.035, 0.03, teste=False)
+	_trave(forma, (-mx, -my, banco_z - 0.12), (mx, -my, banco_z - 0.12), 0.035, 0.03, teste=False)
+
+	def punto(u: float, v: float) -> tuple:
+		# v = 0 dietro, 1 davanti (con una balza che scende); la tenda fa la pancia in mezzo
+		lungo = v * 1.25
+		y = my + 0.12 - lungo * (my * 2 + 0.24) if lungo <= 1.0 else -my - 0.12 - 0.02
+		z = 2.47 - 0.4 * min(lungo, 1.0) - 0.1 * math.sin(min(lungo, 1.0) * math.pi) * math.sin(u * math.pi)
+		if lungo > 1.0:
+			z -= (lungo - 1.0) * 1.1 + 0.03 * math.sin(u * 14.0)
+		return ((u - 0.5) * (mx * 2 + 0.36), y, z + 0.035)
+
+	_telo(forma, punto, 6, 6, STOFFA)
+	if ruote:
+		for sy in (-1, 1):
+			_ruota(forma, (-mx + 0.25, sy * (my + 0.16), 0.48), 0.48, 0.07)
+			_trave(forma, (mx, sy * (my - 0.1), banco_z - 0.1), (mx + 0.95, sy * (my - 0.14), banco_z + 0.02), 0.03)
+		_trave(forma, (-mx + 0.25, -my - 0.14, 0.48), (-mx + 0.25, my + 0.14, 0.48), 0.035, teste=False)
+	else:
+		_piano(forma, mx * 2 - 0.1, my * 2 - 0.1, 0.3, 0.04, 2)
+	return forma
+
+
 MODELLI = {
 	"cassa": (cassa, 40.0),
 	"barile": (barile, 35.0),
@@ -581,6 +748,13 @@ MODELLI = {
 	"torcia": (torcia, 40.0),
 	"banco": (banco, 40.0),
 	"rastrelliera": (rastrelliera, 40.0),
+	"stendardo": (stendardo, 40.0),
+	"bacheca": (bacheca, 40.0),
+	"steccato": (steccato, 40.0),
+	"steccato_prolunga": (lambda: steccato(1), 40.0),
+	"carro": (carro, 40.0),
+	"bancarella": (bancarella, 40.0),
+	"carretto": (lambda: bancarella(True), 40.0),
 }
 
 

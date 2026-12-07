@@ -139,10 +139,10 @@ func _finestra(posa: Transform3D, intonaco: Color, legno: Color) -> void:
 func _oggetti() -> void:
 	var fuoco: Vector2 = Valle.FUOCO
 	# Riparo con il telo, carro, scorte e armi attorno al fuoco (come prima della 0.16, ma tutto in una mesh).
-	_oggetto("oggetti/Stall_Empty.gltf", Vector2(-5.4, -4.2), 1.7, 40.0, 1.7, 0.3)
-	_oggetto("oggetti/Stall_Cart_Empty.gltf", Vector2(-6.6, 0.6), 1.2, 115.0, 1.6, 0.3)
+	_oggetto("oggetti/bancarella.gltf", Vector2(-5.4, -4.2), 1.15, 40.0, 1.7, 0.3)
+	_oggetto("oggetti/carretto.gltf", Vector2(-6.6, 0.6), 1.0, 115.0, 1.6, 0.3)
 	_oggetto("oggetti/rastrelliera.gltf", Vector2(3.9, -6.6), 1.1, -20.0, 0.8)
-	_oggetto("oggetti/Banner_1.gltf", Vector2(4.6, -0.6), 1.5, -20.0, 0.3, 0.0)
+	_oggetto("oggetti/stendardo.gltf", Vector2(4.6, -0.6), 1.0, -20.0, 0.3, 0.0)
 	_oggetto("oggetti/barile.gltf", Vector2(-5.9, -2.2), 1.1, 0.0, 0.5)
 	_oggetto("oggetti/barile.gltf", Vector2(-6.5, -3.0), 1.1, 70.0, 0.5)
 	_oggetto("oggetti/cassa.gltf", Vector2(-5.5, -1.1), 1.15, 20.0, 0.6)
@@ -158,11 +158,11 @@ func _oggetti() -> void:
 	_oggetto("oggetti/cassa.gltf", Vector2(-4.4, -13.5), 0.9, 50.0, 0.5)
 	_oggetto("oggetti/torcia.gltf", Vector2(-1.9, -6.7), 1.0, 0.0, 0.2, 0.0)
 	_oggetto("oggetti/torcia.gltf", Vector2(0.7, -6.7), 1.0, 0.0, 0.2, 0.0)
-	_oggetto("oggetti/Banner_2.gltf", Vector2(3.4, -9.6), 1.5, 10.0, 0.3, 0.0)
+	_oggetto("oggetti/stendardo.gltf", Vector2(3.4, -9.6), 0.9, 10.0, 0.3, 0.0)
 	# Scorte dietro la casa lunga, fuori dai passaggi: tavolo e botte. Più il carro tra il fuoco e il lago.
 	_oggetto("oggetti/tavolo.gltf", Vector2(-1.5, -16.6), 1.0, 90.0, 0.9)
 	_oggetto("oggetti/barile.gltf", Vector2(0.6, -16.4), 1.0, 30.0, 0.5)
-	_oggetto("villaggio/Prop_Wagon.gltf", Vector2(7.8, -1.8), 0.8, 60.0, 1.2, 0.35)
+	_oggetto("oggetti/carro.gltf", Vector2(7.0, -2.25), 0.8, -30.0, 1.2, 0.35)
 	_oggetto("oggetti/cassa.gltf", Vector2(-14.0, 10.2), 1.15, 15.0, 0.6)
 	# Un tratto di steccato a ovest della casetta, staccato dai muri: non crea angoli in cui restare incastrati.
 	var steccato: Array[Vector3] = [
@@ -170,7 +170,7 @@ func _oggetti() -> void:
 	]
 	for i: int in steccato.size():
 		var pezzo: Vector3 = steccato[i]
-		var nome: String = "villaggio/Prop_WoodenFence_Single.gltf" if i % 2 == 0 else "villaggio/Prop_WoodenFence_Extension1.gltf"
+		var nome: String = "oggetti/steccato.gltf" if i % 2 == 0 else "oggetti/steccato_prolunga.gltf"
 		var suolo: float = _valle.altezza_in(Vector3(pezzo.x, 0.0, pezzo.y))
 		var posa: Transform3D = Transform3D(Basis(Vector3.UP, deg_to_rad(pezzo.z)), Vector3(pezzo.x, suolo, pezzo.y))
 		_pezzo(nome, posa, 0.35, Color(0.7, 0.6, 0.52))
@@ -193,17 +193,17 @@ func _punti_interesse(genitore: Node3D) -> void:
 	genitore.add_child(_unisci(_strati, "Rovine"))
 	# Campo saccheggiato vicino al forziere dello jarl: carro rovesciato, banco crollato, steccato a terra, botti.
 	_strati = {}
-	_rudere("villaggio/Prop_Wagon.gltf", Vector2(24.0, 9.8), 205.0, 12.0, 0.25, legno, 1.2, 0.8)
-	_rudere("oggetti/Stall_Empty.gltf", Vector2(29.2, 4.2), -60.0, -14.0, 0.2, legno, 1.4, 1.5)
-	_rudere("villaggio/Prop_WoodenFence_Single.gltf", Vector2(24.6, 4.0), 30.0, 75.0, 0.0, legno, 0.0)
-	_rudere("villaggio/Prop_WoodenFence_Extension1.gltf", Vector2(30.0, 8.6), -50.0, 0.0, 0.0, legno, 0.0)
+	_rudere("oggetti/carro.gltf", Vector2(24.0, 9.8), 115.0, 12.0, 0.25, legno, 1.2, 0.8)
+	_rudere("oggetti/bancarella.gltf", Vector2(29.2, 4.2), -60.0, -14.0, 0.2, legno, 1.4, 1.0)
+	_rudere("oggetti/steccato.gltf", Vector2(24.6, 4.0), 30.0, 75.0, 0.0, legno, 0.0)
+	_rudere("oggetti/steccato_prolunga.gltf", Vector2(30.0, 8.6), -50.0, 0.0, 0.0, legno, 0.0)
 	_rudere("oggetti/barile.gltf", Vector2(25.6, 5.6), 70.0, 90.0, -0.45, legno, 0.0, 1.1)
 	_rudere("oggetti/cassa.gltf", Vector2(28.8, 9.2), 25.0, 0.0, 0.1, legno, 0.5, 1.05)
 	genitore.add_child(_unisci(_strati, "CampoSaccheggiato"))
 	# Steccato rotto vicino al sacco a sud.
 	_strati = {}
-	_rudere("villaggio/Prop_WoodenFence_Single.gltf", Vector2(-11.5, 13.6), 10.0, 6.0, 0.15, legno, 0.0)
-	_rudere("villaggio/Prop_WoodenFence_Extension1.gltf", Vector2(-13.4, 13.0), 25.0, -60.0, 0.05, legno, 0.0)
+	_rudere("oggetti/steccato.gltf", Vector2(-11.5, 13.6), 10.0, 6.0, 0.15, legno, 0.0)
+	_rudere("oggetti/steccato_prolunga.gltf", Vector2(-13.4, 13.0), 25.0, -60.0, 0.05, legno, 0.0)
 	_rudere("oggetti/barile.gltf", Vector2(-7.2, 14.0), 0.0, 0.0, 0.0, legno, 0.5, 1.1)
 	genitore.add_child(_unisci(_strati, "SteccatoRotto"))
 

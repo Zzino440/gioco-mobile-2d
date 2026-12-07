@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://bxav64ovkj6p6"
-path="res://.godot/imported/Stall_Empty.gltf-b2a0f77463bcaad588793e4151b37935.scn"
+uid="uid://bx7m30bgpiumt"
+path="res://.godot/imported/steccato.gltf-bf214e85256a5455b7e0d14846dc2870.scn"
 
 [deps]
 
-source_file="res://assets/models/oggetti/Stall_Empty.gltf"
-dest_files=["res://.godot/imported/Stall_Empty.gltf-b2a0f77463bcaad588793e4151b37935.scn"]
+source_file="res://assets/models/oggetti/steccato.gltf"
+dest_files=["res://.godot/imported/steccato.gltf-bf214e85256a5455b7e0d14846dc2870.scn"]
 
 [params]
 
