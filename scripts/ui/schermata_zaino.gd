@@ -122,6 +122,9 @@ func _ready() -> void:
 	Spedizione.magazzino.changed.connect(_aggiorna)
 	Spedizione.fase_cambiata.connect(func(_f: Variant) -> void: _aggiorna_schede())
 	Spedizione.equipaggiamento_cambiato.connect(func(_slot: StringName) -> void: _aggiorna())
+	GameState.durabilita_cambiata.connect(func(_id: StringName, _r: int, _m: int) -> void:
+		if is_visible_in_tree():
+			_aggiorna())
 	get_viewport().size_changed.connect(_adatta)
 	# Qualunque modo di nasconderlo (chiudi, Interfaccia.riprendi, cambio scena) riaccende il 3D.
 	visibility_changed.connect(func() -> void:
@@ -628,6 +631,54 @@ func _segna_rarita(casella: Button, item: ItemData) -> void:
 	segno.add_theme_stylebox_override(&"panel", _stili_rarita[item.rarita])
 
 
+## Colpi che restano alla copia nella casella `i` dello zaino: la prima casella con quell'oggetto è la copia in
+## uso (GameState tiene l'usura per tipo), le altre sono nuove. -1 se l'oggetto non si consuma.
+func _durata_slot(inv: Inventory, i: int) -> int:
+	if i < 0 or i >= inv.slots.size():
+		return -1
+	var item: ItemData = inv.slots[i]["item"]
+	if item == null or item.durabilita <= 0:
+		return -1
+	for j: int in i:
+		if (inv.slots[j]["item"] as ItemData) == item:
+			return item.durabilita
+	return GameState.durabilita_rimasta(item.id)
+
+
+## Barretta della durabilità in fondo alla casella (come in Frostborn): verde, poi gialla, rossa quando è quasi
+## rotta. Due ColorRect, niente texture nuove.
+func _segna_durata(casella: Button, item: ItemData, rimasta: int) -> void:
+	var barra: Control = casella.get_node_or_null(^"Durata") as Control
+	var visibile: bool = item != null and item.durabilita > 0 and rimasta >= 0
+	if barra == null:
+		if not visibile:
+			return
+		barra = ColorRect.new()
+		barra.name = "Durata"
+		(barra as ColorRect).color = Color(0.02, 0.03, 0.05, 0.8)
+		barra.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var dentro: bool = casella.has_meta(&"rombo")
+		barra.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+		barra.offset_left = 20 if dentro else 8
+		barra.offset_right = -20 if dentro else -8
+		barra.offset_top = -10 if not dentro else 2
+		barra.offset_bottom = -5 if not dentro else 7
+		var pieno: ColorRect = ColorRect.new()
+		pieno.name = "Pieno"
+		pieno.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		pieno.set_anchors_preset(Control.PRESET_LEFT_WIDE)
+		barra.add_child(pieno)
+		casella.add_child(barra)
+	barra.visible = visibile
+	if not visibile:
+		return
+	var parte: float = clampf(float(rimasta) / float(item.durabilita), 0.0, 1.0)
+	var pieno_rect: ColorRect = barra.get_node(^"Pieno") as ColorRect
+	pieno_rect.anchor_right = parte
+	pieno_rect.offset_right = 0
+	pieno_rect.color = Color(0.42, 0.85, 0.42) if parte > 0.5 else (Color(0.98, 0.8, 0.3) if parte > 0.2 else Color(0.95, 0.35, 0.3))
+
+
 ## Sui rombi la rarità è un rombo col filo bianco tinto del colore della rarità.
 func _segna_rarita_rombo(casella: Button, item: ItemData, visibile: bool) -> void:
 	var segno: TextureRect = casella.get_node_or_null(^"Rarita") as TextureRect
@@ -863,16 +914,19 @@ func _aggiorna_zaino() -> void:
 			b.disabled = false
 			q.text = str(quante) if quante > 1 else ""
 			_segna_rarita(b, item)
+			_segna_durata(b, item, _durata_slot(inv, i))
 		else:
 			b.icon = null
 			b.disabled = true
 			q.text = ""
 			_segna_rarita(b, null)
+			_segna_durata(b, null, -1)
 		b.set_pressed_no_signal(i == _indice_scelto)
 	for slot: StringName in _slot_equip:
 		var b: Button = _slot_equip[slot]
 		var item: ItemData = _pezzo(slot)
 		_segna_rarita(b, item)
+		_segna_durata(b, item, GameState.durabilita_rimasta(item.id) if item != null else -1)
 		b.icon = item.icon if item != null and item.icon != null else ICONE_SLOT[slot]
 		b.modulate = Color.WHITE
 		b.self_modulate = Color.WHITE if item != null else Color(1, 1, 1, 1)
@@ -923,6 +977,9 @@ func _aggiorna_dettaglio() -> void:
 		righe.append("Difesa +%d" % item.defense_bonus)
 	if item.critico_bonus != 0.0:
 		righe.append("Critico +%d%%" % roundi(item.critico_bonus * 100.0))
+	var durata: int = GameState.durabilita_rimasta(item.id) if indossato else _durata_slot(GameState.inventory, _indice_scelto)
+	if durata >= 0 and item.durabilita > 0:
+		righe.append("Durata %d / %d" % [durata, item.durabilita])
 	if item.value > 0:
 		righe.append("Valore %d monete" % item.value)
 	_det_extra.text = "   ".join(righe)
