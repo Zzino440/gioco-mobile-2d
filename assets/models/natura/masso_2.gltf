@@ -1,0 +1,137 @@
+{
+	"asset": {
+		"version": "2.0",
+		"generator": "tools/natura/genera_natura.py"
+	},
+	"scene": 0,
+	"scenes": [
+		{
+			"name": "Scene",
+			"nodes": [
+				0
+			]
+		}
+	],
+	"nodes": [
+		{
+			"mesh": 0,
+			"name": "masso_2"
+		}
+	],
+	"materials": [
+		{
+			"name": "Pietra",
+			"pbrMetallicRoughness": {
+				"baseColorTexture": {
+					"index": 0
+				},
+				"metallicFactor": 0,
+				"roughnessFactor": 0.8999999761581421
+			},
+			"doubleSided": false
+		}
+	],
+	"meshes": [
+		{
+			"name": "masso_2",
+			"primitives": [
+				{
+					"attributes": {
+						"POSITION": 0,
+						"NORMAL": 1,
+						"TEXCOORD_0": 2
+					},
+					"indices": 3,
+					"material": 0
+				}
+			]
+		}
+	],
+	"textures": [
+		{
+			"sampler": 0,
+			"source": 0
+		}
+	],
+	"images": [
+		{
+			"mimeType": "image/png",
+			"name": "pietra_natura.png",
+			"uri": "pietra_natura.png"
+		}
+	],
+	"accessors": [
+		{
+			"bufferView": 0,
+			"componentType": 5126,
+			"count": 235,
+			"max": [
+				1.195658564567566,
+				1.2732597589492798,
+				1.142186164855957
+			],
+			"min": [
+				-1.672702431678772,
+				-0.17399999499320984,
+				-1.0683753490447998
+			],
+			"type": "VEC3"
+		},
+		{
+			"bufferView": 1,
+			"componentType": 5126,
+			"count": 235,
+			"type": "VEC3"
+		},
+		{
+			"bufferView": 2,
+			"componentType": 5126,
+			"count": 235,
+			"type": "VEC2"
+		},
+		{
+			"bufferView": 3,
+			"componentType": 5123,
+			"count": 732,
+			"type": "SCALAR"
+		}
+	],
+	"bufferViews": [
+		{
+			"buffer": 0,
+			"byteLength": 2820,
+			"byteOffset": 0,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 2820,
+			"byteOffset": 2820,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 1880,
+			"byteOffset": 5640,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 1464,
+			"byteOffset": 7520,
+			"target": 34963
+		}
+	],
+	"samplers": [
+		{
+			"magFilter": 9729,
+			"minFilter": 9987
+		}
+	],
+	"buffers": [
+		{
+			"byteLength": 8984,
+			"uri": "masso_2.bin"
+		}
+	]
+}

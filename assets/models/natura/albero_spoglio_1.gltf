@@ -1,0 +1,137 @@
+{
+	"asset": {
+		"version": "2.0",
+		"generator": "tools/natura/genera_natura.py"
+	},
+	"scene": 0,
+	"scenes": [
+		{
+			"name": "Scene",
+			"nodes": [
+				0
+			]
+		}
+	],
+	"nodes": [
+		{
+			"mesh": 0,
+			"name": "albero_spoglio_1"
+		}
+	],
+	"materials": [
+		{
+			"name": "Bark_Spoglio",
+			"pbrMetallicRoughness": {
+				"baseColorTexture": {
+					"index": 0
+				},
+				"metallicFactor": 0,
+				"roughnessFactor": 0.8999999761581421
+			},
+			"doubleSided": false
+		}
+	],
+	"meshes": [
+		{
+			"name": "albero_spoglio_1",
+			"primitives": [
+				{
+					"attributes": {
+						"POSITION": 0,
+						"NORMAL": 1,
+						"TEXCOORD_0": 2
+					},
+					"indices": 3,
+					"material": 0
+				}
+			]
+		}
+	],
+	"textures": [
+		{
+			"sampler": 0,
+			"source": 0
+		}
+	],
+	"images": [
+		{
+			"mimeType": "image/png",
+			"name": "spoglio_corteccia.png",
+			"uri": "spoglio_corteccia.png"
+		}
+	],
+	"accessors": [
+		{
+			"bufferView": 0,
+			"componentType": 5126,
+			"count": 1058,
+			"max": [
+				1.1126219034194946,
+				5.343510150909424,
+				0.9958619475364685
+			],
+			"min": [
+				-0.5381765365600586,
+				-0.1735701858997345,
+				-1.2465760707855225
+			],
+			"type": "VEC3"
+		},
+		{
+			"bufferView": 1,
+			"componentType": 5126,
+			"count": 1058,
+			"type": "VEC3"
+		},
+		{
+			"bufferView": 2,
+			"componentType": 5126,
+			"count": 1058,
+			"type": "VEC2"
+		},
+		{
+			"bufferView": 3,
+			"componentType": 5123,
+			"count": 3228,
+			"type": "SCALAR"
+		}
+	],
+	"bufferViews": [
+		{
+			"buffer": 0,
+			"byteLength": 12696,
+			"byteOffset": 0,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 12696,
+			"byteOffset": 12696,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 8464,
+			"byteOffset": 25392,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 6456,
+			"byteOffset": 33856,
+			"target": 34963
+		}
+	],
+	"samplers": [
+		{
+			"magFilter": 9729,
+			"minFilter": 9987
+		}
+	],
+	"buffers": [
+		{
+			"byteLength": 40312,
+			"uri": "albero_spoglio_1.bin"
+		}
+	]
+}
