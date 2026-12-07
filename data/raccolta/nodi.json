@@ -2,13 +2,13 @@
 	"attrezzi": {
 		"ascia": {
 			"nome": "Accetta",
-			"livelli": ["", "Accetta di pietra", "Accetta di rame", "Accetta di ferro"],
-			"oggetti": { "accetta_di_rame": 2, "accetta_di_ferro": 3 }
+			"livelli": ["Nessuna accetta", "Accetta di ferro", "Accetta temprata", "Accetta runica"],
+			"oggetti": { "accetta_di_ferro": 1, "accetta_temprata": 2, "accetta_runica": 3 }
 		},
 		"piccone": {
 			"nome": "Piccone",
-			"livelli": ["", "Piccone di pietra", "Piccone di rame", "Piccone di ferro"],
-			"oggetti": { "piccone_di_rame": 2, "piccone_di_ferro": 3 }
+			"livelli": ["Nessun piccone", "Piccone di ferro", "Piccone temprato", "Piccone runico"],
+			"oggetti": { "piccone_di_ferro": 1, "piccone_temprato": 2, "piccone_runico": 3 }
 		},
 		"mano": {
 			"nome": "Mani",
@@ -17,7 +17,7 @@
 		}
 	},
 	"regole": {
-		"livello_iniziale": 1,
+		"livello_iniziale": 0,
 		"finestra_critico": [0.7, 1.15],
 		"danno_critico": 2,
 		"bonus_critico": 1,
@@ -59,7 +59,7 @@
 		},
 		"roccia": {
 			"nome": "Roccia",
-			"altezza": 2.2,
+			"altezza": 2.5,
 			"testo": "Spacca",
 			"attrezzo": "piccone",
 			"livello": 1,
@@ -68,10 +68,10 @@
 			"suono": "pietra",
 			"colore_scaglie": [0.6, 0.62, 0.68],
 			"forma": "roccia",
-			"neve": { "quantita": 0.2, "tinta": [0.5, 0.53, 0.6] },
-			"modelli": ["natura/Rock_Medium_1.gltf"],
+			"neve": { "quantita": 0.18, "tinta": [0.48, 0.47, 0.48] },
+			"modelli": ["natura/roccia_scavo.gltf"],
 			"scala": 1.0,
-			"raggio": 1.0
+			"raggio": 0.95
 		},
 		"vena_di_rame": {
 			"nome": "Vena di rame",

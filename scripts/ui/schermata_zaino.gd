@@ -117,6 +117,9 @@ func apri(quale: Scheda = Scheda.ZAINO) -> void:
 	_aggiorna_schede()
 	if quale == Scheda.MAGAZZINO and not _al_campo():
 		quale = Scheda.ZAINO
+	# Senza accetta o piccone il banco si apre sugli attrezzi: sono la prima cosa da creare.
+	if Raccolta.livello(&"ascia") == 0 or Raccolta.livello(&"piccone") == 0:
+		_categoria = "Attrezzi"
 	mostra_scheda(quale)
 	_ferma_3d()
 	show()

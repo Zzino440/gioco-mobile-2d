@@ -4,9 +4,9 @@
 
 [resource]
 script = ExtResource("1_ricetta")
-id = &"accetta_di_rame"
-result = &"accetta_di_rame"
+id = &"piccone_temprato"
+result = &"piccone_temprato"
 result_amount = 1
-ingredients = {&"rame_grezzo": 6, &"legno": 3}
+ingredients = {&"rame_grezzo": 6, &"lingotto_di_ferro": 1, &"legno": 3}
 category = "Attrezzi"
-order = 0
+order = 1

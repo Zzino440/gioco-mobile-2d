@@ -9,7 +9,7 @@ e un piccolo gesto di abilità (il colpo a tempo) per chi vuole fare prima.
 | Tipi di nodo, attrezzi e regole (dati) | `data/raccolta/nodi.json` |
 | Nodo da raccogliere (`NodoRaccolta`) | `scenes/raccolta/nodo_raccolta.tscn`, `scripts/raccolta/nodo_raccolta.gd` |
 | Nodi della valle | `scenes/raccolta/raccolta_valle.tscn` (in `scenes/main.tscn`, accanto alla valle) |
-| Materiali e attrezzi | `data/items/` (`pietra`, `rame_grezzo`, `accetta_di_*`, `piccone_di_*`) |
+| Materiali e attrezzi | `data/items/` (`pietra`, `rame_grezzo`, `accetta_*`, `piccone_*`) |
 | Suoni (sintetizzati, nessuna licenza, Ogg Vorbis) | `assets/audio/raccolta/`, rigenerabili con `python3 tools/genera_suoni.py` (serve ffmpeg) |
 | Demo | `?scena=demo_raccolta` (`scenes/demo/demo_raccolta.tscn`, con la schermata di loot) |
 | Test | `tests/test_raccolta.tscn`, `tools/demo_raccolta_test.mjs` |
@@ -18,15 +18,20 @@ e un piccolo gesto di abilità (il colpo a tempo) per chi vuole fare prima.
 
 - Ci si avvicina e si preme **attacco**: il personaggio si gira da solo verso il nodo più vicino (se non ci sono nemici)
   e lo colpisce. Con il nuovo Hud anche il pulsante **interagisci** ("Abbatti", "Spacca", "Raccogli") fa lo stesso colpo.
-- **Pochi colpi**: un pino ne vuole 3, una roccia 3, le erbe 1. Un attrezzo di livello più alto del necessario
+- **Si parte senza attrezzi**: a mani nude si raccolgono solo le erbe. Accetta e piccone di ferro si creano al banco
+  con il ferro e il legno di partenza (passo "attrezzi" del tutorial); chi colpisce un albero o una roccia senza
+  vede "Serve: Accetta di ferro" / "Serve: Piccone di ferro".
+- **Rocce di pietra**: modello `natura/roccia_scavo.gltf` (originale, PR 72), basse e larghe come in Frostborn
+  (lato lungo 2,5 m): si vedono intere dalla telecamera e non coprono il giocatore.
+- **Pochi colpi**: un abete ne vuole 3, una roccia 3, le erbe 1. Un attrezzo di livello più alto del necessario
   fa +1 di danno per livello, quindi con gli attrezzi migliori tutto cade in 1-2 colpi.
 - **Colpo a tempo**: dopo ogni colpo, sul lato del nodo verso il giocatore si accende un punto dorato.
   Colpendo mentre brilla il colpo è **critico**: vale doppio e alla fine il nodo dà un pezzo in più.
   Chi tocca a raffica non lo prende mai (i colpi arrivano ogni mezzo secondo, la finestra si apre dopo 0,7 s).
 - **Vene luminose**: a ogni spedizione circa una vena su quattro brilla; rende il doppio e può dare un frammento runico.
   `sempre_luminosa` su un nodo la rende fissa (premio di un posto segreto).
-- **Attrezzo insufficiente**: il colpo rimbalza e compare "Serve: Piccone di rame". Il nodo resta come obiettivo da
-  ricordare: la vena di ferro della valle insegna che il piccone di rame vale la pena.
+- **Attrezzo insufficiente**: il colpo rimbalza e compare "Serve: Piccone temprato". Il nodo resta come obiettivo da
+  ricordare: la vena di ferro della valle insegna che il piccone temprato vale la pena.
 - **Ricrescita**: alla partenza o al ritorno della spedizione tornano i nodi abbattuti da almeno `regole.ricrescita_secondi`
   (240) secondi di gioco; con una nuova partita tornano tutti. Così entrare e uscire dall'accampamento non fa ricrescere
   gli alberi appena tagliati. Le vene luminose cambiano con la stessa cadenza.
@@ -39,18 +44,19 @@ e un piccolo gesto di abilità (il colpo a tempo) per chi vuole fare prima.
 
 ## Attrezzi
 
-Ogni attrezzo ha un livello (flag di `GameState`: `livello_ascia`, `livello_piccone`), che parte da 1 (pietra, corredo base).
-Un attrezzo creato al banco è un oggetto normale (`accetta_di_rame`, `piccone_di_ferro`...): appena entra nello zaino
+Ogni attrezzo ha un livello (flag di `GameState`: `livello_ascia`, `livello_piccone`), che parte da 0 (nessun attrezzo).
+Un attrezzo creato al banco è un oggetto normale (`accetta_di_ferro`, `piccone_temprato`...): appena entra nello zaino
 `Raccolta` lo toglie e alza il livello. Così non occupa posto, non si perde cadendo e non si può duplicare.
 
-| Livello | Accetta | Piccone |
-|---|---|---|
-| 1 | di pietra (base) | di pietra (base): rocce, rame |
-| 2 | di rame: pino antico | di rame: ferro |
-| 3 | di ferro | di ferro: vena stellare (zone rosse) |
+| Livello | Accetta | Piccone | Ricetta (ciascuno) |
+|---|---|---|---|
+| 0 | nessuna (solo erbe) | nessuno | |
+| 1 | di ferro: abeti | di ferro: rocce di pietra, rame | 2 ferro grezzo, 2 legno (i materiali di partenza) |
+| 2 | temprata: abete antico | temprato: ferro | 6 rame grezzo, 1 lingotto di ferro, 3 legno |
+| 3 | runica | runico: vena stellare (zone rosse) | 3 lingotti, 6 pietra, 1 frammento runico, 4 legno |
 
-Le ricette sono in `data/recipes/` (categoria **Attrezzi** del banco): rame = 6 rame grezzo + 3 legno,
-ferro = 4 lingotti di ferro + 4 legno + 6 pietra (prezzi del thread di bilanciamento: il primo salto arriva dopo una spedizione).
+Le ricette sono in `data/recipes/` (categoria **Attrezzi** del banco). Il primo salto arriva dopo una spedizione,
+il terzo a fine valle (il frammento runico lo lega alle rune e alla Gola).
 Il banco mostra solo il **prossimo** livello di ogni attrezzo (`Raccolta.ricetta_utile()`, chiamata da `Crafting.available_recipes()`).
 
 ## Aggiungere un tipo di nodo

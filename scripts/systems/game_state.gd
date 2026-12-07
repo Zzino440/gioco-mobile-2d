@@ -11,9 +11,12 @@ signal new_game_started
 
 const STARTING_SLOTS: int = 24
 ## Oggetti con cui inizia una nuova partita dal menu (id -> quantità).
-## Bastano per provare zaino e banco da lavoro; il resto si trova nel mondo.
+## Pozioni, più il ferro e il legno della prima accetta e del primo piccone: gli attrezzi si
+## costruiscono al banco (primo passo del tutorial), il resto si trova nel mondo.
 const STARTING_ITEMS: Dictionary = {
 	&"pozione_cura": 2,
+	&"ferro_grezzo": 4,
+	&"legno": 4,
 }
 
 var flags: Dictionary = {}
@@ -47,7 +50,7 @@ func new_game() -> void:
 	new_game_started.emit()
 
 
-## Riempie lo zaino con STARTING_ITEMS (solo pozioni: i materiali si trovano col bottino e la raccolta). La chiama il menu iniziale dopo "Nuova partita".
+## Riempie lo zaino con STARTING_ITEMS (pozioni e materiali dei primi attrezzi). La chiama il menu iniziale dopo "Nuova partita".
 func give_starting_items() -> void:
 	for id: StringName in STARTING_ITEMS:
 		inventory.add_item_by_id(id, int(STARTING_ITEMS[id]))

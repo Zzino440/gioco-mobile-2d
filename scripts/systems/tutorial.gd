@@ -72,6 +72,7 @@ func _avvia() -> void:
 	for bersaglio: Node in get_tree().get_nodes_in_group(&"bersagli"):
 		_collega(bersaglio, &"colpito", _su_bersaglio_colpito)
 	_collega(_nodo(^"/root/Raccolta"), &"nodo_raccolto", _su_nodo_raccolto)
+	_collega(_nodo(^"/root/Raccolta"), &"attrezzo_migliorato", _su_attrezzo_migliorato)
 	_collega(_nodo(^"/root/Spedizione"), &"rientrata", _su_rientro)
 	_collega(GameState.inventory, &"item_added", _su_oggetto_aggiunto)
 	_collega(_nodo(^"/root/Interfaccia"), &"obiettivo_saltato", salta)
@@ -171,6 +172,10 @@ func _su_bersaglio_colpito() -> void:
 
 func _su_nodo_raccolto(_tipo: StringName, _resa: Array) -> void:
 	_avanza("nodo_raccolto")
+
+
+func _su_attrezzo_migliorato(_attrezzo: StringName, _livello: int) -> void:
+	_avanza("attrezzo_creato")
 
 
 func _su_rientro(_riepilogo: Dictionary) -> void:
