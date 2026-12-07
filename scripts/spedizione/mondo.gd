@@ -15,6 +15,8 @@ const FILE_MONDO: String = "res://data/spedizione/mondo.json"
 const COLORI: Array[String] = ["", "verde", "arancione", "rossa"]
 
 var _zone: Array[StringName] = []
+## Porta accanto a cui compare il giocatore nella prossima scena (vedi Porta); &"" = punto di partenza della scena.
+var porta_arrivo: StringName = &""
 
 
 func _ready() -> void:
@@ -118,6 +120,15 @@ func torna_a_casa() -> void:
 		# All'accampamento la zona corrente è quella di casa: i suoi nemici non devono ereditare il rischio dell'altra.
 		Spedizione.zona = casa()
 	print("[gioco] ritorno alla scena dell'accampamento")
+	get_tree().change_scene_to_file.call_deferred(scena)
+
+
+## Passa da una porta: carica la scena di destinazione e fa comparire il giocatore accanto alla porta `arrivo`.
+## La spedizione continua (il sotto-dungeon ha la stessa zona di fuori).
+func passa_porta(scena: String, arrivo: StringName) -> void:
+	if scena.is_empty() or not is_inside_tree():
+		return
+	porta_arrivo = arrivo
 	get_tree().change_scene_to_file.call_deferred(scena)
 
 

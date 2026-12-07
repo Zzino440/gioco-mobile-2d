@@ -3,7 +3,8 @@
 	"attacco": {
 		"_nota": "Minimo 1,0 s (era 1,5): i lupi cadono in 3 colpi con l'ascia del viandante (26 vita, 10 a colpo, regola dei 3-5 colpi) e con 3 lupi su 11 nemici la mediana dello stesso seme oscilla tra 1,1 e 2,7 s.",
 		"tempo_per_uccisione": [1.0, 8.0],
-		"danni_subiti_pct_al_minuto": [10, null]
+		"_nota_danni": "Minimo 5 (era 10): dalla 0.49.0 la valle è casa, con 3 soli draugr minori; chi picchia senza schivare prende 2-4 colpi in 3 minuti (6,7-13,3% al minuto, stesso seme). Le zone delle risorse tengono il loro minimo di 10.",
+		"danni_subiti_pct_al_minuto": [5, null]
 	},
 	"schiva": {
 		"tempo_per_uccisione": [1.5, 14.0],
@@ -58,6 +59,25 @@
 			"raccoglitore": {
 				"_nota": "Massimo 40 (nella valle di casa 30): è la zona fatta per raccogliere pietra e minerali, e rami e sassi presi a mani nude con un colpo solo alzano il ritmo a 32-36 al minuto.",
 				"risorse_al_minuto": [6, 40],
+				"morti": [0, 0]
+			},
+			"esploratore": {
+				"esplorazione_pct": [60, null],
+				"morti": [0, 0]
+			}
+		},
+		"catacomba_del_tumulo": {
+			"_nota": "Sotto-dungeon della Pietraia (--zona=catacomba_del_tumulo): tre stanze al chiuso con 3 draugr minori, 3 draugr e un arciere. 'zona' è la spedizione in cui si gioca, 'scena' la scena del dungeon. Ci si scende dopo il Guardiano, quindi col primo corredo fatto al banco: scudo di betulla, corazza di pelle, bende.",
+			"zona": "pietraia",
+			"scena": "res://scenes/zone/catacomba_del_tumulo.tscn",
+			"corredo": { "scudo_di_betulla": 1, "corazza_di_pelle": 1, "bende": 2 },
+			"attacco": {
+				"tempo_per_uccisione": [1.0, 8.0],
+				"danni_subiti_pct_al_minuto": [10, null]
+			},
+			"schiva": {
+				"tempo_per_uccisione": [1.0, 14.0],
+				"danni_subiti_pct_al_minuto": [null, 60],
 				"morti": [0, 0]
 			},
 			"esploratore": {
