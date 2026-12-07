@@ -22,6 +22,22 @@
 
 ## Storia
 
+## [0.36.0] 2026-12-07 — Catena di incarichi sempre a schermo
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- Progressione guidata (piano approvato da Lorenzo il 7 dicembre: catena principale e ricette a sblocco, niente livelli). Finito il tutorial, il riquadro in alto a sinistra non sparisce più: mostra **cosa fare adesso**, cioè l'obiettivo dell'incarico in corso con il conteggio ("Pelli per l'inverno: Porta Pelle di lupo 2/4") oppure "consegna alla bacheca del campo" quando è pronto.
+- **Catena principale**: sei incarichi in fila, uno alla volta, che si prendono da soli. Legna e pietra per la fucina (prima chiedeva 4 ferro grezzo, che con i primi attrezzi non si scava: ora 6 legno e 4 pietra), Pelli per l'inverno (i lupi), **La prima corazza** (nuovo: creare e indossare la corazza di pelle), Cosa dorme nel sarcofago, Il richiamo del corno, Il Guardiano del tumulo. Consegnato uno, un banner mostra il premio e il successivo è già l'obiettivo a schermo.
+- Gli incarichi della catena non contano nel limite dei tre attivi e non si possono lasciare; "Il forziere dello jarl" resta secondario, da prendere alla bacheca.
+- Premi rivisti: Pelli per l'inverno dà 2 bende (prima 2 pozioni), La prima corazza dà 2 pozioni di cura.
+- Codice: `"principale": true` e obiettivo `"indossa"` in `data/incarichi/incarichi.json` (l'ordine del file è l'ordine della catena), `Incarichi.seguito()`, `testo_seguito()`, `principale()`, `prossimo_principale()`; usa `Interfaccia.mostra_obiettivo` e `Interfaccia.avviso`, nessun elemento grafico nuovo. `docs/spedizione.md` aggiornato.
+
+### Test eseguiti
+- 11 test headless verdi; `test_incarichi` (76 controlli) copre i testi a schermo, la catena che avanza da sola, l'obiettivo "indossa", il limite che vale solo per i secondari e il riquadro lasciato al tutorial.
+- Riquadro e banner controllati in tre schermate in locale.
+- Bot playtest 180 s nella valle (semi 0 e 1) e nella Gola (seme 0): soglie rispettate, numeri di combattimento e raccolta nel margine di prima. Il bot non segue ancora la catena (non consegna incarichi): lo farà con il prossimo passo, per misurare quanto dura ogni incarico.
+
 ## [0.35.0] 2026-12-07 — Rocce di pietra nuove e attrezzi da costruire
 
 **Autore**: Lorenzo Belli con Claude Code
