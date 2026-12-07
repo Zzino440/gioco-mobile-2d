@@ -7,7 +7,6 @@ Uso:  python3 tools/prepara_asset.py <cartella con i pacchetti scompattati> [cam
 La cartella deve contenere (nomi delle sottocartelle liberi, vengono cercati i file):
   - Quaternius: Universal Base Characters, Modular Character Outfits - Fantasy,
     Stylized Nature MegaKit, Fantasy Props MegaKit, Medieval Village MegaKit  (versioni "Standard", gratuite, CC0)
-  - Poly Haven: stone_fire_pit (glTF 1k) e le texture snow_02, snow_field_aerial, rock_face_04 (jpg 1k)
 Fonti e licenze: CREDITS.md.
 
 Cosa fa: copia i .gltf/.bin scelti, rimpicciolisce le texture (i pacchetti le hanno a 2048-4096 px,
@@ -31,10 +30,9 @@ MODELLI = RADICE / "assets" / "models"
 NATURA = []
 OGGETTI = ["Sword_Bronze", "Axe_Bronze", "Shield_Wooden",
            "Dummy"]
-# Medieval Village MegaKit: pezzi delle case dell'accampamento (muri a graticcio, tetto, porta, comignolo, steccati).
-VILLAGGIO = ["Wall_Plaster_Straight", "Wall_Plaster_Door_Flat", "Wall_Plaster_Window_Wide_Flat", "Wall_UnevenBrick_Straight",
-             "Door_1_Flat", "Window_Wide_Flat1", "WindowShutters_Wide_Flat_Open", "Corner_Exterior_Wood",
-             "Roof_RoundTiles_4x4", "Roof_RoundTiles_4x8", "Prop_Chimney2"]
+# Le case dell'accampamento, il braciere e le rovine non vengono più dai pacchetti: sono fatti in casa
+# (tools/case/genera_case.py).
+VILLAGGIO = []
 # Fantasy Props MegaKit: altri oggetti dell'accampamento, oltre a quelli in OGGETTI.
 # Stylized Nature MegaKit: piante in più per la valle.
 NATURA_CAMPO = []
@@ -135,8 +133,6 @@ def main() -> None:
         copia_modello(origine, nome, MODELLI / "natura")
     for nome in OGGETTI:
         copia_modello(origine, nome, MODELLI / "oggetti", nome in ARMI)
-    # Braciere di pietra di Poly Haven: solo il colore, a 512 px.
-    copia_modello(origine, "stone_fire_pit_1k", MODELLI / "oggetti", False, 512, "")
     for nome, lato in TEXTURE_PERSONAGGI.items():
         rimpicciolisci(trova(origine, nome), MODELLI / "personaggi" / "texture" / nome, lato)
     for nome, lato in TEXTURE_TERRENO.items():

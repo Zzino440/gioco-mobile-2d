@@ -1,0 +1,140 @@
+{
+	"asset": {
+		"version": "2.0",
+		"generator": "tools/natura/genera_natura.py",
+		"extras": {
+			"impronta_bin": "8d050b7f295b"
+		}
+	},
+	"scene": 0,
+	"scenes": [
+		{
+			"name": "Scene",
+			"nodes": [
+				0
+			]
+		}
+	],
+	"nodes": [
+		{
+			"mesh": 0,
+			"name": "casa_piccola"
+		}
+	],
+	"materials": [
+		{
+			"name": "Case_Nostre",
+			"pbrMetallicRoughness": {
+				"baseColorTexture": {
+					"index": 0
+				},
+				"metallicFactor": 0,
+				"roughnessFactor": 0.8999999761581421
+			},
+			"doubleSided": false
+		}
+	],
+	"meshes": [
+		{
+			"name": "casa_piccola",
+			"primitives": [
+				{
+					"attributes": {
+						"POSITION": 0,
+						"NORMAL": 1,
+						"TEXCOORD_0": 2
+					},
+					"indices": 3,
+					"material": 0
+				}
+			]
+		}
+	],
+	"textures": [
+		{
+			"sampler": 0,
+			"source": 0
+		}
+	],
+	"images": [
+		{
+			"mimeType": "image/png",
+			"name": "case_nostre.png",
+			"uri": "case_nostre.png"
+		}
+	],
+	"accessors": [
+		{
+			"bufferView": 0,
+			"componentType": 5126,
+			"count": 1070,
+			"max": [
+				2.7332820892333984,
+				6.079999923706055,
+				2.5299999713897705
+			],
+			"min": [
+				-2.7332820892333984,
+				0,
+				-2.5299999713897705
+			],
+			"type": "VEC3"
+		},
+		{
+			"bufferView": 1,
+			"componentType": 5126,
+			"count": 1070,
+			"type": "VEC3"
+		},
+		{
+			"bufferView": 2,
+			"componentType": 5126,
+			"count": 1070,
+			"type": "VEC2"
+		},
+		{
+			"bufferView": 3,
+			"componentType": 5123,
+			"count": 1602,
+			"type": "SCALAR"
+		}
+	],
+	"bufferViews": [
+		{
+			"buffer": 0,
+			"byteLength": 12840,
+			"byteOffset": 0,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 12840,
+			"byteOffset": 12840,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 8560,
+			"byteOffset": 25680,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 3204,
+			"byteOffset": 34240,
+			"target": 34963
+		}
+	],
+	"samplers": [
+		{
+			"magFilter": 9729,
+			"minFilter": 9987
+		}
+	],
+	"buffers": [
+		{
+			"byteLength": 37444,
+			"uri": "casa_piccola.bin"
+		}
+	]
+}

@@ -4,17 +4,22 @@ extends RefCounted
 ##
 ## Tutti i pezzi fermi (muri, tetti, oggetti) finiscono in UNA mesh sola, con una superficie per
 ## materiale: al telefono costa pochi draw call (circa uno per texture), invece di uno o più per oggetto.
-## I modelli vengono da Medieval Village MegaKit e Fantasy Props MegaKit (Quaternius, CC0), con la neve
-## sopra data dallo stesso shader di alberi e rocce. Le case sono a moduli di 2 metri, come nel pacchetto.
+## I modelli sono fatti in casa (tools/case/genera_case.py e tools/oggetti/genera_oggetti.py), con la neve
+## sopra data dallo stesso shader di alberi e rocce. Le case sono lunghe a passi di 2 metri.
 
 const MODULO: float = 2.0
-## Altezza di un muro del pacchetto: lì poggia il tetto.
-const ALTEZZA_MURO: float = 3.0
+## Quota del centro delle finestre e della cima del comignolo (vedi tools/case/genera_case.py).
+const QUOTA_FINESTRA: float = 1.8
+const CIMA_COMIGNOLO: float = 6.1
+## Neve sulle case: copre il tetto ma lascia scoperte le scandole verso la gronda, che è più ripida.
+const NEVE_CASE: float = 0.38
+## Tinta delle case e delle pietre del falò: appena più fredda, per stare con la luce della valle.
+const TINTA_CASE: Color = Color(0.92, 0.9, 0.9)
 
 ## Case: centro (x, z), moduli lungo il lato lungo, giro in gradi (0 = colmo da nord a sud, porta a sud:
 ## dall'alto si vedono entrambe le falde del tetto e la casa si legge meglio). Le case stanno a nord e a sud
 ## del campo: verso est e ovest, dove sono i nemici, si esce in linea retta.
-## Una casa è larga 2 moduli (4 m); il tetto del pacchetto esiste per lunghezze 2, 3 e 4 moduli.
+## Una casa è larga 2 moduli (4 m); i modelli esistono per 2 moduli (casa_piccola) e 4 (casa_lunga).
 const CASE: Array[Dictionary] = [
 	{"centro": Vector2(-1.5, -11.2), "moduli": 4, "giro": 0.0},
 	{"centro": Vector2(-9.5, 7.8), "moduli": 2, "giro": 0.0},
@@ -87,53 +92,24 @@ func _oggetto(percorso: String, posizione: Vector2, scala: float, giro_gradi: fl
 		_valle.aggiungi_ostacolo(posa.origin, raggio_ostacolo)
 
 
-## Casa larga 2 moduli e lunga `moduli`: muri a graticcio, porta su un lato corto, tetto innevato e comignolo.
-## In coordinate della casa il lato lungo è sull'asse z e la porta guarda +z; `giro` la ruota.
+## Casa larga 2 moduli e lunga `moduli`: un modello intero (zoccolo di pietra, muri a graticcio, porta, finestre,
+## tetto di scandole innevato e comignolo), più i vetri illuminati. In coordinate della casa il lato lungo è
+## sull'asse z e la porta guarda +z; `giro` la ruota.
 func _casa(centro: Vector2, moduli: int, giro: float) -> void:
 	var suolo: float = _valle.altezza_in(Vector3(centro.x, 0.0, centro.y))
 	var base: Transform3D = Transform3D(Basis(Vector3.UP, deg_to_rad(giro)), Vector3(centro.x, suolo, centro.y))
 	var meta_x: float = MODULO
 	var meta_z: float = moduli * MODULO * 0.5
-	var legno: Color = Color(0.62, 0.5, 0.42)
-	var intonaco: Color = Color(0.86, 0.8, 0.72)
-	# Lati lunghi: pietra in basso e intonaco; nelle case lunghe una finestra illuminata nel mezzo.
-	for k: int in moduli:
-		var z: float = -meta_z + MODULO * (k + 0.5)
-		var finestra: bool = moduli >= 3 and k == moduli / 2
+	_pezzo("villaggio/casa_lunga.gltf" if moduli >= 3 else "villaggio/casa_piccola.gltf", base, NEVE_CASE, TINTA_CASE)
+	# Vetri caldi (vedi Valle._vetro_caldo): accanto alla porta e, nelle case lunghe, a metà dei fianchi.
+	_pezzo("villaggio/vetro.gltf", base * Transform3D(Basis.IDENTITY, Vector3(-1.0, QUOTA_FINESTRA, meta_z + 0.03)), 0.0)
+	if moduli >= 3:
 		for lato: float in [1.0, -1.0]:
-			var posa: Transform3D = base * Transform3D(Basis(Vector3.UP, lato * PI * 0.5), Vector3(lato * meta_x, 0.0, z))
-			if finestra:
-				_finestra(posa, intonaco, legno)
-			else:
-				_pezzo("villaggio/Wall_UnevenBrick_Straight.gltf", posa, 0.3, intonaco)
-	# Lato corto davanti: finestra illuminata e porta; dietro muro pieno.
-	for k: int in 2:
-		var x: float = -meta_x + MODULO * (k + 0.5)
-		var davanti: Transform3D = base * Transform3D(Basis.IDENTITY, Vector3(x, 0.0, meta_z))
-		if k == 1:
-			_pezzo("villaggio/Wall_Plaster_Door_Flat.gltf", davanti, 0.3, intonaco)
-			_pezzo("villaggio/Door_1_Flat.gltf", davanti * Transform3D(Basis.IDENTITY, Vector3(-0.53, 0.0, 0.0)), 0.1, legno)
-		else:
-			_finestra(davanti, intonaco, legno)
-		var dietro: Transform3D = base * Transform3D(Basis(Vector3.UP, PI), Vector3(x, 0.0, -meta_z))
-		_pezzo("villaggio/Wall_Plaster_Straight.gltf", dietro, 0.3, intonaco)
-	# Travi d'angolo.
-	for angolo: Vector2 in [Vector2(meta_x, meta_z), Vector2(-meta_x, meta_z), Vector2(meta_x, -meta_z), Vector2(-meta_x, -meta_z)]:
-		_pezzo("villaggio/Corner_Exterior_Wood.gltf", base * Transform3D(Basis.IDENTITY, Vector3(angolo.x, 0.0, angolo.y)), 0.3, legno)
-	# Tetto: le tegole tinte di scuro sembrano scandole di legno; sopra quasi tutta neve.
-	_pezzo("villaggio/Roof_RoundTiles_4x%d.gltf" % (moduli * 2), base * Transform3D(Basis.IDENTITY, Vector3(0.0, ALTEZZA_MURO, 0.0)), 0.45, Color(0.4, 0.4, 0.42))
-	var comignolo: Transform3D = base * Transform3D(Basis.IDENTITY, Vector3(0.9, ALTEZZA_MURO + 0.8, -meta_z + 1.5))
-	_pezzo("villaggio/Prop_Chimney2.gltf", comignolo, 0.5, Color(0.75, 0.75, 0.8))
-	_comignoli.append(comignolo.origin + Vector3(0.0, 3.0, 0.0))
+			_pezzo("villaggio/vetro.gltf", base * Transform3D(Basis(Vector3.UP, lato * PI * 0.5), Vector3(lato * (meta_x + 0.03), QUOTA_FINESTRA, -meta_z + MODULO * (moduli / 2 + 0.5))), 0.0)
+	# Il fumo esce dalla cima del comignolo (sul retro, a destra).
+	_comignoli.append(base * Vector3(0.9, CIMA_COMIGNOLO + 0.3, -meta_z + 1.5))
 	# Muro invisibile grande come la casa.
 	_valle.aggiungi_muro(base * Transform3D(Basis.IDENTITY, Vector3(0.0, 1.5, 0.0)), Vector3(meta_x * 2.0 + 0.4, 3.0, meta_z * 2.0 + 0.4))
-
-
-## Muro con finestra: telaio, vetro caldo (vedi Valle._vetro_caldo) e imposte aperte.
-func _finestra(posa: Transform3D, intonaco: Color, legno: Color) -> void:
-	_pezzo("villaggio/Wall_Plaster_Window_Wide_Flat.gltf", posa, 0.3, intonaco)
-	_pezzo("villaggio/Window_Wide_Flat1.gltf", posa, 0.2, legno)
-	_pezzo("villaggio/WindowShutters_Wide_Flat_Open.gltf", posa, 0.3, legno)
 
 
 func _oggetti() -> void:
@@ -151,7 +127,7 @@ func _oggetti() -> void:
 	_oggetto("oggetti/incudine.gltf", Vector2(2.4, -6.0), 1.0, -30.0, 0.5)
 	_oggetto("oggetti/panca.gltf", Vector2(fuoco.x + 0.3, fuoco.y - 2.3), 1.0, 5.0, 0.0, 0.2)
 	_oggetto("oggetti/sgabello.gltf", Vector2(fuoco.x - 2.1, fuoco.y + 0.4), 1.0, 0.0, 0.0, 0.1)
-	_oggetto("oggetti/stone_fire_pit.gltf", fuoco, 1.0, 30.0, 0.9, 0.0)
+	_oggetto("villaggio/braciere.gltf", fuoco, 1.0, 30.0, 0.9, 0.0, TINTA_CASE)
 	# Davanti alla casa lunga (porta verso il falò): banco da lavoro, casse, torce e stendardo.
 	_oggetto("oggetti/banco.gltf", Vector2(2.2, -8.4), 1.0, -90.0, 0.9)
 	_oggetto("oggetti/cassa.gltf", Vector2(-4.3, -12.4), 1.05, 10.0, 0.5)
@@ -184,12 +160,12 @@ func _punti_interesse(genitore: Node3D) -> void:
 	var legno: Color = Color(0.55, 0.5, 0.46)
 	# Rovine tra il sarcofago e lo scrigno runico: muri crollati, mezzi sepolti nella neve.
 	_strati = {}
-	_rudere("villaggio/Wall_UnevenBrick_Straight.gltf", Vector2(-20.6, -14.2), 18.0, 7.0, 0.9, pietra)
-	_rudere("villaggio/Wall_UnevenBrick_Straight.gltf", Vector2(-22.6, -14.9), 12.0, -5.0, 1.5, pietra)
-	_rudere("villaggio/Wall_UnevenBrick_Straight.gltf", Vector2(-27.4, -11.6), 98.0, 9.0, 1.1, pietra)
-	_rudere("villaggio/Wall_UnevenBrick_Straight.gltf", Vector2(-27.8, -9.4), 92.0, -4.0, 1.7, pietra)
-	_rudere("villaggio/Corner_Exterior_Wood.gltf", Vector2(-19.5, -13.6), 0.0, 14.0, 0.6, legno, 0.0)
-	_rudere("villaggio/Corner_Exterior_Wood.gltf", Vector2(-27.2, -13.0), 0.0, -18.0, 1.0, legno, 0.0)
+	_rudere("villaggio/muro_rudere.gltf", Vector2(-20.6, -14.2), 18.0, 7.0, 0.9, pietra)
+	_rudere("villaggio/muro_rudere.gltf", Vector2(-22.6, -14.9), 12.0, -5.0, 1.5, pietra)
+	_rudere("villaggio/muro_rudere.gltf", Vector2(-27.4, -11.6), 98.0, 9.0, 1.1, pietra)
+	_rudere("villaggio/muro_rudere.gltf", Vector2(-27.8, -9.4), 92.0, -4.0, 1.7, pietra)
+	_rudere("villaggio/trave_rudere.gltf", Vector2(-19.5, -13.6), 0.0, 14.0, 0.6, legno, 0.0)
+	_rudere("villaggio/trave_rudere.gltf", Vector2(-27.2, -13.0), 0.0, -18.0, 1.0, legno, 0.0)
 	genitore.add_child(_unisci(_strati, "Rovine"))
 	# Campo saccheggiato vicino al forziere dello jarl: carro rovesciato, banco crollato, steccato a terra, botti.
 	_strati = {}
