@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://du5wyrcpli353"
-path="res://.godot/imported/abete_fronde.gltf-d90d4c48e2a2df2eb3577a3b12ea06f7.scn"
+uid="uid://cspvhj2i6g5bp"
+path="res://.godot/imported/abete_piegato.gltf-251ef2e42f99e05b2e8790561a539e78.scn"
 
 [deps]
 
-source_file="res://assets/models/natura/abete_fronde.gltf"
-dest_files=["res://.godot/imported/abete_fronde.gltf-d90d4c48e2a2df2eb3577a3b12ea06f7.scn"]
+source_file="res://assets/models/natura/abete_piegato.gltf"
+dest_files=["res://.godot/imported/abete_piegato.gltf-251ef2e42f99e05b2e8790561a539e78.scn"]
 
 [params]
 

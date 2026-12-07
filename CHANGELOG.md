@@ -22,21 +22,23 @@
 
 ## Storia
 
-## [0.33.1] 2026-12-07 — Abete a fronde nella valle
+## [0.33.1] 2026-12-07 — Abeti nostri al posto dei pini, alberi più piccoli
 
 **Autore**: Lorenzo Belli con Claude Code
 
 ### Cosa è cambiato
-- Grafica: nella Valle innevata e nella Gola di Frassino compare il nuovo **abete a fronde** (`assets/models/natura/abete_fronde.gltf`, modello originale fatto da script Blender nella PR 70): fronde verde-azzurre a ventaglio, tronco storto e rami secchi. Affianca i cinque pini Quaternius come sesta variante, la più leggera (1.520 triangoli contro 1.650-3.950), quindi è anche uno dei due alberi dei pendii lontani.
-- Le posizioni degli alberi e i loro ostacoli non cambiano (stesse estrazioni casuali): cambia solo quale modello finisce in ogni punto.
-- Materiali dell'abete rinominati `Leaves_Abete` / `Bark_Abete`, così prendono lo shader delle fronde (neve a chiazze, vento, ritaglio, buco davanti al giocatore) come i pini. Tinte proprie (`TINTA_ABETE`, `CORTECCIA_ABETE` in `valle.gd`): la sua texture è già verde-azzurra e la corteccia più scura.
-- Versione PATCH: solo un modello in più nella decorazione, nessuna meccanica nuova.
+- Grafica: i cinque pini Quaternius sono sostituiti da **cinque varianti del nostro abete a fronde** (modello originale della PR 70): giovane 3,3 m, rado 4,4 m, piegato dal vento 4,6 m, medio 4,8 m, folto 5,4 m. Le crea `tools/abete/varianti_abete.py` dal modello sorgente (`tools/abete/sorgente/`, fuori dal gioco): fronde tolte o raddoppiate, rami secchi tolti, tronco piegato, proporzioni più tozze. Condividono le due texture dell'originale.
+- Alberi più piccoli, come in Frostborn: prima i pini erano alti 7-10 m e gli alberi spogli fino a 11 m, e dalla telecamera dall'alto se ne vedeva solo un pezzo; ora 3,3-5,4 m e gli spogli riportati a 4,6 m, così si vedono interi e coprono meno il giocatore.
+- Nodi di raccolta: "Pino" → "Abete" (abete medio, 4,8 m) e "Pino antico" → "Abete antico" (abete folto, 6,5 m). Chiavi, rese, colpi e raggio di interazione invariati, tranne il raggio dell'abete antico (1,1 × scala 1,2 invece di 1,45).
+- Valle e Gola: stesse posizioni e ostacoli degli alberi di prima. Neve sulle fronde un po' più leggera (0,4) perché sugli alberi piccoli copriva tutto il verde.
+- Tolti i file dei pini Quaternius (1,6 MB di sorgenti); CREDITS aggiornato.
+- Versione PATCH: decorazione e modelli, nessuna meccanica nuova.
 
 ### Test eseguiti
-- `tests/misura_prestazioni.tscn`: Alta 220 → 217 draw call, 286,4k → 274,2k triangoli; Media 79 / 72,8k e Bassa 72 → 71 / 65,8k invariati. Budget superati: 0.
+- `tests/misura_prestazioni.tscn`: Alta 220 → 209 draw call, 286,4k → 218,6k triangoli; Media 79 → 79 / 72,8k → 69,2k; Bassa 72 → 71 / 65,8k → 64,5k. Budget superati: 0.
 - Gli 11 test headless di `tests/` verdi.
-- Bot playtest 180 s, valle e `--zona=gola_di_frassino`, prima e dopo: soglie tutte rispettate; le differenze (es. morti di "attacco" 0/1/2) sono rumore, ripetendo "attacco" su main e sul branch esce 1 morte in entrambi.
-- Foto prima/dopo con grafica Media e Alta nella valle.
+- Bot playtest 180 s, valle e `--zona=gola_di_frassino`, prima e dopo: soglie tutte rispettate. "Zona vista" dell'esploratore oscilla (71-90% sul branch, 86-95% su main con ripetizioni): rumore del bot, posizioni e ostacoli sono identici.
+- Foto prima/dopo in gioco con grafica Media e Alta (nodi di raccolta, abete antico, bosco a ovest, accampamento).
 
 ## [0.33.0] 2026-12-06 — Lupi
 
