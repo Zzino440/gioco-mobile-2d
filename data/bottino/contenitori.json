@@ -59,8 +59,8 @@
 			"colore_luce": "#dcdee6",
 			"altezza_luce": 1.8,
 			"ricerca": 0.3,
-			"modello": "res://assets/models/oggetti/Crate_Wooden.gltf",
-			"scala_modello": 0.85
+			"modello": "res://assets/models/oggetti/cassa.gltf",
+			"scala_modello": 1.0
 		}
 	},
 	"sacco_del_viandante": {
@@ -133,7 +133,7 @@
 			"colore_luce": "#dcdee6",
 			"altezza_luce": 2.2,
 			"ricerca": 0.4,
-			"modello": "res://assets/models/oggetti/Bag.gltf",
+			"modello": "res://assets/models/oggetti/sacco.gltf",
 			"scala_modello": 1.25
 		}
 	},

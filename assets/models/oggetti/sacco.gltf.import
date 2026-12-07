@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://ciernwbun6sn4"
-path="res://.godot/imported/Crate_Wooden.gltf-580ca2a270cc4f5f236166088890f488.scn"
+uid="uid://b5vvgiqcfjv5e"
+path="res://.godot/imported/sacco.gltf-a397af089fe2ec1ab9a943c3358117e1.scn"
 
 [deps]
 
-source_file="res://assets/models/oggetti/Crate_Wooden.gltf"
-dest_files=["res://.godot/imported/Crate_Wooden.gltf-580ca2a270cc4f5f236166088890f488.scn"]
+source_file="res://assets/models/oggetti/sacco.gltf"
+dest_files=["res://.godot/imported/sacco.gltf-a397af089fe2ec1ab9a943c3358117e1.scn"]
 
 [params]
 

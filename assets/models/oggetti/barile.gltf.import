@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://bystd7sqfcqs"
-path="res://.godot/imported/Prop_Crate.gltf-90f3cd8e5fedc226bf3c44f7364bdf47.scn"
+uid="uid://cch6uyyf70ba2"
+path="res://.godot/imported/barile.gltf-9a970943f8ebeca790bee3dd253325d2.scn"
 
 [deps]
 
-source_file="res://assets/models/villaggio/Prop_Crate.gltf"
-dest_files=["res://.godot/imported/Prop_Crate.gltf-90f3cd8e5fedc226bf3c44f7364bdf47.scn"]
+source_file="res://assets/models/oggetti/barile.gltf"
+dest_files=["res://.godot/imported/barile.gltf-9a970943f8ebeca790bee3dd253325d2.scn"]
 
 [params]
 
