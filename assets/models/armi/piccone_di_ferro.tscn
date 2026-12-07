@@ -2,8 +2,8 @@
 
 [ext_resource type="ArrayMesh" path="res://assets/models/armi/piccone_di_ferro.res" id="1_5c70l"]
 
-[node name="PicconeDiFerro" type="Node3D" unique_id=996344153]
+[node name="PicconeDiFerro" type="Node3D" unique_id=601581515]
 
-[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1082578700]
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=380918832]
 transform = Transform3D(-5.4639237e-08, -1.25, 0, 1.25, -5.4639237e-08, 0, 0, 0, 1.25, 0, 0.09, 0.03)
 mesh = ExtResource("1_5c70l")
