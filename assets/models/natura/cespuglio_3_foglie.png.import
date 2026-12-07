@@ -2,9 +2,9 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cwbi78xtgu3nm"
-path.s3tc="res://.godot/imported/cespuglio_foglie.png-15b2f1ef772c5115340ef20c8bd30513.s3tc.ctex"
-path.etc2="res://.godot/imported/cespuglio_foglie.png-15b2f1ef772c5115340ef20c8bd30513.etc2.ctex"
+uid="uid://bx2ux2wvby2wt"
+path.s3tc="res://.godot/imported/cespuglio_3_foglie.png-9097d5c9610ea0ca24aa9c110f89dd0f.s3tc.ctex"
+path.etc2="res://.godot/imported/cespuglio_3_foglie.png-9097d5c9610ea0ca24aa9c110f89dd0f.etc2.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
@@ -12,8 +12,8 @@ metadata={
 
 [deps]
 
-source_file="res://assets/models/natura/cespuglio_foglie.png"
-dest_files=["res://.godot/imported/cespuglio_foglie.png-15b2f1ef772c5115340ef20c8bd30513.s3tc.ctex", "res://.godot/imported/cespuglio_foglie.png-15b2f1ef772c5115340ef20c8bd30513.etc2.ctex"]
+source_file="res://assets/models/natura/cespuglio_3_foglie.png"
+dest_files=["res://.godot/imported/cespuglio_3_foglie.png-9097d5c9610ea0ca24aa9c110f89dd0f.s3tc.ctex", "res://.godot/imported/cespuglio_3_foglie.png-9097d5c9610ea0ca24aa9c110f89dd0f.etc2.ctex"]
 
 [params]
 

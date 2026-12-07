@@ -22,7 +22,7 @@
 
 ## Storia
 
-## [0.45.1] 2026-12-07 — Terreno fatto in casa
+## [0.45.1] 2026-12-07 — Terreno fatto in casa e cespuglio nuovo
 
 **Autore**: Lorenzo Belli con Claude Code
 
@@ -31,13 +31,14 @@
 - La neve non ha più i segni scuri a ricciolo della foto di prima; sulle pareti la roccia si legge a lastre invece che a strisce.
 - Lo shader del terreno e `valle.gd` cambiano solo nei tre nomi di file. Peso della cartella: da 896 KB a 560 KB.
 - Due modelli nuovi per i nodi da raccogliere a mani nude, non ancora usati dal gioco: `natura/rami_secchi.gltf` (219 triangoli) e `natura/mucchio_sassi.gltf` (193 triangoli, un pezzo unico), dallo stesso `tools/natura/genera_natura.py` e con le texture già presenti.
+- Cespugli: al posto dei due cespugli a ciuffi c'è `cespuglio_3`, il cespuglio realistico fatto da Lorenzo in Blender (PR 90): un centinaio di rametti a ritaglio su quattro masse unite, 1.750 triangoli, una texture sua da 512 px. Nella valle è sparso in due taglie (1,0-1,7 m), stessi punti di prima, con la neve a chiazze e il vento delle fronde (materiale rinominato `Leaves_Cespuglio3`). Tolti `cespuglio_1`, `cespuglio_2` e la loro texture.
 - Nessun numero di gioco cambia.
 
 ### Test eseguiti
 - Test headless (13 scene): tutti a 0 falliti.
-- Budget (`tests/misura_prestazioni.tscn`): Alta 211 draw call e 227,7k triangoli, Media 79 e 86,8k, Bassa 71 e 69,8k, interfaccia 44: uguali a prima, nessun avviso.
+- Budget (`tests/misura_prestazioni.tscn`): Alta 214 draw call e 236,6k triangoli (prima 211 e 227,7k), Media 79 e 89,4k (prima 79 e 86,8k), Bassa 71 e 69,8k (uguale), interfaccia 44: l'aumento viene dal cespuglio nuovo, nessun avviso.
 - Schermate in gioco prima e dopo in quattro punti della valle e sui pendii (telecamera libera), guardate in locale.
-- Bot playtest non rilanciato: cambiano solo tre immagini, niente disposizione, ostacoli o numeri.
+- Bot playtest non rilanciato: cambiano tre immagini e il modello dei cespugli, che non hanno collisione e restano negli stessi punti; niente ostacoli o numeri.
 
 ## [0.45.0] 2026-12-07 — Attrezzi che si consumano: prima di pietra, poi di ferro
 

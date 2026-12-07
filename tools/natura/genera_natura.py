@@ -561,8 +561,6 @@ MODELLI = {
 	"rami_secchi": (lambda: rami_secchi(601), "Bark_Spoglio", TEX_CORTECCIA, False, 180),
 	"mucchio_sassi": (lambda: roccia(602, [(2, (0.3, 0.26, 0.22), (0.0, 0.0, 0.03), 0.0), (2, (0.24, 0.2, 0.18), (0.26, 0.06, 0.02), 1.0), (2, (0.22, 0.24, 0.17), (-0.1, 0.25, 0.02), 2.2), (2, (0.2, 0.17, 0.15), (-0.24, -0.1, 0.02), 0.6), (2, (0.19, 0.16, 0.16), (0.09, -0.24, 0.02), 1.7), (2, (0.2, 0.18, 0.17), (0.05, 0.04, 0.2), 2.9)], 7, triangoli=260), "Pietra", TEX_PIETRA, False, 28),
 	# Cespugli bassi a cupola (~2 m di diametro: il gioco li usa a 0,55-1).
-	"cespuglio_1": (lambda: cespuglio(401, 0.95, 1.3, 8, 4), "Leaves_Cespuglio", TEX_CESPUGLIO, True, 180),
-	"cespuglio_2": (lambda: cespuglio(402, 1.1, 1.0, 9, 4), "Leaves_Cespuglio", TEX_CESPUGLIO, True, 180),
 	# Ciuffi d'erba secca (il gioco li usa a 0,5-0,9).
 	"erba_alta": (lambda: erba(501, 38, 1.5, 0.45, 0.45), "Grass", TEX_ERBA, False, 180),
 	"erba_bassa": (lambda: erba(502, 32, 0.95, 0.5, 0.65), "Grass", TEX_ERBA, False, 180),
@@ -576,7 +574,7 @@ def main() -> None:
 	texture_corteccia()
 	texture_pietra()
 	texture_erba()
-	texture_cespuglio()
+	# I cespugli non si generano più qui: nel gioco c'è cespuglio_3 (PR 90). `cespuglio()` resta come ricetta.
 	for nome, (costruisci, materiale, texture, ritaglio, spigoli) in MODELLI.items():
 		if solo in nome:
 			esporta(nome, costruisci(), materiale, texture, ritaglio, spigoli)
