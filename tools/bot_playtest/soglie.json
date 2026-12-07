@@ -20,6 +20,48 @@
 		"morti": [0, 0]
 	},
 	"zone": {
+		"bosco": {
+			"_nota": "Zona verde delle risorse (--zona=bosco): solo lupi, legna ed erbe. Il bot ci arriva col corredo di inizio partita più i due attrezzi di ferro. È una zona tranquilla per le risorse: all'attacco bastano 5 punti percentuali di danni al minuto (nella valle 10).",
+			"corredo": { "accetta_di_ferro": 1, "piccone_di_ferro": 1 },
+			"attacco": {
+				"tempo_per_uccisione": [1.0, 8.0],
+				"danni_subiti_pct_al_minuto": [5, null]
+			},
+			"schiva": {
+				"tempo_per_uccisione": [1.5, 14.0],
+				"danni_subiti_pct_al_minuto": [null, 60],
+				"morti": [0, 0]
+			},
+			"raccoglitore": {
+				"risorse_al_minuto": [6, 30],
+				"morti": [0, 0]
+			},
+			"esploratore": {
+				"esplorazione_pct": [60, null],
+				"morti": [0, 0]
+			}
+		},
+		"pietraia": {
+			"_nota": "Zona verde delle risorse (--zona=pietraia): pietra, rame e ferro, draugr e un arciere. Il bot ci arriva con gli attrezzi di ferro, lo scudo di betulla e la corazza di pelle (l'incarico che apre la zona chiede di indossarla).",
+			"corredo": { "accetta_di_ferro": 1, "piccone_di_ferro": 1, "scudo_di_betulla": 1, "corazza_di_pelle": 1, "bende": 2 },
+			"attacco": {
+				"tempo_per_uccisione": [1.0, 8.0],
+				"danni_subiti_pct_al_minuto": [10, null]
+			},
+			"schiva": {
+				"tempo_per_uccisione": [1.5, 14.0],
+				"danni_subiti_pct_al_minuto": [null, 60],
+				"morti": [0, 0]
+			},
+			"raccoglitore": {
+				"risorse_al_minuto": [6, 30],
+				"morti": [0, 0]
+			},
+			"esploratore": {
+				"esplorazione_pct": [60, null],
+				"morti": [0, 0]
+			}
+		},
 		"gola_di_frassino": {
 			"_nota": "Zona arancione (--zona=gola_di_frassino). Il bot ci arriva col corredo di fine valle (attrezzi temprati, ascia, elmo, scudo, corazza) e con i segreti della valle già trovati ('flag'), cioè con tutte e due le abilità.",
 			"flag": { "segreto:valle_offerta_del_tumulo": 2, "segreto:valle_scorta_del_pescatore": 2 },

@@ -1,7 +1,8 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://scripts/levels/valle.gd" id="1_script"]
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="2_player"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/lupo.tscn" id="3_lupo"]
 [ext_resource type="Script" path="res://scripts/enemies/navigazione_nemici.gd" id="20_navigazione"]
 [ext_resource type="CompressedTexture3D" path="res://assets/textures/lut_valle.png" id="22_lut"]
 
@@ -57,6 +58,33 @@ directional_shadow_fade_start = 0.85
 
 [node name="Player" parent="." instance=ExtResource("2_player")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 19)
+
+[node name="Lupo1" parent="." instance=ExtResource("3_lupo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 0, 5)
+
+[node name="Lupo2" parent="." instance=ExtResource("3_lupo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.5, 0, 6.5)
+
+[node name="Lupo3" parent="." instance=ExtResource("3_lupo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5, 0, 7.5)
+
+[node name="Lupo4" parent="." instance=ExtResource("3_lupo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 0, -9)
+
+[node name="Lupo5" parent="." instance=ExtResource("3_lupo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17, 0, -11)
+
+[node name="Lupo6" parent="." instance=ExtResource("3_lupo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.5, 0, -11.5)
+
+[node name="Lupo7" parent="." instance=ExtResource("3_lupo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0, -12.5)
+
+[node name="Lupo8" parent="." instance=ExtResource("3_lupo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 0, -2.5)
+
+[node name="Lupo9" parent="." instance=ExtResource("3_lupo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.5, 0, -1)
 
 [node name="NavigazioneNemici" type="Node" parent="."]
 script = ExtResource("20_navigazione")
