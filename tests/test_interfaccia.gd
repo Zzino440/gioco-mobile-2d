@@ -180,7 +180,7 @@ func _test_banco_da_imparare() -> void:
 	await get_tree().process_frame
 	var chiusa: Button = null
 	for b: Node in zaino._lista_ricette.get_children():
-		if b is Button and (b as Button).text.contains("Si impara con: Il guardiano del tumulo"):
+		if b is Button and str(b.get_meta(&"si_impara_con", "")) == "Il guardiano del tumulo":
 			chiusa = b
 	check(chiusa != null, "al banco l'ascia da guerra si vede in grigio con \"si impara con\" e l'incarico")
 	if chiusa != null:

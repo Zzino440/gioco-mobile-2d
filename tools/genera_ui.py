@@ -624,6 +624,30 @@ def hud_alto_ghiaccio() -> None:
     _riduci(img, lato, "mappa_fondo.png")
 
 
+def rombo_ghiaccio(nome: str, tipo: str = "normale", lato: int = 128) -> None:
+    """Casella a rombo per l'equipaggiamento (come le caselle di Frostborn, disegno nostro).
+    tipo: "normale" (scuro, filo chiaro), "scelto" (velo e filo azzurro con alone), "filo" (solo il bordo bianco,
+    da tingere col colore della rarità)."""
+    sc = 4
+    L = lato * sc
+    c = L / 2
+    r = L / 2 - 5 * sc
+    forma = [(c, c - r), (c + r, c), (c, c + r), (c - r, c)]
+    img = Image.new("RGBA", (L, L), (0, 0, 0, 0))
+    if tipo == "scelto":
+        alone = Image.new("RGBA", (L, L), (0, 0, 0, 0))
+        ImageDraw.Draw(alone).polygon(forma, outline=(95, 214, 230, 170), width=6 * sc)
+        img.alpha_composite(alone.filter(ImageFilter.GaussianBlur(3 * sc)))
+    d = ImageDraw.Draw(img)
+    if tipo == "filo":
+        d.polygon(forma, fill=(255, 255, 255, 36), outline=(255, 255, 255, 230), width=int(2.5 * sc))
+    elif tipo == "scelto":
+        d.polygon(forma, fill=(40, 92, 106, 235), outline=ACCENTO, width=int(2 * sc))
+    else:
+        d.polygon(forma, fill=(20, 30, 40, 225), outline=LINEA, width=int(1.4 * sc))
+    _riduci_rett(img, lato, lato, nome)
+
+
 def schermate_ghiaccio() -> None:
     """Cornici delle schermate (zaino, banco, menu, bottino, mappa) nello stile ghiaccio, stessi nomi e margini."""
     pannello_ghiaccio("pannello.png")
@@ -640,6 +664,9 @@ def schermate_ghiaccio() -> None:
     separatore_ghiaccio("separatore.png")
     striscia_ghiaccio()
     banner_ghiaccio()
+    rombo_ghiaccio("rombo.png")
+    rombo_ghiaccio("rombo_scelto.png", "scelto")
+    rombo_ghiaccio("rombo_filo.png", "filo")
 
 
 def main() -> None:

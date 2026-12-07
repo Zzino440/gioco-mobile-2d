@@ -13,6 +13,23 @@ signal chiusa
 enum Scheda { ZAINO, BANCO, MAGAZZINO }
 
 const LATO_SLOT: float = 84.0
+## Equipaggiamento a rombi (stile Frostborn): diagonale del rombo, lato del quadrato che si tocca dentro,
+## e posto di ogni pezzo in mezze diagonali (colonna, riga). Al centro elmo, corazza e stivali; a sinistra
+## amuleto e arma; a destra sacca e scudo.
+const DIAGONALE_ROMBO: float = 112.0
+const LATO_TOCCO_ROMBO: float = 74.0
+## Passo tra un rombo e il vicino (mezza diagonale più un filo di spazio).
+const PASSO_ROMBI: float = 60.0
+const POSTI_ROMBI: Dictionary = {
+	&"elmo": Vector2i(1, 0), &"amuleto": Vector2i(0, 1), &"sacca": Vector2i(2, 1), &"corazza": Vector2i(1, 2),
+	&"arma": Vector2i(0, 3), &"scudo": Vector2i(2, 3), &"stivali": Vector2i(1, 4),
+}
+## Schede delle ricette al banco: colonne e misura.
+const COLONNE_RICETTE: int = 3
+const SCHEDA_RICETTA := Vector2(168, 172)
+const ROMBO: Texture2D = preload("res://assets/ui/cornici/rombo.png")
+const ROMBO_SCELTO: Texture2D = preload("res://assets/ui/cornici/rombo_scelto.png")
+const ROMBO_FILO: Texture2D = preload("res://assets/ui/cornici/rombo_filo.png")
 const SPAZIO_SLOT: int = 6
 const NOMI_CATEGORIE: Dictionary = {
 	ItemData.Category.CONSUMABILE: "Consumabile",
@@ -78,7 +95,7 @@ var _det_confronto: RichTextLabel
 var _det_azione: Button
 var _det_vuoto: Label
 var _det_contenuto: Control
-var _lista_ricette: VBoxContainer
+var _lista_ricette: GridContainer
 var _pulsanti_categorie: Dictionary = {}
 var _ric_icona: TextureRect
 var _ric_nome: Label
@@ -316,20 +333,32 @@ func _costruisci_zaino() -> Control:
 
 	# Equipaggiamento
 	var equip: VBoxContainer = VBoxContainer.new()
-	equip.custom_minimum_size.x = 196
-	equip.add_theme_constant_override(&"separation", 10)
+	equip.custom_minimum_size.x = 2.0 * PASSO_ROMBI + DIAGONALE_ROMBO
+	equip.add_theme_constant_override(&"separation", 14)
 	riga.add_child(equip)
 	equip.add_child(_etichetta("Indossati", &"Titolo", 26))
-	var griglia_equip: GridContainer = GridContainer.new()
-	griglia_equip.columns = 2
-	griglia_equip.add_theme_constant_override(&"h_separation", 10)
-	griglia_equip.add_theme_constant_override(&"v_separation", 10)
-	equip.add_child(griglia_equip)
-	for slot: StringName in [&"elmo", &"amuleto", &"arma", &"scudo", &"corazza", &"stivali", &"sacca"]:
+	var rombi: Control = Control.new()
+	var mezza: float = DIAGONALE_ROMBO * 0.5
+	rombi.custom_minimum_size = Vector2(2.0 * PASSO_ROMBI + DIAGONALE_ROMBO, 4.0 * PASSO_ROMBI + DIAGONALE_ROMBO)
+	rombi.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	equip.add_child(rombi)
+	var stile_rombo: StyleBoxTexture = _stile_rombo(ROMBO)
+	var stile_scelto: StyleBoxTexture = _stile_rombo(ROMBO_SCELTO)
+	for slot: StringName in POSTI_ROMBI:
 		var b: Button = _nuovo_slot()
+		b.custom_minimum_size = Vector2(LATO_TOCCO_ROMBO, LATO_TOCCO_ROMBO)
+		b.size = b.custom_minimum_size
+		for stato: StringName in [&"normal", &"hover", &"disabled", &"focus"]:
+			b.add_theme_stylebox_override(stato, stile_rombo)
+		for stato: StringName in [&"pressed", &"hover_pressed"]:
+			b.add_theme_stylebox_override(stato, stile_scelto)
+		b.set_meta(&"rombo", true)
+		var posto: Vector2i = POSTI_ROMBI[slot]
+		var centro: Vector2 = Vector2(posto.x * PASSO_ROMBI + mezza, posto.y * PASSO_ROMBI + mezza)
+		b.position = centro - b.size * 0.5
 		b.pressed.connect(_scegli_equip.bind(slot))
 		_slot_equip[slot] = b
-		griglia_equip.add_child(b)
+		rombi.add_child(b)
 	_statistiche = _etichetta("", &"", 24)
 	equip.add_child(_statistiche)
 
@@ -455,9 +484,12 @@ func _costruisci_banco() -> Control:
 	scorrimento.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scorrimento.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	riga.add_child(scorrimento)
-	_lista_ricette = VBoxContainer.new()
+	# Ricette a griglia di schede (icona grande e nome sotto), come i progetti di Frostborn.
+	_lista_ricette = GridContainer.new()
+	_lista_ricette.columns = COLONNE_RICETTE
 	_lista_ricette.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_lista_ricette.add_theme_constant_override(&"separation", 8)
+	_lista_ricette.add_theme_constant_override(&"h_separation", 8)
+	_lista_ricette.add_theme_constant_override(&"v_separation", 8)
 	scorrimento.add_child(_lista_ricette)
 
 	var dettaglio: PanelContainer = PanelContainer.new()
@@ -565,8 +597,11 @@ func _etichetta(testo: String, variante: StringName, dimensione: int) -> Label:
 
 ## Cornice e velo del colore della rarità sopra la casella (niente per gli oggetti comuni).
 func _segna_rarita(casella: Button, item: ItemData) -> void:
-	var segno: Panel = casella.get_node_or_null(^"Rarita") as Panel
 	var visibile: bool = item != null and item.rarita > ItemData.Rarita.COMUNE
+	if casella.has_meta(&"rombo"):
+		_segna_rarita_rombo(casella, item, visibile)
+		return
+	var segno: Panel = casella.get_node_or_null(^"Rarita") as Panel
 	if segno == null:
 		if not visibile:
 			return
@@ -591,6 +626,39 @@ func _segna_rarita(casella: Button, item: ItemData) -> void:
 		stile.set_corner_radius_all(12)
 		_stili_rarita[item.rarita] = stile
 	segno.add_theme_stylebox_override(&"panel", _stili_rarita[item.rarita])
+
+
+## Sui rombi la rarità è un rombo col filo bianco tinto del colore della rarità.
+func _segna_rarita_rombo(casella: Button, item: ItemData, visibile: bool) -> void:
+	var segno: TextureRect = casella.get_node_or_null(^"Rarita") as TextureRect
+	if segno == null:
+		if not visibile:
+			return
+		segno = TextureRect.new()
+		segno.name = "Rarita"
+		segno.texture = ROMBO_FILO
+		segno.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		segno.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		var bordo: float = (DIAGONALE_ROMBO - LATO_TOCCO_ROMBO) * 0.5 - 4.0
+		segno.position = Vector2(-bordo, -bordo)
+		segno.size = casella.custom_minimum_size + Vector2(bordo, bordo) * 2.0
+		casella.add_child(segno)
+	segno.visible = visibile
+	if visibile:
+		segno.self_modulate = Color(item.colore_rarita(), 0.9)
+
+
+## Cornice a rombo: si disegna più grande del quadrato che si tocca (margini allargati), l'icona resta dritta.
+func _stile_rombo(texture: Texture2D) -> StyleBoxTexture:
+	var stile: StyleBoxTexture = StyleBoxTexture.new()
+	stile.texture = texture
+	var fuori: float = (DIAGONALE_ROMBO - LATO_TOCCO_ROMBO) * 0.5
+	stile.expand_margin_left = fuori
+	stile.expand_margin_right = fuori
+	stile.expand_margin_top = fuori
+	stile.expand_margin_bottom = fuori
+	stile.set_content_margin_all(4.0)
+	return stile
 
 
 func _icona_grande() -> TextureRect:
@@ -917,30 +985,12 @@ func _aggiorna_banco() -> void:
 		if item == null:
 			continue
 		var possibili: int = Crafting.max_crafts(ricetta, GameState.inventory, scorta)
-		var b: Button = Button.new()
-		b.theme_type_variation = &"Slot"
-		b.toggle_mode = true
-		b.custom_minimum_size = Vector2(0, 84)
-		b.icon = item.icon
-		b.expand_icon = true
-		b.add_theme_constant_override(&"icon_max_width", 56)
-		b.add_theme_constant_override(&"h_separation", 16)
-		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		b.add_theme_font_size_override(&"font_size", 26)
 		var quanti: String = " ×%d" % ricetta.result_amount if ricetta.result_amount > 1 else ""
-		b.text = item.display_name + quanti
-		b.add_theme_color_override(&"font_color", Color(0.93, 0.9, 0.82) if possibili > 0 else Color(0.6, 0.62, 0.66))
-		b.set_pressed_no_signal(ricetta == _ricetta_scelta)
-		b.pressed.connect(_scegli_ricetta.bind(ricetta))
+		var b: Button = _scheda_ricetta(ricetta, item.display_name + quanti, possibili > 0)
 		if possibili > 0:
-			var segno: Label = _etichetta("Pronto" if possibili == 1 else "Pronto ×%d" % possibili, &"", 20)
+			var segno: Label = _etichetta("Pronto" if possibili == 1 else "Pronto ×%d" % possibili, &"", 18)
 			segno.add_theme_color_override(&"font_color", COLORE_OK)
-			segno.set_anchors_preset(Control.PRESET_CENTER_RIGHT)
-			segno.offset_left = -130
-			segno.offset_right = -18
-			segno.offset_top = -14
-			segno.offset_bottom = 14
-			segno.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+			_in_fondo(segno)
 			segno.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			b.add_child(segno)
 		_lista_ricette.add_child(b)
@@ -966,24 +1016,46 @@ func _da_imparare(aperte: Array[RecipeData]) -> Dictionary:
 
 func _riga_chiusa(ricetta: RecipeData, titolo: String) -> Button:
 	var item: ItemData = ricetta.result_item()
-	var b: Button = Button.new()
-	b.theme_type_variation = &"Slot"
-	b.toggle_mode = true
-	b.custom_minimum_size = Vector2(0, 84)
-	b.icon = item.icon
-	b.expand_icon = true
-	b.add_theme_constant_override(&"icon_max_width", 56)
-	b.add_theme_constant_override(&"h_separation", 16)
-	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	b.vertical_icon_alignment = VERTICAL_ALIGNMENT_CENTER
-	b.add_theme_font_size_override(&"font_size", 24)
-	b.text = "%s\nSi impara con: %s" % [item.display_name, titolo]
-	b.add_theme_color_override(&"font_color", COLORE_CHIUSA)
-	b.add_theme_color_override(&"font_pressed_color", COLORE_CHIUSA)
-	b.add_theme_color_override(&"font_hover_color", COLORE_CHIUSA)
+	var b: Button = _scheda_ricetta(ricetta, item.display_name, false)
+	b.set_meta(&"si_impara_con", titolo)
 	b.add_theme_color_override(&"icon_normal_color", Color(1, 1, 1, 0.35))
 	b.add_theme_color_override(&"icon_pressed_color", Color(1, 1, 1, 0.35))
 	b.add_theme_color_override(&"icon_hover_color", Color(1, 1, 1, 0.35))
+	var segno: Label = _etichetta("Da imparare", &"", 18)
+	segno.add_theme_color_override(&"font_color", COLORE_CHIUSA)
+	_in_fondo(segno)
+	b.add_child(segno)
+	return b
+
+
+## Scritta piccola in fondo alla scheda ("Pronto", "Da imparare"), sotto il nome.
+func _in_fondo(segno: Label) -> void:
+	segno.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	segno.offset_top = -30
+	segno.offset_bottom = -6
+	segno.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	segno.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+
+## Scheda di una ricetta: icona grande in alto, nome sotto (grigio se non la puoi ancora creare).
+func _scheda_ricetta(ricetta: RecipeData, testo: String, pronta: bool) -> Button:
+	var b: Button = Button.new()
+	b.theme_type_variation = &"Slot"
+	b.toggle_mode = true
+	b.custom_minimum_size = SCHEDA_RICETTA
+	b.icon = ricetta.result_item().icon
+	b.expand_icon = false
+	b.add_theme_constant_override(&"icon_max_width", 72)
+	b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	b.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
+	b.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	b.add_theme_font_size_override(&"font_size", 21)
+	b.add_theme_constant_override(&"h_separation", 4)
+	b.text = testo
+	var colore: Color = Color(0.93, 0.96, 0.97) if pronta else Color(0.6, 0.62, 0.66)
+	for chiave: StringName in [&"font_color", &"font_pressed_color", &"font_hover_color", &"font_hover_pressed_color"]:
+		b.add_theme_color_override(chiave, colore)
 	b.set_pressed_no_signal(ricetta == _ricetta_scelta)
 	b.pressed.connect(_scegli_ricetta.bind(ricetta))
 	return b

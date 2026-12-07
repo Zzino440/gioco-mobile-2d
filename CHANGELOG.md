@@ -22,7 +22,7 @@
 
 ## Storia
 
-## [0.44.0] 2026-12-07 — Barra rapida dei consumabili in basso al centro
+## [0.44.0] 2026-12-07 — Barra rapida, equipaggiamento a rombi e banco a schede
 
 **Autore**: Claude (thread interfaccia)
 
@@ -33,13 +33,19 @@
   attacco, schivata e abilità.
 - Giocatore: `usa_consumabile(id)` usa un consumabile di cura qualsiasi (`usa_pozione()` lo chiama con la
   pozione, il tasto Q e il bot non cambiano).
+- Zaino: i pezzi indossati stanno in caselle a rombo come in Frostborn (al centro elmo, corazza e stivali, a
+  sinistra amuleto e arma, a destra sacca e scudo); la rarità è il filo colorato del rombo, l'icona resta dritta.
+  Cornici `rombo*.png` da `tools/genera_ui.py`.
+- Banco da lavoro: le ricette sono una griglia di schede (icona grande, nome sotto, "Pronto" o "Da imparare" in
+  fondo) al posto dell'elenco.
 
 ### Test eseguiti
 - `tests/test_combattimento.tscn` 74/0 (4 controlli nuovi sulla barra rapida), `tests/test_interfaccia.tscn` 48/0,
   `tests/test_abilita.tscn` 48/0, `tests/test_tutorial.tscn` 29/0.
 - `tests/misura_prestazioni.tscn`: interfaccia 46 draw call (budget 50), nessun budget superato.
 - Bot playtest stile schiva, 180 s: 12 uccisioni, 0 morti, soglie rispettate (usa ancora la pozione col tasto).
-- Screenshot con xvfb a 1280x720 e 1600x720 con pozione, bende e idromele nella barra.
+- Screenshot con xvfb a 1280x720 e 1600x720 con pozione, bende e idromele nella barra; zaino con un'arma rara
+  indossata; banco (attrezzi e armi da imparare).
 
 ## [0.43.0] 2026-12-07 — Interfaccia in stile Frostborn: caratteri, caselle, cornici e comandi in gioco
 
