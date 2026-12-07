@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://617mmgokask4"
-path="res://.godot/imported/Stall_Cart_Empty.gltf-d2001a384615124741c4267399ba0a20.scn"
+uid="uid://ceirwvkb4l36e"
+path="res://.godot/imported/bancarella.gltf-49bd42607f74cde1270c7492587b63c7.scn"
 
 [deps]
 
-source_file="res://assets/models/oggetti/Stall_Cart_Empty.gltf"
-dest_files=["res://.godot/imported/Stall_Cart_Empty.gltf-d2001a384615124741c4267399ba0a20.scn"]
+source_file="res://assets/models/oggetti/bancarella.gltf"
+dest_files=["res://.godot/imported/bancarella.gltf-49bd42607f74cde1270c7492587b63c7.scn"]
 
 [params]
 

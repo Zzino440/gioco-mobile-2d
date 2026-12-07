@@ -22,6 +22,23 @@
 
 ## Storia
 
+## [0.47.2] 2026-12-07 — Stendardi, bacheca, steccati, carro e bancarelle fatti in casa
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- Grafica: altri sette modelli dell'accampamento escono da `tools/oggetti/genera_oggetti.py` e usano lo stesso atlante degli oggetti (`oggetti_nostri.png`, che guadagna un riquadro di stoffa rossa con l'orlo chiaro): stendardo, bacheca degli incarichi, steccato e prolunga, carro a due ruote, bancarella e carretto dell'ambulante. Da 36 a 764 triangoli l'uno (il carretto vecchio ne aveva 3.900).
+- Stendardi e bacheca erano mensole da muro posate a terra, mezze sepolte nella neve: ora lo stendardo è un palo con il drappo rosso a coda di rondine e la bacheca è un tavolato su due pali con tettuccio e pergamene appese.
+- Il carro accanto al lago ha l'ostacolo al centro del pianale (prima era a un'estremità): la posizione in `accampamento.gd` è spostata di 0,9 m lungo il carro, l'ingombro è lo stesso.
+- Tolti dalla repo Banner_1, Banner_2, Stall_Empty, Stall_Cart_Empty, Prop_WoodenFence_Single, Prop_WoodenFence_Extension1, Prop_Wagon e il calderone, che nessuna scena usava. Dei pacchetti Quaternius nell'accampamento restano le case e il manichino.
+- Nessun numero di gioco cambia.
+
+### Test eseguiti
+- Test headless (13 scene): tutti a 0 falliti.
+- Budget (`tests/misura_prestazioni.tscn`): Alta 197 draw call e 206,4k triangoli (prima 205 e 217,8k), Media 70 e 77,1k (prima 75 e 80,8k), Bassa 63 e 57,1k (prima 67 e 62,8k), interfaccia 44.
+- Schermate in gioco dell'accampamento, della bacheca, dello steccato e del campo saccheggiato, guardate.
+- Bot playtest (180 s, `--severo`) prima e dopo: tutte le soglie rispettate in entrambi; zona vista 86/79/68/95% prima e 86/81/71/82% dopo, incastri 33/14/14/19 prima e 27/19/9/21 dopo.
+
 ## [0.47.1] 2026-12-07 — Oggetti dell'accampamento fatti in casa
 
 **Autore**: Lorenzo Belli con Claude Code
