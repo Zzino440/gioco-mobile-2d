@@ -37,6 +37,7 @@ func _ready() -> void:
 	await _test_bottino(giocatore, nemico)
 	await _test_ricomparsa(giocatore, nemico)
 	await _test_pozione(giocatore)
+	await _test_due_mani(giocatore, nemico)
 	await _test_annuncio_boss(giocatore, nemico, main)
 	await _test_caduta(giocatore, main)
 	GameState.new_game()
@@ -389,3 +390,57 @@ func _test_ricomparsa(g: Player, n: Enemy) -> void:
 	await _attendi(1.5)
 	check(n.stato != Enemy.Stato.MORTO and n.is_alive(), "con il giocatore lontano e fuori vista ricompare al suo posto")
 	n.respawn_time = 300.0
+
+
+## Arma a due mani: toglie lo scudo, colpisce più lento e più largo, ogni colpo interrompe la carica.
+func _test_due_mani(g: Player, n: Enemy) -> void:
+	print("Ascia a due mani")
+	var ascia: ItemData = ItemDatabase.get_item(&"ascia_da_guerra")
+	var scudo: ItemData = ItemDatabase.get_item(&"scudo_di_betulla")
+	check(ascia != null and ascia.due_mani and ascia.equip_slot == &"arma", "l'ascia da guerra è un'arma a due mani")
+	GameState.inventory.add_item(scudo, 1)
+	check(Spedizione.equipaggia(scudo) and not g.a_due_mani(), "con lo scudo al braccio si colpisce a una mano")
+	var a_una_mano: int = Bilanciamento.attacco_giocatore()
+	GameState.inventory.add_item(ascia, 1)
+	check(Spedizione.equipaggia(ascia), "si può indossare l'ascia da guerra")
+	check(Spedizione.pezzo_in(&"scudo") == null and GameState.inventory.count(&"scudo_di_betulla") == 1, "lo scudo torna nello zaino da solo")
+	check(g.a_due_mani() and is_instance_valid(g._arma_due_mani) and g._arma_due_mani.visible, "il giocatore impugna l'ascia a due mani")
+	var spada: Node3D = g.modello.find_child("Sword_Bronze", true, false) as Node3D
+	check(spada != null and not spada.visible, "la spada di base sparisce dalla mano")
+	check(Bilanciamento.attacco_giocatore() > a_una_mano, "fa più danno a colpo (%d contro %d)" % [Bilanciamento.attacco_giocatore(), a_una_mano])
+	var colpi_gola: int = ceili(float(Bilanciamento.nemico(&"draugr")["vita"]) * Bilanciamento.moltiplicatore(2, "vita") / float(Bilanciamento.attacco_giocatore()))
+	check(colpi_gola >= 2 and colpi_gola <= 4, "un draugr della Gola cade in %d colpi (2-4: forte ma non in un colpo)" % colpi_gola)
+	# Danno al secondo: più lenta della serie a una mano (due colpi più il pesante). Col bot, a 24 di bonus e 0,85 s
+	# di pausa chi preme solo attacco ripuliva la Gola senza farsi toccare: i numeri di adesso vengono da lì.
+	var dps_due: float = float(Bilanciamento.attacco_giocatore()) / g.due_mani_pausa
+	var ferro: int = int(Bilanciamento.giocatore()["danno_senza_arma"]) + ItemDatabase.get_item(&"ascia_di_ferro").attack_bonus
+	var dps_una: float = float(ferro) * (2.0 + g.moltiplicatore_colpo_pesante) / (3.0 * maxf(g.attack_cooldown, g.durata_attacco))
+	check(dps_due >= dps_una * 0.5 and dps_due < dps_una, "meno danno al secondo dell'ascia di ferro (%.1f contro %.1f): in cambio colpi larghi che interrompono sempre" % [dps_due, dps_una])
+	# Un colpo vero: lento, largo, interrompe la carica.
+	await _attendi(1.0)
+	n.health.reset()
+	n._respawn() if n.stato == Enemy.Stato.MORTO else null
+	g.global_position = Vector3(-8, 0, 8)
+	g._appoggia()
+	g.direzione = Vector3(0, 0, -1)
+	n.global_position = g.global_position + Vector3(1.6, 0, -2.4)
+	n._appoggia()
+	n._calma = 0.0
+	n._pausa_attacco = 0.0
+	n._resistenza = 0.0
+	n._guarda_verso(g.global_position)
+	n._inizia_attacco()
+	var vita: int = n.health.current
+	g.rendi_invulnerabile(3.0)
+	g.attack()
+	await _attendi(g.momento_colpo + 0.08)
+	check(n.health.current == vita, "il colpo a due mani arriva più tardi di quello a una mano")
+	await _attendi(g.due_mani_momento - g.momento_colpo + 0.1)
+	check(n.health.current < vita, "arriva anche su un nemico di lato che la spada non prenderebbe (vita %d → %d)" % [vita, n.health.current])
+	check(n.stato == Enemy.Stato.COLPITO, "ogni colpo a due mani interrompe il nemico che carica (stato %d)" % n.stato)
+	await _attendi(g.due_mani_durata)
+	# Lo scudo manda via l'ascia.
+	check(Spedizione.equipaggia(scudo), "si può rimettere lo scudo")
+	check(not g.a_due_mani() and GameState.inventory.count(&"ascia_da_guerra") == 1 and spada.visible and not g._arma_due_mani.visible, "con lo scudo l'ascia da guerra torna nello zaino e in mano torna la spada")
+	Spedizione.togli_equip(&"scudo")
+	n.health.reset()
