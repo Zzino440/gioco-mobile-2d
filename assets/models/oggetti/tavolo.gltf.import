@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://crw2w3oufni4c"
-path="res://.godot/imported/Bucket_Wooden_1.gltf-2f7e1cd29cac3fbb80321a4eff616afa.scn"
+uid="uid://df16b0pia6wjv"
+path="res://.godot/imported/tavolo.gltf-b62bb2feb966c37908e2a74d33e89562.scn"
 
 [deps]
 
-source_file="res://assets/models/oggetti/Bucket_Wooden_1.gltf"
-dest_files=["res://.godot/imported/Bucket_Wooden_1.gltf-2f7e1cd29cac3fbb80321a4eff616afa.scn"]
+source_file="res://assets/models/oggetti/tavolo.gltf"
+dest_files=["res://.godot/imported/tavolo.gltf-b62bb2feb966c37908e2a74d33e89562.scn"]
 
 [params]
 

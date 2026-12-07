@@ -47,7 +47,7 @@ o disegnati per il progetto: non hanno licenze di terzi.
 - Natura della valle (`assets/models/natura/`): alberi spogli, massi, sassi, cespugli, ciuffi d'erba secca, rami secchi e mucchietto di sassi, con le loro
   texture, sono costruiti da `tools/natura/genera_natura.py` (Blender come modulo Python, numpy e Pillow); gli abeti da
   `tools/abete/varianti_abete.py`; la roccia da scavo è della PR 72; il cespuglio (`cespuglio_3`) è un modello nostro fatto in Blender da script (PR 90). Nessun file dello Stylized Nature MegaKit resta nel gioco.
-- Cassa, barile e sacco (`assets/models/oggetti/cassa.*`, `barile.*`, `sacco.*`, `oggetti_nostri.png`): costruiti da
+- Cassa, barile, sacco, secchio, sgabello, panca e tavolo (`assets/models/oggetti/` con i nomi in italiano, e `oggetti_nostri.png`): costruiti da
   `tools/oggetti/genera_oggetti.py` con un solo atlante di colore disegnato da codice.
 - Arco, freccia, ascia a due mani, accette e picconi (`assets/models/armi/`): geometria scritta in `tools/crea_armi.gd`.
   `assets/models/armi/scudo.tscn` è solo lo scudo di legno del Fantasy Props MegaKit (vedi sopra) girato in un altro modo.

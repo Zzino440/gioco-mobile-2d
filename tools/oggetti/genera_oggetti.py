@@ -307,10 +307,156 @@ def sacco() -> Forma:
 	return forma
 
 
+def _anello(forma: Forma, z: float, r: float, lati: int, centro: tuple = (0.0, 0.0)) -> list:
+	return [forma.vertice((centro[0] + r * math.cos(k / lati * math.tau), centro[1] + r * math.sin(k / lati * math.tau), z)) for k in range(lati)]
+
+
+def _fascia(forma: Forma, a: list, b: list, riquadro: tuple, v0: float, v1: float, giri: float = 1.0) -> None:
+	"""Striscia di facce tra due anelli con lo stesso numero di punti (a sotto, b sopra: facce in fuori)."""
+	lati = len(a)
+	for k in range(lati):
+		k2 = (k + 1) % lati
+		u1 = k / lati * giri % 1.0
+		u2 = u1 + giri / lati
+		forma.faccia((a[k], a[k2], b[k2], b[k]), (_uv(riquadro, u1, v0), _uv(riquadro, u2, v0), _uv(riquadro, u2, v1), _uv(riquadro, u1, v1)))
+
+
+def _disco(forma: Forma, bordo: list, z: float, r: float, riquadro: tuple, centro: tuple = (0.0, 0.0), quanto: float = 0.45) -> None:
+	"""Chiude un anello con un disco rivolto in su, con la texture presa a cerchio dal riquadro."""
+	lati = len(bordo)
+	mezzo = forma.vertice((centro[0], centro[1], z))
+	for k in range(lati):
+		k2 = (k + 1) % lati
+		a1, a2 = k / lati * math.tau, k2 / lati * math.tau
+		forma.faccia((bordo[k], bordo[k2], mezzo), (_uv(riquadro, 0.5 + quanto * math.cos(a1), 0.5 + quanto * math.sin(a1)), _uv(riquadro, 0.5 + quanto * math.cos(a2), 0.5 + quanto * math.sin(a2)), _uv(riquadro, 0.5, 0.5)))
+
+
+def _gamba(forma: Forma, piede: tuple, testa: tuple, mezza: float) -> None:
+	"""Gamba squadrata da un punto a terra a un punto sotto il piano: può essere divaricata."""
+	a, b = np.array(piede, dtype=float), np.array(testa, dtype=float)
+	asse = b - a
+	lunga = float(np.linalg.norm(asse))
+	giro = math.atan2(asse[1], asse[0]) if math.hypot(asse[0], asse[1]) > 1e-6 else 0.0
+	piega = math.atan2(math.hypot(asse[0], asse[1]), asse[2])
+	blocco(forma, tuple((a + b) / 2), (mezza, mezza, lunga / 2), ASSI, giro, piega, senza=("su", "giu"), larga_u=1.0 / 6.0)
+
+
+def secchio() -> Forma:
+	"""Secchio a doghe, aperto: si vede il fondo. Due cerchi di ferro e il manico ad arco. 0,42 x 0,32 m."""
+	forma = Forma()
+	LATI = 12
+	alto = 0.3
+
+	def raggio(z: float) -> float:
+		return 0.165 + 0.045 * z / alto
+
+	quote = [0.0, 0.15, alto]
+	fuori = [_anello(forma, z, raggio(z), LATI) for z in quote]
+	for i in range(2):
+		_fascia(forma, fuori[i], fuori[i + 1], ASSI, 0.1 + 0.4 * quote[i] / alto, 0.1 + 0.4 * quote[i + 1] / alto, 1.0)
+	orlo = _anello(forma, alto, raggio(alto) - 0.022, LATI)
+	_fascia(forma, fuori[-1], orlo, COPERCHIO, 0.0, 0.06)
+	fondo = _anello(forma, 0.06, raggio(0.06) - 0.022, LATI)
+	_fascia(forma, orlo, fondo, ASSI, 0.5, 0.1, 1.0)
+	_disco(forma, fondo, 0.06, raggio(0.06) - 0.022, COPERCHIO, quanto=0.3)
+	for z in (0.07, 0.23):
+		mezza, spessore = 0.02, 0.008
+		sotto = _anello(forma, z - mezza - 0.004, raggio(z - mezza) + 0.001, LATI)
+		a = _anello(forma, z - mezza, raggio(z - mezza) + spessore, LATI)
+		b = _anello(forma, z + mezza, raggio(z + mezza) + spessore, LATI)
+		sopra = _anello(forma, z + mezza + 0.004, raggio(z + mezza) + 0.001, LATI)
+		_fascia(forma, sotto, a, FERRO, 0.0, 0.15, 2.0)
+		_fascia(forma, a, b, FERRO, 0.15, 0.85, 2.0)
+		_fascia(forma, b, sopra, FERRO, 0.85, 1.0, 2.0)
+	# manico: un tondino di ferro ad arco, abbassato su un lato come quando il secchio è posato
+	r = raggio(alto) + 0.005
+	punti = []
+	for k in range(9):
+		a = k / 8 * math.pi
+		punti.append(np.array([r * math.cos(a), r * math.sin(a) * 0.82, alto - 0.03 + r * math.sin(a) * 0.5]))
+	SEZ = 4
+	righe = []
+	for i, q in enumerate(punti):
+		tangente = _unita(punti[min(i + 1, 8)] - punti[max(i - 1, 0)])
+		lato = _unita(np.cross(tangente, np.array([0.0, -0.5, 0.82])))
+		sopra_v = np.cross(lato, tangente)
+		righe.append([forma.vertice(q + (lato * math.cos(j / SEZ * math.tau) + sopra_v * math.sin(j / SEZ * math.tau)) * 0.011) for j in range(SEZ)])
+	for i in range(8):
+		for j in range(SEZ):
+			j2 = (j + 1) % SEZ
+			forma.faccia((righe[i][j], righe[i][j2], righe[i + 1][j2], righe[i + 1][j]), (_uv(FERRO, 0.3, 0.2), _uv(FERRO, 0.3, 0.4), _uv(FERRO, 0.4, 0.4), _uv(FERRO, 0.4, 0.2)))
+	return forma
+
+
+def sgabello() -> Forma:
+	"""Sgabello a tre gambe divaricate, con il sedile tondo di assi. 0,5 x 0,5 m."""
+	forma = Forma()
+	LATI = 12
+	alto, spesso, r = 0.5, 0.06, 0.22
+	sotto = _anello(forma, alto - spesso, r - 0.015, LATI)
+	bordo = _anello(forma, alto - 0.012, r, LATI)
+	sopra = _anello(forma, alto, r - 0.012, LATI)
+	_fascia(forma, sotto, bordo, ASSI, 0.45, 0.55, 1.0)
+	_fascia(forma, bordo, sopra, COPERCHIO, 0.0, 0.05)
+	_disco(forma, sopra, alto, r - 0.012, COPERCHIO)
+	# il sotto del sedile si vede poco: un disco solo, rivolto in giù
+	mezzo = forma.vertice((0, 0, alto - spesso))
+	for k in range(LATI):
+		forma.faccia((sotto[(k + 1) % LATI], sotto[k], mezzo), (_uv(COPERCHIO, 0.6, 0.5), _uv(COPERCHIO, 0.5, 0.5), _uv(COPERCHIO, 0.55, 0.6)))
+	for k in range(3):
+		a = k / 3 * math.tau + 0.4
+		_gamba(forma, (0.21 * math.cos(a), 0.21 * math.sin(a), 0.0), (0.12 * math.cos(a), 0.12 * math.sin(a), alto - spesso + 0.01), 0.028)
+	return forma
+
+
+def _piano(forma: Forma, lungo: float, largo: float, quota: float, spesso: float, assi: int) -> None:
+	"""Piano di assi accostate per il lungo: ogni asse è un po' sfalsata, come nei banchi fatti a mano."""
+	rng = random.Random(int(lungo * 100) + assi)
+	passo = largo / assi
+	for i in range(assi):
+		y = -largo / 2 + passo * (i + 0.5)
+		fuori = rng.uniform(-0.03, 0.03)
+		giu = rng.uniform(-0.006, 0.0)
+		blocco(forma, (fuori, y, quota - spesso / 2 + giu), (lungo / 2, passo / 2 - 0.004, spesso / 2), ASSI, larga_u=1.0 / 6.0)
+
+
+def _cavalletto(forma: Forma, x: float, largo: float, alto: float, mezza: float) -> None:
+	"""Due gambe divaricate e una traversa: il sostegno di panche e tavoli."""
+	for verso in (-1, 1):
+		_gamba(forma, (x, verso * largo / 2, 0.0), (x, verso * largo * 0.36, alto), mezza)
+	blocco(forma, (x, 0, alto - mezza * 1.6), (mezza * 0.9, largo * 0.4, mezza * 1.3), ASSI, senza=("su",), larga_u=1.0 / 6.0)
+
+
+def panca() -> Forma:
+	"""Panca di due assi su due cavalletti, con il traverso lungo che la tiene ferma. 2,2 x 0,45 x 0,48 m."""
+	forma = Forma()
+	alto, spesso = 0.48, 0.06
+	_piano(forma, 2.2, 0.42, alto, spesso, 2)
+	for x in (-0.8, 0.8):
+		_cavalletto(forma, x, 0.4, alto - spesso, 0.035)
+	blocco(forma, (0, 0, 0.2), (0.8, 0.025, 0.035), ASSI, senza=("x+", "x-"), larga_u=1.0 / 6.0)
+	return forma
+
+
+def tavolo() -> Forma:
+	"""Tavolo lungo da accampamento: piano di quattro assi su due cavalletti robusti. 2,6 x 1,0 x 0,8 m."""
+	forma = Forma()
+	alto, spesso = 0.8, 0.07
+	_piano(forma, 2.6, 1.0, alto, spesso, 4)
+	for x in (-0.95, 0.95):
+		_cavalletto(forma, x, 0.92, alto - spesso, 0.05)
+	blocco(forma, (0, 0, 0.32), (0.95, 0.035, 0.05), ASSI, senza=("x+", "x-"), larga_u=1.0 / 6.0)
+	return forma
+
+
 MODELLI = {
 	"cassa": (cassa, 40.0),
 	"barile": (barile, 35.0),
 	"sacco": (sacco, 180.0),
+	"secchio": (secchio, 40.0),
+	"sgabello": (sgabello, 40.0),
+	"panca": (panca, 40.0),
+	"tavolo": (tavolo, 40.0),
 }
 
 

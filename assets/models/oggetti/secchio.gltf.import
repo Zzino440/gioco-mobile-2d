@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://8vgy2rqnp5gr"
-path="res://.godot/imported/Bench.gltf-4f8d4ec5d1486be1ee1faf11cf077a32.scn"
+uid="uid://d03b4xwtrgsct"
+path="res://.godot/imported/secchio.gltf-ac1cd266f57ed8d1f51494248a566a19.scn"
 
 [deps]
 
-source_file="res://assets/models/oggetti/Bench.gltf"
-dest_files=["res://.godot/imported/Bench.gltf-4f8d4ec5d1486be1ee1faf11cf077a32.scn"]
+source_file="res://assets/models/oggetti/secchio.gltf"
+dest_files=["res://.godot/imported/secchio.gltf-ac1cd266f57ed8d1f51494248a566a19.scn"]
 
 [params]
 

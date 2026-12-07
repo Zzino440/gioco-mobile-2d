@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://rl3ifqv62mkg"
-path="res://.godot/imported/Stool.gltf-1c2f67a14a5b2ee020c948cb9f847efd.scn"
+uid="uid://cfjs047va35bi"
+path="res://.godot/imported/panca.gltf-2864811b78c6e93ae679ad69b215ec27.scn"
 
 [deps]
 
-source_file="res://assets/models/oggetti/Stool.gltf"
-dest_files=["res://.godot/imported/Stool.gltf-1c2f67a14a5b2ee020c948cb9f847efd.scn"]
+source_file="res://assets/models/oggetti/panca.gltf"
+dest_files=["res://.godot/imported/panca.gltf-2864811b78c6e93ae679ad69b215ec27.scn"]
 
 [params]
 

@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://dutb6mdm1jpso"
-path="res://.godot/imported/Table_Large.gltf-a8a46a55b2d367c65df5bdf80a2f83f8.scn"
+uid="uid://bpo2t4iofxr4m"
+path="res://.godot/imported/sgabello.gltf-6bcb482780eb5d5041cc3aadd0f879a6.scn"
 
 [deps]
 
-source_file="res://assets/models/oggetti/Table_Large.gltf"
-dest_files=["res://.godot/imported/Table_Large.gltf-a8a46a55b2d367c65df5bdf80a2f83f8.scn"]
+source_file="res://assets/models/oggetti/sgabello.gltf"
+dest_files=["res://.godot/imported/sgabello.gltf-6bcb482780eb5d5041cc3aadd0f879a6.scn"]
 
 [params]
 

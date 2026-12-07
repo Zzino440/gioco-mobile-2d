@@ -147,10 +147,10 @@ func _oggetti() -> void:
 	_oggetto("oggetti/barile.gltf", Vector2(-6.5, -3.0), 1.1, 70.0, 0.5)
 	_oggetto("oggetti/cassa.gltf", Vector2(-5.5, -1.1), 1.15, 20.0, 0.6)
 	_oggetto("oggetti/sacco.gltf", Vector2(-4.7, -0.5), 1.0, 60.0)
-	_oggetto("oggetti/Bucket_Wooden_1.gltf", Vector2(-4.4, -1.6), 1.0, 0.0)
+	_oggetto("oggetti/secchio.gltf", Vector2(-4.4, -1.6), 1.0, 0.0)
 	_oggetto("oggetti/Anvil_Log.gltf", Vector2(2.4, -6.0), 1.0, -30.0, 0.5)
-	_oggetto("oggetti/Bench.gltf", Vector2(fuoco.x + 0.3, fuoco.y - 2.3), 1.0, 5.0, 0.0, 0.2)
-	_oggetto("oggetti/Stool.gltf", Vector2(fuoco.x - 2.1, fuoco.y + 0.4), 1.0, 0.0, 0.0, 0.1)
+	_oggetto("oggetti/panca.gltf", Vector2(fuoco.x + 0.3, fuoco.y - 2.3), 1.0, 5.0, 0.0, 0.2)
+	_oggetto("oggetti/sgabello.gltf", Vector2(fuoco.x - 2.1, fuoco.y + 0.4), 1.0, 0.0, 0.0, 0.1)
 	_oggetto("oggetti/stone_fire_pit.gltf", fuoco, 1.0, 30.0, 0.9, 0.0)
 	# Davanti alla casa lunga (porta verso il falò): banco da lavoro, casse, torce e stendardo.
 	_oggetto("oggetti/Workbench.gltf", Vector2(2.2, -8.4), 1.0, -90.0, 0.9)
@@ -160,7 +160,7 @@ func _oggetti() -> void:
 	_oggetto("oggetti/Torch_Metal.gltf", Vector2(0.7, -6.7), 1.0, 0.0, 0.2, 0.0)
 	_oggetto("oggetti/Banner_2.gltf", Vector2(3.4, -9.6), 1.5, 10.0, 0.3, 0.0)
 	# Scorte dietro la casa lunga, fuori dai passaggi: tavolo e botte. Più il carro tra il fuoco e il lago.
-	_oggetto("oggetti/Table_Large.gltf", Vector2(-1.5, -16.6), 1.0, 90.0, 0.9)
+	_oggetto("oggetti/tavolo.gltf", Vector2(-1.5, -16.6), 1.0, 90.0, 0.9)
 	_oggetto("oggetti/barile.gltf", Vector2(0.6, -16.4), 1.0, 30.0, 0.5)
 	_oggetto("villaggio/Prop_Wagon.gltf", Vector2(7.8, -1.8), 0.8, 60.0, 1.2, 0.35)
 	_oggetto("oggetti/cassa.gltf", Vector2(-14.0, 10.2), 1.15, 15.0, 0.6)
