@@ -22,9 +22,9 @@
 		"tasto": "abilita_2",
 		"richiede_slot": "",
 		"sblocco": {
-			"segreti_zona": "valle_innevata"
+			"segreti_zona": "pietraia"
 		},
-		"come_sbloccare": "Trova tutti i segreti della Valle innevata",
+		"come_sbloccare": "Trova tutti i segreti della Pietraia del Tumulo",
 		"ricarica": 18.0,
 		"raggio": 6.0,
 		"stordimento": 2.0,

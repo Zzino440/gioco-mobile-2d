@@ -22,6 +22,105 @@
 
 ## Storia
 
+## [0.49.0] 2026-12-07 — La valle diventa casa: tumulo e risorse nella Pietraia
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- Mondo, scelta di Lorenzo ("Dividi la valle in tre"): la **Valle innevata diventa casa**. Restano l'accampamento, 3 draugr minori, 4 abeti, 1 roccia, le erbe, rami secchi e sassi, 3 sacchi, 2 casse, il segreto del lago e le due pietre del corno. Via dalla valle i draugr comuni, i lupi, l'abete antico, le vene di rame e di ferro.
+- Il **tumulo passa nella Pietraia**, a nord-ovest: Guardiano del tumulo, sarcofago, scrigno runico e l'offerta dimenticata (segreto). Il forziere dello jarl sta a est della Pietraia. La Pietraia ha 6 rocce e 3 mucchi di sassi (erano 7 e 6) per restare nel ritmo di raccolta previsto.
+- **Bosco e Pietraia si aprono tutte e due alla fine del tutorial** (la Pietraia chiedeva l'incarico "La prima corazza"): il giro è campo, poi le due zone per rami, sassi, legna e pietra, poi il ferro. Scelta di Claude sulla base delle parole di Lorenzo; le ossa di draugr per la corazza ora vengono dalla Pietraia.
+- La catena degli incarichi non cambia (gli obiettivi puntano al tipo di contenitore, non alla zona); cambiano solo i testi che dicevano "nella valle".
+- L'Urlo di guerra si sblocca trovando i due segreti della Pietraia (prima: i due della valle, che ora ne ha uno).
+- Bot: nella Pietraia arriva col corredo di inizio partita; soglia del raccoglitore nella valle di nuovo a 30 risorse al minuto (era 40, e su main il seme 0 la superava con 40,3).
+- Test: `test_combattimento`, `test_abilita` e `test_spedizione_valle` si mettono da sé il draugr comune, lo scrigno e il sarcofago di prova che la valle non ha più.
+
+### Test eseguiti
+- Tutti i test headless di `tests/`: verdi.
+- Foto in gioco del tumulo e del forziere nella Pietraia (renderer Compatibility).
+- Bot playtest 180 s nelle quattro zone, prima (main 0.48.0) e dopo, semi 0 e 1 (valle e Pietraia anche seme 2): tutte le soglie rispettate. Nella Pietraia lo stile "attacco" cade 1-2 volte al Guardiano col corredo di partenza: è il mini-boss, la zona è protetta.
+
+#### valle
+
+Prima (main 0.48.0, seme 0):
+
+| Stile | Uccisioni | Tempo per uccisione | Colpi subiti | Danni al minuto (% vita) | Morti | Risorse al minuto | Primo crafting | Incarichi | Attrezzi rotti (rifatti) | Armi e armature rotte | Zona vista | Incastrato |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| attacco | 11 | 2.45 s | 8 | 43.3 | 1 | 11.3 | n/d | 0 | 0 (0) | 0 | 92.0% | 29 |
+| schiva | 11 | 4.23 s | 0 | 0.0 | 0 | 8.0 | 36.4 s (lingotto_di_ferro) | 0 | 0 (0) | 0 | 85.0% | 22 |
+| raccoglitore | 11 | 14.89 s | 3 | 10.0 | 0 | 40.3 | 2.0 s (pozione_cura) | 2 | 0 (0) | 0 | 64.0% | 11 |
+| esploratore | 15 | 7.84 s | 0 | 0.0 | 0 | 24.3 | 20.2 s (pozione_cura) | 0 | 0 (0) | 0 | 86.0% | 14 |
+
+Dopo (seme 0):
+
+| Stile | Uccisioni | Tempo per uccisione | Colpi subiti | Danni al minuto (% vita) | Morti | Risorse al minuto | Primo crafting | Incarichi | Attrezzi rotti (rifatti) | Armi e armature rotte | Zona vista | Incastrato |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| attacco | 6 | 1.11 s | 4 | 13.3 | 0 | 3.7 | n/d | 0 | 0 (0) | 0 | 99.0% | 30 |
+| schiva | 4 | 2.37 s | 0 | 0.0 | 0 | 5.0 | n/d | 0 | 0 (0) | 0 | 93.0% | 29 |
+| raccoglitore | 3 | 2.24 s | 0 | 0.0 | 0 | 18.3 | 2.0 s (pozione_cura) | 1 | 0 (0) | 0 | 93.0% | 28 |
+| esploratore | 5 | 2.36 s | 0 | 0.0 | 0 | 11.7 | 18.2 s (lingotto_di_ferro) | 0 | 0 (0) | 0 | 79.0% | 44 |
+
+#### gola_di_frassino
+
+Prima (main 0.48.0, seme 0):
+
+| Stile | Uccisioni | Tempo per uccisione | Colpi subiti | Danni al minuto (% vita) | Morti | Risorse al minuto | Primo crafting | Incarichi | Attrezzi rotti (rifatti) | Armi e armature rotte | Zona vista | Incastrato |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| attacco | 9 | 4.03 s | 11 | 58.3 | 1 | 7.7 | n/d | 0 | 0 (0) | 0 | 100.0% | 6 |
+| schiva | 9 | 5.24 s | 7 | 25.7 | 0 | 5.0 | 89.1 s (accetta_di_ferro) | 0 | 0 (0) | 0 | 98.0% | 3 |
+| raccoglitore | 9 | 5.01 s | 7 | 25.7 | 0 | 23.3 | 3.0 s (accetta_di_pietra) | 0 | 0 (0) | 0 | 100.0% | 5 |
+| esploratore | 14 | 7.3 s | 0 | 0.0 | 0 | 11.7 | 70.9 s (accetta_di_ferro) | 0 | 0 (0) | 0 | 98.0% | 2 |
+
+Dopo (seme 0):
+
+| Stile | Uccisioni | Tempo per uccisione | Colpi subiti | Danni al minuto (% vita) | Morti | Risorse al minuto | Primo crafting | Incarichi | Attrezzi rotti (rifatti) | Armi e armature rotte | Zona vista | Incastrato |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| attacco | 9 | 3.39 s | 8 | 33.3 | 1 | 5.7 | n/d | 0 | 0 (0) | 0 | 100.0% | 5 |
+| schiva | 9 | 5.24 s | 6 | 22.0 | 0 | 5.7 | n/d | 0 | 0 (0) | 0 | 98.0% | 2 |
+| raccoglitore | 9 | 7.71 s | 2 | 7.3 | 0 | 26.0 | 3.0 s (accetta_di_pietra) | 0 | 0 (0) | 0 | 100.0% | 3 |
+| esploratore | 15 | 5.51 s | 2 | 7.3 | 0 | 13.0 | 72.9 s (accetta_di_ferro) | 0 | 0 (0) | 0 | 98.0% | 1 |
+
+#### bosco
+
+Prima (main 0.48.0, seme 0):
+
+| Stile | Uccisioni | Tempo per uccisione | Colpi subiti | Danni al minuto (% vita) | Morti | Risorse al minuto | Primo crafting | Incarichi | Attrezzi rotti (rifatti) | Armi e armature rotte | Zona vista | Incastrato |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| attacco | 9 | 1.58 s | 6 | 20.0 | 0 | 5.0 | 40.5 s (pozione_cura) | 0 | 0 (0) | 0 | 98.0% | 4 |
+| schiva | 9 | 8.75 s | 0 | 0.0 | 0 | 6.7 | 34.3 s (pozione_cura) | 0 | 0 (0) | 0 | 98.0% | 3 |
+| raccoglitore | 9 | 2.28 s | 0 | 0.0 | 0 | 31.0 | 31.3 s (pozione_cura) | 0 | 0 (0) | 0 | 98.0% | 3 |
+| esploratore | 14 | 2.87 s | 0 | 0.0 | 0 | 9.3 | 31.3 s (pozione_cura) | 0 | 0 (0) | 0 | 100.0% | 1 |
+
+Dopo (seme 0):
+
+| Stile | Uccisioni | Tempo per uccisione | Colpi subiti | Danni al minuto (% vita) | Morti | Risorse al minuto | Primo crafting | Incarichi | Attrezzi rotti (rifatti) | Armi e armature rotte | Zona vista | Incastrato |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| attacco | 9 | 1.58 s | 4 | 13.3 | 0 | 4.3 | 42.5 s (pozione_cura) | 0 | 0 (0) | 0 | 98.0% | 7 |
+| schiva | 9 | 8.05 s | 0 | 0.0 | 0 | 4.7 | 59.8 s (pozione_cura) | 0 | 0 (0) | 0 | 98.0% | 3 |
+| raccoglitore | 9 | 8.14 s | 0 | 0.0 | 0 | 32.3 | 5.0 s (pozione_cura) | 0 | 0 (0) | 0 | 98.0% | 3 |
+| esploratore | 18 | 7.06 s | 0 | 0.0 | 0 | 8.7 | 24.2 s (pozione_cura) | 0 | 0 (0) | 0 | 100.0% | 1 |
+
+#### pietraia
+
+Prima (main 0.48.0, seme 0):
+
+| Stile | Uccisioni | Tempo per uccisione | Colpi subiti | Danni al minuto (% vita) | Morti | Risorse al minuto | Primo crafting | Incarichi | Attrezzi rotti (rifatti) | Armi e armature rotte | Zona vista | Incastrato |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| attacco | 7 | 1.73 s | 9 | 29.3 | 0 | 9.0 | n/d | 0 | 0 (0) | 0 | 100.0% | 12 |
+| schiva | 7 | 3.09 s | 2 | 5.3 | 0 | 5.7 | n/d | 0 | 0 (0) | 0 | 100.0% | 4 |
+| raccoglitore | 7 | 2.08 s | 3 | 8.0 | 0 | 34.0 | 23.2 s (pozione_cura) | 0 | 1 (1) | 0 | 100.0% | 6 |
+| esploratore | 14 | 6.16 s | 6 | 18.7 | 0 | 9.0 | 90.0 s (piccone_di_pietra) | 0 | 0 (0) | 0 | 100.0% | 4 |
+
+Dopo (seme 0):
+
+| Stile | Uccisioni | Tempo per uccisione | Colpi subiti | Danni al minuto (% vita) | Morti | Risorse al minuto | Primo crafting | Incarichi | Attrezzi rotti (rifatti) | Armi e armature rotte | Zona vista | Incastrato |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| attacco | 8 | 1.8 s | 14 | 96.7 | 2 | 10.7 | n/d | 0 | 0 (0) | 0 | 100.0% | 8 |
+| schiva | 8 | 3.42 s | 2 | 6.7 | 0 | 12.7 | n/d | 0 | 0 (0) | 0 | 100.0% | 5 |
+| raccoglitore | 8 | 3.13 s | 5 | 16.7 | 0 | 37.0 | 32.3 s (accetta_di_pietra) | 0 | 0 (0) | 0 | 100.0% | 1 |
+| esploratore | 11 | 4.05 s | 2 | 6.7 | 0 | 13.7 | 85.0 s (lingotto_di_ferro) | 0 | 0 (0) | 0 | 100.0% | 3 |
+
+
 ## [0.48.1] 2026-12-07 — Stendardi, bacheca, steccati, carro e bancarelle fatti in casa
 
 **Autore**: Lorenzo Belli con Claude Code

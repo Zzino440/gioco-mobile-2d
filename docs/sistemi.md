@@ -86,7 +86,7 @@ dell'arma x1,5 a chi si incontra, vale come colpo forte (ferma chi sta caricando
 l'incarico "Il guardiano del tumulo" e chiede uno scudo indossato.
 
 **Urlo di guerra** (`abilita_2`, tasto U): stordisce per 2 s i nemici entro 6 m (1 s i boss), senza danno, ricarica
-18 s. Non chiede equipaggiamento e si sblocca trovando tutti i segreti della Valle innevata: lo sblocco
+18 s. Non chiede equipaggiamento e si sblocca trovando tutti i segreti della Pietraia del Tumulo: lo sblocco
 `{"segreti_zona": "<zona>"}` guarda `Mondo.segreti(zona)`. Lo stordimento passa da `Enemy.stordisci(secondi, secondi_boss)`,
 che ferma anche un colpo in preparazione e poi dà al nemico la solita resistenza allo stordimento.
 

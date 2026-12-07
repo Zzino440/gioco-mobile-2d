@@ -11,8 +11,8 @@
 		"morti": [0, 0]
 	},
 	"raccoglitore": {
-		"_nota": "Massimo 40 (era 30): con rami e sassi presi a mani nude e le vene di ferro aperte al piccone di pietra la valle di oggi rende 35-36 al minuto. Torna a 30 quando la valle viene alleggerita e le risorse passano a bosco e pietraia.",
-		"risorse_al_minuto": [6, 40],
+		"_nota": "Massimo 30: la valle di casa ha poche risorse (4 abeti, 1 roccia, erbe, rami e sassi), il bot ne raccoglie 18-19 al minuto.",
+		"risorse_al_minuto": [6, 30],
 		"tempo_primo_crafting": [null, 240],
 		"morti": [0, 0]
 	},
@@ -34,7 +34,7 @@
 				"morti": [0, 0]
 			},
 			"raccoglitore": {
-				"_nota": "Massimo 40 (nella valle alleggerita sarà 30): è la zona fatta per raccogliere legna, e rami e sassi presi a mani nude con un colpo solo alzano il ritmo a 32-36 al minuto.",
+				"_nota": "Massimo 40 (nella valle di casa 30): è la zona fatta per raccogliere legna, e rami e sassi presi a mani nude con un colpo solo alzano il ritmo a 32-36 al minuto.",
 				"risorse_al_minuto": [6, 40],
 				"morti": [0, 0]
 			},
@@ -44,8 +44,8 @@
 			}
 		},
 		"pietraia": {
-			"_nota": "Zona verde delle risorse (--zona=pietraia): pietra, rame e ferro, draugr e un arciere. Il bot ci arriva con gli attrezzi di pietra di ogni partita del bot, lo scudo di betulla e la corazza di pelle (l'incarico che apre la zona chiede di indossarla).",
-			"corredo": { "scudo_di_betulla": 1, "corazza_di_pelle": 1, "bende": 2 },
+			"_nota": "Zona verde delle risorse (--zona=pietraia): pietra, rame e ferro, draugr e un arciere. Si apre dopo il tutorial come il Bosco: il bot ci arriva col corredo di inizio partita e gli attrezzi di pietra. A nord-ovest c'è il tumulo col Guardiano (mini-boss).",
+			"corredo": {},
 			"attacco": {
 				"tempo_per_uccisione": [1.0, 8.0],
 				"danni_subiti_pct_al_minuto": [10, null]
@@ -56,7 +56,7 @@
 				"morti": [0, 0]
 			},
 			"raccoglitore": {
-				"_nota": "Massimo 40 (nella valle alleggerita sarà 30): è la zona fatta per raccogliere pietra e minerali, e rami e sassi presi a mani nude con un colpo solo alzano il ritmo a 32-36 al minuto.",
+				"_nota": "Massimo 40 (nella valle di casa 30): è la zona fatta per raccogliere pietra e minerali, e rami e sassi presi a mani nude con un colpo solo alzano il ritmo a 32-36 al minuto.",
 				"risorse_al_minuto": [6, 40],
 				"morti": [0, 0]
 			},
@@ -67,7 +67,7 @@
 		},
 		"gola_di_frassino": {
 			"_nota": "Zona arancione (--zona=gola_di_frassino). Il bot ci arriva col corredo di fine valle (attrezzi temprati, ascia, elmo, scudo, corazza) e con i segreti della valle già trovati ('flag'), cioè con tutte e due le abilità.",
-			"flag": { "segreto:valle_offerta_del_tumulo": 2, "segreto:valle_scorta_del_pescatore": 2 },
+			"flag": { "segreto:valle_offerta_del_tumulo": 2, "segreto:valle_scorta_del_pescatore": 2, "segreto:pietraia_scorta_del_cavatore": 2 },
 			"corredo": { "accetta_temprata": 1, "piccone_temprato": 1, "ascia_di_ferro": 1, "elmo_di_ferro": 1, "scudo_di_betulla": 1, "corazza_di_pelle": 1, "pozione_cura": 3 },
 			"attacco": {
 				"tempo_per_uccisione": [1.5, 8.0],

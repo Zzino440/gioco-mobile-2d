@@ -26,11 +26,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0, 2)
 tipo = &"roccia"
 giro = 141.0
 
-[node name="Roccia5" parent="." instance=ExtResource("2_nodo")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, -4)
-tipo = &"roccia"
-giro = 188.0
-
 [node name="Roccia6" parent="." instance=ExtResource("2_nodo")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, -5)
 tipo = &"roccia"
@@ -86,30 +81,15 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17, 0, 9)
 tipo = &"sassi"
 giro = 20.0
 
-[node name="Sassi2" parent="." instance=ExtResource("2_nodo")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 0, 3.5)
-tipo = &"sassi"
-giro = 87.0
-
 [node name="Sassi3" parent="." instance=ExtResource("2_nodo")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.5, 0, -10.5)
 tipo = &"sassi"
 giro = 154.0
 
-[node name="Sassi4" parent="." instance=ExtResource("2_nodo")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 0, -12.5)
-tipo = &"sassi"
-giro = 221.0
-
 [node name="Sassi5" parent="." instance=ExtResource("2_nodo")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.5, 0, 7)
 tipo = &"sassi"
 giro = 288.0
-
-[node name="Sassi6" parent="." instance=ExtResource("2_nodo")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.5, 0, -8)
-tipo = &"sassi"
-giro = 355.0
 
 [node name="Rami1" parent="." instance=ExtResource("2_nodo")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.5, 0, -0.5)

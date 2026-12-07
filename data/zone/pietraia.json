@@ -1,9 +1,9 @@
 {
 	"nome": "Pietraia del Tumulo",
-	"descrizione": "Un pianoro di massi e ghiaia sotto la montagna: pietra, vene di rame e di ferro. I draugr scendono dai tumuli e un arciere tiene il passo a est.",
+	"descrizione": "Un pianoro di massi e ghiaia sotto la montagna: pietra, vene di rame e di ferro. A nord-ovest il tumulo antico col suo Guardiano, a est un arciere tiene il passo.",
 	"rischio": 1,
 	"morte_protetta": true,
-	"consigliato": "Piccone di ferro, scudo e corazza di pelle",
+	"consigliato": "Piccone di pietra; scudo e corazza per il tumulo",
 	"materiali": [
 		"pietra",
 		"rame_grezzo",
@@ -11,7 +11,8 @@
 		"osso_di_draugr"
 	],
 	"segreti": [
-		"pietraia_scorta_del_cavatore"
+		"pietraia_scorta_del_cavatore",
+		"valle_offerta_del_tumulo"
 	],
 	"scena": "res://scenes/zone/pietraia.tscn",
 	"mappa": [
@@ -19,9 +20,9 @@
 		0.24
 	],
 	"sblocco": {
-		"incarico": "la_prima_corazza"
+		"flag": "tutorial_fatto"
 	},
-	"come_sbloccare": "Porta a termine l'incarico \"La prima corazza\"",
+	"come_sbloccare": "Finisci i primi passi nella valle: poi la strada per la pietraia è aperta",
 	"nemici": {
 		"ricomparsa_secondi": 300,
 		"distanza_minima": 25

@@ -182,6 +182,12 @@ Contenitori e pietra sono nel gruppo `punti_liberi`: la valle non ci fa crescere
 Il figlio `Modello` di ogni scena è un segnaposto da sostituire con un modello vero (per i contenitori, con un figlio `Coperchio` da far ruotare).
 
 
+> **Dalla 0.49.0 il mondo è diviso in tre zone verdi.** La Valle innevata è casa: accampamento, 3 draugr minori,
+> 4 abeti, 1 roccia, erbe, rami e sassi, 3 sacchi, 2 casse, un segreto e due pietre del corno. Bosco dei Lupi
+> (legna, pelli) e Pietraia del Tumulo (pietra, rame, ferro) si aprono tutte e due alla fine del tutorial. Guardiano,
+> sarcofago, scrigno runico, forziere dello jarl e l'offerta del tumulo stanno nella Pietraia. Gli incarichi puntano
+> al tipo di contenitore, non alla zona, quindi la catena non è cambiata.
+
 ## Mappa del mondo (autoload `Mondo`)
 
 `scripts/spedizione/mondo.gd` dice quali zone esistono, quali sono aperte e cosa mostrare di ognuna. È solo logica:

@@ -29,3 +29,25 @@ script = ExtResource("4_segreto")
 id = &"pietraia_scorta_del_cavatore"
 nome = "Scorta del cavatore"
 oggetti = [["rame_grezzo", 4], ["pietra", 4], ["frammento_runico", 1]]
+
+[node name="Sarcofago" parent="." instance=ExtResource("2_contenitore")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21, 0, -13.5)
+tipo = &"sarcofago"
+rischio = 2
+
+[node name="ForziereDelloJarl" parent="." instance=ExtResource("2_contenitore")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.5, 0, 10)
+tipo = &"forziere_dello_jarl"
+rischio = 2
+
+[node name="ScrignoRunico" parent="." instance=ExtResource("2_contenitore")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -23, 0, -10.5)
+tipo = &"scrigno_runico"
+rischio = 2
+
+[node name="SegretoDelTumulo" type="Node3D" parent="." groups=["punti_liberi"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24.5, 0, -13.5)
+script = ExtResource("4_segreto")
+id = &"valle_offerta_del_tumulo"
+nome = "Offerta dimenticata"
+oggetti = [["frammento_runico", 2], ["lingotto_di_ferro", 2], ["pozione_cura", 1]]

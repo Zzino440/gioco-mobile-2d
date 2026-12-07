@@ -52,7 +52,7 @@ Scala: il giocatore ha 100 punti vita, così le percentuali si leggono a occhio 
 | Guardiano del tumulo (mini-boss) | 180 | 25 | 0,9 s | 13-14 colpi, stende in 4 errori; colpo largo 2,1 m |
 
 **Mini-boss** (`"boss": true` nel file): scontro lungo ma leggibile, 10-16 colpi con l'arma della zona, 3-5 errori,
-preavviso di almeno 0,8 s, sempre un bottino garantito. Il Guardiano sta al tumulo a nord-ovest della valle, accanto
+preavviso di almeno 0,8 s, sempre un bottino garantito. Il Guardiano sta al tumulo a nord-ovest della Pietraia (dalla 0.49.0; prima era nella valle), accanto
 al sarcofago e allo scrigno runico: lascia sempre la **chiave della cripta** che apre lo scrigno, più ossa e ferro,
 e ogni tre uccisioni al massimo un pezzo raro. Torna dopo 10 minuti.
 Si annunciano con un banner (nome e una riga di consiglio, campi `annuncio` e `annuncio_sconfitta`) quando si accorgono
