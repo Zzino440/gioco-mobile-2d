@@ -7,9 +7,10 @@
 script = ExtResource("1_item")
 id = &"accetta_runica"
 display_name = "Accetta runica"
-description = "Lama incisa di rune: qualunque albero cade in pochi colpi. Una volta creata resta tua per sempre."
+description = "Lama incisa di rune: qualunque albero cade in pochi colpi, e ci vuole molto per consumarla."
 category = 2
 max_stack = 1
+durabilita = 200
 value = 40
 rarita = 2
 usable = false

@@ -7,9 +7,10 @@
 script = ExtResource("1_item")
 id = &"piccone_di_ferro"
 display_name = "Piccone di ferro"
-description = "Il primo piccone: spacca le rocce di pietra e le vene di rame. Una volta creato resta tuo per sempre."
+description = "Punta di ferro: spacca rocce e vene più in fretta e dura più del doppio di quello di pietra."
 category = 2
 max_stack = 1
+durabilita = 70
 value = 10
 rarita = 0
 usable = false

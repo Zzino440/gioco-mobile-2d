@@ -56,6 +56,9 @@ var _morto_da: float = -1.0
 ## Zona da giocare (--zona=<id>): vuota = la scena di gioco con l'accampamento e la valle.
 var _zona: StringName = &""
 var _zona_lontana: bool = false
+## Attrezzi rotti per l'uso e rifatti con i materiali nello zaino, nella partita in corso.
+var _attrezzi_rotti: int = 0
+var _attrezzi_rifatti: int = 0
 var _riparti: bool = false
 var _ultima_pos: Vector3
 var _ultimo_controllo: float = 0.0
@@ -133,6 +136,10 @@ func _gioca(stile: String) -> Dictionary:
 	seed(_seme)
 	GameState.new_game()
 	_crea_primi_attrezzi()
+	_attrezzi_rotti = 0
+	_attrezzi_rifatti = 0
+	if not Raccolta.attrezzo_rotto.is_connected(_su_attrezzo_rotto):
+		Raccolta.attrezzo_rotto.connect(_su_attrezzo_rotto)
 	# Il bot gioca come chi ha finito il tutorial: la catena di incarichi parte da sola.
 	GameState.set_flag("tutorial_fatto")
 	var scena: String = SCENA_GIOCO
@@ -171,10 +178,14 @@ func _gioca(stile: String) -> Dictionary:
 	return risultato
 
 
-## Come il primo passo del tutorial: con il ferro e il legno di partenza il bot crea al banco l'accetta e il
-## piccone di ferro (si parte senza attrezzi). Solo quelli: le pozioni di partenza cambierebbero lo stile "schiva".
+## Come i primi passi del tutorial: con rami e sassi presi attorno al campo il bot crea al banco l'accetta e il
+## piccone di pietra (si parte senza attrezzi). Solo quelli: le pozioni di partenza cambierebbero lo stile "schiva".
+func _su_attrezzo_rotto(_oggetto: ItemData) -> void:
+	_attrezzi_rotti += 1
+
+
 func _crea_primi_attrezzi() -> void:
-	for id: StringName in [&"accetta_di_ferro", &"piccone_di_ferro"]:
+	for id: StringName in [&"accetta_di_pietra", &"piccone_di_pietra"]:
 		var ricetta: RecipeData = Crafting.get_recipe(id)
 		if ricetta == null:
 			push_error("bot: manca la ricetta '%s'" % id)
@@ -436,8 +447,20 @@ func _combatti(nemico: Node3D, distanza: float) -> void:
 		_premi(&"attack")
 
 
+## Gli attrezzi si rompono: chi resta senza accetta o senza piccone e ha rami e sassi nello zaino se ne rifà
+## uno di pietra (come chi torna al banco con i materiali, o ne porta uno di scorta).
+func _rifai_attrezzi() -> void:
+	for coppia: Array in [[&"ascia", &"accetta_di_pietra"], [&"piccone", &"piccone_di_pietra"]]:
+		if Raccolta.livello(coppia[0]) > 0:
+			continue
+		var ricetta: RecipeData = Crafting.get_recipe(coppia[1])
+		if ricetta != null and Crafting.can_craft(ricetta, GameState.inventory) and Crafting.craft(ricetta, GameState.inventory):
+			_attrezzi_rifatti += 1
+
+
 ## Va al nodo più vicino che si può raccogliere e lo colpisce cercando il colpo a tempo.
 func _raccogli() -> bool:
+	_rifai_attrezzi()
 	var migliore: Node3D = null
 	var distanza_migliore: float = INF
 	for nodo: Node in get_tree().get_nodes_in_group(&"nodi_raccolta"):
@@ -827,6 +850,8 @@ func _riassunto() -> Dictionary:
 		"tempo_primo_crafting": _m.tempo_primo_crafting,
 		"prima_ricetta": _m.prima_ricetta,
 		"incarichi_consegnati": Incarichi.completati.size() - int(_m.get("incarichi_alla_partenza", 0)),
+		"attrezzi_rotti": _attrezzi_rotti,
+		"attrezzi_rifatti": _attrezzi_rifatti,
 		"esplorazione_pct": minf(snappedf(100.0 * _celle_viste.size() / maxi(_celle_totali, 1), 1.0), 100.0) if _celle_totali > 0 else null,
 		"distanza": snappedf(_m.distanza, 1.0),
 		"volte_bloccato": _m.volte_bloccato,
@@ -861,15 +886,16 @@ func _scrivi_report(risultati: Array[Dictionary]) -> int:
 	var righe: PackedStringArray = PackedStringArray()
 	righe.append("## Bot playtest, versione %s%s" % [versione, (", zona %s" % _zona) if _zona != &"" else ""])
 	righe.append("")
-	righe.append("| Stile | Uccisioni | Tempo per uccisione | Colpi subiti | Danni al minuto (% vita) | Morti | Risorse al minuto | Primo crafting | Incarichi | Zona vista | Incastrato |")
-	righe.append("|---|---|---|---|---|---|---|---|---|---|---|")
+	righe.append("| Stile | Uccisioni | Tempo per uccisione | Colpi subiti | Danni al minuto (% vita) | Morti | Risorse al minuto | Primo crafting | Incarichi | Attrezzi rotti (rifatti) | Zona vista | Incastrato |")
+	righe.append("|---|---|---|---|---|---|---|---|---|---|---|---|")
 	for r: Dictionary in risultati:
 		if r.has("errore"):
-			righe.append("| %s | errore: %s | | | | | | | | | |" % [r.stile, r.errore])
+			righe.append("| %s | errore: %s | | | | | | | | | | |" % [r.stile, r.errore])
 			continue
-		righe.append("| %s | %d | %s | %d | %s | %d | %s | %s | %d | %s | %d |" % [r.stile, r.uccisioni, _o(r.tempo_per_uccisione, " s"), r.colpi_subiti,
+		righe.append("| %s | %d | %s | %d | %s | %d | %s | %s | %d | %d (%d) | %s | %d |" % [r.stile, r.uccisioni, _o(r.tempo_per_uccisione, " s"), r.colpi_subiti,
 			str(r.danni_subiti_pct_al_minuto), r.morti, str(r.risorse_al_minuto),
 			("%s s (%s)" % [str(r.tempo_primo_crafting), r.prima_ricetta]) if r.tempo_primo_crafting != null else "n/d", int(r.get("incarichi_consegnati", 0)),
+			int(r.get("attrezzi_rotti", 0)), int(r.get("attrezzi_rifatti", 0)),
 			_o(r.esplorazione_pct, "%"), r.volte_bloccato])
 	righe.append("")
 	if fuori.is_empty():

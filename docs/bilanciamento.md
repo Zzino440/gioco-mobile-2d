@@ -105,16 +105,17 @@ successive stanno in `MATERIALI_PER_DOPO`). Un giro completo della valle rende c
 |---|---|---|
 | Pozione di cura | 3 erbe | Sempre |
 | Bende (2) | 1 pelle di lupo, 1 erbe | Quando si trova una pelle |
-| Accetta e piccone di ferro | 2 ferro grezzo, 2 legno ciascuno | Subito: materiali di partenza |
-| Accetta e piccone temprati | 6 rame, 1 lingotto, 3 legno ciascuno | Prima e seconda uscita |
+| Accetta e piccone di pietra | 3 legno + 2 pietra; 2 legno + 3 pietra | Subito: rami e sassi presi a mani nude. 30 colpi, poi si rifanno |
+| Accetta e piccone di ferro | 2 lingotti, 2 legno ciascuno | Dopo le prime vene di ferro. 70 colpi |
+| Accetta e piccone temprati | 6 rame, 1 lingotto, 3 legno ciascuno | Seconda o terza uscita. 120 colpi |
 | Lingotto di ferro | 2 ferro grezzo, 1 legno | |
 | Scudo di betulla | 4 legno, 1 lingotto, 2 ossa | Seconda uscita |
 | Ascia di ferro | 3 lingotti, 2 legno | Terza uscita |
 | Elmo di ferro | 2 lingotti | Terza o quarta uscita |
 | Corazza di pelle | 2 pelli di lupo, 6 ossa | Quando le casse hanno dato due pelli |
-| Accetta e piccone runici | 3 lingotti, 6 pietra, 1 frammento runico, 4 legno ciascuno | Fine della valle |
+| Accetta e piccone runici | 3 lingotti, 6 pietra, 1 frammento runico, 4 legno ciascuno | Fine della valle. 200 colpi |
 
-Tutto l'equipaggiamento della valle chiede circa 28 ferro grezzo (più i 4 di partenza per i primi attrezzi): cinque o sei uscite, cioè 30-40 minuti. L'osso di
+Tutto l'equipaggiamento della valle chiede circa 28 ferro grezzo (più 8 per ogni coppia di attrezzi di ferro, che si consumano: vedi docs/raccolta.md): cinque o sei uscite, cioè 30-40 minuti. L'osso di
 draugr, che cade da quasi ogni nemico, serve per scudo e corazza: combattere paga in difesa, raccogliere in armi e
 attrezzi. La pelle di lupo esce dai lupi (65% a lupo, un branco di tre a sud-est della valle: circa due pelli a giro), oltre che da
 casse e sacchi. Il lupo è il nemico veloce: 26 di vita (tre colpi con l'ascia del viandante), 10 di danno come il draugr

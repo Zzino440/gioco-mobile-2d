@@ -170,7 +170,13 @@ func _su_bersaglio_colpito() -> void:
 	_avanza("colpi_a_bersaglio")
 
 
-func _su_nodo_raccolto(_tipo: StringName, _resa: Array) -> void:
+func _su_nodo_raccolto(tipo: StringName, _resa: Array) -> void:
+	# "a_mano" nel passo: true = contano solo rami, sassi ed erbe; false = solo ciò che vuole un attrezzo.
+	if passo().has("a_mano"):
+		var raccolta: Node = _nodo(^"/root/Raccolta")
+		var attrezzo: String = str((raccolta.call(&"dati_tipo", tipo) as Dictionary).get("attrezzo", "mano")) if raccolta != null else "mano"
+		if (attrezzo == "mano") != bool(passo()["a_mano"]):
+			return
 	_avanza("nodo_raccolto")
 
 
