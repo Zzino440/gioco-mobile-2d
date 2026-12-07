@@ -1,0 +1,35 @@
+{
+	"nome": "Bosco dei Lupi",
+	"descrizione": "Abeti fitti attorno a uno stagno gelato, a un'ora di cammino dal campo. Legna quanta ne vuoi, erbe sotto la neve e branchi di lupi tra i tronchi.",
+	"rischio": 1,
+	"morte_protetta": true,
+	"consigliato": "Accetta di ferro, qualche benda",
+	"materiali": [
+		"legno",
+		"erbe",
+		"pelle_di_lupo"
+	],
+	"segreti": [
+		"bosco_tana_abbandonata"
+	],
+	"scena": "res://scenes/zone/bosco.tscn",
+	"mappa": [
+		0.36,
+		0.42
+	],
+	"sblocco": {
+		"flag": "tutorial_fatto"
+	},
+	"come_sbloccare": "Finisci i primi passi nella valle: poi la strada per il bosco è aperta",
+	"nemici": {
+		"ricomparsa_secondi": 300,
+		"distanza_minima": 25
+	},
+	"zona_sicura": {
+		"centro": [
+			0,
+			19
+		],
+		"raggio": 7
+	}
+}

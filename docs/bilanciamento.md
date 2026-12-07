@@ -148,6 +148,16 @@ subendo il 13-53% della vita al minuto (prima 26-60%). Le soglie della Gola teng
 tre minuti): danni minimi di chi attacca a raffica 10% come nella valle, tempo per uccisione di chi schiva fino a 18 s
 (i nemici hanno vita x1,6 e il conto comprende il tempo passato a rotolare via).
 
+## Armi a due mani
+
+Un'arma con `due_mani = true` (oggi l'**ascia da guerra**, +18: 22 a colpo) toglie lo scudo e cambia il colpo
+(`player.gd`, gruppo "Arma a due mani"): un fendente ogni secondo invece di due al secondo, raggio 2,2 m invece di
+1,7, niente terzo colpo pesante ma **ogni colpo interrompe** il nemico che carica (resta la sua
+`resistenza_dopo_stordimento`). Fa meno danno al secondo dell'ascia di ferro: si sceglie per tenere a bada i gruppi,
+rinunciando alla difesa dello scudo e alla carica con lo scudo. Numeri scelti col bot nella Gola: a +24 e 0,85 s lo
+stile "attacco" uccideva in 1,2 s prendendo l'8% di vita al minuto (fuori soglia); a +18 e 1,0 s uccide in 3,2-4,7 s
+prendendo il 16-28%, mentre lo stile "schiva" fatica (7-12 s per uccisione, 52-62% di vita al minuto).
+
 ## La Gola di Frassino (zona arancione)
 
 Seconda zona, rischio 2: i nemici hanno vita x1,6 e danno x1,5 (un draugr ha 80 di vita: sei colpi con l'ascia di

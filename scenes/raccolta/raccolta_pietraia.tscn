@@ -1,0 +1,82 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/raccolta/raccolta_zona.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://scenes/raccolta/nodo_raccolta.tscn" id="2_nodo"]
+
+[node name="RaccoltaPietraia" type="Node3D"]
+script = ExtResource("1_script")
+
+[node name="Roccia1" parent="." instance=ExtResource("2_nodo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 0, 11)
+tipo = &"roccia"
+giro = 0.0
+
+[node name="Roccia2" parent="." instance=ExtResource("2_nodo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, 12)
+tipo = &"roccia"
+giro = 47.0
+
+[node name="Roccia3" parent="." instance=ExtResource("2_nodo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 0, 6)
+tipo = &"roccia"
+giro = 94.0
+
+[node name="Roccia4" parent="." instance=ExtResource("2_nodo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0, 2)
+tipo = &"roccia"
+giro = 141.0
+
+[node name="Roccia5" parent="." instance=ExtResource("2_nodo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, -4)
+tipo = &"roccia"
+giro = 188.0
+
+[node name="Roccia6" parent="." instance=ExtResource("2_nodo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, -5)
+tipo = &"roccia"
+giro = 235.0
+
+[node name="Roccia7" parent="." instance=ExtResource("2_nodo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 0, -1)
+tipo = &"roccia"
+giro = 282.0
+
+[node name="Rame1" parent="." instance=ExtResource("2_nodo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 0, 8)
+tipo = &"vena_di_rame"
+giro = 329.0
+
+[node name="Rame2" parent="." instance=ExtResource("2_nodo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0, 4.5)
+tipo = &"vena_di_rame"
+giro = 16.0
+
+[node name="Rame3" parent="." instance=ExtResource("2_nodo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0, -10)
+tipo = &"vena_di_rame"
+giro = 63.0
+
+[node name="Rame4" parent="." instance=ExtResource("2_nodo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 0, -8)
+tipo = &"vena_di_rame"
+giro = 110.0
+
+[node name="FerroOvest" parent="." instance=ExtResource("2_nodo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 0, -3)
+tipo = &"vena_di_ferro"
+giro = 157.0
+
+[node name="FerroNord" parent="." instance=ExtResource("2_nodo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 0, -15)
+tipo = &"vena_di_ferro"
+giro = 204.0
+
+[node name="Erbe1" parent="." instance=ExtResource("2_nodo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, 8)
+tipo = &"cespuglio_di_erbe"
+giro = 251.0
+
+[node name="Erbe2" parent="." instance=ExtResource("2_nodo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0, -11)
+tipo = &"cespuglio_di_erbe"
+giro = 298.0

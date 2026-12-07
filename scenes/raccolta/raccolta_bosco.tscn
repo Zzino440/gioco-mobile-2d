@@ -1,0 +1,102 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/raccolta/raccolta_zona.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://scenes/raccolta/nodo_raccolta.tscn" id="2_nodo"]
+
+[node name="RaccoltaBosco" type="Node3D"]
+script = ExtResource("1_script")
+
+[node name="Abete1" parent="." instance=ExtResource("2_nodo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, 13)
+tipo = &"pino"
+giro = 0.0
+
+[node name="Abete2" parent="." instance=ExtResource("2_nodo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0, 15)
+tipo = &"pino"
+giro = 47.0
+
+[node name="Abete3" parent="." instance=ExtResource("2_nodo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0, 9)
+tipo = &"pino"
+giro = 94.0
+
+[node name="Abete4" parent="." instance=ExtResource("2_nodo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13, 0, 7)
+tipo = &"pino"
+giro = 141.0
+
+[node name="Abete5" parent="." instance=ExtResource("2_nodo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17, 0, 4)
+tipo = &"pino"
+giro = 188.0
+
+[node name="Abete6" parent="." instance=ExtResource("2_nodo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, 2)
+tipo = &"pino"
+giro = 235.0
+
+[node name="Abete7" parent="." instance=ExtResource("2_nodo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, -2)
+tipo = &"pino"
+giro = 282.0
+
+[node name="Abete8" parent="." instance=ExtResource("2_nodo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, -3)
+tipo = &"pino"
+giro = 329.0
+
+[node name="Abete9" parent="." instance=ExtResource("2_nodo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 0, -9)
+tipo = &"pino"
+giro = 16.0
+
+[node name="Abete10" parent="." instance=ExtResource("2_nodo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0, -14)
+tipo = &"pino"
+giro = 63.0
+
+[node name="Abete11" parent="." instance=ExtResource("2_nodo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, -16)
+tipo = &"pino"
+giro = 110.0
+
+[node name="Abete12" parent="." instance=ExtResource("2_nodo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 0, -14)
+tipo = &"pino"
+giro = 157.0
+
+[node name="AbeteAnticoOvest" parent="." instance=ExtResource("2_nodo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21, 0, 10)
+tipo = &"pino_antico"
+giro = 204.0
+
+[node name="AbeteAnticoNord" parent="." instance=ExtResource("2_nodo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, -19)
+tipo = &"pino_antico"
+giro = 251.0
+
+[node name="Erbe1" parent="." instance=ExtResource("2_nodo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, 7)
+tipo = &"cespuglio_di_erbe"
+giro = 298.0
+
+[node name="Erbe2" parent="." instance=ExtResource("2_nodo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0, 12)
+tipo = &"cespuglio_di_erbe"
+giro = 345.0
+
+[node name="Erbe3" parent="." instance=ExtResource("2_nodo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0, -2)
+tipo = &"cespuglio_di_erbe"
+giro = 32.0
+
+[node name="Erbe4" parent="." instance=ExtResource("2_nodo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, -7)
+tipo = &"cespuglio_di_erbe"
+giro = 79.0
+
+[node name="Erbe5" parent="." instance=ExtResource("2_nodo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 0, -6)
+tipo = &"cespuglio_di_erbe"
+giro = 126.0

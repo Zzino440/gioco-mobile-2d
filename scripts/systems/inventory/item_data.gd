@@ -40,6 +40,9 @@ enum Rarita { COMUNE, RARO, EPICO, LEGGENDARIO }
 @export_range(0, 3) var posti_sicuri: int = 0
 ## Bonus dati quando è indossato (li mostra lo zaino; il combattimento può sommarli).
 @export var attack_bonus: int = 0
+## Arma a due mani: occupa anche il braccio dello scudo (indossarla toglie lo scudo e viceversa) e
+## cambia il modo di colpire (più lento, più largo, ogni colpo interrompe: vedi Player).
+@export var due_mani: bool = false
 @export var defense_bonus: int = 0
 ## Probabilità di colpo critico in più quando è indossato (0,1 = +10%). Per rune e amuleti.
 @export_range(0.0, 0.5) var critico_bonus: float = 0.0

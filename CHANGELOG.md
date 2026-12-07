@@ -22,7 +22,7 @@
 
 ## Storia
 
-## [0.40.1] 2026-12-07 — Natura fatta in casa
+## [0.42.1] 2026-12-07 — Natura fatta in casa
 
 **Autore**: Lorenzo Belli con Claude Code
 
@@ -35,7 +35,7 @@
 - Nessun numero di gioco cambia. Peso dei modelli e delle texture della natura: da 5,2 MB a 2,8 MB nella repo.
 
 ### Test eseguiti
-- Test headless (12 scene): tutti a 0 falliti.
+- Test headless (13 scene, dopo il riallineamento a main 0.42.0): tutti a 0 falliti.
 - Budget (`tests/misura_prestazioni.tscn`, Compatibility 1280×720): Alta 211 draw call e 227,7k triangoli, Media 79 e 86,8k, Bassa 71 e 69,8k, interfaccia 45: nessun avviso.
 - Bot playtest (180 s, valle), prima e dopo: tutte le soglie rispettate in entrambi i casi.
 
@@ -58,8 +58,132 @@ Dopo:
 | esploratore | 17 | 5.24 s | 2 | 11.7 | 0 | 16.7 | 95.0% | 15 |
 
 - Schermate in gioco (Media e Alta) guardate in locale in cinque punti della valle e in una vetrina con tutti i modelli nuovi accanto al giocatore.
-- Bot nella Gola (`--zona=gola_di_frassino`, dopo): soglie rispettate, 98-100% di zona vista, 1-3 incastri per stile.
+- Bot nelle altre zone, dopo: Gola, Bosco dei Lupi e Pietraia del Tumulo con tutte le soglie rispettate, 98-100% di zona vista.
 - Non provate in locale le prove nel browser: girano con la PR pronta.
+
+## [0.42.0] 2026-12-07 — Bosco dei Lupi e Pietraia del Tumulo giocabili
+
+**Autore**: Claude (thread gameplay)
+
+### Cosa è cambiato
+- **Bosco dei Lupi** (zona verde): 12 abeti, 2 abeti antichi, 5 cespugli di erbe, 9 lupi in tre branchi e uno
+  solitario, un sacco, una cassa, due pietre del corno e un segreto ("Tana abbandonata"). Niente pietra né
+  metalli. Si apre finiti i primi passi nella valle (flag `tutorial_fatto`).
+- **Pietraia del Tumulo** (zona verde): 7 rocce, 4 vene di rame, 2 vene di ferro (servono gli attrezzi
+  temprati), 2 cespugli di erbe, 3 draugr minori, 3 draugr e un arciere, un sacco, una cassa, due pietre del
+  corno e un segreto ("Scorta del cavatore"). Niente legna. Si apre con l'incarico "La prima corazza".
+- Il Guardiano, il sarcofago e il forziere dello jarl restano per ora nella valle: passano nella pietraia quando
+  la valle verrà alleggerita, così non ci sono mai due boss uguali.
+- La valle e la Gola di Frassino non cambiano. L'aspetto delle due zone (mix di alberi, massi) lo cura il thread
+  dei modelli: qui c'è il paesaggio di base del generatore.
+- Bot: `--zona=bosco` e `--zona=pietraia`, con corredo e soglie in `tools/bot_playtest/soglie.json`, e un passo
+  ciascuna in `bot-playtest.yml`. Nel bosco all'attacco bastano 5 punti percentuali di danni al minuto (nella
+  valle 10): è la zona tranquilla delle risorse, con soli lupi.
+- Demo per provarle subito dal telefono: `?scena=demo_bosco` e `?scena=demo_pietraia` (stesso script della demo
+  della gola, ora con la zona come parametro).
+
+### Test eseguiti
+- `tests/test_zone_iniziali.tscn` (43 controlli): sblocchi, arrivo in spedizione, tutti i punti raggiungibili,
+  all'asciutto e non addosso ad altro, segreti elencati nei dati, risorse e nemici giusti per zona.
+- `test_gola` (48), `test_spedizione` (295), `test_interfaccia` (48), `test_tutorial` (29) verdi.
+- Foto locali di branchi, stagno, rocce, vene e draugr nelle due zone.
+- Bot, 3 semi per zona, tutte le soglie rispettate. Prima le zone erano vuote; dopo (seme 0):
+
+Bosco dei Lupi
+
+| Stile | Uccisioni | Tempo per uccisione | Colpi subiti | Danni al minuto (% vita) | Morti | Risorse al minuto | Primo crafting | Incarichi | Zona vista | Incastrato |
+|---|---|---|---|---|---|---|---|---|---|---|
+| attacco | 9 | 1.58 s | 4 | 13.3 | 0 | 5.7 | 25.2 s (pozione_cura) | 0 | 98.0% | 6 |
+| schiva | 9 | 5.52 s | 0 | 0.0 | 0 | 7.0 | 26.2 s (pozione_cura) | 0 | 98.0% | 2 |
+| raccoglitore | 9 | 7.02 s | 2 | 6.7 | 0 | 27.3 | 66.7 s (pozione_cura) | 0 | 98.0% | 5 |
+| esploratore | 13 | 2.12 s | 1 | 3.3 | 0 | 8.0 | 43.5 s (pozione_cura) | 0 | 100.0% | 4 |
+
+Pietraia del Tumulo
+
+| Stile | Uccisioni | Tempo per uccisione | Colpi subiti | Danni al minuto (% vita) | Morti | Risorse al minuto | Primo crafting | Incarichi | Zona vista | Incastrato |
+|---|---|---|---|---|---|---|---|---|---|---|
+| attacco | 7 | 1.32 s | 9 | 26.7 | 0 | 5.3 | n/d | 0 | 100.0% | 9 |
+| schiva | 7 | 2.91 s | 4 | 10.7 | 0 | 5.7 | n/d | 0 | 100.0% | 3 |
+| raccoglitore | 7 | 4.99 s | 3 | 8.0 | 0 | 25.7 | 16.1 s (pozione_cura) | 0 | 100.0% | 3 |
+| esploratore | 14 | 10.27 s | 3 | 8.0 | 0 | 7.3 | 39.4 s (pozione_cura) | 0 | 100.0% | 6 |
+
+## [0.41.0] 2026-12-07 — Bosco dei Lupi e Pietraia del Tumulo sulla mappa del mondo
+
+**Autore**: Claude (thread gameplay)
+
+### Cosa è cambiato
+- Primo passo delle tre zone iniziali scelte da Lorenzo (valle = casa, una zona di bosco e una rocciosa per le
+  risorse principali). Sulla mappa del mondo compaiono due zone nuove, tutte e due verdi (cadendo non si perde
+  niente): il **Bosco dei Lupi** (legna, erbe, pelli) e la **Pietraia del Tumulo** (pietra, rame, ferro, ossa).
+  Per ora sono chiuse: si aprono quando avranno risorse e nemici (prossime versioni). I nomi sono provvisori.
+- Ogni zona ha già la sua scena fatta col generatore della valle (`scenes/levels/bosco.tscn` con uno stagno
+  gelato, `scenes/levels/pietraia.tscn`), i sentieri, il punto d'arrivo e due pietre del corno per tornare al
+  campo (`scenes/zone/`, `scenes/spedizione/spedizione_<zona>.tscn`, `scenes/raccolta/raccolta_<zona>.tscn`
+  ancora vuota). Dati in `data/zone/bosco.json` e `data/zone/pietraia.json`, ordine in `data/spedizione/mondo.json`.
+- Niente cambia nella valle e nella Gola di Frassino.
+
+### Test eseguiti
+- Nuovo `tests/test_zone_iniziali.tscn` (29 controlli, in CI): le due zone stanno sulla mappa tra la valle e la
+  gola, sono chiuse e dicono perché, sono verdi e protette; aperta la strada la scena si carica, si arriva in
+  spedizione dentro la zona sicura, le due pietre del corno sono raggiungibili e lontane tra loro.
+- `test_spedizione` (295), `test_interfaccia` (48), `test_gola` (48), `test_spedizione_valle` (83) verdi.
+- Foto locali di arrivo e centro delle due zone e della mappa del mondo con i quattro segni.
+- Bot non rilanciato: combattimento, bottino, raccolta e numeri non cambiano, e le zone nuove non hanno ancora
+  niente da giocare.
+
+## [0.40.1] 2026-12-07 — Banco: ricette da imparare e dove si trova; armi a due mani nello zaino
+
+**Autore**: Claude (thread interfaccia)
+
+### Cosa è cambiato
+- Banco da lavoro: le ricette che un incarico non ancora finito insegnerà si vedono in grigio in fondo alla
+  categoria, con "Si impara con: <incarico>" (`Incarichi.ricette_da_imparare()`). Scelta, la scheda dice
+  con quale incarico si impara e non c'è il pulsante Crea.
+- Banco da lavoro: sotto ogni ingrediente che manca c'è da dove arriva (`DoveSiTrova.testo`), per esempio
+  "Abete (serve Accetta di ferro), Cassa di legno".
+- Zaino: nel confronto di un'arma a due mani compare "A due mani: toglie lo scudo" se si indossa uno scudo
+  (e "Toglie l'arma a due mani" sullo scudo, nel caso opposto).
+
+### Test eseguiti
+- `tests/test_interfaccia.tscn`: 44 controlli, 0 falliti (nuovi: ricetta chiusa con l'incarico, niente Crea,
+  riga "dove si trova", avviso due mani solo per le armi a due mani).
+- `tests/test_sistemi.tscn` 215/0.
+- Screenshot con xvfb a 1280x720: banco Armi con le ricette chiuse, Pozioni con l'ingrediente che manca,
+  zaino con il confronto dell'ascia da guerra.
+
+## [0.40.0] 2026-12-07 — Ascia da guerra a due mani
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- Combattimento vario, secondo passo: la prima **arma a due mani**, l'ascia da guerra. Un fendente lento e largo al secondo che interrompe sempre il nemico che sta caricando; in cambio niente scudo (quindi niente carica con lo scudo) e meno danno al secondo dell'ascia di ferro. Buona contro i gruppi, scomoda per chi vive di schivate.
+- Indossarla rimette lo scudo nello zaino da sola, e indossare uno scudo rimette nello zaino l'ascia da guerra. In mano si vede l'ascia a due mani del thread grafica al posto di spada e scudo.
+- Ricetta al banco (4 lingotti di ferro, 3 legno, 4 ossa di draugr), che si impara consegnando "Il guardiano del tumulo" insieme alle rune.
+- Codice: `ItemData.due_mani`, `Spedizione._slot_incompatibile`, in `player.gd` il gruppo "Arma a due mani" (pausa 1,0 s, raggio 2,2 m, animazione `Sword_Attack`) e `Player.a_due_mani()`. Regole e numeri in `docs/bilanciamento.md`.
+- Numeri scelti col bot: la prima versione (+24 di attacco, un colpo ogni 0,85 s) faceva ripulire la Gola a chi preme solo attacco in 1,2 s a nemico prendendo l'8% di vita al minuto, fuori soglia. Ora +18 e un colpo al secondo.
+
+### Test eseguiti
+- Test headless: combattimento 70 (14 nuovi: scudo e ascia si escludono, modello in mano, colpo più lento che arriva di lato e interrompe la carica, danno al secondo sotto l'ascia di ferro), bilanciamento 264, sistemi 215, spedizione 279, incarichi 136, abilita 48, interfaccia 39: tutti a 0 falliti.
+- Schermata in gioco guardata in locale: ascia in mano, spada e scudo nascosti, fendente.
+- Bot playtest standard (ascia di ferro e scudo), valle e Gola: tutte le soglie rispettate, come prima.
+
+Valle:
+
+| Stile | Uccisioni | Tempo per uccisione | Colpi subiti | Danni al minuto (% vita) | Morti | Risorse al minuto | Primo crafting | Incarichi | Zona vista | Incastrato |
+|---|---|---|---|---|---|---|---|---|---|---|
+| attacco | 12 | 2.13 s | 15 | 98.3 | 2 | 11.7 | 98.1 s (accetta_di_ferro) | 0 | 68.0% | 27 |
+| schiva | 11 | 2.98 s | 1 | 5.0 | 0 | 7.7 | n/d | 0 | 86.0% | 25 |
+| raccoglitore | 11 | 10.11 s | 2 | 11.7 | 0 | 25.7 | 2.0 s (pozione_cura) | 2 | 64.0% | 15 |
+| esploratore | 18 | 6.92 s | 2 | 11.7 | 0 | 24.0 | 51.6 s (accetta_di_ferro) | 0 | 88.0% | 18 |
+Gola di Frassino:
+
+| Stile | Uccisioni | Tempo per uccisione | Colpi subiti | Danni al minuto (% vita) | Morti | Risorse al minuto | Primo crafting | Incarichi | Zona vista | Incastrato |
+|---|---|---|---|---|---|---|---|---|---|---|
+| attacco | 9 | 2.89 s | 12 | 62.7 | 1 | 7.0 | n/d | 0 | 98.0% | 4 |
+| schiva | 9 | 7.6 s | 3 | 11.0 | 0 | 7.3 | n/d | 0 | 98.0% | 3 |
+| raccoglitore | 9 | 3.11 s | 6 | 22.0 | 0 | 27.3 | 16.1 s (pozione_cura) | 0 | 100.0% | 2 |
+| esploratore | 13 | 5.15 s | 5 | 18.3 | 0 | 14.7 | 93.1 s (pozione_cura) | 0 | 100.0% | 2 |
+- Bot di prova nella Gola con l'ascia da guerra al posto di ascia di ferro e scudo (3 semi, solo stili attacco e schiva; il corredo del bot in `soglie.json` resta quello di prima): attacco 3,2-4,7 s per uccisione e 16-28% di vita al minuto, dentro le soglie; schiva 7-12 s e 52-62% di vita al minuto, con un seme su tre appena sopra il massimo di 60. È il prezzo voluto dell'arma lenta per chi schiva molto.
 
 ## [0.39.0] 2026-12-07 — Dove si trova
 

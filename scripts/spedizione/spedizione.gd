@@ -560,6 +560,10 @@ func equipaggia(oggetto: ItemData, da: Inventory = null) -> bool:
 		return false
 	var slot: StringName = oggetto.equip_slot
 	var vecchio: ItemData = equip.get(slot)
+	# Un'arma a due mani e uno scudo non stanno insieme: chi arriva manda via l'altro (se c'è posto dove metterlo).
+	var incompatibile: StringName = _slot_incompatibile(oggetto)
+	if incompatibile != &"" and not togli_equip(incompatibile, da):
+		return false
 	da.remove_item(oggetto, 1)
 	if vecchio != null and not _e_corredo_base(vecchio) and da.add_item(vecchio, 1) > 0:
 		# Non c'è posto per il pezzo che si toglie: si lascia tutto com'era.
@@ -570,6 +574,16 @@ func equipaggia(oggetto: ItemData, da: Inventory = null) -> bool:
 		_aggiorna_posti_sicuri()
 	equipaggiamento_cambiato.emit(slot)
 	return true
+
+
+## Lo slot da liberare prima di indossare `oggetto`: lo scudo per un'arma a due mani, l'arma a due mani per uno scudo.
+func _slot_incompatibile(oggetto: ItemData) -> StringName:
+	if oggetto.equip_slot == &"arma" and oggetto.due_mani and equip.get(&"scudo") != null:
+		return &"scudo"
+	var arma: ItemData = equip.get(&"arma")
+	if oggetto.equip_slot == &"scudo" and arma != null and arma.due_mani:
+		return &"arma"
+	return &""
 
 
 ## Toglie il pezzo indossato e lo mette in `verso` (lo zaino, se non indicato). false se non c'è posto.
