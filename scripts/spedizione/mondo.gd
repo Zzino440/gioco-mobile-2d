@@ -38,6 +38,9 @@ func zone() -> Array[StringName]:
 func sbloccata(id: StringName) -> bool:
 	if not Spedizione.esiste_zona(id):
 		return false
+	# Una zona già aperta resta aperta, anche se una versione nuova del gioco ne cambia il requisito.
+	if GameState.has_flag("zona_aperta:%s" % id):
+		return true
 	var sblocco: Dictionary = Spedizione.dati_zona(id).get("sblocco", {})
 	if sblocco.has("incarico") and Incarichi.stato(StringName(str(sblocco["incarico"]))) != Incarichi.Stato.FATTO:
 		return false

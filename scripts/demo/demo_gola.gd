@@ -20,6 +20,11 @@ func _ready() -> void:
 	var incarico: String = str((Spedizione.dati_zona(zona).get("sblocco", {}) as Dictionary).get("incarico", ""))
 	if not incarico.is_empty() and not Incarichi.completati.has(incarico):
 		Incarichi.completati.append(incarico)
+	# Chi arriva nella Gola ha fatto tutta la catena principale (è il suo ultimo incarico ad aprirla).
+	if zona == &"gola_di_frassino":
+		for id: StringName in Incarichi.tutti():
+			if Incarichi.principale(id) and not Incarichi.completati.has(String(id)):
+				Incarichi.completati.append(String(id))
 	Mondo.controlla_sblocchi()
 	# Con l'incarico fatto e uno scudo indossato c'è anche la prima abilità: il suo tasto si deve vedere.
 	for id_zona: Variant in Mondo.zone():

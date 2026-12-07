@@ -20,9 +20,9 @@
 		0.36
 	],
 	"sblocco": {
-		"incarico": "il_guardiano_del_tumulo"
+		"incarico": "ferro_per_la_gola"
 	},
-	"come_sbloccare": "Porta a termine l'incarico di Hjalda \"Il guardiano del tumulo\"",
+	"come_sbloccare": "Porta a termine l'incarico di Hjalda \"Ferro per la Gola\": forgia e impugna un'ascia di ferro",
 	"nemici": {
 		"ricomparsa_secondi": 420,
 		"distanza_minima": 25
