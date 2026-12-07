@@ -22,6 +22,7 @@ func _ready() -> void:
 	_test_limite_e_abbandono()
 	_test_reputazione()
 	_test_dialoghi()
+	await _test_seguito()
 	_test_salvataggio()
 	SaveManager.delete_save(TEST_SLOT)
 	GameState.new_game()
@@ -181,6 +182,34 @@ func _test_dialoghi() -> void:
 	Incarichi.accetta(&"il_richiamo_del_corno")
 	Incarichi.abbandona(&"il_richiamo_del_corno")
 	check(DialogueManager.check_condition({"not_flag": "incarico:il_richiamo_del_corno"}) and not DialogueManager.check_condition({"flag": "incarico:il_richiamo_del_corno", "equals": "pronto"}), "abbandonato: il dialogo può offrirlo di nuovo")
+
+
+func _test_seguito() -> void:
+	print("Incarico seguito: cosa fare adesso")
+	GameState.new_game()
+	Spedizione.nuova_partita()
+	Incarichi.nuova_partita()
+	check(Incarichi.seguito() == &"" and Incarichi.testo_seguito().begins_with("Parla con Hjalda"), "senza incarichi presi il gioco manda da chi ne ha uno (%s)" % Incarichi.testo_seguito())
+	Incarichi.accetta(&"legna_e_ferro")
+	check(Incarichi.seguito() == &"legna_e_ferro" and Incarichi.testo_seguito() == "Legna e ferro per la fucina: Porta Legno 0/6", "incarico preso: primo obiettivo con il conteggio (%s)" % Incarichi.testo_seguito())
+	GameState.inventory.add_item_by_id(&"legno", 6)
+	check(Incarichi.testo_seguito() == "Legna e ferro per la fucina: Porta Ferro grezzo 0/4", "finito un obiettivo si passa al successivo (%s)" % Incarichi.testo_seguito())
+	Incarichi.accetta(&"il_richiamo_del_corno")
+	check(Incarichi.seguito() == &"legna_e_ferro", "con due incarichi si segue il primo della catena")
+	GameState.inventory.add_item_by_id(&"ferro_grezzo", 4)
+	check(Incarichi.testo_seguito() == "Legna e ferro per la fucina: torna da Hjalda", "incarico pronto: dice da chi tornare (%s)" % Incarichi.testo_seguito())
+	var interfaccia: Node = get_node_or_null(^"/root/Interfaccia")
+	await get_tree().process_frame
+	check(interfaccia == null or str(interfaccia.get(&"obiettivo")) == "", "durante il tutorial il riquadro resta del tutorial")
+	GameState.set_flag("tutorial_fatto", true)
+	await get_tree().process_frame
+	check(interfaccia == null or str(interfaccia.get(&"obiettivo")) == "Legna e ferro per la fucina: torna da Hjalda", "finito il tutorial l'incarico seguito va a schermo")
+	check(not Incarichi.consegna(&"legna_e_ferro").is_empty(), "consegna")
+	await get_tree().process_frame
+	check(interfaccia == null or str(interfaccia.get(&"obiettivo")).begins_with("Il richiamo del corno"), "consegnato uno, a schermo va il prossimo (%s)" % (str(interfaccia.get(&"obiettivo")) if interfaccia != null else ""))
+	GameState.new_game()
+	Spedizione.nuova_partita()
+	Incarichi.nuova_partita()
 
 
 func _test_salvataggio() -> void:

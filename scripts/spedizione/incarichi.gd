@@ -32,6 +32,7 @@ enum Stato { BLOCCATO, DISPONIBILE, ATTIVO, PRONTO, FATTO }
 const FILE_INCARICHI: String = "res://data/incarichi/incarichi.json"
 const FILE_ABITANTI: String = "res://data/incarichi/abitanti.json"
 const PREFISSO_FLAG: String = "incarico:"
+const FLAG_TUTORIAL: String = "tutorial_fatto"
 
 ## Incarichi presi: id -> lista con l'avanzamento di ogni obiettivo (per "apri" e "rientra").
 var attivi: Dictionary = {}
@@ -43,6 +44,9 @@ var reputazione: Dictionary = {}
 var _incarichi: Dictionary = {}
 var _abitanti: Dictionary = {}
 var _pronti: Dictionary = {}
+## Testo dell'incarico seguito già mandato all'interfaccia.
+var _testo_a_schermo: String = ""
+var _seguito_in_attesa: bool = false
 
 
 func _ready() -> void:
@@ -55,6 +59,13 @@ func _ready() -> void:
 	GameState.new_game_started.connect(nuova_partita)
 	DialogueManager.dialogue_event.connect(_su_evento_dialogo)
 	SaveManager.register_provider("incarichi", get_save_data, load_save_data)
+	# L'incarico seguito si rilegge a ogni cambiamento che può toccarne il testo.
+	for segnale: Signal in [incarico_accettato, incarico_abbandonato, incarico_aggiornato, incarico_pronto]:
+		segnale.connect(_chiedi_seguito.unbind(1))
+	incarico_completato.connect(_chiedi_seguito.unbind(2))
+	Spedizione.magazzino.changed.connect(_chiedi_seguito)
+	GameState.inventory.changed.connect(_chiedi_seguito)
+	GameState.flag_changed.connect(_su_flag)
 
 
 func nuova_partita() -> void:
@@ -62,6 +73,8 @@ func nuova_partita() -> void:
 	completati.clear()
 	reputazione.clear()
 	_pronti.clear()
+	_testo_a_schermo = ""
+	_chiedi_seguito()
 
 
 # ---------------------------------------------------------------- lettura
@@ -146,6 +159,74 @@ func punti_al_prossimo_livello(abitante: StringName) -> int:
 		if int(soglia) > punti(abitante):
 			return int(soglia) - punti(abitante)
 	return 0
+
+
+# ---------------------------------------------------------------- incarico seguito
+
+## L'incarico mostrato a schermo: il primo pronto da consegnare, altrimenti il primo in corso
+## (nell'ordine del file, che è l'ordine della catena). &"" se non ce ne sono.
+func seguito() -> StringName:
+	var primo: StringName = &""
+	for id: String in _incarichi:
+		if not attivi.has(id):
+			continue
+		if _obiettivi_a_posto(id):
+			return StringName(id)
+		if primo == &"":
+			primo = StringName(id)
+	return primo
+
+
+## Cosa fare adesso, in una riga: l'obiettivo dell'incarico seguito con il conteggio, "torna da..." quando
+## è pronto, oppure chi ha un incarico da dare. "" se non c'è niente da proporre.
+func testo_seguito() -> String:
+	var id: StringName = seguito()
+	if id == &"":
+		for libero: String in _incarichi:
+			if stato(StringName(libero)) == Stato.DISPONIBILE:
+				return "Parla con %s: ha un incarico per te" % _nome_abitante(str(_incarichi[libero].get("abitante", "")))
+		return ""
+	var titolo: String = str(dati(id).get("titolo", String(id)))
+	if stato(id) == Stato.PRONTO:
+		return "%s: torna da %s" % [titolo, _nome_abitante(str(dati(id).get("abitante", "")))]
+	for voce: Dictionary in avanzamento(id):
+		if int(voce["fatti"]) < int(voce["richiesti"]):
+			return "%s: %s %d/%d" % [titolo, str(voce["testo"]).replace(": ", " "), int(voce["fatti"]), int(voce["richiesti"])]
+	return titolo
+
+
+func _nome_abitante(abitante: String) -> String:
+	return str(_abitanti.get(abitante, {}).get("nome", "la bacheca del campo")) if abitante != "" else "la bacheca del campo"
+
+
+func _su_flag(nome: String, _valore: Variant) -> void:
+	if nome == FLAG_TUTORIAL:
+		_chiedi_seguito()
+
+
+## Più cambiamenti nello stesso fotogramma (zaino, magazzino, segnali) diventano un solo aggiornamento,
+## fatto dopo che chi ha causato il cambiamento ha finito (il tutorial chiude il suo riquadro per ultimo).
+func _chiedi_seguito() -> void:
+	if _seguito_in_attesa:
+		return
+	_seguito_in_attesa = true
+	_mostra_seguito.call_deferred()
+
+
+func _mostra_seguito() -> void:
+	_seguito_in_attesa = false
+	var interfaccia: Node = get_node_or_null(^"/root/Interfaccia")
+	if interfaccia == null or not interfaccia.has_method(&"mostra_obiettivo"):
+		return
+	# Finché c'è il tutorial il riquadro è suo.
+	if not bool(GameState.get_flag(FLAG_TUTORIAL, false)):
+		_testo_a_schermo = ""
+		return
+	var testo: String = testo_seguito()
+	if testo == _testo_a_schermo and str(interfaccia.get(&"obiettivo")) == testo:
+		return
+	_testo_a_schermo = testo
+	interfaccia.call(&"mostra_obiettivo", testo, false)
 
 
 # ---------------------------------------------------------------- comandi
@@ -264,6 +345,7 @@ func load_save_data(data: Dictionary) -> void:
 	for abitante: String in punti_salvati:
 		reputazione[abitante] = int(punti_salvati[abitante])
 	_controlla_pronti(false)
+	_chiedi_seguito()
 
 
 # ---------------------------------------------------------------- interni

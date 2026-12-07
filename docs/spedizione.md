@@ -280,6 +280,8 @@ Incarichi.disponibili(&"hjalda")     # incarichi che si possono prendere ora
 Incarichi.in_corso()                 # presi, in corso o pronti
 Incarichi.stato(id)                  # Stato.BLOCCATO, DISPONIBILE, ATTIVO, PRONTO, FATTO
 Incarichi.avanzamento(id)            # [{ testo, fatti, richiesti }...]
+Incarichi.seguito()                  # l'incarico mostrato a schermo: il primo pronto, poi il primo in corso (ordine del file)
+Incarichi.testo_seguito()            # "Titolo: Porta Legno 2/6", "Titolo: torna da Hjalda", "Parla con Hjalda: ha un incarico per te"
 Incarichi.accetta(id)                # false se non disponibile o se sono già 3
 Incarichi.abbandona(id)
 Incarichi.consegna(id)               # ritorna { reputazione, oggetti, abitante }
