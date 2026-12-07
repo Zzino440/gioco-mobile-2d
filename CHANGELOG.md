@@ -22,7 +22,7 @@
 
 ## Storia
 
-## [0.42.0] 2026-12-07 — Interfaccia in stile Frostborn, primo passo: caratteri, caselle e cornici
+## [0.42.0] 2026-12-07 — Interfaccia in stile Frostborn: caratteri, caselle, cornici e comandi in gioco
 
 **Autore**: Claude (thread interfaccia)
 
@@ -36,11 +36,19 @@
   CREDITS.md); tolti Cinzel e Alegreya Sans. I testi passano dal crema al bianco freddo.
 - Banco: righe degli ingredienti un po' più strette, perché il nuovo carattere è più alto.
 - Il nome degli oggetti comuni nella scheda dello zaino è bianco (l'oro resta per premi e "ora puoi creare").
+- Comandi in gioco come in Frostborn: gruppo compatto nell'angolo in basso a destra, pulsante d'attacco più
+  piccolo (160 px) con l'anello azzurro e l'icona dell'arma indossata (a mani nude la spada), schivata,
+  pozione e abilità a ventaglio attorno (104 px), dischi scuri con un filo sottile. Durante la ricarica le
+  abilità mostrano lo spicchio e i secondi che mancano. Al tocco ogni pulsante si stringe un attimo e torna.
+  Joystick con l'anello interno azzurro, pulsante contestuale ("Saccheggia", "Forgia"...) scuro con il bordo
+  azzurro.
 
 ### Test eseguiti
 - `tests/test_interfaccia.tscn` 44/0, `tests/test_sistemi.tscn` 215/0, `tests/test_tutorial.tscn` 29/0.
 - `tests/misura_prestazioni.tscn`: interfaccia 45 draw call (budget 50), nessun budget superato.
-- Screenshot con xvfb a 1280x720 di zaino, banco, menu di pausa e mappa del mondo.
+- `tests/test_abilita.tscn` 48/0.
+- Screenshot con xvfb a 1280x720 di zaino, banco, menu di pausa, mappa del mondo e comandi in gioco con le
+  due abilità in ricarica.
 
 ## [0.41.0] 2026-12-07 — Bosco dei Lupi e Pietraia del Tumulo sulla mappa del mondo
 

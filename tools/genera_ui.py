@@ -261,7 +261,7 @@ VETRO_PREMUTO = (34, 30, 22, 200)
 
 
 def disco_moderno(nome: str, lato: int, filo: float, premuto: bool = False, buco: bool = False,
-                  fondo=VETRO, colore_filo=ORO) -> None:
+                  fondo=VETRO, colore_filo=ORO, filo_premuto=ORO_CHIARO) -> None:
     """Pulsante rotondo: disco di vetro scuro con un filo d'oro sottile e un'ombra morbida."""
     sc = 4
     L = lato * sc
@@ -278,7 +278,7 @@ def disco_moderno(nome: str, lato: int, filo: float, premuto: bool = False, buco
     ImageDraw.Draw(luce).ellipse([c - r * 0.8, c - r * 0.95, c + r * 0.8, c + r * 0.15], fill=(255, 255, 255, 14))
     img.alpha_composite(luce.filter(ImageFilter.GaussianBlur(6 * sc)))
     d = ImageDraw.Draw(img)
-    filo_col = ORO_CHIARO if premuto else colore_filo
+    filo_col = filo_premuto if premuto else colore_filo
     d.ellipse([c - r, c - r, c + r, c + r], outline=filo_col, width=int(filo * sc))
     if buco:
         foro = Image.new("L", (L, L), 255)
@@ -303,7 +303,7 @@ def riquadro_moderno(nome: str, lato: int = 96, premuto: bool = False) -> None:
     _riduci(img, lato, nome)
 
 
-def pillola(nome: str, w: int = 256, h: int = 72, premuto: bool = False) -> None:
+def pillola(nome: str, w: int = 256, h: int = 72, premuto: bool = False, ghiaccio: bool = False) -> None:
     """Pulsante contestuale a pillola ("Forgia", "Saccheggia"): oro pieno, si nota subito."""
     sc = 4
     W, H = w * sc, h * sc
@@ -312,8 +312,11 @@ def pillola(nome: str, w: int = 256, h: int = 72, premuto: bool = False) -> None
     ombra = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     ImageDraw.Draw(ombra).rounded_rectangle([m, m + 2 * sc, W - m, H - m + 2 * sc], (H - 2 * m) // 2, fill=(0, 0, 0, 110))
     img.alpha_composite(ombra.filter(ImageFilter.GaussianBlur(3 * sc)))
-    corpo = sfumatura(W, H, (246, 214, 140, 255) if not premuto else (200, 160, 90, 255),
-                      (206, 160, 86, 255) if not premuto else (170, 128, 64, 255))
+    if ghiaccio:
+        corpo = sfumatura(W, H, (14, 24, 32, 235) if not premuto else (30, 70, 82, 245), (7, 12, 18, 235) if not premuto else (20, 50, 60, 245))
+    else:
+        corpo = sfumatura(W, H, (246, 214, 140, 255) if not premuto else (200, 160, 90, 255),
+                          (206, 160, 86, 255) if not premuto else (170, 128, 64, 255))
     maschera = Image.new("L", (W, H), 0)
     ImageDraw.Draw(maschera).rounded_rectangle([m, m, W - m, H - m], (H - 2 * m) // 2, fill=255)
     img.paste(corpo, (0, 0), maschera)
@@ -321,11 +324,15 @@ def pillola(nome: str, w: int = 256, h: int = 72, premuto: bool = False) -> None
     d = ImageDraw.Draw(img)
     rc = (H - 2 * m) / 2 - 5 * sc
     cx, cy = m + (H - 2 * m) / 2, H / 2
-    d.ellipse([cx - rc, cy - rc, cx + rc, cy + rc], fill=(14, 18, 26, 235))
+    if ghiaccio:
+        d.rounded_rectangle([m, m, W - m, H - m], (H - 2 * m) // 2, outline=ACCENTO, width=int(2 * sc))
+        d.ellipse([cx - rc, cy - rc, cx + rc, cy + rc], fill=(95, 214, 230, 60), outline=ACCENTO, width=int(1.5 * sc))
+    else:
+        d.ellipse([cx - rc, cy - rc, cx + rc, cy + rc], fill=(14, 18, 26, 235))
     img.resize((w, h), Image.LANCZOS).save(os.path.join(CARTELLA, nome))
 
 
-def joystick_moderno(lato: int = 224) -> None:
+def joystick_moderno(lato: int = 224, interno=(240, 214, 150, 60)) -> None:
     sc = 4
     L = lato * sc
     c = L / 2
@@ -334,7 +341,7 @@ def joystick_moderno(lato: int = 224) -> None:
     r = (lato / 2 - 4) * sc
     d.ellipse([c - r, c - r, c + r, c + r], fill=(10, 14, 22, 70), outline=(255, 255, 255, 80), width=int(2.5 * sc))
     ro = r - 10 * sc
-    d.ellipse([c - ro, c - ro, c + ro, c + ro], outline=(240, 214, 150, 60), width=int(1.5 * sc))
+    d.ellipse([c - ro, c - ro, c + ro, c + ro], outline=interno, width=int(1.5 * sc))
     _riduci(img, lato, "joystick_anello.png")
     lato_l = 96
     L = lato_l * sc
@@ -553,6 +560,20 @@ def separatore_ghiaccio(nome: str, w: int = 256, h: int = 24) -> None:
     img.save(os.path.join(CARTELLA, nome))
 
 
+def hud_ghiaccio() -> None:
+    """Comandi in gioco nello stile ghiaccio: dischi scuri e sottili, l'attacco con l'anello azzurro."""
+    fondo = (7, 12, 18, 190)
+    bianco = (238, 244, 246, 110)
+    chiaro = (170, 240, 250, 255)
+    disco_moderno("azione_grande.png", 200, 3.5, fondo=fondo, colore_filo=ACCENTO, filo_premuto=chiaro)
+    disco_moderno("azione_grande_premuto.png", 200, 5, premuto=True, fondo=fondo, colore_filo=ACCENTO, filo_premuto=chiaro)
+    disco_moderno("azione.png", 128, 2, fondo=fondo, colore_filo=bianco, filo_premuto=chiaro)
+    disco_moderno("azione_premuto.png", 128, 3, premuto=True, fondo=fondo, colore_filo=bianco, filo_premuto=chiaro)
+    pillola("pillola.png", ghiaccio=True)
+    pillola("pillola_premuto.png", premuto=True, ghiaccio=True)
+    joystick_moderno(interno=(95, 214, 230, 70))
+
+
 def schermate_ghiaccio() -> None:
     """Cornici delle schermate (zaino, banco, menu, bottino, mappa) nello stile ghiaccio, stessi nomi e margini."""
     pannello_ghiaccio("pannello.png")
@@ -585,7 +606,7 @@ def main() -> None:
     pillola("pillola.png")
     pillola("pillola_premuto.png", premuto=True)
     # barra.png non serve più: BarraRisorsa disegna la barra con uno StyleBoxFlat.
-    joystick_moderno()
+    hud_ghiaccio()
     minimappa()
     mappa_moderna()
 
