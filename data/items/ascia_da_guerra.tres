@@ -15,6 +15,7 @@ value = 90
 usable = false
 effect = &""
 effect_value = 0.0
+durabilita = 110
 equip_slot = &"arma"
 attack_bonus = 18
 due_mani = true

@@ -26,6 +26,8 @@ signal caduta(esito: Dictionary)
 ## Il sacco a terra è nato, cambiato o sparito (leggere `sacco`).
 signal sacco_cambiato
 signal equipaggiamento_cambiato(slot: StringName)
+## Un pezzo indossato si è consumato del tutto. `rimpiazzato` = ce n'era un altro uguale nello zaino.
+signal equip_rotto(slot: StringName, oggetto: ItemData, rimpiazzato: bool)
 ## Sono cambiati i posti sicuri (numero, contenuto della sacca o pezzi protetti).
 signal posti_sicuri_cambiati
 ## Un contenitore è stato aperto. contenuto = [[id, quantità]...], raro = c'è almeno un oggetto raro.
@@ -38,6 +40,8 @@ enum Fase { ACCAMPAMENTO, IN_SPEDIZIONE, ESTRAZIONE }
 const SLOT_EQUIP: Array[StringName] = [&"arma", &"scudo", &"elmo", &"corazza", &"stivali", &"amuleto", &"sacca"]
 ## La sacca indossata non si perde mai: è lei a proteggere il resto.
 const SLOT_SACCA: StringName = &"sacca"
+## Pezzi che si consumano a ogni colpo subito.
+const SLOT_DIFESA: Array[StringName] = [&"scudo", &"elmo", &"corazza"]
 const CARTELLA_ZONE: String = "res://data/zone"
 const FILE_REGOLE: String = "res://data/spedizione/regole.json"
 
@@ -601,6 +605,38 @@ func togli_equip(slot: StringName, verso: Inventory = null) -> bool:
 	equipaggiamento_cambiato.emit(slot)
 	assicura_corredo_base()
 	return true
+
+
+## Consuma di un colpo il pezzo indossato in uno slot (l'arma a ogni colpo andato a segno, scudo, elmo e
+## corazza a ogni colpo subito). Il corredo base e i pezzi senza durabilità non si consumano mai.
+## Ritorna true se il pezzo si è rotto: si passa a una copia uguale dello zaino, se c'è; se no lo slot resta
+## vuoto, e per l'arma torna subito in mano quella del corredo base (non si resta mai a mani nude).
+func consuma_equip(slot: StringName, quanto: int = 1) -> bool:
+	var pezzo: ItemData = equip.get(slot)
+	if pezzo == null or pezzo.durabilita <= 0 or _e_corredo_base(pezzo):
+		return false
+	if not GameState.consuma_durabilita(pezzo.id, quanto):
+		return false
+	equip.erase(slot)
+	equip_protetti.erase(slot)
+	var rimpiazzato: bool = zaino.has_item(pezzo.id) and zaino.remove_item(pezzo, 1)
+	if rimpiazzato:
+		equip[slot] = pezzo
+	else:
+		var base: ItemData = _oggetto((_regole.get("corredo_base", {}) as Dictionary).get(String(slot), ""))
+		if base != null:
+			equip[slot] = base
+	_aggiorna_posti_sicuri()
+	print("[gioco] equipaggiamento rotto: %s" % pezzo.display_name)
+	equip_rotto.emit(slot, pezzo, rimpiazzato)
+	equipaggiamento_cambiato.emit(slot)
+	return true
+
+
+## Un colpo subito consuma scudo, elmo e corazza indossati.
+func consuma_difese() -> void:
+	for slot: StringName in SLOT_DIFESA:
+		consuma_equip(slot)
 
 
 ## All'accampamento, chi non possiede più niente da indossare in uno slot del corredo base (regole.json)

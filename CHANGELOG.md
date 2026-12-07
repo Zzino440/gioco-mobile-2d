@@ -22,6 +22,102 @@
 
 ## Storia
 
+## [0.48.0] 2026-12-07 — Armi e armature che si consumano
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- Gameplay, decisione di Lorenzo (durabilità come in Frostborn, dopo gli attrezzi della 0.45.0): anche **armi e armature si consumano e si rompono**. L'arma perde un punto a ogni colpo andato a segno (uno solo anche se prende più nemici; i colpi a vuoto e quelli sugli alberi non contano). Scudo, elmo e corazza perdono un punto ciascuno a ogni colpo che toglie vita; un colpo schivato non consuma niente.
+- Quando un pezzo si rompe compare "Ascia di ferro: rotto!" sopra il personaggio. Se nello zaino c'è una copia uguale la si indossa da sola; se no lo slot resta vuoto e parte il banner "Rifallo al banco da lavoro". Per l'arma torna subito in mano l'ascia del viandante: non si resta mai a mani nude.
+- Durabilità: ascia di ferro 120 colpi (circa 30 nemici della valle), ascia da guerra 110, ascia runica 220; scudo di legno 35 colpi subiti, scudo di betulla 45, corazza di pelle 60, elmo di ferro 70. L'ascia del viandante, gli amuleti, le rune e la sacca non si consumano.
+- Codice: `Spedizione.consuma_equip(slot)`, `consuma_difese()`, segnale `equip_rotto(slot, oggetto, rimpiazzato)`; chiamati da `Player._colpisci` e `Player.take_damage`. L'usura usa la stessa API degli attrezzi (`GameState.durabilita_rimasta`), quindi la barra della durabilità dello zaino vale anche per questi pezzi. Regole e tabella in `docs/bilanciamento.md` ("Usura di armi e armature").
+- Bot: nuova colonna "Armi e armature rotte".
+
+### Test eseguiti
+- Tutti i test headless di `tests/`: verdi. Nuova sezione "usura dell'equipaggiamento" in `test_spedizione` (317 controlli): corredo base eterno, consumo, rottura con e senza copia di scorta, difesa che cala.
+- Bot playtest 180 s nelle quattro zone, prima (main 0.47.1) e dopo, semi 0 e 1: tutte le soglie rispettate, nessun pezzo rotto in 3 minuti per stile (il bot fa circa 60 colpi a segno).
+
+#### valle
+
+Prima (main 0.47.1, seme 0):
+
+| Stile | Uccisioni | Tempo per uccisione | Colpi subiti | Danni al minuto (% vita) | Morti | Risorse al minuto | Primo crafting | Incarichi | Attrezzi rotti (rifatti) | Zona vista | Incastrato |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| attacco | 14 | 1.34 s | 17 | 106.7 | 3 | 8.0 | n/d | 0 | 0 (0) | 71.0% | 23 |
+| schiva | 11 | 3.97 s | 0 | 0.0 | 0 | 11.7 | 36.3 s (lingotto_di_ferro) | 0 | 0 (0) | 85.0% | 17 |
+| raccoglitore | 11 | 10.6 s | 0 | 0.0 | 0 | 32.7 | 2.0 s (pozione_cura) | 1 | 0 (0) | 64.0% | 11 |
+| esploratore | 15 | 8.77 s | 2 | 10.0 | 0 | 20.7 | 40.4 s (lingotto_di_ferro) | 0 | 0 (0) | 96.0% | 17 |
+
+Dopo (seme 0):
+
+| Stile | Uccisioni | Tempo per uccisione | Colpi subiti | Danni al minuto (% vita) | Morti | Risorse al minuto | Primo crafting | Incarichi | Attrezzi rotti (rifatti) | Armi e armature rotte | Zona vista | Incastrato |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| attacco | 11 | 1.09 s | 14 | 95.0 | 2 | 11.3 | n/d | 0 | 0 (0) | 0 | 86.0% | 24 |
+| schiva | 14 | 4.87 s | 0 | 0.0 | 0 | 10.0 | 35.3 s (lingotto_di_ferro) | 0 | 0 (0) | 0 | 60.0% | 13 |
+| raccoglitore | 11 | 18.13 s | 1 | 3.3 | 0 | 30.7 | 9.1 s (piccone_di_pietra) | 2 | 0 (0) | 0 | 68.0% | 9 |
+| esploratore | 16 | 3.22 s | 1 | 8.3 | 0 | 17.3 | 46.5 s (lingotto_di_ferro) | 0 | 0 (0) | 0 | 86.0% | 14 |
+
+#### gola_di_frassino
+
+Prima (main 0.47.1, seme 0):
+
+| Stile | Uccisioni | Tempo per uccisione | Colpi subiti | Danni al minuto (% vita) | Morti | Risorse al minuto | Primo crafting | Incarichi | Attrezzi rotti (rifatti) | Zona vista | Incastrato |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| attacco | 9 | 3.29 s | 7 | 25.7 | 0 | 4.7 | n/d | 0 | 0 (0) | 100.0% | 4 |
+| schiva | 9 | 5.35 s | 4 | 14.7 | 0 | 5.3 | n/d | 0 | 0 (0) | 100.0% | 1 |
+| raccoglitore | 9 | 6.11 s | 6 | 22.0 | 0 | 28.0 | 3.0 s (accetta_di_pietra) | 0 | 0 (0) | 100.0% | 3 |
+| esploratore | 15 | 9.17 s | 6 | 22.0 | 0 | 16.3 | 90.1 s (accetta_di_ferro) | 0 | 0 (0) | 100.0% | 1 |
+
+Dopo (seme 0):
+
+| Stile | Uccisioni | Tempo per uccisione | Colpi subiti | Danni al minuto (% vita) | Morti | Risorse al minuto | Primo crafting | Incarichi | Attrezzi rotti (rifatti) | Armi e armature rotte | Zona vista | Incastrato |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| attacco | 9 | 3.44 s | 17 | 88.3 | 2 | 11.7 | 66.7 s (lingotto_di_ferro) | 0 | 0 (0) | 0 | 98.0% | 10 |
+| schiva | 9 | 6.87 s | 3 | 13.0 | 0 | 5.7 | n/d | 0 | 0 (0) | 0 | 100.0% | 2 |
+| raccoglitore | 9 | 8.89 s | 5 | 18.3 | 0 | 25.7 | 3.0 s (accetta_di_pietra) | 0 | 0 (0) | 0 | 100.0% | 3 |
+| esploratore | 16 | 7.96 s | 2 | 7.3 | 0 | 11.7 | 72.8 s (pozione_cura) | 0 | 0 (0) | 0 | 100.0% | 1 |
+
+#### bosco
+
+Prima (main 0.47.1, seme 0):
+
+| Stile | Uccisioni | Tempo per uccisione | Colpi subiti | Danni al minuto (% vita) | Morti | Risorse al minuto | Primo crafting | Incarichi | Attrezzi rotti (rifatti) | Zona vista | Incastrato |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| attacco | 9 | 1.49 s | 4 | 13.3 | 0 | 4.7 | 38.5 s (pozione_cura) | 0 | 0 (0) | 98.0% | 5 |
+| schiva | 9 | 5.69 s | 0 | 0.0 | 0 | 4.7 | 60.8 s (pozione_cura) | 0 | 0 (0) | 98.0% | 5 |
+| raccoglitore | 9 | 3.14 s | 0 | 0.0 | 0 | 31.7 | 5.0 s (pozione_cura) | 0 | 0 (0) | 98.0% | 5 |
+| esploratore | 16 | 3.5 s | 0 | 0.0 | 0 | 7.7 | 28.3 s (pozione_cura) | 0 | 0 (0) | 100.0% | 4 |
+
+Dopo (seme 0):
+
+| Stile | Uccisioni | Tempo per uccisione | Colpi subiti | Danni al minuto (% vita) | Morti | Risorse al minuto | Primo crafting | Incarichi | Attrezzi rotti (rifatti) | Armi e armature rotte | Zona vista | Incastrato |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| attacco | 9 | 1.8 s | 3 | 10.0 | 0 | 5.3 | 40.5 s (pozione_cura) | 0 | 0 (0) | 0 | 98.0% | 6 |
+| schiva | 9 | 7.37 s | 1 | 3.3 | 0 | 4.7 | 63.8 s (pozione_cura) | 0 | 0 (0) | 0 | 98.0% | 2 |
+| raccoglitore | 9 | 2.32 s | 1 | 3.3 | 0 | 32.3 | 5.0 s (pozione_cura) | 0 | 0 (0) | 0 | 93.0% | 4 |
+| esploratore | 12 | 3.97 s | 1 | 3.3 | 0 | 7.7 | 82.1 s (lingotto_di_ferro) | 0 | 0 (0) | 0 | 100.0% | 1 |
+
+#### pietraia
+
+Prima (main 0.47.1, seme 0):
+
+| Stile | Uccisioni | Tempo per uccisione | Colpi subiti | Danni al minuto (% vita) | Morti | Risorse al minuto | Primo crafting | Incarichi | Attrezzi rotti (rifatti) | Zona vista | Incastrato |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| attacco | 7 | 1.73 s | 7 | 21.3 | 0 | 5.3 | n/d | 0 | 0 (0) | 100.0% | 8 |
+| schiva | 7 | 3.21 s | 2 | 5.3 | 0 | 7.3 | n/d | 0 | 0 (0) | 100.0% | 5 |
+| raccoglitore | 7 | 6.24 s | 5 | 13.3 | 0 | 33.3 | 36.3 s (piccone_di_pietra) | 0 | 0 (0) | 100.0% | 5 |
+| esploratore | 10 | 15.66 s | 0 | 0.0 | 0 | 7.3 | 53.6 s (accetta_di_pietra) | 0 | 0 (0) | 100.0% | 6 |
+
+Dopo (seme 0):
+
+| Stile | Uccisioni | Tempo per uccisione | Colpi subiti | Danni al minuto (% vita) | Morti | Risorse al minuto | Primo crafting | Incarichi | Attrezzi rotti (rifatti) | Armi e armature rotte | Zona vista | Incastrato |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| attacco | 7 | 1.84 s | 7 | 20.0 | 0 | 7.7 | 76.0 s (piccone_di_pietra) | 0 | 0 (0) | 0 | 100.0% | 9 |
+| schiva | 7 | 5.37 s | 5 | 13.3 | 0 | 7.0 | n/d | 0 | 0 (0) | 0 | 100.0% | 6 |
+| raccoglitore | 7 | 7.74 s | 4 | 10.7 | 0 | 34.3 | 16.1 s (pozione_cura) | 0 | 1 (1) | 0 | 100.0% | 4 |
+| esploratore | 12 | 35.94 s | 6 | 18.7 | 0 | 7.3 | 120.5 s (accetta_di_pietra) | 0 | 0 (0) | 0 | 100.0% | 4 |
+
+
 ## [0.47.1] 2026-12-07 — Oggetti dell'accampamento fatti in casa
 
 **Autore**: Lorenzo Belli con Claude Code
