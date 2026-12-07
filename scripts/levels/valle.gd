@@ -29,7 +29,7 @@ const MASSI: Array[String] = ["masso_1", "masso_2", "masso_3"]
 ## Tinte dei modelli nostri: le texture sono chiare e neutre, il tono freddo della valle lo dà la tinta.
 const CORTECCIA_SPOGLI: Color = Color(0.62, 0.58, 0.58)
 const TINTA_PIETRA: Color = Color(0.5, 0.53, 0.6)
-const TINTA_CESPUGLIO: Color = Color(0.85, 0.9, 0.85)
+const TINTA_CESPUGLIO: Color = Color(0.95, 1.0, 0.93)
 ## Altezza degli alberi spogli, come un abete medio.
 const ALTEZZA_SPOGLI: float = 4.6
 ## Tinta delle fronde dell'abete (la texture è già verde-azzurra, i pini Quaternius invece vanno scuriti).
@@ -269,9 +269,9 @@ func _crea_terreno() -> void:
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, dati)
 	var materiale: ShaderMaterial = ShaderMaterial.new()
 	materiale.shader = SHADER_TERRENO
-	materiale.set_shader_parameter(&"neve_pulita", load(TEXTURE_TERRENO + "snow_02_diff_1k.jpg"))
-	materiale.set_shader_parameter(&"neve_sporca", load(TEXTURE_TERRENO + "snow_field_aerial_col_1k.jpg"))
-	materiale.set_shader_parameter(&"roccia_foto", load(TEXTURE_TERRENO + "rock_face_04_diff_1k.jpg"))
+	materiale.set_shader_parameter(&"neve_pulita", load(TEXTURE_TERRENO + "neve_compatta.jpg"))
+	materiale.set_shader_parameter(&"neve_sporca", load(TEXTURE_TERRENO + "neve_rada.jpg"))
+	materiale.set_shader_parameter(&"roccia_foto", load(TEXTURE_TERRENO + "roccia_parete.jpg"))
 	materiale.set_shader_parameter(&"sentieri", _mappa_sentieri())
 	materiale.set_shader_parameter(&"lato_terreno", CELLE * CELLA)
 	mesh.surface_set_material(0, materiale)
@@ -599,8 +599,9 @@ func _spargi_natura() -> void:
 		["natura/sasso_3.gltf", 45, 0.6, 1.3, TINTA_PIETRA, 0.15],
 		["natura/sasso_4.gltf", 45, 0.6, 1.3, TINTA_PIETRA, 0.15],
 		# Cespugli bassi coperti di neve: rompono le distese bianche senza bloccare il passo.
-		["natura/cespuglio_1.gltf", 35, 0.55, 1.0, TINTA_CESPUGLIO, 0.3],
-		["natura/cespuglio_2.gltf", 35, 0.55, 1.0, TINTA_CESPUGLIO, 0.3],
+		# Stesso modello in due taglie (cespuglio_3, 1,8 m a scala 1): i piccoli sono i più numerosi.
+		["natura/cespuglio_3.gltf", 35, 0.5, 0.7, TINTA_CESPUGLIO, 0.3],
+		["natura/cespuglio_3.gltf", 35, 0.7, 0.95, TINTA_CESPUGLIO, 0.3],
 	]
 	for dati: Array in minuzie:
 		var mesh: Mesh = _mesh_innevata(dati[0], dati[5], dati[4], 0.0, dati[4])

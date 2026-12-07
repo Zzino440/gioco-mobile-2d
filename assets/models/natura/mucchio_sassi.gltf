@@ -15,14 +15,12 @@
 	"nodes": [
 		{
 			"mesh": 0,
-			"name": "cespuglio_2"
+			"name": "mucchio_sassi"
 		}
 	],
 	"materials": [
 		{
-			"alphaMode": "MASK",
-			"doubleSided": true,
-			"name": "Leaves_Cespuglio",
+			"name": "Pietra",
 			"pbrMetallicRoughness": {
 				"baseColorTexture": {
 					"index": 0
@@ -30,12 +28,12 @@
 				"metallicFactor": 0,
 				"roughnessFactor": 0.8999999761581421
 			},
-			"alphaCutoff": 0.5
+			"doubleSided": false
 		}
 	],
 	"meshes": [
 		{
-			"name": "cespuglio_2",
+			"name": "mucchio_sassi",
 			"primitives": [
 				{
 					"attributes": {
@@ -58,69 +56,69 @@
 	"images": [
 		{
 			"mimeType": "image/png",
-			"name": "cespuglio_foglie.png",
-			"uri": "cespuglio_foglie.png"
+			"name": "pietra_natura.png",
+			"uri": "pietra_natura.png"
 		}
 	],
 	"accessors": [
 		{
 			"bufferView": 0,
 			"componentType": 5126,
-			"count": 300,
+			"count": 326,
 			"max": [
-				1.2538117170333862,
-				0.8628780245780945,
-				1.2330814599990845
+				0.43991976976394653,
+				0.34739047288894653,
+				0.3805585503578186
 			],
 			"min": [
-				-1.1673805713653564,
-				-0.12752817571163177,
-				-1.2654807567596436
+				-0.4037593603134155,
+				-0.026399999856948853,
+				-0.4311915338039398
 			],
 			"type": "VEC3"
 		},
 		{
 			"bufferView": 1,
 			"componentType": 5126,
-			"count": 300,
+			"count": 326,
 			"type": "VEC3"
 		},
 		{
 			"bufferView": 2,
 			"componentType": 5126,
-			"count": 300,
+			"count": 326,
 			"type": "VEC2"
 		},
 		{
 			"bufferView": 3,
 			"componentType": 5123,
-			"count": 960,
+			"count": 579,
 			"type": "SCALAR"
 		}
 	],
 	"bufferViews": [
 		{
 			"buffer": 0,
-			"byteLength": 3600,
+			"byteLength": 3912,
 			"byteOffset": 0,
 			"target": 34962
 		},
 		{
 			"buffer": 0,
-			"byteLength": 3600,
-			"byteOffset": 3600,
+			"byteLength": 3912,
+			"byteOffset": 3912,
 			"target": 34962
 		},
 		{
 			"buffer": 0,
-			"byteLength": 2400,
-			"byteOffset": 7200,
+			"byteLength": 2608,
+			"byteOffset": 7824,
 			"target": 34962
 		},
 		{
 			"buffer": 0,
-			"byteLength": 1920,
-			"byteOffset": 9600,
+			"byteLength": 1158,
+			"byteOffset": 10432,
 			"target": 34963
 		}
 	],
@@ -132,8 +130,8 @@
 	],
 	"buffers": [
 		{
-			"byteLength": 11520,
-			"uri": "cespuglio_2.bin"
+			"byteLength": 11592,
+			"uri": "mucchio_sassi.bin"
 		}
 	]
 }

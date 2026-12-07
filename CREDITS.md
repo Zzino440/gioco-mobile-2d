@@ -15,14 +15,6 @@ Quando si aggiunge un asset, aggiungere una riga a questa tabella nello stesso c
 | Case dell'accampamento (muri, porte, finestre, tetti, comignoli), steccati, carro, casse | `assets/models/villaggio/` | Medieval Village MegaKit (Standard) | Quaternius | CC0 1.0 | <https://quaternius.itch.io/medieval-village-megakit> |
 | Braciere di pietre del falò | `assets/models/oggetti/stone_fire_pit.*` | Stone Fire Pit | Poly Haven | CC0 1.0 | <https://polyhaven.com/a/stone_fire_pit> |
 
-## Texture
-
-| Cosa | File nel progetto | Nome | Autore | Licenza | Fonte |
-|---|---|---|---|---|---|
-| Neve compatta del terreno | `assets/textures/terreno/snow_02_diff_1k.jpg` | Snow 02 | Poly Haven | CC0 1.0 | <https://polyhaven.com/a/snow_02> |
-| Neve rada con erba secca | `assets/textures/terreno/snow_field_aerial_col_1k.jpg` | Snow Field Aerial | Poly Haven | CC0 1.0 | <https://polyhaven.com/a/snow_field_aerial> |
-| Roccia delle pareti | `assets/textures/terreno/rock_face_04_diff_1k.jpg` | Rock Face 04 | Poly Haven | CC0 1.0 | <https://polyhaven.com/a/rock_face_04> |
-
 Scaricati il 5 dicembre 2026 dalle pagine ufficiali degli autori (Quaternius tramite <https://quaternius.itch.io>, versioni gratuite "Standard").
 
 **CC0 1.0** (<https://creativecommons.org/publicdomain/zero/1.0/>): pubblico dominio, uso libero anche commerciale,
@@ -50,9 +42,11 @@ o disegnati per il progetto: non hanno licenze di terzi.
 
 - Cornici, pannelli, pulsanti, slot e anelli dell'interfaccia (`assets/ui/cornici/`): disegnati da `tools/genera_ui.py`.
 - Icone di comandi e oggetti (`assets/ui/icone/*.svg`): disegnate da `tools/genera_icone.py`.
-- Natura della valle (`assets/models/natura/`): alberi spogli, massi, sassi, cespugli e ciuffi d'erba secca, con le loro
+- Texture del terreno (`assets/textures/terreno/`): neve compatta, neve rada e roccia delle pareti sono disegnate da
+  `tools/terreno/genera_terreno.py` (numpy e Pillow). Nessuna foto di Poly Haven resta nel terreno.
+- Natura della valle (`assets/models/natura/`): alberi spogli, massi, sassi, cespugli, ciuffi d'erba secca, rami secchi e mucchietto di sassi, con le loro
   texture, sono costruiti da `tools/natura/genera_natura.py` (Blender come modulo Python, numpy e Pillow); gli abeti da
-  `tools/abete/varianti_abete.py`; la roccia da scavo è della PR 72. Nessun file dello Stylized Nature MegaKit resta nel gioco.
+  `tools/abete/varianti_abete.py`; la roccia da scavo è della PR 72; il cespuglio (`cespuglio_3`) è un modello nostro fatto in Blender da script (PR 90). Nessun file dello Stylized Nature MegaKit resta nel gioco.
 - Arco, freccia, ascia a due mani, accette e picconi (`assets/models/armi/`): geometria scritta in `tools/crea_armi.gd`.
   `assets/models/armi/scudo.tscn` è solo lo scudo di legno del Fantasy Props MegaKit (vedi sopra) girato in un altro modo.
 

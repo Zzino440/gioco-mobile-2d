@@ -294,6 +294,29 @@ def albero_spoglio(seme: int, altezza: float, raggio: float, rami: int, apertura
 	return forma
 
 
+def rami_secchi(seme: int) -> Forma:
+	"""Rami caduti a terra: tre rami storti, uno sull'altro, con qualche rametto. Da raccogliere a mani nude."""
+	rng = random.Random(seme)
+	forma = Forma()
+	for i, (angolo, lungo, raggio, quota) in enumerate(((0.3, 1.5, 0.07, 0.07), (1.5, 1.25, 0.06, 0.14), (2.5, 1.0, 0.05, 0.1))):
+		d = np.array([math.cos(angolo), math.sin(angolo), 0.0])
+		punti = [-d * lungo * 0.5 + np.array([rng.uniform(-0.1, 0.1), rng.uniform(-0.1, 0.1), quota])]
+		direzioni = []
+		for _k in range(5):
+			d = _unita(d + np.array([rng.uniform(-0.25, 0.25), rng.uniform(-0.25, 0.25), rng.uniform(-0.05, 0.08)]))
+			punti.append(punti[-1] + d * lungo / 5)
+			direzioni.append(d)
+		raggi = [raggio * (1.0 - 0.75 * k / 5) for k in range(6)]
+		tubo(forma, punti, raggi, 5, 1.0, 0.6)
+		for k in (1, 2, 3):
+			if rng.random() < 0.8:
+				lato = _unita(np.cross(direzioni[k], np.array([0.0, 0.0, 1.0]))) * rng.choice((-1, 1))
+				verso = _unita(direzioni[k] * 0.8 + lato + np.array([0.0, 0.0, rng.uniform(0.0, 0.5)]))
+				corto = lungo * rng.uniform(0.2, 0.35)
+				tubo(forma, [punti[k], punti[k] + verso * corto * 0.5 + np.array([0.0, 0.0, 0.02]), punti[k] + verso * corto], [raggi[k] * 0.55, raggi[k] * 0.35, 0.01], 4, 1.0, 0.6)
+	return forma
+
+
 def _blocco(rng: random.Random, suddivisioni: int, misure: tuple, tagli: int) -> tuple:
 	"""Pezzo di roccia: una sfera ammaccata e poi spianata da tagli netti, come pietra spaccata dal gelo."""
 	bm = bmesh.new()
@@ -360,7 +383,7 @@ def roccia(seme: int, pezzi: list, tagli: int = 12, triangoli: int = 0) -> Forma
 		tutti = np.vstack([tutti, vertici])
 		fondo = min(fondo, -0.12 * misure[2])
 	if len(pezzi) > 1:
-		tutti, tutte = _fondi(tutti, tutte, 0.09, triangoli)
+		tutti, tutte = _fondi(tutti, tutte, 0.09 if max(p[1][0] for p in pezzi) > 0.6 else 0.03, triangoli)
 	tutti[:, 2] = np.maximum(tutti[:, 2], fondo)
 	for v in tutti:
 		forma.vertice(v)
@@ -534,9 +557,10 @@ MODELLI = {
 	"sasso_2": (lambda: roccia(302, [(2, (0.23, 0.24, 0.15), (0.0, 0.0, 0.018), 0.0)], 6), "Pietra", TEX_PIETRA, False, 28),
 	"sasso_3": (lambda: roccia(303, [(2, (0.22, 0.17, 0.19), (0.0, 0.0, 0.022), 0.0)], 7), "Pietra", TEX_PIETRA, False, 28),
 	"sasso_4": (lambda: roccia(304, [(2, (0.24, 0.15, 0.12), (0.0, 0.0, 0.014), 0.0)], 5), "Pietra", TEX_PIETRA, False, 28),
+	# Piccole cose da raccogliere a mani nude (nodi "rami_secchi" e "sassi"): basse, senza ostacolo.
+	"rami_secchi": (lambda: rami_secchi(601), "Bark_Spoglio", TEX_CORTECCIA, False, 180),
+	"mucchio_sassi": (lambda: roccia(602, [(2, (0.3, 0.26, 0.22), (0.0, 0.0, 0.03), 0.0), (2, (0.24, 0.2, 0.18), (0.26, 0.06, 0.02), 1.0), (2, (0.22, 0.24, 0.17), (-0.1, 0.25, 0.02), 2.2), (2, (0.2, 0.17, 0.15), (-0.24, -0.1, 0.02), 0.6), (2, (0.19, 0.16, 0.16), (0.09, -0.24, 0.02), 1.7), (2, (0.2, 0.18, 0.17), (0.05, 0.04, 0.2), 2.9)], 7, triangoli=260), "Pietra", TEX_PIETRA, False, 28),
 	# Cespugli bassi a cupola (~2 m di diametro: il gioco li usa a 0,55-1).
-	"cespuglio_1": (lambda: cespuglio(401, 0.95, 1.3, 8, 4), "Leaves_Cespuglio", TEX_CESPUGLIO, True, 180),
-	"cespuglio_2": (lambda: cespuglio(402, 1.1, 1.0, 9, 4), "Leaves_Cespuglio", TEX_CESPUGLIO, True, 180),
 	# Ciuffi d'erba secca (il gioco li usa a 0,5-0,9).
 	"erba_alta": (lambda: erba(501, 38, 1.5, 0.45, 0.45), "Grass", TEX_ERBA, False, 180),
 	"erba_bassa": (lambda: erba(502, 32, 0.95, 0.5, 0.65), "Grass", TEX_ERBA, False, 180),
@@ -550,7 +574,7 @@ def main() -> None:
 	texture_corteccia()
 	texture_pietra()
 	texture_erba()
-	texture_cespuglio()
+	# I cespugli non si generano più qui: nel gioco c'è cespuglio_3 (PR 90). `cespuglio()` resta come ricetta.
 	for nome, (costruisci, materiale, texture, ritaglio, spigoli) in MODELLI.items():
 		if solo in nome:
 			esporta(nome, costruisci(), materiale, texture, ritaglio, spigoli)

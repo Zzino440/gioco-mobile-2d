@@ -2,9 +2,9 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dyf206tbweue2"
-path.s3tc="res://.godot/imported/snow_field_aerial_col_1k.jpg-483ea56fb6f81027feae4498a84be24d.s3tc.ctex"
-path.etc2="res://.godot/imported/snow_field_aerial_col_1k.jpg-483ea56fb6f81027feae4498a84be24d.etc2.ctex"
+uid="uid://dpic73ixu3dy8"
+path.s3tc="res://.godot/imported/roccia_parete.jpg-8136f328f4bf104599fdeb40092444d3.s3tc.ctex"
+path.etc2="res://.godot/imported/roccia_parete.jpg-8136f328f4bf104599fdeb40092444d3.etc2.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
@@ -12,8 +12,8 @@ metadata={
 
 [deps]
 
-source_file="res://assets/textures/terreno/snow_field_aerial_col_1k.jpg"
-dest_files=["res://.godot/imported/snow_field_aerial_col_1k.jpg-483ea56fb6f81027feae4498a84be24d.s3tc.ctex", "res://.godot/imported/snow_field_aerial_col_1k.jpg-483ea56fb6f81027feae4498a84be24d.etc2.ctex"]
+source_file="res://assets/textures/terreno/roccia_parete.jpg"
+dest_files=["res://.godot/imported/roccia_parete.jpg-8136f328f4bf104599fdeb40092444d3.s3tc.ctex", "res://.godot/imported/roccia_parete.jpg-8136f328f4bf104599fdeb40092444d3.etc2.ctex"]
 
 [params]
 
