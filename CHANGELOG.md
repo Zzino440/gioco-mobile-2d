@@ -22,7 +22,7 @@
 
 ## Storia
 
-## [0.43.0] 2026-12-07 — Accetta e piccone in mano quando si raccoglie
+## [0.44.0] 2026-12-07 — Accetta e piccone in mano quando si raccoglie
 
 **Autore**: Lorenzo Belli con Claude Code
 
