@@ -22,6 +22,30 @@
 
 ## Storia
 
+## [0.41.0] 2026-12-07 — Bosco dei Lupi e Pietraia del Tumulo sulla mappa del mondo
+
+**Autore**: Claude (thread gameplay)
+
+### Cosa è cambiato
+- Primo passo delle tre zone iniziali scelte da Lorenzo (valle = casa, una zona di bosco e una rocciosa per le
+  risorse principali). Sulla mappa del mondo compaiono due zone nuove, tutte e due verdi (cadendo non si perde
+  niente): il **Bosco dei Lupi** (legna, erbe, pelli) e la **Pietraia del Tumulo** (pietra, rame, ferro, ossa).
+  Per ora sono chiuse: si aprono quando avranno risorse e nemici (prossime versioni). I nomi sono provvisori.
+- Ogni zona ha già la sua scena fatta col generatore della valle (`scenes/levels/bosco.tscn` con uno stagno
+  gelato, `scenes/levels/pietraia.tscn`), i sentieri, il punto d'arrivo e due pietre del corno per tornare al
+  campo (`scenes/zone/`, `scenes/spedizione/spedizione_<zona>.tscn`, `scenes/raccolta/raccolta_<zona>.tscn`
+  ancora vuota). Dati in `data/zone/bosco.json` e `data/zone/pietraia.json`, ordine in `data/spedizione/mondo.json`.
+- Niente cambia nella valle e nella Gola di Frassino.
+
+### Test eseguiti
+- Nuovo `tests/test_zone_iniziali.tscn` (29 controlli, in CI): le due zone stanno sulla mappa tra la valle e la
+  gola, sono chiuse e dicono perché, sono verdi e protette; aperta la strada la scena si carica, si arriva in
+  spedizione dentro la zona sicura, le due pietre del corno sono raggiungibili e lontane tra loro.
+- `test_spedizione` (295), `test_interfaccia` (48), `test_gola` (48), `test_spedizione_valle` (83) verdi.
+- Foto locali di arrivo e centro delle due zone e della mappa del mondo con i quattro segni.
+- Bot non rilanciato: combattimento, bottino, raccolta e numeri non cambiano, e le zone nuove non hanno ancora
+  niente da giocare.
+
 ## [0.40.1] 2026-12-07 — Banco: ricette da imparare e dove si trova; armi a due mani nello zaino
 
 **Autore**: Claude (thread interfaccia)

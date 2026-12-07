@@ -201,6 +201,9 @@ jobs:
       - name: Test della Gola di Frassino (seconda zona, viaggio e ritorno)
         run: godot --headless res://tests/test_gola.tscn
 
+      - name: Test delle zone delle risorse (Bosco dei Lupi e Pietraia del Tumulo)
+        run: godot --headless res://tests/test_zone_iniziali.tscn
+
       - name: Test del draugr arciere (tiro da lontano, freccia che si evita)
         run: godot --headless res://tests/test_arciere.tscn
 
