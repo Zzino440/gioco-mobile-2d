@@ -22,6 +22,23 @@
 
 ## Storia
 
+## [0.46.2] 2026-12-07 — Oggetti dell'accampamento fatti in casa
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- Grafica: undici oggetti dell'accampamento non vengono più dai pacchetti Quaternius ma da `tools/oggetti/genera_oggetti.py` (Blender come modulo Python, numpy e Pillow): cassa, barile, sacco, secchio, sgabello, panca, tavolo, incudine sul ceppo, torcia, banco da lavoro e rastrelliera. Legno più scuro e credibile, ferro battuto, tela grezza.
+- Tutti usano un solo atlante di colore da 512 px (`assets/models/oggetti/oggetti_nostri.png`) e un solo materiale: nell'accampamento finiscono in meno chiamate di disegno. Pesano da 84 a 406 triangoli l'uno (prima fino a 3.800 per l'incudine).
+- La torcia accanto alla porta era un'applique da muro posata a terra, mezza sepolta: ora è un palo da campo alto 1,45 m con la coppa di ferro (spenta: la fiamma sarebbe un effetto in più, da decidere).
+- Collegati in `accampamento.gd` (stessi punti e stessi ostacoli), nei contenitori del bottino (`cassa`, `sacco`) e nel mucchio lasciato dai nemici. Tolti dalla repo Barrel, Crate_Wooden, Bag, Bucket_Wooden_1, Bench, Stool, Table_Large, Anvil_Log, Torch_Metal, Workbench, WeaponStand e Prop_Crate.
+- Nessun numero di gioco cambia.
+
+### Test eseguiti
+- Test headless (13 scene): tutti a 0 falliti.
+- Budget (`tests/misura_prestazioni.tscn`): Alta 206 draw call e 217,9k triangoli (prima 214 e 232,6k), Media 74 e 80,8k (prima 79 e 89,4k), Bassa 66 e 62,8k (prima 71 e 69,8k), interfaccia 44.
+- Vetrina in gioco dei modelli nuovi accanto ai vecchi e schermate dell'accampamento prima e dopo, guardate.
+- Bot playtest non rilanciato: posizioni e raggi degli ostacoli sono gli stessi, cambiano solo i modelli.
+
 ## [0.46.1] 2026-12-07 — Terreno fatto in casa e cespuglio nuovo
 
 **Autore**: Lorenzo Belli con Claude Code
