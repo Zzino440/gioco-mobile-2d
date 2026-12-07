@@ -22,6 +22,45 @@
 
 ## Storia
 
+## [0.40.1] 2026-12-07 — Natura fatta in casa
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- Grafica: alberi spogli (5), massi (3), sassi (4), cespugli (2) e ciuffi d'erba secca (3) non vengono più dallo Stylized Nature MegaKit di Quaternius: sono modelli nostri, costruiti da `tools/natura/genera_natura.py` con Blender usato come modulo Python (`pip install bpy`), comprese le quattro texture (corteccia, pietra, rametto con foglie e bacche, filo d'erba). Stesso seme, stessi file. I 16 modelli e le 5 texture del pacchetto sono stati tolti dalla repo.
+- I massi sono pezzi unici: i blocchi che li compongono vengono fusi e semplificati da Blender, senza giunzioni. Le tre vene di minerale usano i massi nuovi alla stessa misura di prima (`data/raccolta/nodi.json`).
+- Gli alberi spogli sono già alla misura del gioco (4,6 m) e pesano 680-1.270 triangoli l'uno invece di 5.600-6.600. I cespugli pesano 290-320 triangoli invece di 900.
+- L'erba secca è color paglia invece che bianca: sulla neve si vede. I ciuffi non hanno livelli di dettaglio automatici (`generate_lods=false`): con fili così sottili Godot li riduceva a pochi segni.
+- I cespugli ora sono due modelli: cambia la sequenza casuale che li sparge, quindi alcuni cespugli della valle e della Gola sono in posti diversi. Ostacoli, nodi di raccolta e nemici non si spostano.
+- Nessun numero di gioco cambia. Peso dei modelli e delle texture della natura: da 5,2 MB a 2,8 MB nella repo.
+
+### Test eseguiti
+- Test headless (12 scene): tutti a 0 falliti.
+- Budget (`tests/misura_prestazioni.tscn`, Compatibility 1280×720): Alta 211 draw call e 227,7k triangoli, Media 79 e 86,8k, Bassa 71 e 69,8k, interfaccia 45: nessun avviso.
+- Bot playtest (180 s, valle), prima e dopo: tutte le soglie rispettate in entrambi i casi.
+
+Prima:
+
+| Stile | Uccisioni | Tempo per uccisione | Colpi subiti | Danni al minuto (% vita) | Morti | Risorse al minuto | Zona vista | Incastrato |
+|---|---|---|---|---|---|---|---|---|
+| attacco | 16 | 2.08 s | 17 | 108.3 | 3 | 11.3 | 56.0% | 22 |
+| schiva | 11 | 4.12 s | 2 | 8.3 | 0 | 12.3 | 88.0% | 19 |
+| raccoglitore | 10 | 5.67 s | 0 | 0.0 | 0 | 23.3 | 81.0% | 19 |
+| esploratore | 13 | 6.37 s | 0 | 0.0 | 0 | 16.3 | 81.0% | 22 |
+
+Dopo:
+
+| Stile | Uccisioni | Tempo per uccisione | Colpi subiti | Danni al minuto (% vita) | Morti | Risorse al minuto | Zona vista | Incastrato |
+|---|---|---|---|---|---|---|---|---|
+| attacco | 11 | 2.68 s | 8 | 41.7 | 1 | 11.0 | 93.0% | 32 |
+| schiva | 11 | 4.12 s | 2 | 8.3 | 0 | 8.3 | 86.0% | 19 |
+| raccoglitore | 11 | 11.32 s | 0 | 0.0 | 0 | 25.7 | 66.0% | 12 |
+| esploratore | 17 | 5.24 s | 2 | 11.7 | 0 | 16.7 | 95.0% | 15 |
+
+- Schermate in gioco (Media e Alta) guardate in locale in cinque punti della valle e in una vetrina con tutti i modelli nuovi accanto al giocatore.
+- Bot nella Gola (`--zona=gola_di_frassino`, dopo): soglie rispettate, 98-100% di zona vista, 1-3 incastri per stile.
+- Non provate in locale le prove nel browser: girano con la PR pronta.
+
 ## [0.39.0] 2026-12-07 — Dove si trova
 
 **Autore**: Lorenzo Belli con Claude Code
