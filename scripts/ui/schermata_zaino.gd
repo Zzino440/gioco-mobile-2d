@@ -481,7 +481,7 @@ func _costruisci_banco() -> Control:
 	contenuto.add_child(_ric_testo)
 	contenuto.add_child(HSeparator.new())
 	_ric_ingredienti = VBoxContainer.new()
-	_ric_ingredienti.add_theme_constant_override(&"separation", 6)
+	_ric_ingredienti.add_theme_constant_override(&"separation", 2)
 	contenuto.add_child(_ric_ingredienti)
 	var spinta: Control = Control.new()
 	spinta.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -845,7 +845,7 @@ func _aggiorna_dettaglio() -> void:
 		tipo = NOMI_SLOT.get(item.equip_slot, tipo)
 	if item.rarita > ItemData.Rarita.COMUNE:
 		tipo += "  ·  " + item.nome_rarita()
-	_det_nome.add_theme_color_override(&"font_color", item.colore_rarita() if item.rarita > ItemData.Rarita.COMUNE else COLORE_ORO)
+	_det_nome.add_theme_color_override(&"font_color", item.colore_rarita() if item.rarita > ItemData.Rarita.COMUNE else Color(0.95, 0.97, 0.98))
 	_det_tipo.text = tipo + ("  ·  indossato" if indossato else ("  ·  x%d" % quante if quante > 1 else ""))
 	_det_testo.text = item.description
 	var righe: PackedStringArray = PackedStringArray()
@@ -1020,10 +1020,10 @@ func _aggiorna_ricetta() -> void:
 		t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		t.texture = ingrediente.icon if ingrediente != null else null
 		r.add_child(t)
-		var nome: Label = _etichetta(ingrediente.display_name if ingrediente != null else String(str(id)), &"", 24)
+		var nome: Label = _etichetta(ingrediente.display_name if ingrediente != null else String(str(id)), &"", 22)
 		nome.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		r.add_child(nome)
-		var conto: Label = _etichetta("%d / %d" % [ho, serve], &"", 24)
+		var conto: Label = _etichetta("%d / %d" % [ho, serve], &"", 22)
 		conto.add_theme_color_override(&"font_color", COLORE_OK if ho >= serve else COLORE_MANCA)
 		r.add_child(conto)
 		_ric_ingredienti.add_child(r)
@@ -1031,7 +1031,7 @@ func _aggiorna_ricetta() -> void:
 		if ho < serve:
 			var dove: String = DoveSiTrova.testo(StringName(str(id)))
 			if dove != "":
-				var riga: Label = _etichetta(dove, &"", 20)
+				var riga: Label = _etichetta(dove, &"", 18)
 				riga.add_theme_color_override(&"font_color", COLORE_CHIUSA)
 				riga.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 				riga.custom_minimum_size.x = 0

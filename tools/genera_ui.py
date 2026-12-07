@@ -457,18 +457,122 @@ def separatore_moderno(nome: str, w: int = 256, h: int = 24) -> None:
 def _riduci_rett(img: Image.Image, w: int, h: int, nome: str) -> None:
     img.resize((w, h), Image.LANCZOS).save(os.path.join(CARTELLA, nome))
 
+
+# ---------------------------------------------------------------- stile "ghiaccio" (dal 0.41)
+# Ispirato all'impostazione delle schermate di Frostborn (pannelli quasi neri, linee sottili, angoli a squadra,
+# caselle quadrate, scelta in azzurro ghiaccio) ma disegnato da zero qui: nessuna immagine presa dal gioco.
+ACCENTO = (95, 214, 230, 255)
+ACCENTO_TENUE = (95, 214, 230, 90)
+LINEA = (238, 244, 246, 40)
+
+
+def _squadra(d: ImageDraw.ImageDraw, x: float, y: float, lato: float, vx: int, vy: int, colore, spessore: float, dente: float) -> None:
+    """Angolo a squadra con un piccolo rombo all'interno (ornamento originale)."""
+    d.line([(x, y + vy * lato), (x, y), (x + vx * lato, y)], fill=colore, width=int(spessore), joint="curve")
+    rombo(d, x + vx * dente * 2.2, y + vy * dente * 2.2, dente, colore)
+
+
+def pannello_ghiaccio(nome: str, lato: int = 192, fondo=(7, 12, 18, 228), filo=(95, 214, 230, 70), angoli: bool = True) -> None:
+    """Pannello quasi nero, filo sottile e, se `angoli`, squadre azzurre agli angoli."""
+    sc = 4
+    L = lato * sc
+    m = 8 * sc
+    img = Image.new("RGBA", (L, L), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.rectangle([m, m, L - m, L - m], fill=fondo, outline=filo, width=int(1.2 * sc))
+    if angoli:
+        q = 30 * sc
+        for vx, vy, x, y in ((1, 1, m - 2 * sc, m - 2 * sc), (-1, 1, L - m + 2 * sc, m - 2 * sc),
+                             (1, -1, m - 2 * sc, L - m + 2 * sc), (-1, -1, L - m + 2 * sc, L - m + 2 * sc)):
+            _squadra(d, x, y, q, vx, vy, ACCENTO, 2 * sc, 3 * sc)
+    _riduci_rett(img, lato, lato, nome)
+
+
+def pulsante_ghiaccio(nome: str, fondo, filo, premuto: bool = False, w: int = 128, h: int = 96) -> None:
+    """Pulsante a punte smussate (esagono allungato): pieno per l'azione principale, scuro per gli altri."""
+    sc = 4
+    W, H = w * sc, h * sc
+    dy = 2 * sc if premuto else 0
+    img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    x0, x1, y0, y1 = 4 * sc, W - 4 * sc, 6 * sc + dy, H - 12 * sc + dy
+    p = 14 * sc
+    forma = [(x0 + p, y0), (x1 - p, y0), (x1, (y0 + y1) / 2), (x1 - p, y1), (x0 + p, y1), (x0, (y0 + y1) / 2)]
+    if len(fondo) == 2:
+        corpo = sfumatura(W, H, fondo[0], fondo[1])
+        maschera = Image.new("L", (W, H), 0)
+        ImageDraw.Draw(maschera).polygon(forma, fill=255)
+        img.paste(corpo, (0, 0), maschera)
+        d = ImageDraw.Draw(img)
+    else:
+        d.polygon(forma, fill=fondo)
+    d.polygon(forma, outline=filo, width=int(1.5 * sc))
+    _riduci_rett(img, w, h, nome)
+
+
+def slot_ghiaccio(nome: str, scelto: bool = False, lato: int = 96) -> None:
+    """Casella quadrata scura con filo chiaro; scelta = velo e filo azzurro con alone."""
+    sc = 4
+    L = lato * sc
+    m = 5 * sc
+    img = Image.new("RGBA", (L, L), (0, 0, 0, 0))
+    if scelto:
+        alone = Image.new("RGBA", (L, L), (0, 0, 0, 0))
+        ImageDraw.Draw(alone).rectangle([m, m, L - m, L - m], outline=(95, 214, 230, 170), width=5 * sc)
+        img.alpha_composite(alone.filter(ImageFilter.GaussianBlur(3 * sc)))
+    d = ImageDraw.Draw(img)
+    fondo = (40, 92, 106, 235) if scelto else (20, 30, 40, 225)
+    d.rectangle([m, m, L - m, L - m], fill=fondo, outline=ACCENTO if scelto else LINEA, width=int((2 if scelto else 1.2) * sc))
+    _riduci_rett(img, lato, lato, nome)
+
+
+def scheda_ghiaccio(nome: str, attiva: bool, w: int = 128, h: int = 80) -> None:
+    """Scheda in alto: niente fondo; quella attiva ha una riga azzurra sotto con una punta."""
+    sc = 4
+    W, H = w * sc, h * sc
+    img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    if attiva:
+        d.rectangle([4 * sc, 4 * sc, W - 4 * sc, H - 8 * sc], fill=(95, 214, 230, 26))
+        d.line([(10 * sc, H - 7 * sc), (W - 10 * sc, H - 7 * sc)], fill=ACCENTO, width=int(2 * sc))
+        c = W / 2
+        d.polygon([(c - 7 * sc, H - 7 * sc), (c + 7 * sc, H - 7 * sc), (c, H - 14 * sc)], fill=ACCENTO)
+    else:
+        d.line([(10 * sc, H - 7 * sc), (W - 10 * sc, H - 7 * sc)], fill=LINEA, width=int(1 * sc))
+    _riduci_rett(img, w, h, nome)
+
+
+def separatore_ghiaccio(nome: str, w: int = 256, h: int = 24) -> None:
+    img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    c = h // 2
+    for x in range(w):
+        t = 1 - x / w
+        d.point((x, c), fill=(ACCENTO[0], ACCENTO[1], ACCENTO[2], int(200 * t)))
+    rombo(d, 6, c, 3.5, ACCENTO)
+    img.save(os.path.join(CARTELLA, nome))
+
+
+def schermate_ghiaccio() -> None:
+    """Cornici delle schermate (zaino, banco, menu, bottino, mappa) nello stile ghiaccio, stessi nomi e margini."""
+    pannello_ghiaccio("pannello.png")
+    pannello_ghiaccio("pannello_semplice.png", fondo=(14, 22, 30, 215), filo=LINEA, angoli=False)
+    pulsante_ghiaccio("pulsante.png", (20, 30, 40, 235), (238, 244, 246, 70))
+    pulsante_ghiaccio("pulsante_premuto.png", (34, 72, 84, 240), ACCENTO, premuto=True)
+    pulsante_ghiaccio("pulsante_spento.png", (24, 28, 32, 200), (238, 244, 246, 28))
+    pulsante_ghiaccio("pulsante_oro.png", ((150, 236, 246, 255), (56, 188, 208, 255)), (200, 248, 252, 255))
+    pulsante_ghiaccio("pulsante_oro_premuto.png", ((70, 190, 208, 255), (44, 150, 168, 255)), (200, 248, 252, 255), premuto=True)
+    slot_ghiaccio("slot.png")
+    slot_ghiaccio("slot_scelto.png", scelto=True)
+    scheda_ghiaccio("scheda.png", False)
+    scheda_ghiaccio("scheda_attiva.png", True)
+    separatore_ghiaccio("separatore.png")
+
+
 def main() -> None:
     os.makedirs(CARTELLA, exist_ok=True)
-    # Schermate (zaino, menu, bottino): nordico moderno come l'HUD.
-    pannello_moderno("pannello.png")
-    pannello_moderno("pannello_semplice.png", fondo=(20, 26, 36, 226), filo=(255, 255, 255, 40))
-    pulsante_moderno("pulsante.png", (44, 54, 70, 245), (26, 33, 46, 245), (198, 160, 96, 140))
-    pulsante_moderno("pulsante_premuto.png", (24, 30, 42, 250), (34, 42, 56, 250), ORO_CHIARO, premuto=True)
-    pulsante_moderno("pulsante_spento.png", (30, 33, 38, 220), (22, 24, 28, 220), (255, 255, 255, 30))
-    pulsante_moderno("pulsante_oro.png", (244, 210, 136, 255), (200, 152, 80, 255), (255, 236, 190, 255))
-    pulsante_moderno("pulsante_oro_premuto.png", (196, 150, 82, 255), (170, 126, 64, 255), (255, 236, 190, 255), premuto=True)
-    slot_moderno("slot.png")
-    slot_moderno("slot_scelto.png", scelto=True)
+    # Schermate: stile ghiaccio (dal 0.41). Le funzioni *_moderno restano per riferimento.
+    schermate_ghiaccio()
     # HUD nordico moderno (vetro scuro e filo d'oro sottile).
     disco_moderno("azione_grande.png", 200, 4)
     disco_moderno("azione_grande_premuto.png", 200, 4, premuto=True)
@@ -481,9 +585,6 @@ def main() -> None:
     pillola("pillola.png")
     pillola("pillola_premuto.png", premuto=True)
     # barra.png non serve più: BarraRisorsa disegna la barra con uno StyleBoxFlat.
-    scheda_moderna("scheda.png", False)
-    scheda_moderna("scheda_attiva.png", True)
-    separatore_moderno("separatore.png")
     joystick_moderno()
     minimappa()
     mappa_moderna()

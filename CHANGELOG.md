@@ -22,6 +22,26 @@
 
 ## Storia
 
+## [0.41.0] 2026-12-07 — Interfaccia in stile Frostborn, primo passo: caratteri, caselle e cornici
+
+**Autore**: Claude (thread interfaccia)
+
+### Cosa è cambiato
+- Interfaccia: primo passo verso lo stile delle schermate di Frostborn (impostazione ispirata, grafica tutta
+  nostra). Pannelli quasi neri con un filo sottile e squadre azzurre agli angoli, caselle quadrate (quella
+  scelta si accende in azzurro ghiaccio), pulsanti a punte smussate (l'azione principale piena in azzurro),
+  schede con una riga e una punta sotto quella attiva, separatori sottili. Le cornici escono da
+  `tools/genera_ui.py` (funzioni `*_ghiaccio`, stessi nomi e margini di prima: le scene non cambiano).
+- Caratteri: Barlow Condensed SemiBold per testi e pulsanti, Oswald per i titoli (entrambi SIL OFL 1.1, in
+  CREDITS.md); tolti Cinzel e Alegreya Sans. I testi passano dal crema al bianco freddo.
+- Banco: righe degli ingredienti un po' più strette, perché il nuovo carattere è più alto.
+- Il nome degli oggetti comuni nella scheda dello zaino è bianco (l'oro resta per premi e "ora puoi creare").
+
+### Test eseguiti
+- `tests/test_interfaccia.tscn` 44/0, `tests/test_sistemi.tscn` 215/0, `tests/test_tutorial.tscn` 29/0.
+- `tests/misura_prestazioni.tscn`: interfaccia 45 draw call (budget 50), nessun budget superato.
+- Screenshot con xvfb a 1280x720 di zaino, banco, menu di pausa e mappa del mondo.
+
 ## [0.40.1] 2026-12-07 — Banco: ricette da imparare e dove si trova; armi a due mani nello zaino
 
 **Autore**: Claude (thread interfaccia)
