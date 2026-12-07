@@ -22,7 +22,7 @@
 
 ## Storia
 
-## [0.46.2] 2026-12-07 — Oggetti dell'accampamento fatti in casa
+## [0.47.1] 2026-12-07 — Oggetti dell'accampamento fatti in casa
 
 **Autore**: Lorenzo Belli con Claude Code
 
@@ -38,6 +38,21 @@
 - Budget (`tests/misura_prestazioni.tscn`): Alta 206 draw call e 217,9k triangoli (prima 214 e 232,6k), Media 74 e 80,8k (prima 79 e 89,4k), Bassa 66 e 62,8k (prima 71 e 69,8k), interfaccia 44.
 - Vetrina in gioco dei modelli nuovi accanto ai vecchi e schermate dell'accampamento prima e dopo, guardate.
 - Bot playtest non rilanciato: posizioni e raggi degli ostacoli sono gli stessi, cambiano solo i modelli.
+
+## [0.47.0] 2026-12-07 — Barretta della durabilità su zaino e scheda dell'oggetto
+
+**Autore**: Claude (thread interfaccia)
+
+### Cosa è cambiato
+- Interfaccia, stile Frostborn: gli oggetti che si consumano (accette, picconi e, quando arriveranno, armi e
+  armature) hanno una barretta in fondo alla casella dello zaino e sotto il rombo dell'equipaggiamento: verde,
+  gialla sotto la metà, rossa quando sta per rompersi. La prima casella di un oggetto è la copia in uso, le altre
+  sono nuove (piene), come tiene il conto `GameState`. La scheda dell'oggetto dice "Durata N / M".
+- Si aggiorna subito a ogni colpo (`GameState.durabilita_cambiata`) se lo zaino è aperto.
+
+### Test eseguiti
+- `tests/test_interfaccia.tscn` 54/0 (6 controlli nuovi sulla durabilità).
+- Screenshot con xvfb dello zaino con un'accetta consumata e un piccone.
 
 ## [0.46.1] 2026-12-07 — Terreno fatto in casa e cespuglio nuovo
 
