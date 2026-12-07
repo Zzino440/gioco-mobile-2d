@@ -21,6 +21,10 @@ const LAGHI: Array[Vector3] = [Vector3(12.0, -10.5, 7.5), Vector3(19.5, -14.0, 6
 ## Zona piatta e sgombra attorno al punto di partenza (l'accampamento).
 const RAGGIO_CAMPO: float = 8.0
 const SEME: int = 7
+## Tinta delle fronde dell'abete (la texture è già verde-azzurra, i pini Quaternius invece vanno scuriti).
+const TINTA_ABETE: Color = Color(0.6, 0.66, 0.6)
+## La corteccia dell'abete è più scura di quella dei pini: tinta più chiara per non farla sembrare nera.
+const CORTECCIA_ABETE: Color = Color(0.95, 0.9, 0.88)
 ## Dove sta il falò dell'accampamento (x, z).
 const FUOCO: Vector2 = Vector2(3.2, -2.6)
 
@@ -504,7 +508,9 @@ func _spargi_natura() -> void:
 	var ancore: Array[Vector3] = []
 	var verde: Color = Color(0.50, 0.66, 0.62)
 	var corteccia: Color = Color(0.62, 0.58, 0.58)
-	var alberi: Array[Mesh] = []
+	# L'abete a fronde (modello nostro, 1.520 triangoli) è il più leggero: primo della lista, anche sui pendii.
+	# La sua texture è già verde-azzurra: tinta più chiara di quella dei pini.
+	var alberi: Array[Mesh] = [_mesh_innevata("natura/abete_fronde.gltf", 0.5, CORTECCIA_ABETE, 0.42, TINTA_ABETE)]
 	for nome: String in ["Pine_5", "Pine_1", "Pine_3", "Pine_2", "Pine_4"]:
 		alberi.append(_mesh_innevata("natura/%s.gltf" % nome, 0.5, corteccia, 0.42, verde))
 	var primo_spoglio: int = alberi.size()

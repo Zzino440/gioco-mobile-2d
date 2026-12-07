@@ -28,7 +28,7 @@
      "specularFactor": 0.4000000059604645
     }
    },
-   "name": "abete_corteccia",
+   "name": "Bark_Abete",
    "pbrMetallicRoughness": {
     "baseColorTexture": {
      "index": 0
@@ -46,7 +46,7 @@
      "specularFactor": 0.4000000059604645
     }
    },
-   "name": "abete_aghi",
+   "name": "Leaves_Abete",
    "pbrMetallicRoughness": {
     "baseColorTexture": {
      "index": 1
