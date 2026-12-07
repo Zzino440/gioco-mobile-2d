@@ -25,6 +25,7 @@ func _ready() -> void:
 	_test_partenza_e_ritorno()
 	_test_magazzino()
 	_test_equipaggiamento()
+	_test_usura_equipaggiamento()
 	_test_posti_sicuri()
 	_test_caduta_e_sacco()
 	_test_caduta_protetta()
@@ -208,6 +209,47 @@ func _test_equipaggiamento() -> void:
 	check(Spedizione.equipaggia(scudo, Spedizione.magazzino) and Spedizione.magazzino.count(&"scudo_di_legno") == 1, "cambio dal magazzino: il vecchio pezzo ci torna")
 	Spedizione.parti(ZONA_VERA)
 	check(not Spedizione.equipaggia(scudo, Spedizione.magazzino), "in spedizione il magazzino è lontano")
+
+
+## Armi e armature si consumano: l'arma a ogni colpo a segno, le difese a ogni colpo subito.
+func _test_usura_equipaggiamento() -> void:
+	print("usura dell'equipaggiamento")
+	GameState.new_game()
+	Spedizione.nuova_partita()
+	var base: ItemData = Spedizione.equip.get(&"arma")
+	check(base != null and base.durabilita == 0 and not Spedizione.consuma_equip(&"arma", 999), "l'arma del corredo base non si consuma mai")
+	var ferro: ItemData = _ogg(&"ascia_di_ferro")
+	check(ferro.durabilita > 0, "l'ascia di ferro ha una durabilità")
+	GameState.inventory.add_item(ferro, 2)
+	Spedizione.equipaggia(ferro)
+	check(not Spedizione.consuma_equip(&"arma") and GameState.durabilita_rimasta(ferro.id) == ferro.durabilita - 1, "un colpo consuma un punto")
+	var rotti: Array = []
+	var su_rotto: Callable = func(slot: StringName, oggetto: ItemData, rimpiazzato: bool) -> void: rotti.append([slot, oggetto.id, rimpiazzato])
+	Spedizione.equip_rotto.connect(su_rotto)
+	check(Spedizione.consuma_equip(&"arma", ferro.durabilita), "all'ultimo colpo l'arma si rompe")
+	check(Spedizione.equip.get(&"arma") == ferro and GameState.inventory.count(ferro.id) == 0, "si passa alla copia di scorta nello zaino")
+	check(GameState.durabilita_rimasta(ferro.id) == ferro.durabilita, "la copia di scorta è nuova")
+	check(rotti.size() == 1 and rotti[0] == [&"arma", ferro.id, true], "segnale equip_rotto con rimpiazzo")
+	Spedizione.consuma_equip(&"arma", ferro.durabilita)
+	check(Spedizione.equip.get(&"arma") == base, "senza scorta torna in mano l'arma del corredo base")
+	check(rotti.size() == 2 and rotti[1][2] == false, "segnale equip_rotto senza rimpiazzo")
+	var elmo: ItemData = _ogg(&"elmo_di_ferro")
+	var corazza: ItemData = _ogg(&"corazza_di_pelle")
+	GameState.inventory.add_item(elmo, 1)
+	GameState.inventory.add_item(corazza, 1)
+	Spedizione.equipaggia(elmo)
+	Spedizione.equipaggia(corazza)
+	Spedizione.consuma_difese()
+	check(GameState.durabilita_rimasta(elmo.id) == elmo.durabilita - 1 and GameState.durabilita_rimasta(corazza.id) == corazza.durabilita - 1, "un colpo subito consuma elmo e corazza")
+	for i: int in corazza.durabilita:
+		Spedizione.consuma_difese()
+	check(not Spedizione.equip.has(&"corazza") and Spedizione.equip.get(&"elmo") == elmo, "la corazza rotta lascia lo slot vuoto, l'elmo più robusto resta")
+	check(Bilanciamento.difesa_giocatore() == elmo.defense_bonus, "la difesa cala quando un pezzo si rompe")
+	for id: StringName in [&"amuleto_del_corvo", &"runa_del_ferro", &"sacca_di_pelle", &"ascia_del_viandante"]:
+		check(_ogg(id).durabilita == 0, "%s non si consuma" % id)
+	Spedizione.equip_rotto.disconnect(su_rotto)
+	GameState.new_game()
+	Spedizione.nuova_partita()
 
 
 func _test_posti_sicuri() -> void:

@@ -59,6 +59,8 @@ var _zona_lontana: bool = false
 ## Attrezzi rotti per l'uso e rifatti con i materiali nello zaino, nella partita in corso.
 var _attrezzi_rotti: int = 0
 var _attrezzi_rifatti: int = 0
+## Armi e armature rotte per l'uso nella partita in corso.
+var _pezzi_rotti: int = 0
 var _riparti: bool = false
 var _ultima_pos: Vector3
 var _ultimo_controllo: float = 0.0
@@ -138,6 +140,9 @@ func _gioca(stile: String) -> Dictionary:
 	_crea_primi_attrezzi()
 	_attrezzi_rotti = 0
 	_attrezzi_rifatti = 0
+	_pezzi_rotti = 0
+	if not Spedizione.equip_rotto.is_connected(_su_pezzo_rotto):
+		Spedizione.equip_rotto.connect(_su_pezzo_rotto)
 	if not Raccolta.attrezzo_rotto.is_connected(_su_attrezzo_rotto):
 		Raccolta.attrezzo_rotto.connect(_su_attrezzo_rotto)
 	# Il bot gioca come chi ha finito il tutorial: la catena di incarichi parte da sola.
@@ -182,6 +187,10 @@ func _gioca(stile: String) -> Dictionary:
 ## piccone di pietra (si parte senza attrezzi). Solo quelli: le pozioni di partenza cambierebbero lo stile "schiva".
 func _su_attrezzo_rotto(_oggetto: ItemData) -> void:
 	_attrezzi_rotti += 1
+
+
+func _su_pezzo_rotto(_slot: StringName, _oggetto: ItemData, _rimpiazzato: bool) -> void:
+	_pezzi_rotti += 1
 
 
 func _crea_primi_attrezzi() -> void:
@@ -852,6 +861,7 @@ func _riassunto() -> Dictionary:
 		"incarichi_consegnati": Incarichi.completati.size() - int(_m.get("incarichi_alla_partenza", 0)),
 		"attrezzi_rotti": _attrezzi_rotti,
 		"attrezzi_rifatti": _attrezzi_rifatti,
+		"pezzi_rotti": _pezzi_rotti,
 		"esplorazione_pct": minf(snappedf(100.0 * _celle_viste.size() / maxi(_celle_totali, 1), 1.0), 100.0) if _celle_totali > 0 else null,
 		"distanza": snappedf(_m.distanza, 1.0),
 		"volte_bloccato": _m.volte_bloccato,
@@ -886,16 +896,16 @@ func _scrivi_report(risultati: Array[Dictionary]) -> int:
 	var righe: PackedStringArray = PackedStringArray()
 	righe.append("## Bot playtest, versione %s%s" % [versione, (", zona %s" % _zona) if _zona != &"" else ""])
 	righe.append("")
-	righe.append("| Stile | Uccisioni | Tempo per uccisione | Colpi subiti | Danni al minuto (% vita) | Morti | Risorse al minuto | Primo crafting | Incarichi | Attrezzi rotti (rifatti) | Zona vista | Incastrato |")
-	righe.append("|---|---|---|---|---|---|---|---|---|---|---|---|")
+	righe.append("| Stile | Uccisioni | Tempo per uccisione | Colpi subiti | Danni al minuto (% vita) | Morti | Risorse al minuto | Primo crafting | Incarichi | Attrezzi rotti (rifatti) | Armi e armature rotte | Zona vista | Incastrato |")
+	righe.append("|---|---|---|---|---|---|---|---|---|---|---|---|---|")
 	for r: Dictionary in risultati:
 		if r.has("errore"):
-			righe.append("| %s | errore: %s | | | | | | | | | | |" % [r.stile, r.errore])
+			righe.append("| %s | errore: %s | | | | | | | | | | | |" % [r.stile, r.errore])
 			continue
-		righe.append("| %s | %d | %s | %d | %s | %d | %s | %s | %d | %d (%d) | %s | %d |" % [r.stile, r.uccisioni, _o(r.tempo_per_uccisione, " s"), r.colpi_subiti,
+		righe.append("| %s | %d | %s | %d | %s | %d | %s | %s | %d | %d (%d) | %d | %s | %d |" % [r.stile, r.uccisioni, _o(r.tempo_per_uccisione, " s"), r.colpi_subiti,
 			str(r.danni_subiti_pct_al_minuto), r.morti, str(r.risorse_al_minuto),
 			("%s s (%s)" % [str(r.tempo_primo_crafting), r.prima_ricetta]) if r.tempo_primo_crafting != null else "n/d", int(r.get("incarichi_consegnati", 0)),
-			int(r.get("attrezzi_rotti", 0)), int(r.get("attrezzi_rifatti", 0)),
+			int(r.get("attrezzi_rotti", 0)), int(r.get("attrezzi_rifatti", 0)), int(r.get("pezzi_rotti", 0)),
 			_o(r.esplorazione_pct, "%"), r.volte_bloccato])
 	righe.append("")
 	if fuori.is_empty():

@@ -126,6 +126,7 @@ func _ready() -> void:
 	_attrezzo = AttrezzoInMano.new(modello)
 	add_child(_attrezzo)
 	Spedizione.equipaggiamento_cambiato.connect(func(_slot: StringName) -> void: _aggiorna_arma())
+	Spedizione.equip_rotto.connect(_su_equip_rotto)
 	_aggiorna_arma()
 	# Se si arriva da "Continua", il SaveManager rimette posizione e vita salvate.
 	var salvataggio: Node = get_node_or_null(^"/root/SaveManager")
@@ -288,6 +289,8 @@ func _colpisci() -> void:
 		if nodo != null:
 			nodo.ricevi_colpo(self)
 	if a_segno:
+		# Ogni colpo andato a segno consuma l'arma (uno solo anche se ha preso più nemici).
+		Spedizione.consuma_equip(&"arma")
 		var forte: bool = _attacco_pesante or critico_fatto or _a_due_mani
 		camera.scossa(0.32 if forte else 0.16)
 		Combattimento.fermo_immagine(get_tree(), 0.075 if forte else 0.04)
@@ -454,8 +457,19 @@ func take_damage(amount: int, from_position: Vector3, critico: bool = false) -> 
 		Combattimento.fermo_immagine(get_tree(), 0.06, 0.25)
 		print("[gioco] colpo schivato")
 		return
-	# Scudo, elmo e corazza riducono il colpo (mai sotto 1).
+	# Scudo, elmo e corazza riducono il colpo (mai sotto 1), e ogni colpo preso li consuma.
+	var vita_prima: int = health.current
 	super(Bilanciamento.danno_ridotto(amount, Bilanciamento.difesa_giocatore()), from_position, critico)
+	if health.current < vita_prima:
+		Spedizione.consuma_difese()
+
+
+## Un pezzo indossato si è rotto: scritta sopra il personaggio e, se non ce n'era un altro, un banner.
+func _su_equip_rotto(_slot: StringName, oggetto: ItemData, rimpiazzato: bool) -> void:
+	Combattimento.scritta(get_parent(), centro() + Vector3.UP * 1.4, "%s: rotto!" % oggetto.display_name, Color(1.0, 0.55, 0.3), true)
+	Impostazioni.vibra(60)
+	if not rimpiazzato:
+		Interfaccia.avviso("%s: rotto" % oggetto.display_name, 4.0, "Rifallo al banco da lavoro")
 
 
 # ---------------------------------------------------------------- colpi subiti, caduta, ritorno
