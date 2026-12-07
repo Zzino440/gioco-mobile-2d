@@ -22,19 +22,21 @@
 
 ## Storia
 
-## [0.36.0] 2026-12-07 — Incarico sempre a schermo
+## [0.36.0] 2026-12-07 — Catena di incarichi sempre a schermo
 
 **Autore**: Lorenzo Belli con Claude Code
 
 ### Cosa è cambiato
-- Progressione guidata, primo passo: finito il tutorial, il riquadro in alto a sinistra non sparisce più. Mostra **cosa fare adesso**: l'obiettivo dell'incarico in corso con il conteggio ("Pelli per l'inverno: Porta Pelle di lupo 2/4"), "torna da Hjalda" quando l'incarico è pronto da consegnare, oppure "Parla con Hjalda: ha un incarico per te" quando non se ne ha nessuno.
-- Con più incarichi presi si segue il primo pronto da consegnare, poi il primo nell'ordine del file (che diventerà l'ordine della catena principale).
-- Codice: `Incarichi.seguito()` e `Incarichi.testo_seguito()`; usa `Interfaccia.mostra_obiettivo`, lo stesso riquadro del tutorial, che resta suo finché il tutorial non è finito. Nessun elemento grafico nuovo. `docs/spedizione.md` aggiornato.
+- Progressione guidata (piano approvato da Lorenzo il 7 dicembre: catena principale e ricette a sblocco, niente livelli). Finito il tutorial, il riquadro in alto a sinistra non sparisce più: mostra **cosa fare adesso**, cioè l'obiettivo dell'incarico in corso con il conteggio ("Pelli per l'inverno: Porta Pelle di lupo 2/4") oppure "consegna alla bacheca del campo" quando è pronto.
+- **Catena principale**: sei incarichi in fila, uno alla volta, che si prendono da soli. Legna e ferro, Pelli per l'inverno (i lupi), **La prima corazza** (nuovo: creare e indossare la corazza di pelle), Cosa dorme nel sarcofago, Il richiamo del corno, Il Guardiano del tumulo. Consegnato uno, un banner mostra il premio e il successivo è già l'obiettivo a schermo.
+- Gli incarichi della catena non contano nel limite dei tre attivi e non si possono lasciare; "Il forziere dello jarl" resta secondario, da prendere alla bacheca.
+- Premi rivisti: Pelli per l'inverno dà 2 bende (prima 2 pozioni), La prima corazza dà 2 pozioni di cura.
+- Codice: `"principale": true` e obiettivo `"indossa"` in `data/incarichi/incarichi.json` (l'ordine del file è l'ordine della catena), `Incarichi.seguito()`, `testo_seguito()`, `principale()`, `prossimo_principale()`; usa `Interfaccia.mostra_obiettivo` e `Interfaccia.avviso`, nessun elemento grafico nuovo. `docs/spedizione.md` aggiornato.
 
 ### Test eseguiti
-- 11 test headless verdi; `test_incarichi` (70 controlli) copre i quattro testi, la scelta tra due incarichi, il riquadro lasciato al tutorial e il passaggio al prossimo dopo una consegna.
-- Riquadro controllato in una schermata in locale.
-- Bot playtest 180 s, seme 0, valle e Gola: soglie rispettate; i numeri di gioco non cambiano (nessun dato toccato).
+- 11 test headless verdi; `test_incarichi` (76 controlli) copre i testi a schermo, la catena che avanza da sola, l'obiettivo "indossa", il limite che vale solo per i secondari e il riquadro lasciato al tutorial.
+- Riquadro e banner controllati in tre schermate in locale.
+- Bot playtest 180 s nella valle (semi 0 e 1) e nella Gola (seme 0): soglie rispettate, numeri di combattimento e raccolta nel margine di prima. Il bot non segue ancora la catena (non consegna incarichi): lo farà con il prossimo passo, per misurare quanto dura ogni incarico.
 
 ## [0.34.0] 2026-12-06 — "Ora puoi creare" al ritorno
 

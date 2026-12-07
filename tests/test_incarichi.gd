@@ -39,6 +39,15 @@ func check(condition: bool, what: String) -> void:
 		printerr("  FAIL ", what)
 
 
+## Segna come fatti gli incarichi della catena che vengono prima di `id`.
+func _catena_fino_a(id: StringName) -> void:
+	for altro: StringName in Incarichi.tutti():
+		if altro == id:
+			return
+		if Incarichi.principale(altro) and not Incarichi.completati.has(String(altro)):
+			Incarichi.completati.append(String(altro))
+
+
 func _ogg(id: StringName) -> ItemData:
 	return ItemDatabase.get_item(id)
 
@@ -64,6 +73,9 @@ func _test_dati_validi() -> void:
 			match str(obiettivo.get("tipo", "")):
 				"consegna":
 					valido = valido and ItemDatabase.has_item(StringName(str(obiettivo.get("oggetto", "")))) and quanti >= 1 and quanti <= 10
+				"indossa":
+					var pezzo: ItemData = ItemDatabase.get_item(StringName(str(obiettivo.get("oggetto", ""))))
+					valido = valido and pezzo != null and pezzo.equip_slot != &"" and quanti == 1
 				"apri":
 					valido = valido and TabelleBottino.esiste(StringName(str(obiettivo.get("contenitore", "")))) and quanti >= 1 and quanti <= 3
 				"rientra":
@@ -109,16 +121,22 @@ func _test_consegna() -> void:
 	check(Incarichi.livello(&"hjalda") == 2 and _segnali.has("livello:hjalda:2"), "Hjalda sale al livello 2")
 	check(GameState.has_flag("ricetta:ascia_d_osso"), "il livello 2 sblocca la ricetta")
 	check(not Incarichi.accetta(id), "un incarico fatto non si riprende")
-	check(Incarichi.stato(&"cosa_dorme_nel_sarcofago") == Incarichi.Stato.DISPONIBILE, "ora il seguito è disponibile")
+	check(Incarichi.stato(&"pelli_per_l_inverno") == Incarichi.Stato.DISPONIBILE and Incarichi.prossimo_principale() == &"pelli_per_l_inverno", "ora il seguito della catena è disponibile")
 	check(Incarichi.disponibili(&"hjalda").has(&"il_forziere_dello_jarl"), "e con il livello 2 anche il forziere dello jarl")
 
 
 func _test_obiettivi_di_spedizione() -> void:
-	print("Obiettivi di spedizione (aprire, tornare col corno)")
+	print("Obiettivi di spedizione (aprire, indossare, tornare col corno)")
 	GameState.new_game()
 	_segnali.clear()
-	Incarichi.completati.append("legna_e_ferro")
-	check(Incarichi.accetta(&"cosa_dorme_nel_sarcofago") and Incarichi.accetta(&"il_richiamo_del_corno"), "due incarichi presi")
+	_catena_fino_a(&"la_prima_corazza")
+	check(Incarichi.accetta(&"la_prima_corazza") and Incarichi.avanzamento(&"la_prima_corazza")[0]["fatti"] == 0, "la prima corazza: presa, non ancora indossata")
+	GameState.inventory.add_item_by_id(&"corazza_di_pelle", 1)
+	check(Incarichi.stato(&"la_prima_corazza") == Incarichi.Stato.ATTIVO, "averla nello zaino non basta")
+	Spedizione.equipaggia(_ogg(&"corazza_di_pelle"))
+	check(Incarichi.stato(&"la_prima_corazza") == Incarichi.Stato.PRONTO and _segnali.has("pronto:la_prima_corazza"), "indossata: pronto, e avvisa")
+	check(not Incarichi.consegna(&"la_prima_corazza").is_empty() and Spedizione.pezzo_in(&"corazza") == _ogg(&"corazza_di_pelle"), "consegnando la corazza resta addosso")
+	check(Incarichi.accetta(&"cosa_dorme_nel_sarcofago"), "il sarcofago viene dopo la corazza")
 	Spedizione.parti(ZONA)
 	Spedizione.apri_contenitore(&"sacco_del_viandante")
 	check(Incarichi.avanzamento(&"cosa_dorme_nel_sarcofago")[0]["fatti"] == 0, "aprire un altro tipo di contenitore non conta")
@@ -127,6 +145,11 @@ func _test_obiettivi_di_spedizione() -> void:
 	GameState.inventory.add_item_by_id(&"osso_di_draugr", 3)
 	check(Incarichi.stato(&"cosa_dorme_nel_sarcofago") == Incarichi.Stato.PRONTO, "con le ossa è pronto")
 	Spedizione.rientra_a_piedi()
+	check(Incarichi.stato(&"cosa_dorme_nel_sarcofago") == Incarichi.Stato.PRONTO, "le ossa depositate in magazzino valgono ancora")
+	check(not Incarichi.consegna(&"cosa_dorme_nel_sarcofago").is_empty() and Spedizione.possiede(&"osso_di_draugr") == 0, "consegna prendendo dal magazzino")
+	check(Incarichi.accetta(&"il_richiamo_del_corno"), "poi l'incarico del corno")
+	Spedizione.parti(ZONA)
+	Spedizione.rientra_a_piedi()
 	check(Incarichi.stato(&"il_richiamo_del_corno") == Incarichi.Stato.ATTIVO, "tornare a piedi non vale per l'incarico del corno")
 	Spedizione.parti(ZONA)
 	Spedizione.suona_corno()
@@ -134,24 +157,24 @@ func _test_obiettivi_di_spedizione() -> void:
 	check(Incarichi.stato(&"il_richiamo_del_corno") == Incarichi.Stato.PRONTO, "tornare col corno sì")
 	Incarichi.consegna(&"il_richiamo_del_corno")
 	check(GameState.inventory.count(&"sacca_di_pelle") == 1, "premio: la sacca di pelle, un posto sicuro in più")
-	check(Incarichi.stato(&"cosa_dorme_nel_sarcofago") == Incarichi.Stato.PRONTO, "le ossa depositate in magazzino valgono ancora")
-	check(not Incarichi.consegna(&"cosa_dorme_nel_sarcofago").is_empty() and Spedizione.possiede(&"osso_di_draugr") == 0, "consegna prendendo dal magazzino")
 
 
 func _test_limite_e_abbandono() -> void:
 	print("Limite di incarichi attivi e abbandono")
 	GameState.new_game()
-	Incarichi.completati.append("legna_e_ferro")
-	check(Incarichi.massimo_attivi() == 3, "al massimo 3 incarichi insieme")
-	check(Incarichi.accetta(&"cosa_dorme_nel_sarcofago") and Incarichi.accetta(&"pelli_per_l_inverno") and Incarichi.accetta(&"il_richiamo_del_corno"), "tre presi")
+	_catena_fino_a(&"cosa_dorme_nel_sarcofago")
 	Incarichi.reputazione["hjalda"] = 2
-	check(Incarichi.stato(&"il_forziere_dello_jarl") == Incarichi.Stato.DISPONIBILE and not Incarichi.accetta(&"il_forziere_dello_jarl"), "il quarto no")
+	check(Incarichi.massimo_attivi() == 3, "al massimo 3 incarichi secondari insieme")
+	var regole: Dictionary = Spedizione.get(&"_regole")
+	regole["incarichi_attivi_massimi"] = 0
+	check(Incarichi.stato(&"il_forziere_dello_jarl") == Incarichi.Stato.DISPONIBILE and not Incarichi.accetta(&"il_forziere_dello_jarl"), "oltre il limite un secondario non si prende")
+	check(Incarichi.accetta(&"cosa_dorme_nel_sarcofago"), "la catena principale non conta nel limite")
+	regole["incarichi_attivi_massimi"] = 3
+	check(Incarichi.accetta(&"il_forziere_dello_jarl") and Incarichi.in_corso().size() == 2, "con posto libero il secondario si prende")
 	Spedizione.parti(ZONA)
 	Spedizione.apri_contenitore(&"sarcofago")
-	check(Incarichi.abbandona(&"cosa_dorme_nel_sarcofago") and Incarichi.in_corso().size() == 2, "abbandonarne uno")
+	check(Incarichi.abbandona(&"cosa_dorme_nel_sarcofago") and Incarichi.in_corso().size() == 1, "abbandonarne uno")
 	check(not GameState.has_flag("incarico:cosa_dorme_nel_sarcofago"), "il flag torna spento")
-	check(Incarichi.accetta(&"il_forziere_dello_jarl"), "ora c'è posto per un altro")
-	Incarichi.abbandona(&"il_forziere_dello_jarl")
 	check(Incarichi.accetta(&"cosa_dorme_nel_sarcofago") and Incarichi.avanzamento(&"cosa_dorme_nel_sarcofago")[0]["fatti"] == 0, "ripreso, riparte da zero")
 
 
@@ -171,6 +194,8 @@ func _test_reputazione() -> void:
 func _test_dialoghi() -> void:
 	print("Aggancio ai dialoghi")
 	GameState.new_game()
+	_catena_fino_a(&"il_richiamo_del_corno")
+	Incarichi.completati.erase("pelli_per_l_inverno")
 	check(DialogueManager.check_condition({"not_flag": "incarico:pelli_per_l_inverno"}), "incarico non preso: il dialogo può offrirlo")
 	DialogueManager.dialogue_event.emit("incarico_accetta", "pelli_per_l_inverno")
 	check(Incarichi.stato(&"pelli_per_l_inverno") == Incarichi.Stato.ATTIVO, "l'azione 'incarico_accetta' di un dialogo prende l'incarico")
@@ -178,7 +203,7 @@ func _test_dialoghi() -> void:
 	GameState.inventory.add_item_by_id(&"pelle_di_lupo", 4)
 	check(DialogueManager.check_condition({"flag": "incarico:pelli_per_l_inverno", "equals": "pronto"}), "con le pelli compare la scelta di consegna")
 	DialogueManager.dialogue_event.emit("incarico_consegna", "pelli_per_l_inverno")
-	check(Incarichi.stato(&"pelli_per_l_inverno") == Incarichi.Stato.FATTO and GameState.inventory.count(&"pozione_cura") == 2, "'incarico_consegna' lo chiude e dà il premio")
+	check(Incarichi.stato(&"pelli_per_l_inverno") == Incarichi.Stato.FATTO and GameState.inventory.count(&"bende") == 2, "'incarico_consegna' lo chiude e dà il premio")
 	Incarichi.accetta(&"il_richiamo_del_corno")
 	Incarichi.abbandona(&"il_richiamo_del_corno")
 	check(DialogueManager.check_condition({"not_flag": "incarico:il_richiamo_del_corno"}) and not DialogueManager.check_condition({"flag": "incarico:il_richiamo_del_corno", "equals": "pronto"}), "abbandonato: il dialogo può offrirlo di nuovo")
@@ -189,24 +214,25 @@ func _test_seguito() -> void:
 	GameState.new_game()
 	Spedizione.nuova_partita()
 	Incarichi.nuova_partita()
-	check(Incarichi.seguito() == &"" and Incarichi.testo_seguito().begins_with("Parla con Hjalda"), "senza incarichi presi il gioco manda da chi ne ha uno (%s)" % Incarichi.testo_seguito())
+	check(Incarichi.seguito() == &"" and Incarichi.testo_seguito() == "Vai alla bacheca del campo: Hjalda ha un incarico per te", "senza incarichi presi il gioco manda da chi ne ha uno (%s)" % Incarichi.testo_seguito())
 	Incarichi.accetta(&"legna_e_ferro")
 	check(Incarichi.seguito() == &"legna_e_ferro" and Incarichi.testo_seguito() == "Legna e ferro per la fucina: Porta Legno 0/6", "incarico preso: primo obiettivo con il conteggio (%s)" % Incarichi.testo_seguito())
 	GameState.inventory.add_item_by_id(&"legno", 6)
 	check(Incarichi.testo_seguito() == "Legna e ferro per la fucina: Porta Ferro grezzo 0/4", "finito un obiettivo si passa al successivo (%s)" % Incarichi.testo_seguito())
-	Incarichi.accetta(&"il_richiamo_del_corno")
-	check(Incarichi.seguito() == &"legna_e_ferro", "con due incarichi si segue il primo della catena")
+	Incarichi.reputazione["hjalda"] = 2
+	Incarichi.accetta(&"il_forziere_dello_jarl")
+	check(Incarichi.seguito() == &"legna_e_ferro", "con un secondario preso si segue comunque la catena")
 	GameState.inventory.add_item_by_id(&"ferro_grezzo", 4)
-	check(Incarichi.testo_seguito() == "Legna e ferro per la fucina: torna da Hjalda", "incarico pronto: dice da chi tornare (%s)" % Incarichi.testo_seguito())
+	check(Incarichi.testo_seguito() == "Legna e ferro per la fucina: consegna alla bacheca del campo", "incarico pronto: dice dove consegnare (%s)" % Incarichi.testo_seguito())
 	var interfaccia: Node = get_node_or_null(^"/root/Interfaccia")
 	await get_tree().process_frame
 	check(interfaccia == null or str(interfaccia.get(&"obiettivo")) == "", "durante il tutorial il riquadro resta del tutorial")
 	GameState.set_flag("tutorial_fatto", true)
 	await get_tree().process_frame
-	check(interfaccia == null or str(interfaccia.get(&"obiettivo")) == "Legna e ferro per la fucina: torna da Hjalda", "finito il tutorial l'incarico seguito va a schermo")
+	check(interfaccia == null or str(interfaccia.get(&"obiettivo")) == "Legna e ferro per la fucina: consegna alla bacheca del campo", "finito il tutorial l'incarico seguito va a schermo")
 	check(not Incarichi.consegna(&"legna_e_ferro").is_empty(), "consegna")
 	await get_tree().process_frame
-	check(interfaccia == null or str(interfaccia.get(&"obiettivo")).begins_with("Il richiamo del corno"), "consegnato uno, a schermo va il prossimo (%s)" % (str(interfaccia.get(&"obiettivo")) if interfaccia != null else ""))
+	check(interfaccia == null or (str(interfaccia.get(&"obiettivo")).begins_with("Pelli per l'inverno") and Incarichi.stato(&"pelli_per_l_inverno") == Incarichi.Stato.ATTIVO), "consegnato uno, il prossimo della catena si prende da solo e va a schermo (%s)" % (str(interfaccia.get(&"obiettivo")) if interfaccia != null else ""))
 	GameState.new_game()
 	Spedizione.nuova_partita()
 	Incarichi.nuova_partita()
@@ -215,10 +241,10 @@ func _test_seguito() -> void:
 func _test_salvataggio() -> void:
 	print("Salvataggio")
 	GameState.new_game()
-	Incarichi.completati.append("legna_e_ferro")
+	_catena_fino_a(&"cosa_dorme_nel_sarcofago")
 	Incarichi.aggiungi_reputazione(&"hjalda", 2)
 	Incarichi.accetta(&"cosa_dorme_nel_sarcofago")
-	Incarichi.accetta(&"pelli_per_l_inverno")
+	Incarichi.accetta(&"il_forziere_dello_jarl")
 	Spedizione.parti(ZONA)
 	Spedizione.apri_contenitore(&"sarcofago")
 	Spedizione.rientra_a_piedi()

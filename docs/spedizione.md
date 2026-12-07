@@ -270,7 +270,8 @@ Autoload **`Incarichi`** (`scripts/spedizione/incarichi.gd`), dati in `data/inca
 ```
 
 - Obiettivi: `consegna` (oggetti tra zaino e magazzino, ceduti alla consegna), `apri` (un tipo di contenitore),
-  `rientra` (tornare da una spedizione; facoltativi `zona` e `col_corno`). Gli incarichi devono restare brevi:
+  `rientra` (tornare da una spedizione; facoltativi `zona` e `col_corno`), `indossa` (avere addosso un pezzo, che
+  resta al giocatore). Gli incarichi devono restare brevi:
   i test rifiutano più di 10 oggetti o 3 ripetizioni.
 - Al massimo `incarichi_attivi_massimi` (regole.json, 3) insieme. Si consegna solo all'accampamento.
 - Abitanti (`abitanti.json`): 5 `soglie` di punti per i livelli di fiducia e `sblocchi` per livello (`flag` o `oggetto`).
@@ -280,8 +281,10 @@ Incarichi.disponibili(&"hjalda")     # incarichi che si possono prendere ora
 Incarichi.in_corso()                 # presi, in corso o pronti
 Incarichi.stato(id)                  # Stato.BLOCCATO, DISPONIBILE, ATTIVO, PRONTO, FATTO
 Incarichi.avanzamento(id)            # [{ testo, fatti, richiesti }...]
-Incarichi.seguito()                  # l'incarico mostrato a schermo: il primo pronto, poi il primo in corso (ordine del file)
-Incarichi.testo_seguito()            # "Titolo: Porta Legno 2/6", "Titolo: torna da Hjalda", "Parla con Hjalda: ha un incarico per te"
+Incarichi.seguito()                  # l'incarico mostrato a schermo: pronto batte in corso, la catena batte i secondari
+Incarichi.testo_seguito()            # "Titolo: Porta Legno 2/6", "Titolo: consegna alla bacheca del campo"
+Incarichi.principale(id)             # fa parte della catena principale ("principale": true; l'ordine del file è l'ordine della catena)
+Incarichi.prossimo_principale()      # il prossimo della catena da prendere; dopo il tutorial si prende da solo
 Incarichi.accetta(id)                # false se non disponibile o se sono già 3
 Incarichi.abbandona(id)
 Incarichi.consegna(id)               # ritorna { reputazione, oggetti, abitante }
