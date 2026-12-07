@@ -12,8 +12,6 @@ Quando si aggiunge un asset, aggiungere una riga a questa tabella nello stesso c
 | Vestiti dei personaggi (esploratore e popolano) | come sopra | Modular Character Outfits - Fantasy (Standard) | Quaternius | CC0 1.0 | <https://quaternius.com/packs/modularcharacteroutfitsfantasy.html> |
 | Animazioni dei personaggi | `assets/models/personaggi/animazioni.res` | Universal Animation Library e Universal Animation Library 2 (Standard) | Quaternius | CC0 1.0 | <https://quaternius.com/packs/universalanimationlibrary.html>, <https://quaternius.com/packs/universalanimationlibrary2.html> |
 | Spada, ascia, scudo e manichino d'allenamento | `assets/models/oggetti/` | Fantasy Props MegaKit (Standard) | Quaternius | CC0 1.0 | <https://quaternius.com/packs/fantasypropsmegakit.html> |
-| Case dell'accampamento (muri, porte, finestre, tetti, comignoli) | `assets/models/villaggio/` | Medieval Village MegaKit (Standard) | Quaternius | CC0 1.0 | <https://quaternius.itch.io/medieval-village-megakit> |
-| Braciere di pietre del falò | `assets/models/oggetti/stone_fire_pit.*` | Stone Fire Pit | Poly Haven | CC0 1.0 | <https://polyhaven.com/a/stone_fire_pit> |
 
 Scaricati il 5 dicembre 2026 dalle pagine ufficiali degli autori (Quaternius tramite <https://quaternius.itch.io>, versioni gratuite "Standard").
 
@@ -49,6 +47,8 @@ o disegnati per il progetto: non hanno licenze di terzi.
   `tools/abete/varianti_abete.py`; la roccia da scavo è della PR 72; il cespuglio (`cespuglio_3`) è un modello nostro fatto in Blender da script (PR 90). Nessun file dello Stylized Nature MegaKit resta nel gioco.
 - Cassa, barile, sacco, secchio, sgabello, panca, tavolo, incudine, torcia, banco da lavoro, rastrelliera, stendardo, bacheca degli incarichi, steccati, carro, bancarella e carretto (`assets/models/oggetti/` con i nomi in italiano, e `oggetti_nostri.png`): costruiti da
   `tools/oggetti/genera_oggetti.py` con un solo atlante di colore disegnato da codice.
+- Case dell'accampamento, vetri delle finestre, cerchio di pietre del falò, muro e trave delle rovine (`assets/models/villaggio/`, con `case_nostre.png`): costruiti da
+  `tools/case/genera_case.py` con un solo atlante disegnato da codice. Nessun file del Medieval Village MegaKit né di Poly Haven resta nel gioco.
 - Arco, freccia, ascia a due mani, accette e picconi (`assets/models/armi/`): geometria scritta in `tools/crea_armi.gd`.
   `assets/models/armi/scudo.tscn` è solo lo scudo di legno del Fantasy Props MegaKit (vedi sopra) girato in un altro modo.
 

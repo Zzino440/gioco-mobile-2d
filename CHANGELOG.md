@@ -22,6 +22,23 @@
 
 ## Storia
 
+## [0.49.1] 2026-12-07 — Case, falò e rovine fatti da noi
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- Grafica, mandato di Lorenzo (modelli nostri al posto di quelli di terzi, pezzi unici e coerenti): le **case dell'accampamento** non sono più montate con undici moduli del Medieval Village MegaKit. Ogni casa è un modello intero (`villaggio/casa_piccola.gltf` 534 triangoli, `casa_lunga.gltf` 790): zoccolo di pietra, muri a graticcio, porta con le bandelle, finestre con le imposte, tetto di scandole e comignolo di pietra. La gronda è più ripida del resto del tetto: lì la neve scivola e si vedono le scandole. I vetri illuminati restano un pezzo a parte (`vetro.gltf`, materiale `WindowGlass`).
+- Il **cerchio di pietre del falò** (`villaggio/braciere.gltf`, 280 triangoli, con cenere e tizzoni al centro) sostituisce lo Stone Fire Pit di Poly Haven; le **rovine** della valle usano un muro crollato e una trave nostri (`muro_rudere`, `trave_rudere`).
+- Tutto esce da `tools/case/genera_case.py` (Blender come modulo Python, numpy e Pillow) con un solo atlante da 512 px (`case_nostre.png`: intonaco, pietra, scandole, travi, porta) e un solo materiale. Tolti i 6 atlanti del pacchetto, gli 11 moduli e il braciere con la sua foto; `tools/prepara_asset.py` e `CREDITS.md` aggiornati: del Medieval Village MegaKit e di Poly Haven non resta nessun file.
+- `accampamento.gd`: `_casa` appoggia un modello solo più i vetri; ingombri, muri invisibili, porta e fumo del comignolo restano dove erano.
+- PATCH: nessuna meccanica nuova, cambia solo l'aspetto.
+
+### Test eseguiti
+- 13 scene di test headless verdi (227 controlli in `test_sistemi`).
+- Budget (`tests/misura_prestazioni.tscn`): Alta 161 draw call / 175,2k triangoli, Media 66 / 69,9k, Bassa 58 / 54,5k, interfaccia 46; nessun budget superato.
+- Bot playtest `--severo` nella valle: tutte le soglie rispettate (zona vista 90-100%).
+- Foto prima/dopo nel gioco (case, falò, rovine) a grafica Media e Alta.
+
 ## [0.49.0] 2026-12-07 — La valle diventa casa: tumulo e risorse nella Pietraia
 
 **Autore**: Lorenzo Belli con Claude Code
