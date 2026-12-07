@@ -37,8 +37,8 @@ Neve, tinte e brina sono applicate dal gioco (`assets/shaders/neve_sopra.gdshade
 
 | Cosa | File nel progetto | Autore | Licenza | Fonte |
 |---|---|---|---|---|
-| Cinzel (titoli dell'interfaccia) | `assets/fonts/Cinzel.ttf` | The Cinzel Project Authors (Natanael Gama) | SIL Open Font License 1.1 (`assets/fonts/OFL_Cinzel.txt`) | <https://github.com/google/fonts/tree/main/ofl/cinzel> |
-| Alegreya Sans Bold (testi, pulsanti, numeri) | `assets/fonts/AlegreyaSans-Bold.ttf` | The Alegreya Sans Project Authors (Huerta Tipográfica) | SIL Open Font License 1.1 (`assets/fonts/OFL_AlegreyaSans.txt`) | <https://github.com/google/fonts/tree/main/ofl/alegreyasans> |
+| Oswald (titoli dell'interfaccia) | `assets/fonts/Oswald.ttf` | The Oswald Project Authors (Vernon Adams) | SIL Open Font License 1.1 (`assets/fonts/OFL_Oswald.txt`) | <https://github.com/google/fonts/tree/main/ofl/oswald> |
+| Barlow Condensed SemiBold (testi, pulsanti, numeri) | `assets/fonts/BarlowCondensed-SemiBold.ttf` | The Barlow Project Authors (Jeremy Tribby) | SIL Open Font License 1.1 (`assets/fonts/OFL_BarlowCondensed.txt`) | <https://github.com/google/fonts/tree/main/ofl/barlowcondensed> |
 
 Scaricati il 5 dicembre 2026 dalla repository di Google Fonts. **OFL 1.1**: uso libero anche commerciale e dentro
 un gioco venduto; il font non si può vendere da solo e il file della licenza resta accanto al font (già fatto).

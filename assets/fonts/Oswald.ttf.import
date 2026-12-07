@@ -2,13 +2,13 @@
 
 importer="font_data_dynamic"
 type="FontFile"
-uid="uid://8clikwdooxdb"
-path="res://.godot/imported/Cinzel.ttf-1e003c02bd9f5caf99829299b24c9916.fontdata"
+uid="uid://b88yiu0ed1qob"
+path="res://.godot/imported/Oswald.ttf-21ccfc9bbc99b8cd8a6c6854a6536fe9.fontdata"
 
 [deps]
 
-source_file="res://assets/fonts/Cinzel.ttf"
-dest_files=["res://.godot/imported/Cinzel.ttf-1e003c02bd9f5caf99829299b24c9916.fontdata"]
+source_file="res://assets/fonts/Oswald.ttf"
+dest_files=["res://.godot/imported/Oswald.ttf-21ccfc9bbc99b8cd8a6c6854a6536fe9.fontdata"]
 
 [params]
 

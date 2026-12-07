@@ -22,7 +22,7 @@
 
 ## Storia
 
-## [0.42.1] 2026-12-07 — Natura fatta in casa
+## [0.43.1] 2026-12-07 — Natura fatta in casa
 
 **Autore**: Lorenzo Belli con Claude Code
 
@@ -35,7 +35,7 @@
 - Nessun numero di gioco cambia. Peso dei modelli e delle texture della natura: da 5,2 MB a 2,8 MB nella repo.
 
 ### Test eseguiti
-- Test headless (13 scene, dopo il riallineamento a main 0.42.0): tutti a 0 falliti.
+- Test headless (13 scene, dopo il riallineamento a main 0.43.0): tutti a 0 falliti.
 - Budget (`tests/misura_prestazioni.tscn`, Compatibility 1280×720): Alta 211 draw call e 227,7k triangoli, Media 79 e 86,8k, Bassa 71 e 69,8k, interfaccia 45: nessun avviso.
 - Bot playtest (180 s, valle), prima e dopo: tutte le soglie rispettate in entrambi i casi.
 
@@ -60,6 +60,42 @@ Dopo:
 - Schermate in gioco (Media e Alta) guardate in locale in cinque punti della valle e in una vetrina con tutti i modelli nuovi accanto al giocatore.
 - Bot nelle altre zone, dopo: Gola, Bosco dei Lupi e Pietraia del Tumulo con tutte le soglie rispettate, 98-100% di zona vista.
 - Non provate in locale le prove nel browser: girano con la PR pronta.
+
+## [0.43.0] 2026-12-07 — Interfaccia in stile Frostborn: caratteri, caselle, cornici e comandi in gioco
+
+**Autore**: Claude (thread interfaccia)
+
+### Cosa è cambiato
+- Interfaccia: primo passo verso lo stile delle schermate di Frostborn (impostazione ispirata, grafica tutta
+  nostra). Pannelli quasi neri con un filo sottile e squadre azzurre agli angoli, caselle quadrate (quella
+  scelta si accende in azzurro ghiaccio), pulsanti a punte smussate (l'azione principale piena in azzurro),
+  schede con una riga e una punta sotto quella attiva, separatori sottili. Le cornici escono da
+  `tools/genera_ui.py` (funzioni `*_ghiaccio`, stessi nomi e margini di prima: le scene non cambiano).
+- Caratteri: Barlow Condensed SemiBold per testi e pulsanti, Oswald per i titoli (entrambi SIL OFL 1.1, in
+  CREDITS.md); tolti Cinzel e Alegreya Sans. I testi passano dal crema al bianco freddo.
+- Banco: righe degli ingredienti un po' più strette, perché il nuovo carattere è più alto.
+- Il nome degli oggetti comuni nella scheda dello zaino è bianco (l'oro resta per premi e "ora puoi creare").
+- Comandi in gioco come in Frostborn: gruppo compatto nell'angolo in basso a destra, pulsante d'attacco più
+  piccolo (160 px) con l'anello azzurro e l'icona dell'arma indossata (a mani nude la spada), schivata,
+  pozione e abilità a ventaglio attorno (104 px), dischi scuri con un filo sottile. Durante la ricarica le
+  abilità mostrano lo spicchio e i secondi che mancano. Al tocco ogni pulsante si stringe un attimo e torna.
+  Joystick con l'anello interno azzurro, pulsante contestuale ("Saccheggia", "Forgia"...) scuro con il bordo
+  azzurro.
+- HUD più trasparente, come chiesto da Lorenzo: niente più ritratto né riquadri sopra il gioco. In alto a
+  sinistra solo nome, vita (barra più sottile) e vigore; zaino e menu sono dischi di vetro con icone bianche
+  a linea (`assets/ui/icone/linea_*.svg`); minimappa con l'anello azzurro sottile e i punti bianchi, nome
+  della zona come testo semplice. I comandi in basso sono più trasparenti; i pannelli delle schermate un po'.
+- Avvisi: le notifiche degli oggetti sono strisce scure che sfumano verso destra con una barretta azzurra;
+  annunci, barca e "ora puoi creare" stanno su una fascia che sfuma ai lati con due righe azzurre; anche
+  l'obiettivo del tutorial e l'incarico seguito usano la striscia (`striscia.png`, `banner.png` da
+  `tools/genera_ui.py`).
+
+### Test eseguiti
+- `tests/test_interfaccia.tscn` 48/0, `tests/test_sistemi.tscn` 215/0, `tests/test_tutorial.tscn` 29/0.
+- `tests/misura_prestazioni.tscn`: interfaccia 45 draw call (budget 50), nessun budget superato.
+- `tests/test_abilita.tscn` 48/0.
+- Screenshot con xvfb a 1280x720 di zaino, banco, menu di pausa, mappa del mondo, comandi in gioco con le
+  due abilità in ricarica, HUD in alto, notifiche, annuncio della zona e barra della barca.
 
 ## [0.42.0] 2026-12-07 — Bosco dei Lupi e Pietraia del Tumulo giocabili
 
