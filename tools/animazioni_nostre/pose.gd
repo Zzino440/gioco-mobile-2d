@@ -219,23 +219,57 @@ static func tutte() -> Dictionary:
 
 
 const ANIMAZIONI: Dictionary = {
+	# Piccone a due mani: la destra a metà manico, la sinistra in fondo. Carica sopra la testa, colpo dritto in
+	# basso davanti, la punta resta un attimo nella roccia e poi si strappa via.
 	"Piccone_Colpo": {
-		"durata": 1.0, "colpo": 0.4, "modo_d": "presa", "modo_s": "segue",
-		"attrezzi": [{"osso": "hand_r", "modello": "piccone_di_ferro", "presa": PRESA_COLPO, "scala": 1.25}],
+		"durata": 1.1, "colpo": 0.42, "modo_d": "presa", "modo_s": "segue",
+		"attrezzi": [{"osso": "hand_r", "modello": "piccone_di_ferro", "presa": PRESA_COLPO, "scala": 1.25, "centro": Vector3(0.0, 0.09, -0.345)}],
 		"scena": "roccia",
 		"chiavi": [
-			{"t": 0.0, "bacino": Vector3(0, -0.06, 0.0), "busto": Vector3(8, -10, 0), "testa": Vector3(6, 8, 0),
-				"ps_pos": Vector3(0.12, 0, 0.16), "pd_pos": Vector3(-0.12, 0, -0.14), "pd_giro": -35.0, "pd_tallone": 10.0,
-				"d_pos": Vector3(-0.14, 1.02, 0.3), "d_asse": Vector3(0.45, 0.75, 0.45), "s_segue": 0.36,
+			{"t": 0.0, "bacino": Vector3(0, -0.07, 0.0), "busto": Vector3(10, -12, 0), "testa": Vector3(8, 10, 0),
+				"ps_pos": Vector3(0.14, 0, 0.18), "pd_pos": Vector3(-0.14, 0, -0.16), "pd_giro": -35.0, "pd_tallone": 8.0,
+				"d_pos": Vector3(-0.2, 1.22, 0.36), "d_asse": Vector3(-0.45, 0.75, 0.45), "s_segue": -0.33,
 				"d_chiusa": 62.0, "s_chiusa": 62.0, "d_gomito": Vector3(-0.8, -0.5, -0.3), "s_gomito": Vector3(0.8, -0.5, -0.2)},
-			{"t": 0.24, "bacino": Vector3(0, 0.0, -0.05), "busto": Vector3(-14, -6, 0), "testa": Vector3(10, 0, 0),
-				"d_pos": Vector3(-0.1, 1.66, 0.1), "d_asse": Vector3(0.05, 0.72, -0.7), "s_segue": 0.36, "pd_tallone": 0.0},
-			{"t": 0.4, "curva": "accelera", "bacino": Vector3(0, -0.17, 0.08), "busto": Vector3(34, 4, 0), "testa": Vector3(-14, 0, 0),
-				"d_pos": Vector3(-0.05, 0.98, 0.52), "d_asse": Vector3(0.04, -0.42, 0.9), "s_segue": 0.15, "pd_tallone": 22.0},
-			{"t": 0.5, "bacino": Vector3(0, -0.15, 0.07), "busto": Vector3(30, 4, 0),
-				"d_pos": Vector3(-0.05, 1.02, 0.5), "d_asse": Vector3(0.04, -0.3, 0.95), "s_segue": 0.15},
-			{"t": 1.0, "bacino": Vector3(0, -0.06, 0.0), "busto": Vector3(8, -10, 0), "testa": Vector3(6, 8, 0),
-				"d_pos": Vector3(-0.14, 1.02, 0.3), "d_asse": Vector3(0.45, 0.75, 0.45), "s_segue": 0.36, "pd_tallone": 10.0},
+			# Piccolo affondo prima di alzare: dà peso alla carica.
+			{"t": 0.08, "bacino": Vector3(0, -0.1, 0.0), "busto": Vector3(14, -12, 0),
+				"d_pos": Vector3(-0.2, 1.16, 0.38), "d_asse": Vector3(-0.45, 0.7, 0.5)},
+			{"t": 0.28, "curva": "frena", "bacino": Vector3(0, 0.0, -0.06), "busto": Vector3(-16, -6, 0), "testa": Vector3(12, 0, 0),
+				"d_pos": Vector3(-0.08, 1.84, 0.0), "d_asse": Vector3(0.03, 0.66, -0.75), "pd_tallone": 0.0},
+			{"t": 0.42, "curva": "accelera", "bacino": Vector3(0, -0.2, 0.1), "busto": Vector3(38, 2, 0), "testa": Vector3(-16, 0, 0),
+				"d_pos": Vector3(-0.03, 0.92, 0.64), "d_asse": Vector3(0.03, -0.45, 0.89), "pd_tallone": 26.0},
+			{"t": 0.56, "bacino": Vector3(0, -0.19, 0.1), "busto": Vector3(36, 2, 0),
+				"d_pos": Vector3(-0.03, 0.93, 0.63), "d_asse": Vector3(0.03, -0.42, 0.9)},
+			# Strappa via la punta.
+			{"t": 0.72, "bacino": Vector3(0, -0.12, 0.02), "busto": Vector3(20, -6, 0), "testa": Vector3(0, 6, 0),
+				"d_pos": Vector3(-0.1, 1.08, 0.46), "d_asse": Vector3(-0.2, 0.25, 0.94), "pd_tallone": 14.0},
+			{"t": 1.1, "bacino": Vector3(0, -0.07, 0.0), "busto": Vector3(10, -12, 0), "testa": Vector3(8, 10, 0),
+				"d_pos": Vector3(-0.2, 1.22, 0.36), "d_asse": Vector3(-0.45, 0.75, 0.45), "pd_tallone": 8.0},
+		],
+	},
+	# Accetta a due mani: di fianco al tronco, carica dietro la spalla destra e colpo di lato, quasi orizzontale.
+	# La lama si pianta e resta ferma un attimo, poi si libera con uno strattone.
+	"Accetta_Colpo": {
+		"durata": 1.1, "colpo": 0.42, "modo_d": "presa", "modo_s": "segue", "lama": true,
+		"attrezzi": [{"osso": "hand_r", "modello": "accetta_di_ferro", "presa": PRESA_COLPO, "scala": 1.25, "centro": Vector3(0.0, 0.09, -0.22)}],
+		"scena": "tronco",
+		"chiavi": [
+			{"t": 0.0, "bacino": Vector3(0, -0.08, 0.0), "bacino_rot": Vector3(0, -18, 0), "busto": Vector3(8, -10, 0), "testa": Vector3(4, 26, 0),
+				"ps_pos": Vector3(0.12, 0, 0.2), "ps_giro": 0.0, "pd_pos": Vector3(-0.16, 0, -0.16), "pd_giro": -50.0, "pd_tallone": 0.0,
+				"d_pos": Vector3(-0.2, 1.18, 0.34), "d_asse": Vector3(-0.5, 0.7, 0.35), "d_dita": Vector3(0.4, 0.2, 0.9), "s_segue": -0.28,
+				"d_chiusa": 62.0, "s_chiusa": 62.0, "d_gomito": Vector3(-0.8, -0.5, -0.3), "s_gomito": Vector3(0.6, -0.7, -0.2)},
+			{"t": 0.28, "curva": "frena", "bacino": Vector3(-0.04, -0.06, -0.04), "bacino_rot": Vector3(0, -34, 0), "busto": Vector3(-2, -34, 0), "testa": Vector3(4, 60, 0),
+				"d_pos": Vector3(-0.4, 1.42, -0.02), "d_asse": Vector3(-0.55, 0.42, -0.72), "d_dita": Vector3(-0.75, 0.0, 0.55),
+				"d_gomito": Vector3(-0.6, -0.2, -0.8)},
+			{"t": 0.42, "curva": "accelera", "bacino": Vector3(0.04, -0.14, 0.06), "bacino_rot": Vector3(0, 10, 0), "busto": Vector3(14, 20, 0), "testa": Vector3(0, -22, 0),
+				"d_pos": Vector3(0.02, 1.12, 0.5), "d_asse": Vector3(0.45, -0.14, 0.88), "d_dita": Vector3(0.88, -0.1, -0.45),
+				"d_gomito": Vector3(-0.8, -0.5, -0.3), "pd_tallone": 28.0},
+			{"t": 0.56, "bacino": Vector3(0.04, -0.13, 0.06), "bacino_rot": Vector3(0, 10, 0), "busto": Vector3(13, 20, 0),
+				"d_pos": Vector3(0.02, 1.12, 0.5), "d_asse": Vector3(0.45, -0.12, 0.88), "d_dita": Vector3(0.88, -0.1, -0.45)},
+			# Strattone per liberare la lama.
+			{"t": 0.72, "bacino": Vector3(0.0, -0.1, 0.0), "bacino_rot": Vector3(0, -8, 0), "busto": Vector3(10, 4, 0), "testa": Vector3(2, 6, 0),
+				"d_pos": Vector3(-0.1, 1.14, 0.42), "d_asse": Vector3(0.1, 0.1, 0.98), "d_dita": Vector3(0.9, 0.1, 0.3), "pd_tallone": 12.0},
+			{"t": 1.1, "bacino": Vector3(0, -0.08, 0.0), "bacino_rot": Vector3(0, -18, 0), "busto": Vector3(8, -10, 0), "testa": Vector3(4, 26, 0),
+				"d_pos": Vector3(-0.2, 1.18, 0.34), "d_asse": Vector3(-0.5, 0.7, 0.35), "d_dita": Vector3(0.4, 0.2, 0.9), "pd_tallone": 0.0},
 		],
 	},
 }

@@ -214,6 +214,13 @@ func _posa(v: Dictionary, descrizione: Dictionary) -> Dictionary:
 			avanti = avanti - asse * avanti.dot(asse)
 			if avanti.length() < 0.001:
 				avanti = Vector3(0, 0, 1) - asse * asse.z
+			# Con `lama` nella descrizione, il canale `*_dita` dice verso dove guardano le nocche, cioè la lama
+			# (colpi di lato: la lama deve precedere il manico nel verso del colpo).
+			if modi[lato] == "presa" and bool(descrizione.get("lama", false)):
+				var lama: Vector3 = v[lato + "_dita"]
+				lama = lama - asse * lama.dot(asse)
+				if lama.length() > 0.001:
+					avanti = lama
 			avanti = avanti.normalized().rotated(asse, deg_to_rad(float(v[lato + "_giro"])))
 			base_mano = Basis(avanti.cross(asse), avanti, asse)
 			polso = punto - base_mano * CENTRO_PRESA

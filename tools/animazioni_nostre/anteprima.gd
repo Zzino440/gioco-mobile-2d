@@ -100,12 +100,25 @@ func _gira() -> void:
 			palla.radius = 0.55
 			palla.height = 0.9
 			roccia.mesh = palla
-			roccia.position = Vector3(0, 0.2, 1.55)
+			roccia.position = Vector3(0, 0.2, 1.27)
 			var grigio: StandardMaterial3D = StandardMaterial3D.new()
 			grigio.albedo_color = Color(0.45, 0.45, 0.48)
 			roccia.material_override = grigio
 			root.add_child(roccia)
 			aggiunti.append(roccia)
+		if String(descrizione.get("scena", "")) == "tronco":
+			var tronco: MeshInstance3D = MeshInstance3D.new()
+			var fusto: CylinderMesh = CylinderMesh.new()
+			fusto.top_radius = 0.17
+			fusto.bottom_radius = 0.22
+			fusto.height = 1.7
+			tronco.mesh = fusto
+			tronco.position = Vector3(0.3, 0.85, 0.98)
+			var bruno: StandardMaterial3D = StandardMaterial3D.new()
+			bruno.albedo_color = Color(0.36, 0.26, 0.18)
+			tronco.material_override = bruno
+			root.add_child(tronco)
+			aggiunti.append(tronco)
 		var vera: String = "nostre/" + nome
 		var durata: float = lettore.get_animation(vera).length
 		var passi: int = int(ceil(durata * FOTOGRAMMI_AL_SECONDO))
