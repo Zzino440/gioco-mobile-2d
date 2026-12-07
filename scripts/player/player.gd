@@ -537,17 +537,22 @@ func torna_all_accampamento() -> void:
 
 ## Beve una pozione di cura dallo zaino, se c'è e se serve.
 func usa_pozione() -> void:
+	usa_consumabile(&"pozione_cura")
+
+
+## Usa un consumabile di cura dallo zaino (barra rapida): pozione, bende, idromele.
+func usa_consumabile(id: StringName) -> void:
 	if not is_alive():
 		return
-	if GameState.inventory.count(&"pozione_cura") == 0:
-		Combattimento.scritta(get_parent(), centro() + Vector3.UP * 1.1, "Nessuna pozione", Color(0.8, 0.82, 0.88))
+	if GameState.inventory.count(id) == 0:
+		Combattimento.scritta(get_parent(), centro() + Vector3.UP * 1.1, "Nessuna pozione" if id == &"pozione_cura" else "Finito", Color(0.8, 0.82, 0.88))
 		return
 	if health.current >= health.max_health:
 		Combattimento.scritta(get_parent(), centro() + Vector3.UP * 1.1, "Vita piena", Color(0.8, 0.82, 0.88))
 		return
-	if GameState.inventory.use_item(&"pozione_cura", self):
+	if GameState.inventory.use_item(id, self):
 		Impostazioni.vibra(20)
-		print("[gioco] pozione bevuta, vita %d/%d" % [health.current, health.max_health])
+		print("[gioco] %s usato, vita %d/%d" % [id, health.current, health.max_health])
 
 
 # ---------------------------------------------------------------- oggetti e salvataggio

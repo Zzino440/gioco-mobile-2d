@@ -22,7 +22,7 @@
 
 ## Storia
 
-## [0.45.1] 2026-12-07 — Terreno fatto in casa e cespuglio nuovo
+## [0.46.1] 2026-12-07 — Terreno fatto in casa e cespuglio nuovo
 
 **Autore**: Lorenzo Belli con Claude Code
 
@@ -30,15 +30,46 @@
 - Grafica: le tre texture del terreno non sono più foto di Poly Haven. `tools/terreno/genera_terreno.py` (numpy e Pillow, stesso seme = stessi file) disegna `neve_compatta.jpg` (cumuli morbidi, increspature del vento, grana fine), `neve_rada.jpg` (chiazze di terra gelata ed erba secca sotto la neve sottile) e `roccia_parete.jpg` (roccia spaccata a lastre, con fratture scure e spigoli consumati). 1024 px, ripetute senza giunte, stesse impostazioni di import (VRAM compressa, mipmap).
 - La neve non ha più i segni scuri a ricciolo della foto di prima; sulle pareti la roccia si legge a lastre invece che a strisce.
 - Lo shader del terreno e `valle.gd` cambiano solo nei tre nomi di file. Peso della cartella: da 896 KB a 560 KB.
-- Due modelli nuovi per i nodi da raccogliere a mani nude, non ancora usati dal gioco: `natura/rami_secchi.gltf` (219 triangoli) e `natura/mucchio_sassi.gltf` (193 triangoli, un pezzo unico), dallo stesso `tools/natura/genera_natura.py` e con le texture già presenti.
+- Due modelli nuovi per i nodi da raccogliere a mani nude (rami secchi e sassi, arrivati con la 0.45.0): `natura/rami_secchi.gltf` (219 triangoli) e `natura/mucchio_sassi.gltf` (193 triangoli, un pezzo unico), dallo stesso `tools/natura/genera_natura.py` e con le texture già presenti.
 - Cespugli: al posto dei due cespugli a ciuffi c'è `cespuglio_3`, il cespuglio realistico fatto da Lorenzo in Blender (PR 90): un centinaio di rametti a ritaglio su quattro masse unite, 1.750 triangoli, una texture sua da 512 px. Nella valle è sparso in due taglie (1,0-1,7 m), stessi punti di prima, con la neve a chiazze e il vento delle fronde (materiale rinominato `Leaves_Cespuglio3`). Tolti `cespuglio_1`, `cespuglio_2` e la loro texture.
 - Nessun numero di gioco cambia.
 
 ### Test eseguiti
 - Test headless (13 scene): tutti a 0 falliti.
-- Budget (`tests/misura_prestazioni.tscn`): Alta 214 draw call e 236,6k triangoli (prima 211 e 227,7k), Media 79 e 89,4k (prima 79 e 86,8k), Bassa 71 e 69,8k (uguale), interfaccia 44: l'aumento viene dal cespuglio nuovo, nessun avviso.
+- Budget (`tests/misura_prestazioni.tscn`): Alta 214 draw call e 232,6k triangoli (prima 211 e 227,7k), Media 79 e 89,4k (prima 79 e 86,8k), Bassa 71 e 69,8k (uguale), interfaccia 44: l'aumento viene dal cespuglio nuovo, nessun avviso.
 - Schermate in gioco prima e dopo in quattro punti della valle e sui pendii (telecamera libera), guardate in locale.
 - Bot playtest non rilanciato: cambiano tre immagini e il modello dei cespugli, che non hanno collisione e restano negli stessi punti; niente ostacoli o numeri.
+
+## [0.46.0] 2026-12-07 — Barra rapida, equipaggiamento a rombi, banco a schede e mappa più illustrata
+
+**Autore**: Claude (thread interfaccia)
+
+### Cosa è cambiato
+- Interfaccia, stile Frostborn: i consumabili di cura escono dal gruppo dei comandi a destra e vanno in una barra
+  rapida in basso al centro. La pozione c'è sempre (grigia se finita), bende e idromele compaiono solo quando ne
+  hai nello zaino; ogni casella mostra quante ne restano e si usa con un tocco. Il gruppo a destra resta con
+  attacco, schivata e abilità.
+- Giocatore: `usa_consumabile(id)` usa un consumabile di cura qualsiasi (`usa_pozione()` lo chiama con la
+  pozione, il tasto Q e il bot non cambiano).
+- Zaino: i pezzi indossati stanno in caselle a rombo come in Frostborn (al centro elmo, corazza e stivali, a
+  sinistra amuleto e arma, a destra sacca e scudo); la rarità è il filo colorato del rombo, l'icona resta dritta.
+  Cornici `rombo*.png` da `tools/genera_ui.py`.
+- Banco da lavoro: le ricette sono una griglia di schede (icona grande, nome sotto, "Pronto" o "Da imparare" in
+  fondo) al posto dell'elenco.
+- Mappa del mondo: ogni zona ha la sua regione con un velo del colore del rischio e il confine tratteggiato,
+  sentieri tra le zone, toni più freddi e grana di carta, rosa dei venti azzurra. I segni delle zone sono rombi
+  col filo del colore del rischio e il nome è testo col contorno, senza pillola. `tools/genera_mappa_mondo.py`
+  ora legge posizioni e rischio da `data/zone/*.json` nell'ordine di `data/spedizione/mondo.json`: quando si
+  aggiunge o si sposta una zona va rilanciato.
+
+### Test eseguiti
+- `tests/test_combattimento.tscn` 74/0 (4 controlli nuovi sulla barra rapida), `tests/test_interfaccia.tscn` 48/0,
+  `tests/test_abilita.tscn` 48/0, `tests/test_tutorial.tscn` 29/0.
+- `tests/misura_prestazioni.tscn`: interfaccia 46 draw call (budget 50), nessun budget superato.
+- Bot playtest stile schiva, 180 s: 12 uccisioni, 0 morti, soglie rispettate (usa ancora la pozione col tasto).
+- Screenshot con xvfb a 1280x720 e 1600x720 con pozione, bende e idromele nella barra; zaino con un'arma rara
+  indossata; banco (attrezzi e armi da imparare); mappa del mondo (valle e gola).
+- `tests/test_zone_iniziali.tscn` 43/0, `tests/test_gola.tscn` 48/0, `tests/test_incarichi.tscn` 136/0.
 
 ## [0.45.0] 2026-12-07 — Attrezzi che si consumano: prima di pietra, poi di ferro
 
