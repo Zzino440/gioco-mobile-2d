@@ -479,7 +479,7 @@ def _squadra(d: ImageDraw.ImageDraw, x: float, y: float, lato: float, vx: int, v
     rombo(d, x + vx * dente * 2.2, y + vy * dente * 2.2, dente, colore)
 
 
-def pannello_ghiaccio(nome: str, lato: int = 192, fondo=(7, 12, 18, 228), filo=(95, 214, 230, 70), angoli: bool = True) -> None:
+def pannello_ghiaccio(nome: str, lato: int = 192, fondo=(7, 12, 18, 200), filo=(95, 214, 230, 70), angoli: bool = True) -> None:
     """Pannello quasi nero, filo sottile e, se `angoli`, squadre azzurre agli angoli."""
     sc = 4
     L = lato * sc
@@ -562,8 +562,9 @@ def separatore_ghiaccio(nome: str, w: int = 256, h: int = 24) -> None:
 
 def hud_ghiaccio() -> None:
     """Comandi in gioco nello stile ghiaccio: dischi scuri e sottili, l'attacco con l'anello azzurro."""
-    fondo = (7, 12, 18, 190)
-    bianco = (238, 244, 246, 110)
+    # Vetro più trasparente (Lorenzo, 07/12: "stile più trasparente"), come i comandi di Frostborn.
+    fondo = (7, 12, 18, 135)
+    bianco = (238, 244, 246, 90)
     chiaro = (170, 240, 250, 255)
     disco_moderno("azione_grande.png", 200, 3.5, fondo=fondo, colore_filo=ACCENTO, filo_premuto=chiaro)
     disco_moderno("azione_grande_premuto.png", 200, 5, premuto=True, fondo=fondo, colore_filo=ACCENTO, filo_premuto=chiaro)
@@ -572,6 +573,55 @@ def hud_ghiaccio() -> None:
     pillola("pillola.png", ghiaccio=True)
     pillola("pillola_premuto.png", premuto=True, ghiaccio=True)
     joystick_moderno(interno=(95, 214, 230, 70))
+
+
+def striscia_ghiaccio(nome: str = "striscia.png", w: int = 256, h: int = 64) -> None:
+    """Notifica a striscia: scuro a sinistra che sfuma nel nulla, con un filo azzurro sul bordo sinistro."""
+    a = numpy.zeros((h, w, 4), dtype=numpy.uint8)
+    x = numpy.linspace(0.0, 1.0, w)
+    alfa = numpy.clip(1.0 - x, 0.0, 1.0) ** 1.4 * 215
+    a[:, :, 0], a[:, :, 1], a[:, :, 2] = 7, 12, 18
+    a[:, :, 3] = alfa[None, :].astype(numpy.uint8)
+    a[:, 0:3, :3] = ACCENTO[:3]
+    a[:, 0:3, 3] = 230
+    Image.fromarray(a, "RGBA").save(os.path.join(CARTELLA, nome))
+
+
+def banner_ghiaccio(nome: str = "banner.png", w: int = 512, h: int = 96) -> None:
+    """Fascia per gli annunci al centro: scura nel mezzo, sfuma ai lati; righe azzurre sopra e sotto."""
+    a = numpy.zeros((h, w, 4), dtype=numpy.uint8)
+    x = numpy.linspace(-1.0, 1.0, w)
+    lati = numpy.clip(1.0 - numpy.abs(x), 0.0, 1.0)
+    alfa = numpy.clip(lati * 2.2, 0.0, 1.0) * 220
+    a[:, :, 0], a[:, :, 1], a[:, :, 2] = 7, 12, 18
+    a[:, :, 3] = alfa[None, :].astype(numpy.uint8)
+    riga = (numpy.clip(lati * 1.6, 0.0, 1.0) * 230).astype(numpy.uint8)
+    for y in (2, 3, h - 4, h - 3):
+        a[y, :, :3] = ACCENTO[:3]
+        a[y, :, 3] = riga
+    Image.fromarray(a, "RGBA").save(os.path.join(CARTELLA, nome))
+
+
+def hud_alto_ghiaccio() -> None:
+    """HUD in alto nello stile ghiaccio: pulsanti tondi di vetro senza cornice, minimappa con anello sottile."""
+    fondo = (7, 12, 18, 125)
+    filo = (238, 244, 246, 60)
+    chiaro = (170, 240, 250, 255)
+    disco_moderno("riquadro.png", 96, 1.5, fondo=fondo, colore_filo=filo, filo_premuto=chiaro)
+    disco_moderno("riquadro_premuto.png", 96, 2.5, premuto=True, fondo=fondo, colore_filo=filo, filo_premuto=chiaro)
+    disco_moderno("mappa.png", 256, 2, buco=True, fondo=fondo, colore_filo=(95, 214, 230, 170))
+    sc = 4
+    lato = 256
+    L = lato * sc
+    c = L / 2
+    r = L / 2 * 0.9
+    img = Image.new("RGBA", (L, L), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.ellipse([c - r, c - r, c + r, c + r], fill=(7, 12, 18, 140))
+    for k in (1, 2):
+        rk = r * k / 3
+        d.ellipse([c - rk, c - rk, c + rk, c + rk], outline=(95, 214, 230, 30), width=2 * sc)
+    _riduci(img, lato, "mappa_fondo.png")
 
 
 def schermate_ghiaccio() -> None:
@@ -588,6 +638,8 @@ def schermate_ghiaccio() -> None:
     scheda_ghiaccio("scheda.png", False)
     scheda_ghiaccio("scheda_attiva.png", True)
     separatore_ghiaccio("separatore.png")
+    striscia_ghiaccio()
+    banner_ghiaccio()
 
 
 def main() -> None:
@@ -609,6 +661,7 @@ def main() -> None:
     hud_ghiaccio()
     minimappa()
     mappa_moderna()
+    hud_alto_ghiaccio()
 
 
 if __name__ == "__main__":

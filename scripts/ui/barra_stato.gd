@@ -1,6 +1,6 @@
 class_name BarraStato
 extends Control
-## HUD in alto: medaglione con vita e vigore a sinistra; minimappa, zaino e menu a destra.
+## HUD in alto: nome con vita e vigore a sinistra; zaino, menu e minimappa a destra (stile Frostborn, senza riquadri).
 ## Non va usata direttamente: la gestisce l'autoload Interfaccia.
 
 signal pausa_richiesta
@@ -76,9 +76,8 @@ func _crea_vignetta() -> void:
 ## Nome della zona sotto la minimappa ("Accampamento" o la zona della spedizione).
 func _crea_zona() -> void:
 	var mappa: Control = $Margini/BarraSuperiore/Minimappa
-	var stile: StyleBoxFlat = StyleBoxFlat.new()
-	stile.bg_color = Color(0.047, 0.063, 0.094, 0.72)
-	stile.set_corner_radius_all(12)
+	# Solo testo con il contorno, senza fondo (stile Frostborn: niente riquadri sopra il gioco).
+	var stile: StyleBoxEmpty = StyleBoxEmpty.new()
 	stile.content_margin_left = 12
 	stile.content_margin_right = 12
 	stile.content_margin_top = 2
@@ -86,7 +85,8 @@ func _crea_zona() -> void:
 	_zona = Label.new()
 	_zona.theme_type_variation = &"Titolo"
 	_zona.add_theme_font_size_override(&"font_size", 17)
-	_zona.add_theme_constant_override(&"outline_size", 0)
+	_zona.add_theme_constant_override(&"outline_size", 5)
+	_zona.add_theme_color_override(&"font_outline_color", Color(0.02, 0.04, 0.06, 0.85))
 	_zona.add_theme_stylebox_override(&"normal", stile)
 	_zona.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_zona.mouse_filter = Control.MOUSE_FILTER_IGNORE
