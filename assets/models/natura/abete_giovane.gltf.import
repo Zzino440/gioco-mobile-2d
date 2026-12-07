@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://dt1ftxsikq7c6"
-path="res://.godot/imported/Pine_1.gltf-fbfd1a0714c5f35c70db2791faa6a6d7.scn"
+uid="uid://bodtmlfdk8bsb"
+path="res://.godot/imported/abete_giovane.gltf-6358274ffb4762d851f98d089733bedb.scn"
 
 [deps]
 
-source_file="res://assets/models/natura/Pine_1.gltf"
-dest_files=["res://.godot/imported/Pine_1.gltf-fbfd1a0714c5f35c70db2791faa6a6d7.scn"]
+source_file="res://assets/models/natura/abete_giovane.gltf"
+dest_files=["res://.godot/imported/abete_giovane.gltf-6358274ffb4762d851f98d089733bedb.scn"]
 
 [params]
 

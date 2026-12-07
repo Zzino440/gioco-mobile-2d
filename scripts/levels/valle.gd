@@ -21,6 +21,14 @@ const LAGHI: Array[Vector3] = [Vector3(12.0, -10.5, 7.5), Vector3(19.5, -14.0, 6
 ## Zona piatta e sgombra attorno al punto di partenza (l'accampamento).
 const RAGGIO_CAMPO: float = 8.0
 const SEME: int = 7
+## Varianti dell'abete a fronde, dalla più leggera (i pendii lontani usano solo le prime due).
+const ABETI: Array[String] = ["abete_giovane", "abete_rado", "abete_piegato", "abete_medio", "abete_folto"]
+## Altezza degli alberi spogli, come un abete medio.
+const ALTEZZA_SPOGLI: float = 4.6
+## Tinta delle fronde dell'abete (la texture è già verde-azzurra, i pini Quaternius invece vanno scuriti).
+const TINTA_ABETE: Color = Color(0.6, 0.66, 0.6)
+## La corteccia dell'abete è più scura di quella dei pini: tinta più chiara per non farla sembrare nera.
+const CORTECCIA_ABETE: Color = Color(0.95, 0.9, 0.88)
 ## Dove sta il falò dell'accampamento (x, z).
 const FUOCO: Vector2 = Vector2(3.2, -2.6)
 
@@ -496,17 +504,16 @@ func _spargi_natura() -> void:
 	var limite: float = CELLE * CELLA * 0.5 - 4.0
 	var occupati: Array[Vector2] = []
 
-	# --- Alberi: boschetti di pini e alberi spogli nella valle, pineta sui pendii attorno.
-	# I modelli sono a grandezza naturale (un pino è alto 7-10 metri). I primi della lista sono i più leggeri:
-	# sui pendii lontani si usano solo quelli.
+	# --- Alberi: boschetti di abeti e alberi spogli nella valle, abetaia sui pendii attorno.
+	# Alberi piccoli, come in Frostborn: 3-5,5 m, dalla telecamera dall'alto si vedono interi e non coprono il giocatore.
+	# Gli abeti sono varianti del nostro abete a fronde (tools/abete/varianti_abete.py). I primi della lista sono i
+	# più leggeri: sui pendii lontani si usano solo quelli.
 	# Ancore: alberi e massi nella valle. Attorno ci finiscono sassi ed erba (gruppetti composti, come
 	# in natura) invece di puntini sparsi a caso sulla neve.
 	var ancore: Array[Vector3] = []
-	var verde: Color = Color(0.50, 0.66, 0.62)
-	var corteccia: Color = Color(0.62, 0.58, 0.58)
 	var alberi: Array[Mesh] = []
-	for nome: String in ["Pine_5", "Pine_1", "Pine_3", "Pine_2", "Pine_4"]:
-		alberi.append(_mesh_innevata("natura/%s.gltf" % nome, 0.5, corteccia, 0.42, verde))
+	for nome: String in ABETI:
+		alberi.append(_mesh_innevata("natura/%s.gltf" % nome, 0.4, CORTECCIA_ABETE, 0.42, TINTA_ABETE))
 	var primo_spoglio: int = alberi.size()
 	for nome: String in ["DeadTree_1", "DeadTree_2", "DeadTree_3", "DeadTree_4", "DeadTree_5"]:
 		alberi.append(_mesh_innevata("natura/%s.gltf" % nome, 0.62, Color(0.6, 0.58, 0.6), 0.25))
@@ -541,7 +548,8 @@ func _spargi_natura() -> void:
 			tipo = _casuale.randi() % primo_spoglio
 		var scala: float = _casuale.randf_range(0.85, 1.2) * (1.0 if dentro else _casuale.randf_range(1.0, 1.3))
 		if tipo >= primo_spoglio:
-			scala *= 0.7
+			# Gli alberi spogli Quaternius sono alti 9-16 m: riportati all'altezza degli abeti.
+			scala *= ALTEZZA_SPOGLI / alberi[tipo].get_aabb().size.y
 		(pose_alberi[tipo] as Array[Transform3D]).append(_posa(x, z, Vector3(scala, scala * _casuale.randf_range(0.95, 1.2), scala), _casuale.randf() * TAU, 0.15))
 		if bordo < 3.0:
 			_aggiungi_ostacolo(Vector3(x, altezza_in(Vector3(x, 0.0, z)), z), 0.45 * scala)
