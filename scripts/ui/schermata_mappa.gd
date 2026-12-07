@@ -14,7 +14,9 @@ signal chiusa
 
 const GRUPPO: StringName = &"ui_mondo"
 const PERGAMENA: Texture2D = preload("res://assets/ui/mappa_mondo.png")
-const DISCO: Texture2D = preload("res://assets/ui/cornici/mappa_punto.png")
+## Segni delle zone a rombo, come le caselle dell'equipaggiamento (stile Frostborn).
+const DISCO: Texture2D = preload("res://assets/ui/cornici/rombo.png")
+const FILO: Texture2D = preload("res://assets/ui/cornici/rombo_filo.png")
 const ICONA_CHIAVE: Texture2D = preload("res://assets/ui/icone/chiave.svg")
 const ICONA_SEGRETI: Texture2D = preload("res://assets/ui/icone/stella.svg")
 const ICONA_QUI: Texture2D = preload("res://assets/ui/icone/elmo.svg")
@@ -55,7 +57,7 @@ var _s_sblocco: Label
 var _viaggio: Control
 var _viaggio_testo: Label
 var _viaggio_barra: ProgressBar
-var _stile_pillola: StyleBoxFlat
+var _stile_pillola: StyleBoxEmpty
 var _tempo: float = 0.0
 var _in_viaggio: bool = false
 
@@ -185,9 +187,8 @@ func _costruisci() -> void:
 	_segni.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_segni)
 
-	_stile_pillola = StyleBoxFlat.new()
-	_stile_pillola.bg_color = Color(0.04, 0.05, 0.08, 0.86)
-	_stile_pillola.set_corner_radius_all(14)
+	# Nome delle zone: solo testo col contorno, senza fondo.
+	_stile_pillola = StyleBoxEmpty.new()
 	_stile_pillola.content_margin_left = 12
 	_stile_pillola.content_margin_right = 12
 	_stile_pillola.content_margin_top = 2
@@ -298,7 +299,8 @@ func _etichetta(testo: String, variante: StringName, dimensione: int) -> Label:
 	return l
 
 
-## Un segno per zona: disco colorato con un'icona (chiave se chiusa, elmo dove si è), nome sotto in una pillola.
+## Un segno per zona: rombo scuro col filo del colore del rischio e un'icona (chiave se chiusa, elmo dove si è),
+## nome sotto col contorno.
 func _nuovo_segno(id: StringName) -> Control:
 	var segno: Button = Button.new()
 	segno.name = String(id)
@@ -308,15 +310,14 @@ func _nuovo_segno(id: StringName) -> Control:
 	segno.pressed.connect(func() -> void:
 		Impostazioni.vibra(10)
 		_mostra_scheda(id))
-	var anello: TextureRect = _disco(LATO_SEGNO, Color.WHITE)
+	var anello: TextureRect = _disco(LATO_SEGNO, Color.WHITE, FILO)
 	anello.name = "Anello"
 	anello.pivot_offset = Vector2(LATO_SEGNO, LATO_SEGNO) / 2.0
 	segno.add_child(anello)
-	var bordo: TextureRect = _disco(LATO_SEGNO, Color(0.06, 0.06, 0.07))
+	var bordo: TextureRect = _disco(LATO_SEGNO, Color.WHITE)
 	segno.add_child(bordo)
-	var pieno: TextureRect = _disco(LATO_SEGNO - 10.0, Color.WHITE)
+	var pieno: TextureRect = _disco(LATO_SEGNO, Color.WHITE, FILO)
 	pieno.name = "Pieno"
-	pieno.position = Vector2(5, 5)
 	segno.add_child(pieno)
 	var icona: TextureRect = TextureRect.new()
 	icona.name = "Icona"
@@ -326,17 +327,19 @@ func _nuovo_segno(id: StringName) -> Control:
 	icona.position = Vector2(LATO_SEGNO, LATO_SEGNO) * 0.22
 	icona.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	segno.add_child(icona)
-	var nome: Label = _etichetta("", &"", 22)
+	var nome: Label = _etichetta("", &"Titolo", 22)
 	nome.name = "Nome"
+	nome.add_theme_constant_override(&"outline_size", 7)
+	nome.add_theme_color_override(&"font_outline_color", Color(0.02, 0.04, 0.06, 0.92))
 	nome.add_theme_stylebox_override(&"normal", _stile_pillola)
 	nome.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	segno.add_child(nome)
 	return segno
 
 
-func _disco(lato: float, colore: Color) -> TextureRect:
+func _disco(lato: float, colore: Color, texture: Texture2D = DISCO) -> TextureRect:
 	var t: TextureRect = TextureRect.new()
-	t.texture = DISCO
+	t.texture = texture
 	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	t.stretch_mode = TextureRect.STRETCH_SCALE
 	t.size = Vector2(lato, lato)

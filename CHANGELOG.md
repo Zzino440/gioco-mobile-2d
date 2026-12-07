@@ -22,6 +22,37 @@
 
 ## Storia
 
+## [0.46.0] 2026-12-07 — Barra rapida, equipaggiamento a rombi, banco a schede e mappa più illustrata
+
+**Autore**: Claude (thread interfaccia)
+
+### Cosa è cambiato
+- Interfaccia, stile Frostborn: i consumabili di cura escono dal gruppo dei comandi a destra e vanno in una barra
+  rapida in basso al centro. La pozione c'è sempre (grigia se finita), bende e idromele compaiono solo quando ne
+  hai nello zaino; ogni casella mostra quante ne restano e si usa con un tocco. Il gruppo a destra resta con
+  attacco, schivata e abilità.
+- Giocatore: `usa_consumabile(id)` usa un consumabile di cura qualsiasi (`usa_pozione()` lo chiama con la
+  pozione, il tasto Q e il bot non cambiano).
+- Zaino: i pezzi indossati stanno in caselle a rombo come in Frostborn (al centro elmo, corazza e stivali, a
+  sinistra amuleto e arma, a destra sacca e scudo); la rarità è il filo colorato del rombo, l'icona resta dritta.
+  Cornici `rombo*.png` da `tools/genera_ui.py`.
+- Banco da lavoro: le ricette sono una griglia di schede (icona grande, nome sotto, "Pronto" o "Da imparare" in
+  fondo) al posto dell'elenco.
+- Mappa del mondo: ogni zona ha la sua regione con un velo del colore del rischio e il confine tratteggiato,
+  sentieri tra le zone, toni più freddi e grana di carta, rosa dei venti azzurra. I segni delle zone sono rombi
+  col filo del colore del rischio e il nome è testo col contorno, senza pillola. `tools/genera_mappa_mondo.py`
+  ora legge posizioni e rischio da `data/zone/*.json` nell'ordine di `data/spedizione/mondo.json`: quando si
+  aggiunge o si sposta una zona va rilanciato.
+
+### Test eseguiti
+- `tests/test_combattimento.tscn` 74/0 (4 controlli nuovi sulla barra rapida), `tests/test_interfaccia.tscn` 48/0,
+  `tests/test_abilita.tscn` 48/0, `tests/test_tutorial.tscn` 29/0.
+- `tests/misura_prestazioni.tscn`: interfaccia 46 draw call (budget 50), nessun budget superato.
+- Bot playtest stile schiva, 180 s: 12 uccisioni, 0 morti, soglie rispettate (usa ancora la pozione col tasto).
+- Screenshot con xvfb a 1280x720 e 1600x720 con pozione, bende e idromele nella barra; zaino con un'arma rara
+  indossata; banco (attrezzi e armi da imparare); mappa del mondo (valle e gola).
+- `tests/test_zone_iniziali.tscn` 43/0, `tests/test_gola.tscn` 48/0, `tests/test_incarichi.tscn` 136/0.
+
 ## [0.45.0] 2026-12-07 — Attrezzi che si consumano: prima di pietra, poi di ferro
 
 **Autore**: Lorenzo Belli con Claude Code

@@ -184,6 +184,21 @@ func _test_pozione(g: Player) -> void:
 	g.take_damage(2, g.global_position + Vector3.FORWARD)
 	g.usa_pozione()
 	check(g.health.current == g.health.max_health and GameState.inventory.count(&"pozione_cura") == 1, "la pozione rapida cura e se ne consuma una")
+	# Barra rapida in basso al centro: la pozione sempre, le bende solo quando ce ne sono.
+	var hud: Node = get_tree().root.find_child("Hud", true, false)
+	var bende: TouchScreenButton = hud.find_child("Rapida1", false, false) as TouchScreenButton if hud != null else null
+	check(bende != null and not bende.visible, "senza bende la loro casella nella barra rapida non c'è")
+	GameState.inventory.add_item_by_id(&"bende", 2)
+	await get_tree().process_frame
+	check(bende != null and bende.visible, "con le bende nello zaino compare la loro casella")
+	var pozione: TouchScreenButton = hud.get_node(^"PotionButton") as TouchScreenButton
+	var area: Vector2 = hud.get_viewport().get_visible_rect().size
+	var centro_pozione: Vector2 = pozione.position + pozione.texture_normal.get_size() * pozione.scale / 2.0
+	check(absf(centro_pozione.y - (area.y - 66.0)) < 2.0 and centro_pozione.x < area.x * 0.5, "la barra rapida sta in basso al centro (pozione a sinistra delle bende)")
+	g._invulnerabile = 0.0
+	g.take_damage(2, g.global_position + Vector3.FORWARD)
+	hud.call(&"_usa_consumabile", &"bende")
+	check(GameState.inventory.count(&"bende") == 1 and g.health.current == g.health.max_health, "toccare le bende nella barra rapida cura e ne consuma una")
 
 
 func _test_caduta(g: Player, main: Node) -> void:
