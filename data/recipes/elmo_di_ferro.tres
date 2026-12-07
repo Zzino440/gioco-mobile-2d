@@ -10,3 +10,4 @@ result_amount = 1
 ingredients = {&"lingotto_di_ferro": 2}
 category = "Armature"
 order = 1
+required_flag = "ricetta:elmo_di_ferro"

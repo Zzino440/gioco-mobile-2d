@@ -453,6 +453,7 @@ func _test_ricette_nuove() -> void:
 	print("Ora puoi creare: ricette aperte dal bottino")
 	GameState.new_game()
 	Spedizione.nuova_partita()
+	GameState.set_flag("ricetta:bende") # le bende si imparano con un incarico
 	check(not Spedizione.ricette_possibili().has(&"bende"), "a mani vuote le bende non si possono creare")
 	Spedizione.parti(ZONA_SICURA)
 	GameState.inventory.add_item_by_id(&"pelle_di_lupo", 1)

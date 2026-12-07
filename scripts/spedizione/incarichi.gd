@@ -32,6 +32,8 @@ enum Stato { BLOCCATO, DISPONIBILE, ATTIVO, PRONTO, FATTO }
 const FILE_INCARICHI: String = "res://data/incarichi/incarichi.json"
 const FILE_ABITANTI: String = "res://data/incarichi/abitanti.json"
 const PREFISSO_FLAG: String = "incarico:"
+## Flag che apre una ricetta del banco: "ricetta:<id>" (RecipeData.required_flag).
+const PREFISSO_RICETTA: String = "ricetta:"
 const FLAG_TUTORIAL: String = "tutorial_fatto"
 
 ## Incarichi presi: id -> lista con l'avanzamento di ogni obiettivo (per "apri" e "rientra").
@@ -235,6 +237,43 @@ func _annuncia_consegna(incarico: Dictionary, ricompense: Dictionary) -> void:
 		if premio != null:
 			premi.append(("%d %s" % [int(voce[1]), premio.display_name]) if int(voce[1]) > 1 else premio.display_name)
 	interfaccia.call(&"avviso", "Incarico completato", 5.0, "%s%s" % [str(incarico.get("titolo", "")), (" · premio: %s" % ", ".join(premi)) if not premi.is_empty() else ""])
+	var ricette: PackedStringArray = PackedStringArray()
+	for id: Variant in ricompense.get("ricette", []):
+		var creato: ItemData = ItemDatabase.get_item(StringName(str(id)))
+		ricette.append(creato.display_name if creato != null else str(id))
+	if not ricette.is_empty():
+		interfaccia.call(&"avviso", "Nuova ricetta al banco" if ricette.size() == 1 else "Nuove ricette al banco", 5.0, ", ".join(ricette))
+
+
+## Le ricette che l'incarico insegna ("ricette" tra le ricompense): alza il flag che la ricetta chiede
+## (RecipeData.required_flag = "ricetta:<id>") e torna gli id aperti adesso.
+func _apri_ricette(incarico: Dictionary) -> Array:
+	var aperte: Array = []
+	for id: Variant in (incarico.get("ricompense", {}) as Dictionary).get("ricette", []):
+		var flag: String = PREFISSO_RICETTA + str(id)
+		if not GameState.has_flag(flag):
+			GameState.set_flag(flag)
+			aperte.append(str(id))
+	return aperte
+
+
+## L'incarico che insegna la ricetta (&"" se è aperta dall'inizio): per dire al banco "si impara con …".
+func insegna(ricetta: StringName) -> StringName:
+	for id: String in _incarichi:
+		if ((_incarichi[id].get("ricompense", {}) as Dictionary).get("ricette", []) as Array).has(String(ricetta)):
+			return StringName(id)
+	return &""
+
+
+## Le ricette ancora chiuse, nell'ordine della catena: [{"ricetta": id, "incarico": id, "titolo": "…"}].
+func ricette_da_imparare() -> Array[Dictionary]:
+	var chiuse: Array[Dictionary] = []
+	for id: String in _incarichi:
+		if completati.has(id):
+			continue
+		for ricetta: Variant in (_incarichi[id].get("ricompense", {}) as Dictionary).get("ricette", []):
+			chiuse.append({"ricetta": str(ricetta), "incarico": id, "titolo": str(_incarichi[id].get("titolo", id))})
+	return chiuse
 
 
 func _nome_abitante(abitante: String) -> String:
@@ -337,6 +376,7 @@ func consegna(id: StringName) -> Dictionary:
 			Spedizione.magazzino.add_item(premio, avanzati)
 	if premi.has("flag"):
 		GameState.set_flag(str(premi["flag"]))
+	ricompense["ricette"] = _apri_ricette(incarico)
 	incarico_completato.emit(id, ricompense)
 	print("[gioco] incarico consegnato: %s" % nome)
 	_annuncia_consegna(incarico, ricompense)
@@ -393,6 +433,9 @@ func load_save_data(data: Dictionary) -> void:
 	var punti_salvati: Dictionary = data.get("reputazione", {})
 	for abitante: String in punti_salvati:
 		reputazione[abitante] = int(punti_salvati[abitante])
+	# Le ricette degli incarichi già consegnati restano aperte anche in un salvataggio di prima delle ricette a sblocco.
+	for id: String in completati:
+		_apri_ricette(_incarichi.get(id, {}))
 	_controlla_pronti(false)
 	_chiedi_seguito()
 

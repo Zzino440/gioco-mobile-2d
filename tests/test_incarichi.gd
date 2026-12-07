@@ -23,6 +23,7 @@ func _ready() -> void:
 	_test_reputazione()
 	_test_dialoghi()
 	await _test_seguito()
+	_test_ricette()
 	_test_salvataggio()
 	SaveManager.delete_save(TEST_SLOT)
 	GameState.new_game()
@@ -207,6 +208,55 @@ func _test_dialoghi() -> void:
 	Incarichi.accetta(&"il_richiamo_del_corno")
 	Incarichi.abbandona(&"il_richiamo_del_corno")
 	check(DialogueManager.check_condition({"not_flag": "incarico:il_richiamo_del_corno"}) and not DialogueManager.check_condition({"flag": "incarico:il_richiamo_del_corno", "equals": "pronto"}), "abbandonato: il dialogo può offrirlo di nuovo")
+
+
+## Le ricette si imparano consegnando gli incarichi della catena (flag "ricetta:<id>").
+func _test_ricette() -> void:
+	print("Ricette aperte dagli incarichi")
+	GameState.new_game()
+	Spedizione.nuova_partita()
+	Incarichi.nuova_partita()
+	var insegnate: Dictionary = {}
+	for id: StringName in Incarichi.tutti():
+		for ricetta: Variant in (Incarichi.dati(id).get("ricompense", {}) as Dictionary).get("ricette", []):
+			var dati_ricetta: RecipeData = Crafting.get_recipe(StringName(str(ricetta)))
+			check(dati_ricetta != null and dati_ricetta.required_flag == Incarichi.PREFISSO_RICETTA + str(ricetta), "%s insegna %s: la ricetta esiste e chiede il suo flag" % [id, ricetta])
+			check(not insegnate.has(str(ricetta)), "%s si impara da un incarico solo" % ricetta)
+			check(Incarichi.principale(id), "%s si impara nella catena principale, che non si può saltare" % ricetta)
+			insegnate[str(ricetta)] = true
+	for ricetta: RecipeData in Crafting.all_recipes():
+		if ricetta.required_flag.begins_with(Incarichi.PREFISSO_RICETTA):
+			check(insegnate.has(String(ricetta.id)), "la ricetta chiusa %s ha un incarico che la insegna" % ricetta.id)
+	var aperte: Array = Crafting.available_recipes().map(func(r: RecipeData) -> String: return String(r.id))
+	check(aperte.has("pozione_cura") and aperte.has("lingotto_di_ferro") and aperte.has("accetta_di_ferro"), "all'inizio il banco ha pozione, lingotto e primo attrezzo (%s)" % [aperte])
+	check(not aperte.has("scudo_di_betulla") and not aperte.has("corazza_di_pelle") and not aperte.has("runa_del_ferro"), "scudo, corazza e rune non si vedono ancora")
+	check(Incarichi.insegna(&"corazza_di_pelle") == &"pelli_per_l_inverno" and Incarichi.insegna(&"pozione_cura") == &"", "insegna(): la corazza viene dalle pelli, la pozione da nessuno")
+	check(Incarichi.ricette_da_imparare().size() == insegnate.size() and str(Incarichi.ricette_da_imparare()[0]["ricetta"]) == "scudo_di_betulla", "ricette_da_imparare(): tutte, la prima è lo scudo")
+	# La catena: ogni ricetta che un incarico chiede di creare è già aperta quando l'incarico arriva.
+	for id: StringName in Incarichi.tutti():
+		if not Incarichi.principale(id):
+			continue
+		for obiettivo: Dictionary in Incarichi.dati(id).get("obiettivi", []):
+			if str(obiettivo.get("tipo", "")) == "indossa":
+				var da_creare: RecipeData = Crafting.get_recipe(StringName(str(obiettivo["oggetto"])))
+				check(da_creare == null or da_creare.required_flag.is_empty() or GameState.has_flag(da_creare.required_flag), "%s chiede di indossare %s: la ricetta è già aperta" % [id, obiettivo["oggetto"]])
+		for ricetta: Variant in (Incarichi.dati(id).get("ricompense", {}) as Dictionary).get("ricette", []):
+			GameState.set_flag(Incarichi.PREFISSO_RICETTA + str(ricetta))
+	# Consegna vera: legna e pietra aprono lo scudo di betulla.
+	GameState.new_game()
+	Spedizione.nuova_partita()
+	Incarichi.nuova_partita()
+	Incarichi.accetta(&"legna_e_ferro")
+	GameState.inventory.add_item_by_id(&"legno", 6)
+	GameState.inventory.add_item_by_id(&"pietra", 4)
+	var ricompense: Dictionary = Incarichi.consegna(&"legna_e_ferro")
+	check((ricompense.get("ricette", []) as Array) == ["scudo_di_betulla"] and GameState.has_flag("ricetta:scudo_di_betulla"), "consegnata la legna: ricetta dello scudo aperta (%s)" % [ricompense.get("ricette")])
+	check(Crafting.available_recipes("Armi").any(func(r: RecipeData) -> bool: return r.id == &"scudo_di_betulla"), "lo scudo di betulla ora è al banco")
+	# Salvataggio di prima delle ricette a sblocco: incarico già fatto, flag assente.
+	var salvato: Dictionary = Incarichi.get_save_data()
+	GameState.clear_flag("ricetta:scudo_di_betulla")
+	Incarichi.load_save_data(salvato)
+	check(GameState.has_flag("ricetta:scudo_di_betulla"), "caricando, le ricette degli incarichi già consegnati tornano aperte")
 
 
 func _test_seguito() -> void:

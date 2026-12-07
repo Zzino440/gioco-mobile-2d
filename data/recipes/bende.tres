@@ -10,3 +10,4 @@ result_amount = 2
 ingredients = {&"pelle_di_lupo": 1, &"erbe": 1}
 category = "Pozioni"
 order = 1
+required_flag = "ricetta:bende"

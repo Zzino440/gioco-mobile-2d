@@ -10,3 +10,4 @@ result_amount = 1
 ingredients = {&"frammento_runico": 2, &"osso_di_draugr": 6}
 category = "Rune"
 order = 2
+required_flag = "ricetta:runa_del_corvo"

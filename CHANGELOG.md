@@ -22,6 +22,48 @@
 
 ## Storia
 
+## [0.37.0] 2026-12-07 — Ricette aperte dagli incarichi
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- Progressione guidata, passo 3 del piano: **le ricette si imparano consegnando gli incarichi della catena**. All'inizio il banco ha solo attrezzi, lingotto di ferro e pozione di cura. Legna e pietra per la fucina apre lo scudo di betulla; Pelli per l'inverno apre bende e corazza di pelle; Cosa dorme nel sarcofago apre l'elmo di ferro; Il richiamo del corno apre l'ascia di ferro; Il guardiano del tumulo apre le tre rune. Così il banco cresce un pezzo alla volta e ogni consegna dà un motivo per tornarci.
+- Alla consegna, dopo "Incarico completato", compare il banner "Nuova ricetta al banco" con i nomi. Nella bacheca la riga della ricompensa elenca anche le ricette ("ricetta: Scudo di betulla").
+- Dati: `"ricette": [id]` tra le ricompense in `data/incarichi/incarichi.json` e `required_flag = "ricetta:<id>"` nelle ricette. `Incarichi.insegna(ricetta)` e `Incarichi.ricette_da_imparare()` servono all'interfaccia per mostrare al banco le ricette ancora chiuse (non fatto qui).
+- Salvataggi di prima: le ricette degli incarichi già consegnati si riaprono da sole al caricamento. Chi era a metà catena ritrova chiuse le ricette degli incarichi non ancora consegnati (cambio di comportamento, per questo MINOR).
+- Bot playtest: dopo il tutorial segue la catena (quando un incarico è pronto torna alla bacheca e consegna), il "primo crafting" conta solo le ricette già aperte e c'è la colonna "Incarichi" (quelli consegnati). Soglia `attacco.tempo_per_uccisione` della valle: minimo da 1,5 a 1,0 s. I lupi cadono in 3 colpi (regola dei 3-5 colpi) e la mediana dello stesso seme oscillava già tra 1,5 e 2,1 s prima di questa modifica (4 partite su main), fino a 1,1 s in una partita dopo: il minimo di 1,5 era sul bordo, non è un effetto delle ricette.
+
+### Test eseguiti
+- Test headless: incarichi 116 (40 nuovi sulle ricette: ogni ricetta chiusa ha un incarico principale, nessun incarico chiede di creare una ricetta ancora chiusa, consegna vera, caricamento di un salvataggio vecchio), spedizione 275, tutorial 29, raccolta 154, bilanciamento 231, spedizione_valle 83, sistemi 206, abilita 48, gola 48, combattimento 56: tutti a 0 falliti.
+- Bot playtest, 180 s per stile, 3 semi nella valle e 3 nella Gola: tutte le soglie rispettate con il nuovo minimo. In 3 minuti solo il raccoglitore consegna incarichi (1-2): gli altri stili non tagliano legna.
+
+Prima (0.36.0, valle):
+
+| Stile | Uccisioni | Tempo per uccisione | Colpi subiti | Danni al minuto (% vita) | Morti | Risorse al minuto | Primo crafting | Zona vista | Incastrato |
+|---|---|---|---|---|---|---|---|---|---|
+| attacco | 16 | 2.13 s | 19 | 116.7 | 3 | 10.0 | 100.1 s (accetta_di_ferro) | 56.0% | 21 |
+| schiva | 11 | 2.22 s | 1 | 5.0 | 0 | 9.3 | 31.3 s (bende) | 82.0% | 22 |
+| raccoglitore | 9 | 2.52 s | 0 | 0.0 | 0 | 29.3 | 9.1 s (pozione_cura) | 86.0% | 22 |
+| esploratore | 17 | 10.48 s | 1 | 3.3 | 0 | 20.0 | 27.3 s (elmo_di_ferro) | 81.0% | 15 |
+
+Dopo (valle, seme 1):
+
+| Stile | Uccisioni | Tempo per uccisione | Colpi subiti | Danni al minuto (% vita) | Morti | Risorse al minuto | Primo crafting | Incarichi | Zona vista | Incastrato |
+|---|---|---|---|---|---|---|---|---|---|---|
+| attacco | 11 | 2.66 s | 7 | 38.3 | 1 | 8.3 | n/d | 0 | 90.0% | 36 |
+| schiva | 11 | 5.8 s | 0 | 0.0 | 0 | 9.3 | n/d | 0 | 90.0% | 23 |
+| raccoglitore | 10 | 3.24 s | 0 | 0.0 | 0 | 25.3 | 2.0 s (pozione_cura) | 1 | 84.0% | 24 |
+| esploratore | 13 | 2.47 s | 0 | 0.0 | 0 | 12.7 | 17.2 s (lingotto_di_ferro) | 0 | 88.0% | 25 |
+
+Dopo (Gola di Frassino, seme 0):
+
+| Stile | Uccisioni | Tempo per uccisione | Colpi subiti | Danni al minuto (% vita) | Morti | Risorse al minuto | Primo crafting | Incarichi | Zona vista | Incastrato |
+|---|---|---|---|---|---|---|---|---|---|---|
+| attacco | 9 | 2.89 s | 5 | 24.3 | 0 | 5.0 | n/d | 0 | 100.0% | 6 |
+| schiva | 9 | 5.08 s | 0 | 0.0 | 0 | 4.7 | n/d | 0 | 100.0% | 2 |
+| raccoglitore | 9 | 6.32 s | 1 | 3.7 | 0 | 25.3 | 21.2 s (pozione_cura) | 0 | 100.0% | 2 |
+| esploratore | 19 | 12.15 s | 0 | 0.0 | 0 | 12.0 | 89.0 s (pozione_cura) | 0 | 100.0% | 4 |
+
 ## [0.36.0] 2026-12-07 — Catena di incarichi sempre a schermo
 
 **Autore**: Lorenzo Belli con Claude Code

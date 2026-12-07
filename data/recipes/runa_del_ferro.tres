@@ -10,3 +10,4 @@ result_amount = 1
 ingredients = {&"frammento_runico": 2, &"lingotto_di_ferro": 2}
 category = "Rune"
 order = 0
+required_flag = "ricetta:runa_del_ferro"

@@ -23,6 +23,9 @@
 					"scudo_di_legno",
 					1
 				]
+			],
+			"ricette": [
+				"scudo_di_betulla"
 			]
 		}
 	},
@@ -45,6 +48,10 @@
 					"bende",
 					2
 				]
+			],
+			"ricette": [
+				"bende",
+				"corazza_di_pelle"
 			]
 		},
 		"richiede": {
@@ -109,6 +116,9 @@
 					"elmo_di_ferro",
 					1
 				]
+			],
+			"ricette": [
+				"elmo_di_ferro"
 			]
 		}
 	},
@@ -131,6 +141,9 @@
 					"sacca_di_pelle",
 					1
 				]
+			],
+			"ricette": [
+				"ascia_di_ferro"
 			]
 		},
 		"richiede": {
@@ -163,6 +176,11 @@
 					"lingotto_di_ferro",
 					3
 				]
+			],
+			"ricette": [
+				"runa_del_ferro",
+				"runa_della_quercia",
+				"runa_del_corvo"
 			]
 		}
 	},
