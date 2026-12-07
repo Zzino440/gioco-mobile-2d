@@ -6,68 +6,72 @@ e `tools/*` è già escluso dalle build. Per provare una roccia nel gioco bisogn
 Forma (https://github.com/wrong-nebula/forma) è usato solo come strumento esterno, con la CLI `npx -y forma-3d`
 (versione 0.4.6): non è una dipendenza del gioco.
 
+Seconda versione (richiesta di Lorenzo: "più realistiche e smussate", più simili a Frostborn): massi arrotondati
+con sfaccettature irregolari, spigoli morbidi, cima larga che prende la neve, due toni di colore (base scura,
+cima chiara) e tutto il budget di triangoli usato.
+
 ## Le tre rocce
 
-| Roccia | File | Misure (L × P × A) | Triangoli | Vertici (glb, flat) | Vertici (topologia) | Budget | Peso |
-|---|---|---|---|---|---|---|---|
-| Piccola | `roccia_piccola.glb` | 1,22 × 0,99 × 0,80 m | **92** | 144 | 48 | ≤ 150 | 5,0 KB |
-| Media | `roccia_media.glb` | 2,24 × 1,93 × 1,55 m | **106** | 164 | 55 | ≤ 300 | 5,6 KB |
-| Grande | `roccia_grande.glb` | 3,32 × 2,57 × 2,38 m | **176** | 270 | 90 | ≤ 500 | 8,6 KB |
+| Roccia | File | Misure (L × P × A) | Triangoli | Vertici (glb) | Budget | Peso |
+|---|---|---|---|---|---|---|
+| Piccola | `roccia_piccola.glb` | 1,25 × 1,10 × 0,70 m | **140** | 229 | ≤ 150 | 9,9 KB |
+| Media | `roccia_media.glb` | 2,51 × 2,02 × 1,29 m | **290** | 457 | ≤ 300 | 18,1 KB |
+| Grande | `roccia_grande.glb` | 3,63 × 2,52 × 1,73 m | **480** | 810 | ≤ 500 | 30,5 KB |
 
-- Una mesh e un materiale per file (`Roccia`, colore 0,56 / 0,58 / 0,63, ruvidità 0,95), niente texture né UV.
+- Una mesh e un materiale per file (`Roccia`, ruvidità 0,95) con una texture minuscola incorporata
+  (sfumatura 4 × 64 px, 332 byte) e le UV che scelgono il tono per vertice.
 - 1 unità = 1 m, Y in alto, origine al centro della base (base a y = 0).
-- Normali piatte (facce ben leggibili), tutte rivolte all'esterno: controllate faccia per faccia; mesh chiuse
-  (watertight), senza spigoli non-manifold.
-- Scala: la roccia attuale del gioco (`Rock_Medium_1`) viene portata a 2,2 m di lato da `data/raccolta/nodi.json`;
-  la media ha già quella misura, la piccola e la grande stanno sotto e sopra (come i massi di ~3,3 m).
-
-"Vertici (glb)" è quello che arriva alla scheda grafica: con le normali piatte ogni faccia ha i suoi vertici.
+- Normali morbide con spigoli vivi solo sopra i 22°; tutte verso l'esterno (controllate faccia per faccia);
+  mesh chiuse e manifold.
+- Scala: nei nodi da raccogliere il gioco porta il lato più lungo alla misura di `data/raccolta/nodi.json`
+  (roccia 2,2 m), quindi le misure qui contano solo per le proporzioni.
 
 ## Anteprime
 
-- `anteprime/roccia_*_forma.png`: render di Forma, 4 viste (fronte, lato, sopra, isometrica).
-- `anteprime/roccia_*_godot.png`: Godot 4.7.2, renderer Compatibility, con una copia dello shader della neve del
-  gioco (fronte, lato, dietro dall'alto, inquadratura del gioco).
+- `anteprime/roccia_*_godot.png`: Godot 4.7.2, renderer Compatibility, con una copia dello shader della neve
+  del gioco e la stessa `tinta` della roccia di `nodi.json` (fronte, lato, dietro dall'alto, inquadratura del gioco).
+- `anteprime/roccia_*_forma.png`: render di Forma, solo la forma (fronte, lato, sopra, isometrica), senza colore.
 - `anteprime/confronto_con_roccia_attuale.png`: le tre rocce accanto alla roccia attuale (a destra, a 2,2 m).
 
 ## Come sono fatte (e come fare varianti)
 
-Ogni `.forma` è autonomo. In cima c'è `def blocco(sx, sy, sz, a, k, ks, kt)`: un box tagliato da 11 piani
-(`bisect`), 4 sugli spigoli alti, 6 sui fianchi e 1 sulla cima, con direzioni che dipendono dal seme `a`.
-Ogni roccia unisce 1-3 blocchi (`add`, unione booleana), taglia via quello che finisce sotto terra e morde uno
-spigolo con un box ruotato (`cut`). La cima resta larga e poco inclinata, così lo shader ci posa la neve.
+1. `blocco(...)` (in cima a ogni `.forma`, scritto da `genera_blocco.py`): mezzo ellissoide deformato (cima più
+   stretta e spostata, angoli alti a quote diverse) e tagliato da 18 piani (`bisect`) in anelli, per le facce piatte.
+2. Ogni roccia unisce 2-4 blocchi (`add`): masso, lastre o schegge appoggiate, un sasso alla base.
+3. `remesh` rifà la superficie (e smussa gli spigoli), `decimate(faces=N)` la porta al budget lasciando
+   sfaccettature irregolari, `smooth(angle=22)` tiene vivi solo gli spigoli forti.
+4. `colora_glb.py` aggiunge texture e UV: tono più scuro sotto e nelle facce verso il basso, più chiaro in cima,
+   più una variazione fissa per vertice.
 
 ```
 npx -y forma-3d eval --out roccia_media.glb --render roccia_media_forma.png roccia_media.forma
+python3 colora_glb.py roccia_media.glb
 ```
 
-Per una variante basta cambiare i semi `a=` (o le misure) dei blocchi. `genera_blocco.py` riscrive la riga
-`def blocco(...)` se si vogliono cambiare i piani di taglio.
+Uscite deterministiche: rigenerati, i `.glb` sono identici byte per byte. Per una variante basta cambiare i semi
+`a=` (o le misure) dei blocchi; i toni sono nella lista `TONI` di `colora_glb.py`.
 
-Per rifare le anteprime Godot: progetto vuoto con renderer `gl_compatibility`, i `.glb` in `m/`, i due file di
+Anteprime Godot: progetto vuoto con renderer `gl_compatibility`, i `.glb` in `m/`, i due file di
 `anteprima_godot/`, poi `xvfb-run -a godot --rendering-method gl_compatibility -s foto.gd -- <cartella_uscita>`.
 
 ## Problemi incontrati con Forma
 
-1. **`bevel` inutilizzabile sulle rocce sfaccettate**: la larghezza viene ridotta per tutta la mesh allo spigolo
-   più corto (0,03 m diventa 0,006 m, invisibile) oppure fallisce ("folds faces through each other"), e intanto
-   raddoppia i triangoli (106 → 244). Le smussature sono fatte con piani di taglio sugli spigoli (`bisect`).
-2. **`loft` ricampiona i profili**: un loft di 3 sezioni da 6 punti diventava 360 triangoli per la roccia piccola.
-   Abbandonato a favore di box + piani di taglio.
-3. **`decimate` non è sicuro qui**: toglie bene i vertici in più che `bisect` lascia sulle facce, ma con `ratio=0.5`
-   ha anche deformato le rocce (facce non più piane, la scheggia della grande sparita). Nelle versioni finali non
-   serve: i conteggi sono già bassi.
-4. **Le funzioni (`def`) non possono essere passi di una pipeline** (`| taglio(...)` dà errore): il blocco è una
-   sola riga lunga, scritta da `genera_blocco.py`.
-5. **`cut` con box piccoli** lascia buchi quadrati o fessure dritte che sembrano cubi scavati: usato solo per il
-   gradino sullo spigolo alto.
-6. `mat()` va messo dopo una mesh (da solo dà errore); i colori sono letti come sRGB (corretto per Godot).
-7. Il render di Forma è scuro, senza ombre né neve: buono per controllare la forma, non l'aspetto nel gioco.
+1. **Niente colori per faccia, UV o texture nell'export**: `mat`/`color` valgono per tutta la parte. I due toni
+   richiedono un passo dopo Forma (`colora_glb.py`). `unwrap()` esiste ma serve solo a texture dipinte.
+2. **`bevel` inutilizzabile sulle rocce sfaccettate**: la larghezza si riduce allo spigolo più corto
+   (0,03 → 0,006 m) o fallisce, e raddoppia i triangoli. La smussatura vera arriva da `remesh` + `decimate`.
+3. **`subsurf(levels=2)` fallisce** (superficie che si interseca); con 1 livello restano schegge sottili.
+   `remesh` + `decimate` dà un risultato più pulito.
+4. **`decimate` è "cieco"**: con `ratio` deforma forme già povere; usato solo dopo `remesh`, con `faces=` esatto.
+5. **`loft` ricampiona i profili** (360 triangoli per una roccia piccola) e `deform("lattice")` suddivide molto
+   (3.000 facce per un box): va bene solo perché poi arriva il `remesh`.
+6. **Le funzioni (`def`) non possono essere passi di una pipeline**: `blocco` è una sola riga lunga, generata.
+7. `mat()` va messo dopo una mesh; il render di Forma è scuro e senza ombre: utile per la forma, non per l'aspetto.
 
 ## Da sapere per metterle nel gioco (nessun file del gioco è stato toccato)
 
-- Nella valle lo shader `neve_sopra` usa solo la **texture** del materiale moltiplicata per `tinta`: con un
-  materiale a colore pieno, senza texture, la roccia uscirebbe del solo colore `tinta` di `nodi.json` (più
-  chiara delle anteprime). Serve una di queste: passare `albedo_color` allo shader in `valle.gd` (`_materiale_neve`),
-  oppure dare alle rocce una texture 4×4 col loro colore. Le anteprime Godot usano già il colore del materiale.
-- La roccia attuale affonda di 0,27 m sotto terra; queste hanno la base a 0: sui pendii conviene interrarle di 5-10 cm.
+- Funzionano con lo shader `neve_sopra` così com'è: usa la texture × `tinta` di `nodi.json`, e qui la texture c'è.
+- All'import la texture incorporata va messa in compressione VRAM come le altre (vedi i `.import` di `natura/`).
+- La roccia attuale è interrata di 0,27 m, queste hanno la base a 0: sui pendii conviene interrarle di 5-10 cm.
+- Con la neve del gioco (0,2) le cime arrotondate si imbiancano parecchio: se sembrano troppo bianche basta
+  abbassare `neve.quantita` della roccia in `nodi.json`.
