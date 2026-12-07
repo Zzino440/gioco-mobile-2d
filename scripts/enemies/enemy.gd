@@ -52,6 +52,11 @@ enum Stato { VAGA, ALLERTA, INSEGUE, CARICA, ATTACCA, COLPITO, RITORNA, MORTO, R
 ## Dopo essere stato stordito da un colpo, per questi secondi il nemico incassa senza fermarsi:
 ## così non si può bloccarlo all'infinito e prima o poi attacca.
 @export var resistenza_dopo_stordimento: float = 1.4
+## Tiratore: più di 0 = si ferma a questa distanza e scaglia `proiettile` invece di colpire da vicino.
+@export var gittata: float = 0.0
+## La scena di quello che scaglia (una Freccia): parte dritta verso dove il giocatore è al momento del tiro.
+@export var proiettile: PackedScene
+@export var velocita_proiettile: float = 13.0
 @export_group("Bottino")
 ## Tabella di data/bottino/nemici.json. Vuoto = quella col nome della scena (draugr.tscn -> "draugr").
 @export var tabella_bottino: StringName
@@ -75,6 +80,8 @@ enum Stato { VAGA, ALLERTA, INSEGUE, CARICA, ATTACCA, COLPITO, RITORNA, MORTO, R
 @export var animazione_allerta: StringName = &""
 ## Se c'è, viene riprodotta quando il nemico ricompare.
 @export var animazione_rinascita: StringName = &""
+## Solo tiratori: animazione tenuta durante il preavviso (mira con l'arco); vuota = quella d'attacco rallentata.
+@export var animazione_mira: StringName = &""
 
 ## Secondi dopo il colpo prima di tornare a muoversi.
 const DURATA_RECUPERO: float = 0.55
@@ -219,6 +226,8 @@ func _physics_process(delta: float) -> void:
 		Stato.CARICA:
 			# Fermo e girato dove colpirà: chi è dentro la zona rossa ha il tempo di uscirne.
 			_muovi(Vector3.ZERO, delta)
+			if gittata > 0.0 and _giocatore_vivo() != null:
+				_guarda_verso(_giocatore_vivo().global_position) # chi tira segue il bersaglio fino allo scocco
 			_aggiorna_indicatore(_tempo_stato / preavviso)
 			if _tempo_stato >= preavviso:
 				_colpisci_giocatore()
@@ -327,7 +336,7 @@ func _insegui(delta: float) -> void:
 	if _senza_bersaglio > PAZIENZA or _al_sicuro(global_position) or global_position.distance_to(_spawn_position) > raggio_guinzaglio:
 		_cambia_stato(Stato.RITORNA)
 		return
-	if distanza <= stop_distance + 0.25:
+	if distanza <= (gittata if gittata > 0.0 else stop_distance + 0.25):
 		_guarda_verso(giocatore.global_position)
 		_muovi(Vector3.ZERO, delta)
 		if _pausa_attacco == 0.0:
@@ -422,9 +431,14 @@ func _inizia_attacco() -> void:
 	_pausa_attacco = attack_cooldown + preavviso
 	_cambia_stato(Stato.CARICA)
 	var velocita: float = clampf(momento_impatto_animazione / maxf(preavviso, 0.05), 0.2, 2.0)
-	modello.riproduci(animazione_attacco, 0.1, velocita, true)
+	if modello.ha_animazione(animazione_mira):
+		modello.riproduci(animazione_mira, 0.15)
+	else:
+		modello.riproduci(animazione_attacco, 0.1, velocita, true)
 	modello.lampeggia(Color(1.0, 0.55, 0.1), preavviso * 0.6)
 	_togli_indicatore()
+	if gittata > 0.0:
+		return # chi tira non segna il terreno: l'avviso è il lampo mentre tende l'arco
 	_indicatore = Combattimento.crea_indicatore(raggio_colpo)
 	get_parent().add_child(_indicatore)
 	_aggiorna_indicatore(0.0)
@@ -456,10 +470,28 @@ func _colpisci_giocatore() -> void:
 	var giocatore: Node3D = get_tree().get_first_node_in_group(&"player") as Node3D
 	if giocatore == null or not giocatore.has_method(&"take_damage"):
 		return
+	if gittata > 0.0:
+		_scaglia(giocatore)
+		return
 	var distanza: Vector3 = giocatore.global_position - _punto_colpo()
 	distanza.y = 0.0
 	if distanza.length() <= raggio_colpo:
 		giocatore.take_damage(attack_damage, global_position)
+
+
+## Il tiro parte dritto verso dove il giocatore è adesso: spostarsi di lato o rotolare lo evita.
+func _scaglia(giocatore: Node3D) -> void:
+	if proiettile == null:
+		return
+	var freccia: Node3D = proiettile.instantiate() as Node3D
+	var verso: Vector3 = giocatore.global_position - global_position
+	verso.y = 0.0
+	if verso.length() < 0.01:
+		verso = direzione
+	get_parent().add_child(freccia)
+	freccia.global_position = global_position + Vector3.UP * 1.2 + direzione * 0.5
+	if freccia.has_method(&"scocca"):
+		freccia.call(&"scocca", verso.normalized(), velocita_proiettile, attack_damage, gittata * 1.8, global_position)
 
 
 ## Per `secondi` ignora il giocatore e torna verso il suo posto (dopo che il giocatore è tornato in vita).

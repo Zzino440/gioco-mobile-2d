@@ -1,0 +1,12 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/freccia.gd" id="1_script"]
+[ext_resource type="ArrayMesh" path="res://assets/models/armi/freccia.res" id="2_mesh"]
+
+[node name="Freccia" type="Node3D"]
+script = ExtResource("1_script")
+
+[node name="Mesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.6, 0, 0, 0, 1.6, 0, 0, 0, 1.6, 0, 0, 0)
+mesh = ExtResource("2_mesh")
+cast_shadow = 0

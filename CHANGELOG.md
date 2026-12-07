@@ -22,6 +22,40 @@
 
 ## Storia
 
+## [0.38.0] 2026-12-07 — Draugr arciere nella Gola
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- Combattimento vario, primo passo (tappa scelta da Lorenzo il 7 dicembre): nella Gola di Frassino due dei nove nemici sono **draugr arcieri**, uno alla strettoia accanto a un draugr e uno nel fortino in fondo. Si fermano a 9 metri, prendono la mira per 0,9 secondi con un lampo arancione e scagliano una freccia dritta verso dove sei: un passo di lato o una rotolata la evita, chi resta fermo la prende. Hanno poca vita (quattro colpi con l'ascia di ferro) e inseguono piano: conviene raggiungerli per primi.
+- `enemy.gd`: un nemico diventa tiratore con `gittata` > 0 e un `proiettile` (campi nuovi anche `velocita_proiettile` e `animazione_mira`); niente zona rossa a terra per chi tira. `scripts/enemies/freccia.gd` (classe `Freccia`): vola dritta, colpisce per distanza dal giocatore senza corpi fisici, sparisce a fine corsa. Nessuna luce o particella in più.
+- Scena `scenes/enemies/draugr_arciere.tscn` con l'arco e la freccia del thread grafica (PR 75) e le animazioni di mira e tiro; numeri in `data/bilanciamento/personaggi.json` (vita 30, danno 10, preavviso 0,9 s, pausa 2,2 s), bottino in `data/bottino/nemici.json` (ossa, legno, ogni tanto una pozione).
+- Nella Gola gli arcieri prendono il posto di due draugr minori: i nemici restano nove.
+
+### Test eseguiti
+- Nuovo `tests/test_arciere.tscn` (14 controlli, in CI): si ferma a tiro senza avvicinarsi, niente danno durante il preavviso, la freccia colpisce chi resta fermo e manca chi si sposta di lato, sparisce in entrambi i casi.
+- Test headless: bilanciamento 259 (l'arciere rispetta la regola dei 3-5 colpi in valle e in Gola), gola 48, combattimento 56, tutti a 0 falliti.
+- Schermata in gioco guardata in locale: arco in mano, freccia in volo.
+- Bot playtest nella Gola, 180 s per stile, 3 semi: tutte le soglie rispettate. Con gli arcieri anche gli stili prudenti prendono qualche freccia (schiva da 0 a 11-29% di vita al minuto): il bot non schiva ancora le frecce, un giocatore sì.
+
+Prima (0.37.0, Gola, seme 0):
+
+| Stile | Uccisioni | Tempo per uccisione | Colpi subiti | Danni al minuto (% vita) | Morti | Risorse al minuto | Primo crafting | Incarichi | Zona vista | Incastrato |
+|---|---|---|---|---|---|---|---|---|---|---|
+| attacco | 9 | 2.89 s | 5 | 24.3 | 0 | 5.0 | n/d | 0 | 100.0% | 6 |
+| schiva | 9 | 5.08 s | 0 | 0.0 | 0 | 4.7 | n/d | 0 | 100.0% | 2 |
+| raccoglitore | 9 | 6.32 s | 1 | 3.7 | 0 | 25.3 | 21.2 s (pozione_cura) | 0 | 100.0% | 2 |
+| esploratore | 19 | 12.15 s | 0 | 0.0 | 0 | 12.0 | 89.0 s (pozione_cura) | 0 | 100.0% | 4 |
+
+Dopo (Gola, seme 0):
+
+| Stile | Uccisioni | Tempo per uccisione | Colpi subiti | Danni al minuto (% vita) | Morti | Risorse al minuto | Primo crafting | Incarichi | Zona vista | Incastrato |
+|---|---|---|---|---|---|---|---|---|---|---|
+| attacco | 9 | 5.39 s | 12 | 54.0 | 1 | 10.3 | 9.1 s (pozione_cura) | 0 | 98.0% | 6 |
+| schiva | 9 | 4.01 s | 6 | 22.0 | 0 | 5.3 | n/d | 0 | 100.0% | 1 |
+| raccoglitore | 9 | 4.37 s | 6 | 22.0 | 0 | 24.0 | 17.1 s (pozione_cura) | 0 | 100.0% | 1 |
+| esploratore | 15 | 4.68 s | 5 | 20.3 | 0 | 17.3 | 37.4 s (accetta_di_ferro) | 0 | 100.0% | 5 |
+
 ## [0.37.0] 2026-12-07 — Ricette aperte dagli incarichi
 
 **Autore**: Lorenzo Belli con Claude Code

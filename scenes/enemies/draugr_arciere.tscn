@@ -1,0 +1,57 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/enemy.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/components/modello_personaggio.gd" id="2_modello"]
+[ext_resource type="PackedScene" path="res://assets/models/personaggi/draugr_minore.scn" id="3_modello"]
+[ext_resource type="Script" path="res://scripts/components/health.gd" id="4_health"]
+[ext_resource type="Script" path="res://scripts/ui/barra_vita_nemico.gd" id="5_barra"]
+[ext_resource type="PackedScene" path="res://assets/models/armi/arco.tscn" id="6_arco"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/freccia.tscn" id="7_freccia"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_corpo"]
+radius = 0.42
+height = 1.7
+
+[node name="DraugrArciere" type="CharacterBody3D"]
+collision_layer = 4
+collision_mask = 7
+motion_mode = 1
+script = ExtResource("1_script")
+gittata = 9.0
+proiettile = ExtResource("7_freccia")
+arma_sinistra = ExtResource("6_arco")
+animazione_attesa = &"Zombie_Idle_Loop"
+animazione_cammino = &"Zombie_Walk_Fwd_Loop"
+animazione_corsa = &"Sprint_Loop"
+animazione_attacco = &"Pistol_Shoot"
+animazione_mira = &"Pistol_Aim_Neutral"
+animazione_colpito = &"Hit_Head"
+animazione_morte = &"Death01"
+animazione_rinascita = &"LayToIdle"
+
+[node name="Modello" type="Node3D" parent="."]
+transform = Transform3D(0.93, 0, 0, 0, 0.93, 0, 0, 0, 0.93, 0, 0, 0)
+script = ExtResource("2_modello")
+nascondi = PackedStringArray("Sword_Bronze")
+cicliche = PackedStringArray("Pistol_Aim_Neutral")
+spettrale = true
+alias = {
+"Hit_A": "Hit_Head",
+"Hit_B": "Hit_Chest"
+}
+ritmo = {
+"Sprint_Loop": 0.85,
+"Zombie_Walk_Fwd_Loop": 1.2
+}
+
+[node name="DraugrMinore" parent="Modello" instance=ExtResource("3_modello")]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0)
+shape = SubResource("CapsuleShape3D_corpo")
+
+[node name="Health" type="Node" parent="."]
+script = ExtResource("4_health")
+
+[node name="BarraVita" type="Node2D" parent="."]
+script = ExtResource("5_barra")
