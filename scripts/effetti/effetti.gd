@@ -86,6 +86,32 @@ static func sbuffo(genitore: Node, posizione: Vector3, colore: Color, quantita: 
 	_accendi(p, genitore, posizione)
 
 
+## Schegge di un colpo d'attrezzo (legno o pietra): pezzetti pieni che schizzano verso chi colpisce (`verso`)
+## e ricadono. Colore pieno, non additivo, un po' più scuro della scaglia per staccare sulla neve.
+static func schegge(genitore: Node, posizione: Vector3, colore: Color, verso: Vector3, quantita: int = 8) -> void:
+	var p := CPUParticles3D.new()
+	p.mesh = _quadrato(0.11, Color.WHITE)
+	p.amount = quantita
+	p.lifetime = 0.65
+	p.one_shot = true
+	p.explosiveness = 1.0
+	p.direction = (verso.normalized() + Vector3.UP * 0.7).normalized()
+	p.spread = 38.0
+	p.initial_velocity_min = 2.6
+	p.initial_velocity_max = 5.0
+	p.gravity = Vector3(0, -14.0, 0)
+	p.scale_amount_min = 0.6
+	p.scale_amount_max = 1.5
+	var scuro: Color = colore.darkened(0.25)
+	var g := Gradient.new()
+	g.set_color(0, scuro)
+	g.set_color(1, Color(scuro, 0.0))
+	g.add_point(0.75, scuro)
+	p.color_ramp = g
+	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_accendi(p, genitore, posizione)
+
+
 ## Scintille di un colpo andato a segno: un lampo che si allarga e schegge luminose che schizzano
 ## via. Colori caldi, non additivi: sulla neve chiara una luce sommata non si vedrebbe.
 ## Più grandi e numerose per i colpi forti. Si eliminano da sole.
