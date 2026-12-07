@@ -1,4 +1,9 @@
 {
 	"_nota": "Le zone della mappa del mondo, nell'ordine in cui si mostrano. Ogni id è un file in data/zone/.",
-	"zone": ["valle_innevata", "gola_di_frassino"]
+	"zone": [
+		"valle_innevata",
+		"bosco",
+		"pietraia",
+		"gola_di_frassino"
+	]
 }
