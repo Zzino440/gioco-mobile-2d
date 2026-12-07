@@ -234,6 +234,33 @@ senza accampamento. Il suo `SpedizioneZona` ha `ha_campo = false`:
 Oggi: Valle innevata (verde, aperta, con l'accampamento) e Gola di Frassino (arancione, zona lontana, si apre con
 l'incarico "Il guardiano del tumulo").
 
+### Porte e sotto-dungeon
+
+Una `Porta` (`scripts/spedizione/porta.gd`, interagibile, gruppo `porte`) collega due scene della stessa zona:
+l'ingresso di una cripta o di una grotta e la sua uscita. Ha la `scena` di destinazione, il nome della porta
+d'`arrivo` in quella scena e lo `scarto_arrivo` (dove compare chi arriva, rispetto alla porta). Interagendo
+chiama `Mondo.passa_porta(scena, arrivo)`: la scena cambia e la porta col nome giusto sposta il giocatore
+accanto a sé. Durante il corno le porte non si aprono.
+
+Il sotto-dungeon è una scena in `scenes/zone/` con una `SpedizioneZona` che ha **la stessa `zona` di fuori**,
+`ha_campo = false` e `sotto_dungeon = true`: la spedizione continua (zaino, bottino, contenitori aperti,
+rischio e durata sono gli stessi, nessuna nuova partenza). Chi cade dentro lascia il sacco fuori, in
+`ingresso_fuori`. Dentro non c'è la pietra del corno: per tornare al campo si esce.
+
+Il livello al chiuso è `Catacomba` (`scripts/levels/catacomba.gd`): un rettangolo `meta` col pavimento piano,
+i `muri` interni come `Rect2` (mesh unica a due superfici, un ostacolo vero per muro) e poche `torce` senza
+ombre. Fa da nodo `terreno` come la valle. La sala deve restare "a stella" rispetto all'origine, perché la
+navigazione dei nemici cerca il contorno a raggi dal centro: le stanze si fanno con muri che lasciano varchi.
+
+Ricaricare una scena non rimette in piedi i nemici: chi ricompare e viene sconfitto è segnato in
+`Spedizione.nemici_a_terra` (scena del livello + nome → `play_time`) e, se la scena viene ricaricata prima
+della sua `attesa_ripopolamento`, non c'è. Vale per le porte e per il viaggio verso le zone lontane.
+
+Prima catacomba: `scenes/zone/catacomba_del_tumulo.tscn`, sotto il tumulo della Pietraia (`PortaDelTumulo`
+fuori, `PortaUscita` dentro). Prova: `tests/test_catacomba.tscn`; nel browser `?scena=demo_catacomba`.
+Il bot non passa dalle porte (`Porta.chiuse`): gioca il sotto-dungeon come un luogo a sé con
+`--zona=catacomba_del_tumulo` (voce in `soglie.json` con `zona` e `scena`).
+
 ## Regole della caduta
 
 - Nelle zone con `"morte_protetta": true` (la valle innevata, prima zona) non si perde niente: si torna solo all'accampamento.

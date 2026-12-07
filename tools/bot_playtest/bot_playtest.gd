@@ -55,6 +55,9 @@ var _ignorati: Dictionary = {}
 var _morto_da: float = -1.0
 ## Zona da giocare (--zona=<id>): vuota = la scena di gioco con l'accampamento e la valle.
 var _zona: StringName = &""
+## Voce di soglie.json "zone" da usare: di solito è la zona stessa, per un sotto-dungeon è il suo nome
+## (la voce dice "zona" e "scena": si gioca quella scena dentro la spedizione di quella zona).
+var _luogo: StringName = &""
 var _zona_lontana: bool = false
 ## Attrezzi rotti per l'uso e rifatti con i materiali nello zaino, nella partita in corso.
 var _attrezzi_rotti: int = 0
@@ -110,6 +113,7 @@ func _leggi_argomenti() -> void:
 				_seme = int(valore)
 			"zona":
 				_zona = StringName(valore)
+				_luogo = _zona
 			"severo":
 				_severo = true
 
@@ -149,8 +153,12 @@ func _gioca(stile: String) -> Dictionary:
 	GameState.set_flag("tutorial_fatto")
 	var scena: String = SCENA_GIOCO
 	_zona_lontana = false
-	if _zona != &"":
-		var scena_zona: String = str(Spedizione.dati_zona(_zona).get("scena", ""))
+	# Il bot non passa dalle porte: cambierebbero la scena sotto i suoi piedi. Un sotto-dungeon si gioca a parte.
+	Porta.chiuse = true
+	if _luogo != &"":
+		var del_luogo: Dictionary = _voce_del_luogo()
+		_zona = StringName(str(del_luogo.get("zona", _luogo)))
+		var scena_zona: String = str(del_luogo.get("scena", Spedizione.dati_zona(_zona).get("scena", "")))
 		if scena_zona.is_empty():
 			push_error("bot: la zona '%s' non ha una scena" % _zona)
 			return {"stile": stile, "errore": "zona senza scena"}
@@ -207,11 +215,18 @@ func _crea_primi_attrezzi() -> void:
 ## Chi parte per una zona lontana ci arriva con quello che la scheda della zona consiglia: il corredo che si
 ## costruisce nella zona prima (soglie.json, "corredo" della zona). Così il bot misura la zona come la gioca
 ## chi ci arriva preparato, non con l'ascia del viandante.
+func _voce_del_luogo() -> Dictionary:
+	var soglie: Variant = JSON.parse_string(FileAccess.get_file_as_string(FILE_SOGLIE))
+	if soglie is Dictionary:
+		return ((soglie as Dictionary).get("zone", {}) as Dictionary).get(String(_luogo), {})
+	return {}
+
+
 func _prepara_viaggio() -> void:
 	var soglie: Variant = JSON.parse_string(FileAccess.get_file_as_string(FILE_SOGLIE))
 	var corredo: Dictionary = {}
 	if soglie is Dictionary:
-		var della_zona: Dictionary = ((soglie as Dictionary).get("zone", {}) as Dictionary).get(String(_zona), {})
+		var della_zona: Dictionary = ((soglie as Dictionary).get("zone", {}) as Dictionary).get(String(_luogo), {})
 		corredo = della_zona.get("corredo", {})
 		# Quello che chi arriva qui ha già fatto nelle zone prima (es. segreti trovati, che sbloccano un'abilità).
 		var flag: Dictionary = della_zona.get("flag", {})
@@ -882,9 +897,9 @@ func _scrivi_report(risultati: Array[Dictionary]) -> int:
 	var fuori: Array[String] = []
 	for r: Dictionary in risultati:
 		var limiti: Dictionary = soglie.get(str(r.get("stile", "")), {})
-		if _zona != &"":
+		if _luogo != &"":
 			# Una zona diversa dalla prima ha le sue soglie (soglie.json, "zone").
-			limiti = ((soglie.get("zone", {}) as Dictionary).get(String(_zona), {}) as Dictionary).get(str(r.get("stile", "")), {})
+			limiti = ((soglie.get("zone", {}) as Dictionary).get(String(_luogo), {}) as Dictionary).get(str(r.get("stile", "")), {})
 		for misura: String in limiti:
 			var valore: Variant = r.get(misura)
 			if valore == null:
@@ -894,7 +909,7 @@ func _scrivi_report(risultati: Array[Dictionary]) -> int:
 				fuori.append("%s: %s = %s, atteso %s" % [r.stile, misura, str(valore), _testo_limite(limite)])
 	var versione: String = str(ProjectSettings.get_setting("application/config/version", "?"))
 	var righe: PackedStringArray = PackedStringArray()
-	righe.append("## Bot playtest, versione %s%s" % [versione, (", zona %s" % _zona) if _zona != &"" else ""])
+	righe.append("## Bot playtest, versione %s%s" % [versione, (", zona %s" % _luogo) if _luogo != &"" else ""])
 	righe.append("")
 	righe.append("| Stile | Uccisioni | Tempo per uccisione | Colpi subiti | Danni al minuto (% vita) | Morti | Risorse al minuto | Primo crafting | Incarichi | Attrezzi rotti (rifatti) | Armi e armature rotte | Zona vista | Incastrato |")
 	righe.append("|---|---|---|---|---|---|---|---|---|---|---|---|---|")

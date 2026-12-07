@@ -91,7 +91,7 @@
 		"abitante": "hjalda",
 		"principale": true,
 		"titolo": "Cosa dorme nel sarcofago",
-		"descrizione": "Nel tumulo a nord-ovest della Pietraia c'è un sarcofago. Aprilo e portami le ossa: voglio capire come si lavorano.",
+		"descrizione": "Sotto il tumulo a nord-ovest della Pietraia c'è una catacomba: scendi dalla porta di pietra e in fondo trovi un sarcofago. Aprilo e portami le ossa: voglio capire come si lavorano.",
 		"richiede": {
 			"incarichi": [
 				"la_prima_corazza"
@@ -156,7 +156,7 @@
 		"abitante": "hjalda",
 		"principale": true,
 		"titolo": "Il guardiano del tumulo",
-		"descrizione": "Nel tumulo della Pietraia, accanto al sarcofago, c'è uno scrigno segnato dalle rune. La chiave la porta addosso il guardiano del tumulo: è grosso e lento, schiva i suoi colpi.",
+		"descrizione": "In fondo alla catacomba sotto il tumulo, accanto al sarcofago, c'è uno scrigno segnato dalle rune. La chiave la porta addosso il guardiano che fa la guardia alla porta: è grosso e lento, schiva i suoi colpi.",
 		"richiede": {
 			"incarichi": [
 				"il_richiamo_del_corno"

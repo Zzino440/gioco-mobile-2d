@@ -1,9 +1,10 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://scripts/spedizione/spedizione_zona.gd" id="1_script"]
 [ext_resource type="PackedScene" path="res://scenes/spedizione/contenitore_bottino.tscn" id="2_contenitore"]
 [ext_resource type="PackedScene" path="res://scenes/spedizione/punto_estrazione.tscn" id="3_uscita"]
 [ext_resource type="Script" path="res://scripts/spedizione/segreto.gd" id="4_segreto"]
+[ext_resource type="Script" path="res://scripts/spedizione/porta.gd" id="5_porta"]
 
 [node name="SpedizionePietraia" type="Node3D"]
 script = ExtResource("1_script")
@@ -30,19 +31,9 @@ id = &"pietraia_scorta_del_cavatore"
 nome = "Scorta del cavatore"
 oggetti = [["rame_grezzo", 4], ["pietra", 4], ["frammento_runico", 1]]
 
-[node name="Sarcofago" parent="." instance=ExtResource("2_contenitore")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21, 0, -13.5)
-tipo = &"sarcofago"
-rischio = 2
-
 [node name="ForziereDelloJarl" parent="." instance=ExtResource("2_contenitore")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.5, 0, 10)
 tipo = &"forziere_dello_jarl"
-rischio = 2
-
-[node name="ScrignoRunico" parent="." instance=ExtResource("2_contenitore")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -23, 0, -10.5)
-tipo = &"scrigno_runico"
 rischio = 2
 
 [node name="SegretoDelTumulo" type="Node3D" parent="." groups=["punti_liberi"]]
@@ -51,3 +42,11 @@ script = ExtResource("4_segreto")
 id = &"valle_offerta_del_tumulo"
 nome = "Offerta dimenticata"
 oggetti = [["frammento_runico", 2], ["lingotto_di_ferro", 2], ["pozione_cura", 1]]
+
+[node name="PortaDelTumulo" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.5, 0, -14)
+script = ExtResource("5_porta")
+scena = "res://scenes/zone/catacomba_del_tumulo.tscn"
+arrivo = &"PortaUscita"
+scarto_arrivo = Vector3(0, 0, 2)
+testo_interazione = "Scendi nel tumulo"

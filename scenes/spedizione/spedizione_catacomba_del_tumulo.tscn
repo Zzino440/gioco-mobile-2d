@@ -1,0 +1,37 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/spedizione/spedizione_zona.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://scenes/spedizione/contenitore_bottino.tscn" id="2_contenitore"]
+[ext_resource type="Script" path="res://scripts/spedizione/porta.gd" id="5_porta"]
+
+[node name="SpedizioneCatacomba" type="Node3D"]
+script = ExtResource("1_script")
+zona = &"pietraia"
+ha_campo = false
+sotto_dungeon = true
+ingresso_fuori = Vector3(-21.5, 0, -11.5)
+
+[node name="PortaUscita" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 9.6)
+script = ExtResource("5_porta")
+scena = "res://scenes/zone/pietraia.tscn"
+arrivo = &"PortaDelTumulo"
+scarto_arrivo = Vector3(0, 0, -2)
+testo_interazione = "Esci"
+
+[node name="SaccoDelBecchino" parent="." instance=ExtResource("2_contenitore")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0, 8)
+
+[node name="CassaDelleOfferte" parent="." instance=ExtResource("2_contenitore")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0, -1)
+tipo = &"cassa_di_legno"
+
+[node name="Sarcofago" parent="." instance=ExtResource("2_contenitore")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -8.2)
+tipo = &"sarcofago"
+rischio = 2
+
+[node name="ScrignoRunico" parent="." instance=ExtResource("2_contenitore")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.5, 0, -8)
+tipo = &"scrigno_runico"
+rischio = 2

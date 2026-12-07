@@ -128,6 +128,22 @@ jobs:
           grep '^- ' build/bot_pietraia/bot_playtest.md | sed 's/^- /::warning title=Bilanciamento fuori soglia (Pietraia)::/' || true
           exit $esito
 
+      - name: Il bot gioca la Catacomba del Tumulo (sotto-dungeon della Pietraia)
+        env:
+          SECONDI: ${{ inputs.secondi || '180' }}
+          STILI: ${{ inputs.stili || 'attacco,schiva,raccoglitore,esploratore' }}
+          SEVERO: ${{ inputs.severo || env.SEVERO_PREDEFINITO }}
+        run: |
+          severo=""
+          [ "$SEVERO" = "true" ] && severo="--severo"
+          esito=0
+          godot --headless --fixed-fps 60 res://tools/bot_playtest/bot_playtest.tscn -- \
+            "--stili=$STILI" "--secondi=$SECONDI" --zona=catacomba_del_tumulo --report=build/bot_catacomba $severo | grep -v '^\[gioco\]' || esito=${PIPESTATUS[0]}
+          test -f build/bot_catacomba/bot_playtest.md
+          cat build/bot_catacomba/bot_playtest.md >> "$GITHUB_STEP_SUMMARY"
+          grep '^- ' build/bot_catacomba/bot_playtest.md | sed 's/^- /::warning title=Bilanciamento fuori soglia (Catacomba)::/' || true
+          exit $esito
+
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -146,6 +146,9 @@ func _ready() -> void:
 	if spedizione != null and spedizione.has_signal(&"partita"):
 		spedizione.connect(&"partita", func(_zona: StringName) -> void: ripopola())
 	_collega_navigazione.call_deferred()
+	# Sconfitto da poco e la scena è stata ricaricata (porta di un sotto-dungeon, viaggio): non c'è.
+	if ricompare and Spedizione.nemico_a_terra(_chiave_a_terra(), attesa_ripopolamento):
+		queue_free()
 
 
 ## Tipo del nemico nei file dati (bilanciamento e bottino): `tabella_bottino` se impostata, altrimenti il nome della scena.
@@ -572,8 +575,17 @@ func _annuncia_boss(sconfitto: bool) -> void:
 	print("[gioco] annuncio del boss: %s" % tipo())
 
 
+## Chiave di questo nemico tra i `Spedizione.nemici_a_terra`: vuota se non fa parte di una scena salvata.
+func _chiave_a_terra() -> String:
+	if owner == null or owner.scene_file_path.is_empty():
+		return ""
+	return "%s:%s" % [owner.scene_file_path, owner.get_path_to(self)]
+
+
 func _alla_sconfitta() -> void:
 	print("[gioco] %s sconfitto" % name)
+	if ricompare:
+		Spedizione.segna_nemico_a_terra(_chiave_a_terra())
 	_togli_indicatore()
 	_lascia_bottino()
 	_annuncia_boss(true)

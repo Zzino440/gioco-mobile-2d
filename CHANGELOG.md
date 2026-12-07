@@ -22,6 +22,124 @@
 
 ## Storia
 
+## [0.50.0] 2026-12-07 — Catacomba sotto il tumulo e porte tra scene
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- Mondo, richiesta di Lorenzo ("piccoli dungeon, come le catacombe, anche nelle zone verdi"): sotto il tumulo della Pietraia c'è la **Catacomba del Tumulo**, tre stanze al chiuso con 3 draugr minori, 3 draugr e un arciere, un sacco, una cassa e in fondo il sarcofago e lo scrigno runico (che prima stavano fuori, accanto al Guardiano). Il Guardiano fa la guardia alla porta.
+- **Porte tra scene** (`Porta`, `Mondo.passa_porta`): si entra e si esce con "interagisci" e la spedizione continua, con lo stesso zaino, bottino e contenitori aperti. Chi cade dentro torna al campo come nel resto della zona. Dentro non c'è il corno: per tornare si esce. Il sistema serve per le prossime cripte, grotte e miniere (guida in `docs/spedizione.md`, "Porte e sotto-dungeon").
+- Livello al chiuso `Catacomba`: pavimento e muri in una mesh sola a due superfici, sei torce senza ombre, nessuna luce con ombre. L'aspetto è provvisorio (blocchi di pietra): i modelli veri di muri e porta spettano al thread degli asset.
+- **I nemici sconfitti non tornano in piedi ricaricando la scena**: uscire e rientrare da una porta, o tornare in una zona lontana prima del loro tempo, non li fa ricomparire (`Spedizione.nemici_a_terra`). Senza, bastava entrare e uscire per ritrovare il Guardiano con la sua chiave.
+- Testi degli incarichi "Cosa dorme nel sarcofago" e "Il guardiano del tumulo" e descrizione della Pietraia aggiornati: dicono di scendere dalla porta.
+- Bot: gioca la catacomba come luogo a sé (`--zona=catacomba_del_tumulo`, col primo corredo fatto al banco) e non passa dalle porte. Soglia della valle, stile "attacco": danni minimi 5% al minuto (era 10), perché con 3 soli draugr minori lo stesso seme oscilla tra 6,7 e 13,3.
+- Demo `?scena=demo_catacomba` e prova nel browser `tools/demo_catacomba_test.mjs` (entra, fotografa, esce).
+
+### Test eseguiti
+- Tutti i test headless di `tests/`: verdi, compreso il nuovo `test_catacomba` (31 controlli: porte, spedizione che continua, muri, nemici a terra dopo il rientro).
+- Demo `demo_catacomba` in locale: entra dalla porta del tumulo, esce e torna nella Pietraia in spedizione.
+- Bot playtest 180 s nelle quattro zone prima (main 0.49.0) e dopo, semi 0 e 1, e nella catacomba (semi 0 e 1): soglie rispettate. Nella valle il seme 1 dava 6,7% di danni al minuto con "attacco" (soglia ritoccata, vedi sopra). Nella catacomba "attacco" cade una volta su due semi: i nemici sono fitti e chi non schiva paga, la zona è protetta.
+
+#### valle
+
+Prima (main 0.49.0, seme 0):
+
+| Stile | Uccisioni | Tempo per uccisione | Colpi subiti | Danni al minuto (% vita) | Morti | Risorse al minuto | Primo crafting | Incarichi | Attrezzi rotti (rifatti) | Armi e armature rotte | Zona vista | Incastrato |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| attacco | 7 | 1.26 s | 5 | 16.7 | 0 | 3.3 | n/d | 0 | 0 (0) | 0 | 90.0% | 34 |
+| schiva | 4 | 2.22 s | 0 | 0.0 | 0 | 5.7 | 176.9 s (lingotto_di_ferro) | 0 | 0 (0) | 0 | 93.0% | 29 |
+| raccoglitore | 3 | 2.24 s | 0 | 0.0 | 0 | 19.0 | 2.0 s (pozione_cura) | 1 | 0 (0) | 0 | 93.0% | 28 |
+| esploratore | 7 | 2.71 s | 0 | 0.0 | 0 | 10.0 | 13.1 s (lingotto_di_ferro) | 0 | 0 (0) | 0 | 100.0% | 29 |
+
+Dopo (seme 0):
+
+| Stile | Uccisioni | Tempo per uccisione | Colpi subiti | Danni al minuto (% vita) | Morti | Risorse al minuto | Primo crafting | Incarichi | Attrezzi rotti (rifatti) | Armi e armature rotte | Zona vista | Incastrato |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| attacco | 6 | 1.37 s | 4 | 13.3 | 0 | 4.0 | n/d | 0 | 0 (0) | 0 | 99.0% | 29 |
+| schiva | 4 | 2.22 s | 0 | 0.0 | 0 | 4.3 | n/d | 0 | 0 (0) | 0 | 93.0% | 29 |
+| raccoglitore | 3 | 2.24 s | 0 | 0.0 | 0 | 18.0 | 2.0 s (pozione_cura) | 1 | 0 (0) | 0 | 93.0% | 28 |
+| esploratore | 6 | 2.34 s | 0 | 0.0 | 0 | 11.0 | 23.3 s (pozione_cura) | 0 | 0 (0) | 0 | 79.0% | 45 |
+
+#### Bosco dei Lupi
+
+Prima (main 0.49.0, seme 0):
+
+| Stile | Uccisioni | Tempo per uccisione | Colpi subiti | Danni al minuto (% vita) | Morti | Risorse al minuto | Primo crafting | Incarichi | Attrezzi rotti (rifatti) | Armi e armature rotte | Zona vista | Incastrato |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| attacco | 9 | 1.49 s | 4 | 13.3 | 0 | 4.7 | 40.5 s (pozione_cura) | 0 | 0 (0) | 0 | 98.0% | 4 |
+| schiva | 9 | 6.06 s | 1 | 3.3 | 0 | 4.7 | 63.8 s (pozione_cura) | 0 | 0 (0) | 0 | 98.0% | 3 |
+| raccoglitore | 9 | 9.77 s | 1 | 3.3 | 0 | 31.0 | 11.1 s (pozione_cura) | 0 | 0 (0) | 0 | 95.0% | 2 |
+| esploratore | 14 | 14.81 s | 1 | 3.3 | 0 | 10.0 | 112.5 s (pozione_cura) | 0 | 0 (0) | 0 | 100.0% | 2 |
+
+Dopo (seme 0):
+
+| Stile | Uccisioni | Tempo per uccisione | Colpi subiti | Danni al minuto (% vita) | Morti | Risorse al minuto | Primo crafting | Incarichi | Attrezzi rotti (rifatti) | Armi e armature rotte | Zona vista | Incastrato |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| attacco | 9 | 1.71 s | 6 | 20.0 | 0 | 4.7 | 41.5 s (pozione_cura) | 0 | 0 (0) | 0 | 98.0% | 4 |
+| schiva | 9 | 9.78 s | 0 | 0.0 | 0 | 6.7 | 26.3 s (pozione_cura) | 0 | 0 (0) | 0 | 98.0% | 3 |
+| raccoglitore | 9 | 3.62 s | 0 | 0.0 | 0 | 31.7 | 5.0 s (pozione_cura) | 0 | 0 (0) | 0 | 98.0% | 5 |
+| esploratore | 14 | 8.52 s | 0 | 0.0 | 0 | 8.3 | 36.4 s (pozione_cura) | 0 | 0 (0) | 0 | 100.0% | 1 |
+
+#### Pietraia del Tumulo
+
+Prima (main 0.49.0, seme 0):
+
+| Stile | Uccisioni | Tempo per uccisione | Colpi subiti | Danni al minuto (% vita) | Morti | Risorse al minuto | Primo crafting | Incarichi | Attrezzi rotti (rifatti) | Armi e armature rotte | Zona vista | Incastrato |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| attacco | 8 | 1.83 s | 10 | 63.3 | 1 | 12.0 | n/d | 0 | 0 (0) | 0 | 100.0% | 3 |
+| schiva | 8 | 3.43 s | 2 | 6.7 | 0 | 11.7 | n/d | 0 | 0 (0) | 0 | 100.0% | 5 |
+| raccoglitore | 8 | 3.49 s | 5 | 16.7 | 0 | 38.0 | 7.1 s (pozione_cura) | 0 | 0 (0) | 0 | 100.0% | 2 |
+| esploratore | 10 | 4.54 s | 2 | 6.7 | 0 | 19.7 | 51.6 s (lingotto_di_ferro) | 0 | 0 (0) | 0 | 100.0% | 3 |
+
+Dopo (seme 0):
+
+| Stile | Uccisioni | Tempo per uccisione | Colpi subiti | Danni al minuto (% vita) | Morti | Risorse al minuto | Primo crafting | Incarichi | Attrezzi rotti (rifatti) | Armi e armature rotte | Zona vista | Incastrato |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| attacco | 8 | 1.83 s | 10 | 63.3 | 1 | 9.3 | 49.4 s (accetta_di_ferro) | 0 | 0 (0) | 0 | 100.0% | 4 |
+| schiva | 8 | 3.43 s | 2 | 6.7 | 0 | 10.7 | 47.5 s (accetta_di_ferro) | 0 | 0 (0) | 0 | 100.0% | 5 |
+| raccoglitore | 8 | 3.06 s | 5 | 16.7 | 0 | 36.0 | 2.0 s (pozione_cura) | 0 | 0 (0) | 0 | 100.0% | 5 |
+| esploratore | 12 | 5.44 s | 3 | 10.0 | 0 | 11.0 | 71.8 s (lingotto_di_ferro) | 0 | 0 (0) | 0 | 100.0% | 4 |
+
+#### Gola di Frassino
+
+Prima (main 0.49.0, seme 0):
+
+| Stile | Uccisioni | Tempo per uccisione | Colpi subiti | Danni al minuto (% vita) | Morti | Risorse al minuto | Primo crafting | Incarichi | Attrezzi rotti (rifatti) | Armi e armature rotte | Zona vista | Incastrato |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| attacco | 9 | 3.44 s | 13 | 60.3 | 1 | 10.7 | 102.3 s (accetta_di_ferro) | 0 | 0 (0) | 0 | 98.0% | 7 |
+| schiva | 9 | 5.44 s | 7 | 25.7 | 0 | 6.3 | 89.1 s (accetta_di_ferro) | 0 | 0 (0) | 0 | 100.0% | 0 |
+| raccoglitore | 9 | 6.92 s | 4 | 14.7 | 0 | 27.0 | 3.0 s (accetta_di_pietra) | 0 | 0 (0) | 0 | 100.0% | 3 |
+| esploratore | 15 | 6.62 s | 4 | 14.7 | 0 | 12.7 | 84.0 s (accetta_di_ferro) | 0 | 0 (0) | 0 | 100.0% | 2 |
+
+Dopo (seme 0):
+
+| Stile | Uccisioni | Tempo per uccisione | Colpi subiti | Danni al minuto (% vita) | Morti | Risorse al minuto | Primo crafting | Incarichi | Attrezzi rotti (rifatti) | Armi e armature rotte | Zona vista | Incastrato |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| attacco | 9 | 3.32 s | 10 | 43.3 | 1 | 9.7 | 95.3 s (accetta_di_ferro) | 0 | 0 (0) | 0 | 98.0% | 5 |
+| schiva | 9 | 5.24 s | 5 | 18.3 | 0 | 8.0 | 90.2 s (accetta_di_ferro) | 0 | 0 (0) | 0 | 100.0% | 4 |
+| raccoglitore | 9 | 6.11 s | 8 | 29.3 | 0 | 24.3 | 3.0 s (accetta_di_pietra) | 0 | 0 (0) | 0 | 100.0% | 5 |
+| esploratore | 13 | 8.71 s | 5 | 18.3 | 0 | 13.7 | 85.0 s (accetta_di_ferro) | 0 | 0 (0) | 0 | 100.0% | 2 |
+
+#### Catacomba del Tumulo (nuova, `--zona=catacomba_del_tumulo`)
+
+Seme 0:
+
+| Stile | Uccisioni | Tempo per uccisione | Colpi subiti | Danni al minuto (% vita) | Morti | Risorse al minuto | Primo crafting | Incarichi | Attrezzi rotti (rifatti) | Armi e armature rotte | Zona vista | Incastrato |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| attacco | 6 | 1.89 s | 20 | 54.7 | 1 | 2.3 | 10.1 s (pozione_cura) | 0 | 0 (0) | 0 | 47.0% | 52 |
+| schiva | 7 | 2.84 s | 2 | 6.7 | 0 | 2.0 | n/d | 0 | 0 (0) | 0 | 100.0% | 35 |
+| raccoglitore | 7 | 10.85 s | 5 | 14.7 | 0 | 2.7 | n/d | 0 | 0 (0) | 0 | 100.0% | 35 |
+| esploratore | 7 | 10.89 s | 5 | 14.7 | 0 | 5.7 | n/d | 0 | 0 (0) | 0 | 100.0% | 34 |
+
+Seme 1:
+
+| Stile | Uccisioni | Tempo per uccisione | Colpi subiti | Danni al minuto (% vita) | Morti | Risorse al minuto | Primo crafting | Incarichi | Attrezzi rotti (rifatti) | Armi e armature rotte | Zona vista | Incastrato |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| attacco | 7 | 2.21 s | 7 | 20.0 | 0 | 2.3 | n/d | 0 | 0 (0) | 0 | 93.0% | 35 |
+| schiva | 7 | 3.33 s | 9 | 25.3 | 0 | 2.3 | n/d | 0 | 0 (0) | 0 | 100.0% | 33 |
+| raccoglitore | 7 | 2.67 s | 3 | 8.0 | 0 | 6.0 | 14.1 s (lingotto_di_ferro) | 0 | 0 (0) | 0 | 100.0% | 35 |
+| esploratore | 7 | 2.81 s | 2 | 5.3 | 0 | 5.3 | 45.5 s (pozione_cura) | 0 | 0 (0) | 0 | 100.0% | 36 |
+
 ## [0.49.1] 2026-12-07 — Case, falò e rovine fatti da noi
 
 **Autore**: Lorenzo Belli con Claude Code
