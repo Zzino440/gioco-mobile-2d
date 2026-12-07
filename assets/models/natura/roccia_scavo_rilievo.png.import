@@ -2,9 +2,9 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://3a4cb42okah2"
-path.s3tc="res://.godot/imported/Leaf_Pine_C.png-45e94831984e4de3082fdbc2757b8787.s3tc.ctex"
-path.etc2="res://.godot/imported/Leaf_Pine_C.png-45e94831984e4de3082fdbc2757b8787.etc2.ctex"
+uid="uid://bgnrdkn5e2ib4"
+path.s3tc="res://.godot/imported/roccia_scavo_rilievo.png-b7614d06ccdf1aa78f51f308a997d9c7.s3tc.ctex"
+path.etc2="res://.godot/imported/roccia_scavo_rilievo.png-b7614d06ccdf1aa78f51f308a997d9c7.etc2.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
@@ -12,8 +12,8 @@ metadata={
 
 [deps]
 
-source_file="res://assets/models/natura/Leaf_Pine_C.png"
-dest_files=["res://.godot/imported/Leaf_Pine_C.png-45e94831984e4de3082fdbc2757b8787.s3tc.ctex", "res://.godot/imported/Leaf_Pine_C.png-45e94831984e4de3082fdbc2757b8787.etc2.ctex"]
+source_file="res://assets/models/natura/roccia_scavo_rilievo.png"
+dest_files=["res://.godot/imported/roccia_scavo_rilievo.png-b7614d06ccdf1aa78f51f308a997d9c7.s3tc.ctex", "res://.godot/imported/roccia_scavo_rilievo.png-b7614d06ccdf1aa78f51f308a997d9c7.etc2.ctex"]
 
 [params]
 
@@ -23,7 +23,7 @@ compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
-compress/normal_map=0
+compress/normal_map=1
 compress/channel_pack=0
 mipmaps/generate=true
 mipmaps/limit=-1

@@ -2,8 +2,8 @@
 	"legna_e_ferro": {
 		"abitante": "hjalda",
 		"principale": true,
-		"titolo": "Legna e ferro per la fucina",
-		"descrizione": "La fucina è fredda da giorni. Portami un po' di legna e di ferro e la riaccendiamo.",
+		"titolo": "Legna e pietra per la fucina",
+		"descrizione": "La fucina è fredda e mezza crollata. Con accetta e piccone portami legna e pietra: la rimettiamo in piedi.",
 		"obiettivi": [
 			{
 				"tipo": "consegna",
@@ -12,7 +12,7 @@
 			},
 			{
 				"tipo": "consegna",
-				"oggetto": "ferro_grezzo",
+				"oggetto": "pietra",
 				"quantita": 4
 			}
 		],

@@ -2,9 +2,9 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ck38c4q5rnvks"
-path.s3tc="res://.godot/imported/Bark_NormalTree.png-9ef27f15ea252d4a534a1c705367141e.s3tc.ctex"
-path.etc2="res://.godot/imported/Bark_NormalTree.png-9ef27f15ea252d4a534a1c705367141e.etc2.ctex"
+uid="uid://bqehowu0xgm23"
+path.s3tc="res://.godot/imported/abete_fronde_corteccia.png-72292d3ef1a7df4e01963d514174a147.s3tc.ctex"
+path.etc2="res://.godot/imported/abete_fronde_corteccia.png-72292d3ef1a7df4e01963d514174a147.etc2.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
@@ -12,8 +12,8 @@ metadata={
 
 [deps]
 
-source_file="res://assets/models/natura/Bark_NormalTree.png"
-dest_files=["res://.godot/imported/Bark_NormalTree.png-9ef27f15ea252d4a534a1c705367141e.s3tc.ctex", "res://.godot/imported/Bark_NormalTree.png-9ef27f15ea252d4a534a1c705367141e.etc2.ctex"]
+source_file="res://assets/models/natura/abete_fronde_corteccia.png"
+dest_files=["res://.godot/imported/abete_fronde_corteccia.png-72292d3ef1a7df4e01963d514174a147.s3tc.ctex", "res://.godot/imported/abete_fronde_corteccia.png-72292d3ef1a7df4e01963d514174a147.etc2.ctex"]
 
 [params]
 

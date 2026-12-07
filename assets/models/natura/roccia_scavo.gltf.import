@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://dt1ftxsikq7c6"
-path="res://.godot/imported/Pine_1.gltf-fbfd1a0714c5f35c70db2791faa6a6d7.scn"
+uid="uid://kxt2nflbxtt7"
+path="res://.godot/imported/roccia_scavo.gltf-56d326278c643603e6d74f7ef1de230c.scn"
 
 [deps]
 
-source_file="res://assets/models/natura/Pine_1.gltf"
-dest_files=["res://.godot/imported/Pine_1.gltf-fbfd1a0714c5f35c70db2791faa6a6d7.scn"]
+source_file="res://assets/models/natura/roccia_scavo.gltf"
+dest_files=["res://.godot/imported/roccia_scavo.gltf-56d326278c643603e6d74f7ef1de230c.scn"]
 
 [params]
 

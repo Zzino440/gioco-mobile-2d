@@ -28,7 +28,7 @@
 
 ### Cosa è cambiato
 - Progressione guidata (piano approvato da Lorenzo il 7 dicembre: catena principale e ricette a sblocco, niente livelli). Finito il tutorial, il riquadro in alto a sinistra non sparisce più: mostra **cosa fare adesso**, cioè l'obiettivo dell'incarico in corso con il conteggio ("Pelli per l'inverno: Porta Pelle di lupo 2/4") oppure "consegna alla bacheca del campo" quando è pronto.
-- **Catena principale**: sei incarichi in fila, uno alla volta, che si prendono da soli. Legna e ferro, Pelli per l'inverno (i lupi), **La prima corazza** (nuovo: creare e indossare la corazza di pelle), Cosa dorme nel sarcofago, Il richiamo del corno, Il Guardiano del tumulo. Consegnato uno, un banner mostra il premio e il successivo è già l'obiettivo a schermo.
+- **Catena principale**: sei incarichi in fila, uno alla volta, che si prendono da soli. Legna e pietra per la fucina (prima chiedeva 4 ferro grezzo, che con i primi attrezzi non si scava: ora 6 legno e 4 pietra), Pelli per l'inverno (i lupi), **La prima corazza** (nuovo: creare e indossare la corazza di pelle), Cosa dorme nel sarcofago, Il richiamo del corno, Il Guardiano del tumulo. Consegnato uno, un banner mostra il premio e il successivo è già l'obiettivo a schermo.
 - Gli incarichi della catena non contano nel limite dei tre attivi e non si possono lasciare; "Il forziere dello jarl" resta secondario, da prendere alla bacheca.
 - Premi rivisti: Pelli per l'inverno dà 2 bende (prima 2 pozioni), La prima corazza dà 2 pozioni di cura.
 - Codice: `"principale": true` e obiettivo `"indossa"` in `data/incarichi/incarichi.json` (l'ordine del file è l'ordine della catena), `Incarichi.seguito()`, `testo_seguito()`, `principale()`, `prossimo_principale()`; usa `Interfaccia.mostra_obiettivo` e `Interfaccia.avviso`, nessun elemento grafico nuovo. `docs/spedizione.md` aggiornato.
@@ -37,6 +37,43 @@
 - 11 test headless verdi; `test_incarichi` (76 controlli) copre i testi a schermo, la catena che avanza da sola, l'obiettivo "indossa", il limite che vale solo per i secondari e il riquadro lasciato al tutorial.
 - Riquadro e banner controllati in tre schermate in locale.
 - Bot playtest 180 s nella valle (semi 0 e 1) e nella Gola (seme 0): soglie rispettate, numeri di combattimento e raccolta nel margine di prima. Il bot non segue ancora la catena (non consegna incarichi): lo farà con il prossimo passo, per misurare quanto dura ogni incarico.
+
+## [0.35.0] 2026-12-07 — Rocce di pietra nuove e attrezzi da costruire
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- Grafica: le rocce di pietra da minare (nodo "Roccia", valle e Gola) usano il nuovo modello originale `roccia_scavo` (PR 72, 1.399 triangoli, una superficie): un masso grigio con scheggiature, crepe e licheni. Misura in stile Frostborn, più basso del giocatore e visto intero dall'alto (lato lungo 2,5 m, alto circa 1,1 m); tinta e neve proprie perché la texture è più chiara di quelle Quaternius.
+- Gameplay: **si parte senza attrezzi**. Prima accetta e piccone arrivavano gratis (livello 1 di base), quindi si abbatteva e si minava senza averli mai costruiti. Ora a mani nude si raccolgono solo le erbe; colpendo un albero o una roccia compare "Serve: Accetta di ferro" / "Serve: Piccone di ferro".
+- Nuova scala degli attrezzi (scelta di Lorenzo): **di ferro** (2 ferro grezzo, 2 legno: abeti, rocce, rame), **temprati** (6 rame, 1 lingotto, 3 legno: vene di ferro, abete antico), **runici** (3 lingotti, 6 pietra, 1 frammento runico, 4 legno: vena stellare). Al posto di pietra/rame/ferro; gli oggetti di rame sono diventati i temprati e quelli di ferro i runici.
+- Nuova partita: nello zaino anche 4 ferro grezzo e 4 legno, i materiali della prima accetta e del primo piccone. Il tutorial ha un passo in più, "Al banco da lavoro crea l'accetta e il piccone di ferro" (evento `attrezzo_creato`), prima della raccolta. Senza accetta o piccone il banco si apre sulla scheda Attrezzi.
+- Salvataggi vecchi: chi non aveva ancora migliorato un attrezzo resta senza e deve costruirlo (ferro e legno si trovano in casse e draugr); chi aveva quelli di rame ha ora quelli temprati.
+- Bot playtest: crea accetta e piccone di ferro all'inizio, come il tutorial; nella Gola arriva anche con gli attrezzi temprati.
+- Versione MINOR: cambia una meccanica (attrezzi da costruire).
+
+### Test eseguiti
+- 12 test headless di `tests/` verdi (`test_raccolta` e `test_tutorial` aggiornati: niente attrezzi all'inizio, ricette di partenza, passo degli attrezzi).
+- `tests/misura_prestazioni.tscn`: Alta 209 draw / 219,7k triangoli (prima 209 / 218,6k), Media 78 / 69,2k (79 / 69,2k), Bassa 72 / 64,5k (uguale). Budget superati: 0.
+- Bot playtest 180 s, prima → dopo. Valle: attacco 12 → 11 uccisioni, 1 → 1 morti; schiva 0 → 0 morti; raccoglitore 21,0 → 20,7 risorse/min; esploratore 21,3 → 21,3 risorse/min. Gola: raccoglitore 13,7 → 27,3 risorse/min (ora spacca le vene di ferro col piccone temprato, soglia massima 30), morti 0 per tutti gli stili. Soglie tutte rispettate.
+- Foto in gioco (Media e Alta): roccia prima/dopo, colpo senza e con piccone, banco sugli attrezzi.
+
+## [0.34.1] 2026-12-07 — Abeti nostri al posto dei pini, alberi più piccoli
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- Grafica: i cinque pini Quaternius sono sostituiti da **cinque varianti del nostro abete a fronde** (modello originale della PR 70): giovane 3,3 m, rado 4,4 m, piegato dal vento 4,6 m, medio 4,8 m, folto 5,4 m. Le crea `tools/abete/varianti_abete.py` dal modello sorgente (`tools/abete/sorgente/`, fuori dal gioco): fronde tolte o raddoppiate, rami secchi tolti, tronco piegato, proporzioni più tozze. Condividono le due texture dell'originale.
+- Alberi più piccoli, come in Frostborn: prima i pini erano alti 7-10 m e gli alberi spogli fino a 11 m, e dalla telecamera dall'alto se ne vedeva solo un pezzo; ora 3,3-5,4 m e gli spogli riportati a 4,6 m, così si vedono interi e coprono meno il giocatore.
+- Nodi di raccolta: "Pino" → "Abete" (abete medio, 4,8 m) e "Pino antico" → "Abete antico" (abete folto, 6,5 m). Chiavi, rese, colpi e raggio di interazione invariati, tranne il raggio dell'abete antico (1,1 × scala 1,2 invece di 1,45).
+- Valle e Gola: stesse posizioni e ostacoli degli alberi di prima. Neve sulle fronde un po' più leggera (0,4) perché sugli alberi piccoli copriva tutto il verde.
+- Tolti i file dei pini Quaternius (1,6 MB di sorgenti); CREDITS aggiornato.
+- Versione PATCH: decorazione e modelli, nessuna meccanica nuova.
+
+### Test eseguiti
+- `tests/misura_prestazioni.tscn`: Alta 220 → 209 draw call, 286,4k → 218,6k triangoli; Media 79 → 79 / 72,8k → 69,2k; Bassa 72 → 71 / 65,8k → 64,5k. Budget superati: 0.
+- Gli 11 test headless di `tests/` verdi.
+- Bot playtest 180 s, valle e `--zona=gola_di_frassino`, prima e dopo: soglie tutte rispettate. "Zona vista" dell'esploratore oscilla (71-90% sul branch, 86-95% su main con ripetizioni): rumore del bot, posizioni e ostacoli sono identici.
+- Foto prima/dopo in gioco con grafica Media e Alta (nodi di raccolta, abete antico, bosco a ovest, accampamento).
 
 ## [0.34.0] 2026-12-06 — "Ora puoi creare" al ritorno
 

@@ -4,6 +4,9 @@ extends Node
 ## Tutto quello che cambia da un nodo all'altro è nei dati (data/raccolta/nodi.json): attrezzo che serve,
 ## livello minimo, colpi, resa, vena luminosa, scaglie, suono. Le scene mettono solo `NodoRaccolta` con un `tipo`.
 ##
+## Si parte senza attrezzi (livello 0): accetta e piccone si costruiscono al banco (di ferro, poi temprati,
+## poi runici). Solo le erbe si raccolgono a mani nude.
+##
 ## Regole (vedi docs/raccolta.md):
 ## - pochi colpi: il danno di un colpo è 1, +1 per ogni livello dell'attrezzo sopra quello richiesto;
 ## - colpo a tempo: colpendo dentro la finestra del punto debole il colpo vale `danno_critico`
@@ -73,7 +76,7 @@ func dati_attrezzo(attrezzo: StringName) -> Dictionary:
 	return (_dati.get("attrezzi", {}) as Dictionary).get(String(attrezzo), {})
 
 
-## Nome dell'attrezzo a un livello: "Piccone di rame".
+## Nome dell'attrezzo a un livello: "Piccone di ferro".
 func nome_attrezzo(attrezzo: StringName, livello: int) -> String:
 	var livelli: Array = dati_attrezzo(attrezzo).get("livelli", [])
 	if livello >= 0 and livello < livelli.size() and str(livelli[livello]) != "":
@@ -86,7 +89,7 @@ func nome_attrezzo(attrezzo: StringName, livello: int) -> String:
 func livello(attrezzo: StringName) -> int:
 	if attrezzo == &"mano":
 		return 1
-	return int(GameState.get_flag("livello_%s" % attrezzo, int(regola("livello_iniziale", 1))))
+	return int(GameState.get_flag("livello_%s" % attrezzo, int(regola("livello_iniziale", 0))))
 
 
 ## Alza il livello di un attrezzo (mai lo abbassa). Ritorna true se è salito.
@@ -99,7 +102,7 @@ func migliora_attrezzo(attrezzo: StringName, nuovo_livello: int) -> bool:
 	return true
 
 
-## Livello che dà un oggetto attrezzo (es. piccone_di_rame -> [piccone, 2]), [] se non è un attrezzo.
+## Livello che dà un oggetto attrezzo (es. piccone_temprato -> [piccone, 2]), [] se non è un attrezzo.
 func attrezzo_di(id_oggetto: StringName) -> Array:
 	for attrezzo: String in (_dati.get("attrezzi", {}) as Dictionary):
 		var oggetti: Dictionary = dati_attrezzo(StringName(attrezzo)).get("oggetti", {})
@@ -120,7 +123,7 @@ func puo_raccogliere(tipo: StringName) -> bool:
 	return not dati.is_empty() and livello(StringName(dati.get("attrezzo", "mano"))) >= int(dati.get("livello", 1))
 
 
-## Cosa serve per un nodo che non si può ancora raccogliere: "Piccone di rame". Vuoto se si può.
+## Cosa serve per un nodo che non si può ancora raccogliere: "Piccone di ferro". Vuoto se si può.
 func attrezzo_mancante(tipo: StringName) -> String:
 	if puo_raccogliere(tipo):
 		return ""
