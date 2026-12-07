@@ -7,9 +7,10 @@
 script = ExtResource("1_item")
 id = &"piccone_runico"
 display_name = "Piccone runico"
-description = "Punta incisa di rune: spacca le vene stellari delle zone più pericolose. Una volta creato resta tuo per sempre."
+description = "Punta incisa di rune: spacca le vene stellari delle zone più pericolose, e ci vuole molto per consumarla."
 category = 2
 max_stack = 1
+durabilita = 200
 value = 40
 rarita = 2
 usable = false

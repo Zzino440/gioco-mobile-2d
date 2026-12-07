@@ -1,6 +1,6 @@
 extends Node
 ## Demo della raccolta (?scena=demo_raccolta nella build web): la valle senza nemici, con un albero,
-## una roccia, una vena di rame luminosa, una vena di ferro (serve il piccone temprato) ed erbe
+## una roccia, una vena di rame luminosa, una vena di ferro ed erbe
 ## attorno al punto di partenza. La usa tools/demo_raccolta_test.mjs.
 ## Scrive in console dove si trova il pulsante "interagisci" dell'Hud ("[demo] pos interagisci x y larghezza").
 
@@ -11,7 +11,7 @@ func _ready() -> void:
 	# Via anche il manichino del campo: la mira automatica deve trovare solo i nodi di raccolta.
 	for nemico: Node in get_tree().get_nodes_in_group(&"enemies") + get_tree().get_nodes_in_group(&"bersagli"):
 		nemico.queue_free()
-	# Si parte con accetta e piccone di ferro, come dopo il passo "attrezzi" del tutorial.
+	# Si parte con accetta e piccone di pietra nello zaino, come dopo il passo "attrezzi" del tutorial.
 	Raccolta.migliora_attrezzo(&"ascia", 1)
 	Raccolta.migliora_attrezzo(&"piccone", 1)
 	print("[demo] demo raccolta pronta")

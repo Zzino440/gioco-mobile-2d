@@ -1,11 +1,12 @@
 {
-	"_nota": "Passi del tutorial della prima zona (scripts/systems/tutorial.gd). 'evento': cammina (metri), vicino_a (gruppo, metri), colpi_a_bersaglio, schivata, attrezzo_creato, nodo_raccolto, bottino_preso, rientro. 'quanti' = quante volte serve.",
+	"_nota": "Passi del tutorial della prima zona (scripts/systems/tutorial.gd). 'evento': cammina (metri), vicino_a (gruppo, metri), colpi_a_bersaglio, schivata, attrezzo_creato, nodo_raccolto, bottino_preso, rientro. 'quanti' = quante volte serve. 'a_mano' su nodo_raccolto: true = solo rami, sassi ed erbe; false = solo alberi, rocce e vene.",
 	"passi": [
 		{ "id": "movimento", "testo": "Muoviti con il joystick a sinistra", "evento": "cammina", "metri": 4.0 },
 		{ "id": "colpi", "testo": "Colpisci tre volte il manichino: il terzo colpo è più forte", "evento": "colpi_a_bersaglio", "quanti": 3 },
 		{ "id": "schivata", "testo": "Schiva: mentre rotoli non ti possono colpire", "evento": "schivata" },
-		{ "id": "attrezzi", "testo": "Al banco da lavoro crea l'accetta e il piccone di ferro", "evento": "attrezzo_creato", "quanti": 2 },
-		{ "id": "raccolta", "testo": "Esci dal campo e abbatti un albero o spacca una roccia", "evento": "nodo_raccolto" },
+		{ "id": "materiali", "testo": "Fuori dal campo raccogli a mano 3 rami secchi e 3 sassi", "evento": "nodo_raccolto", "a_mano": true, "quanti": 6 },
+		{ "id": "attrezzi", "testo": "Al banco da lavoro crea l'accetta e il piccone di pietra", "evento": "attrezzo_creato", "quanti": 2 },
+		{ "id": "raccolta", "testo": "Esci dal campo e abbatti un albero o spacca una roccia", "evento": "nodo_raccolto", "a_mano": false },
 		{ "id": "bottino", "testo": "Fruga ciò che è caduto a terra e prendilo", "evento": "bottino_preso" },
 		{ "id": "rientro", "testo": "Torna all'accampamento con il bottino, a piedi o suonando il corno", "evento": "rientro" }
 	],

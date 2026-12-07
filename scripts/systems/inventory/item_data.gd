@@ -23,6 +23,10 @@ enum Rarita { COMUNE, RARO, EPICO, LEGGENDARIO }
 ## Materiali che si ottengono smontandolo: { "ferro_grezzo": 2 }. Vuoto = non si smonta.
 @export var smontaggio: Dictionary = {}
 
+## Quanti colpi regge prima di rompersi (attrezzi: un colpo su un albero o una roccia). 0 = non si consuma.
+## L'usura della copia in uso sta in GameState (`durabilita_rimasta`, `consuma_durabilita`).
+@export_range(0, 999) var durabilita: int = 0
+
 @export_group("Uso")
 ## Se true l'oggetto si può usare dallo zaino.
 @export var usable: bool = false

@@ -44,20 +44,38 @@ e un piccolo gesto di abilità (il colpo a tempo) per chi vuole fare prima.
 
 ## Attrezzi
 
-Ogni attrezzo ha un livello (flag di `GameState`: `livello_ascia`, `livello_piccone`), che parte da 0 (nessun attrezzo).
-Un attrezzo creato al banco è un oggetto normale (`accetta_di_ferro`, `piccone_temprato`...): appena entra nello zaino
-`Raccolta` lo toglie e alza il livello. Così non occupa posto, non si perde cadendo e non si può duplicare.
+Si parte senza attrezzi e senza materiali. **Rami secchi** (2 legno) e **sassi** (2 pietra) si raccolgono a mani
+nude, come le erbe: tre mucchi di rami e tre di sassi bastano per l'accetta e il piccone di pietra.
 
-| Livello | Accetta | Piccone | Ricetta (ciascuno) |
-|---|---|---|---|
-| 0 | nessuna (solo erbe) | nessuno | |
-| 1 | di ferro: abeti | di ferro: rocce di pietra, rame | 2 ferro grezzo, 2 legno (i materiali di partenza) |
-| 2 | temprata: abete antico | temprato: ferro | 6 rame grezzo, 1 lingotto di ferro, 3 legno |
-| 3 | runica | runico: vena stellare (zone rosse) | 3 lingotti, 6 pietra, 1 frammento runico, 4 legno |
+Un attrezzo è un **oggetto vero dello zaino** (`accetta_di_pietra`, `piccone_di_ferro`...), non si impila, e **si
+consuma**: ogni colpo andato a segno su un albero, una roccia o una vena toglie un punto di durabilità
+(`ItemData.durabilita`) all'attrezzo in uso. A zero si rompe, esce dallo zaino e va ricostruito al banco. Un colpo a
+vuoto ("Serve: ...") e la raccolta a mani nude non consumano niente.
 
-Le ricette sono in `data/recipes/` (categoria **Attrezzi** del banco). Il primo salto arriva dopo una spedizione,
-il terzo a fine valle (il frammento runico lo lega alle rune e alla Gola).
-Il banco mostra solo il **prossimo** livello di ogni attrezzo (`Raccolta.ricetta_utile()`, chiamata da `Crafting.available_recipes()`).
+- Il livello è quello del **miglior attrezzo nello zaino**: `Raccolta.livello(attrezzo)`, con
+  `Raccolta.oggetto_in_uso(attrezzo)` per sapere quale oggetto è. Quelli lasciati in magazzino non contano.
+- L'usura sta in `GameState.usura` (id → colpi già dati con la copia in uso; le altre copie sono nuove) e va nel
+  salvataggio. API: `GameState.durabilita_rimasta(id)`, `consuma_durabilita(id)`, segnali `durabilita_cambiata` e
+  `oggetto_rotto`. La stessa API servirà per armi e armature.
+- A cinque colpi dalla fine compare "quasi rotto" sopra il giocatore; alla rottura "rotto!" e, se non ce n'è un
+  altro, il banner "Rifallo al banco da lavoro" (`raccolta_zona.gd`).
+- In una zona non protetta chi cade lascia nel sacco anche gli attrezzi.
+
+| Livello | Accetta | Piccone | Ricetta (ciascuno) | Durabilità |
+|---|---|---|---|---|
+| 0 | nessuna (rami, sassi, erbe) | nessuno | | |
+| 1 | di pietra: abeti | di pietra: rocce, rame, ferro | accetta 3 legno + 2 pietra; piccone 2 legno + 3 pietra | 30 colpi |
+| 2 | di ferro: abete antico | di ferro | 2 lingotti di ferro, 2 legno | 70 |
+| 3 | temprata | temprato | 6 rame grezzo, 1 lingotto di ferro, 3 legno | 120 |
+| 4 | runica | runico: vena stellare (zone rosse) | 3 lingotti, 6 pietra, 1 frammento runico, 4 legno | 200 |
+
+Ogni livello sopra quello richiesto dà un punto di danno in più a colpo: meno colpi per nodo, quindi l'attrezzo
+migliore dura anche di più in proporzione. Con quello di pietra un abete (3 colpi) costa un decimo dell'accetta:
+circa 10 alberi, 35 legni, per 3 legni e 2 pietre.
+
+Le ricette sono in `data/recipes/` (categoria **Attrezzi** del banco) e restano tutte sempre in elenco, perché gli
+attrezzi si rifanno. I vecchi salvataggi con i livelli permanenti (flag `livello_ascia`, `livello_piccone`, versioni
+0.35-0.42) ricevono al caricamento l'attrezzo corrispondente (`Raccolta._migra_livelli_permanenti()`).
 
 ## Aggiungere un tipo di nodo
 

@@ -7,9 +7,10 @@
 script = ExtResource("1_item")
 id = &"accetta_di_ferro"
 display_name = "Accetta di ferro"
-description = "La prima accetta: abbatte gli abeti e gli alberi della valle. Una volta creata resta tua per sempre."
+description = "Lama di ferro: abbatte anche gli abeti antichi, tutto il resto più in fretta, e dura più del doppio di quella di pietra."
 category = 2
 max_stack = 1
+durabilita = 70
 value = 10
 rarita = 0
 usable = false

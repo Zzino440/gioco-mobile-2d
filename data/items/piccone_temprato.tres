@@ -7,9 +7,10 @@
 script = ExtResource("1_item")
 id = &"piccone_temprato"
 display_name = "Piccone temprato"
-description = "Ferro temprato col rame: spacca le vene di ferro, e le rocce più in fretta. Una volta creato resta tuo per sempre."
+description = "Ferro temprato col rame: ancora meno colpi per roccia, e regge a lungo prima di rompersi."
 category = 2
 max_stack = 1
+durabilita = 120
 value = 20
 rarita = 1
 usable = false

@@ -2,13 +2,13 @@
 	"attrezzi": {
 		"ascia": {
 			"nome": "Accetta",
-			"livelli": ["Nessuna accetta", "Accetta di ferro", "Accetta temprata", "Accetta runica"],
-			"oggetti": { "accetta_di_ferro": 1, "accetta_temprata": 2, "accetta_runica": 3 }
+			"livelli": ["Nessuna accetta", "Accetta di pietra", "Accetta di ferro", "Accetta temprata", "Accetta runica"],
+			"oggetti": { "accetta_di_pietra": 1, "accetta_di_ferro": 2, "accetta_temprata": 3, "accetta_runica": 4 }
 		},
 		"piccone": {
 			"nome": "Piccone",
-			"livelli": ["Nessun piccone", "Piccone di ferro", "Piccone temprato", "Piccone runico"],
-			"oggetti": { "piccone_di_ferro": 1, "piccone_temprato": 2, "piccone_runico": 3 }
+			"livelli": ["Nessun piccone", "Piccone di pietra", "Piccone di ferro", "Piccone temprato", "Piccone runico"],
+			"oggetti": { "piccone_di_pietra": 1, "piccone_di_ferro": 2, "piccone_temprato": 3, "piccone_runico": 4 }
 		},
 		"mano": {
 			"nome": "Mani",
@@ -96,8 +96,8 @@
 			"altezza": 2.2,
 			"testo": "Spacca",
 			"attrezzo": "piccone",
-			"livello": 2,
-			"colpi": 4,
+			"livello": 1,
+			"colpi": 5,
 			"resa": [["ferro_grezzo", 2, 3], ["pietra", 1, 1]],
 			"luminosa": { "probabilita": 0.25, "moltiplica": 2, "extra": [["frammento_runico", 1, 1, 0.35]] },
 			"suono": "pietra",
@@ -114,7 +114,7 @@
 			"altezza": 2.3,
 			"testo": "Spacca",
 			"attrezzo": "piccone",
-			"livello": 3,
+			"livello": 4,
 			"colpi": 5,
 			"resa": [["acciaio_stellare", 1, 2]],
 			"luminosa": { "probabilita": 0.2, "moltiplica": 2, "extra": [["frammento_runico", 1, 1, 0.6]] },
@@ -139,6 +139,38 @@
 			"colore_scaglie": [0.55, 0.75, 0.5],
 			"forma": "cespuglio",
 			"modelli": [],
+			"scala": 1.0,
+			"raggio": 0.6
+		},
+		"rami_secchi": {
+			"nome": "Rami secchi",
+			"altezza": 1.4,
+			"testo": "Raccogli",
+			"attrezzo": "mano",
+			"livello": 1,
+			"colpi": 1,
+			"resa": [["legno", 2, 2]],
+			"suono": "legno",
+			"colore_scaglie": [0.5, 0.36, 0.22],
+			"forma": "ramo",
+			"neve": { "quantita": 0.05, "tinta": [0.62, 0.58, 0.58] },
+			"modelli": ["natura/rami_secchi.gltf"],
+			"scala": 1.0,
+			"raggio": 0.6
+		},
+		"sassi": {
+			"nome": "Sassi",
+			"altezza": 0.85,
+			"testo": "Raccogli",
+			"attrezzo": "mano",
+			"livello": 1,
+			"colpi": 1,
+			"resa": [["pietra", 2, 2]],
+			"suono": "pietra",
+			"colore_scaglie": [0.6, 0.62, 0.68],
+			"forma": "sasso",
+			"neve": { "quantita": 0.05, "tinta": [0.5, 0.53, 0.6] },
+			"modelli": ["natura/mucchio_sassi.gltf", "natura/sasso_3.gltf"],
 			"scala": 1.0,
 			"raggio": 0.6
 		}

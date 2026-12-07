@@ -1,7 +1,7 @@
 class_name AttrezzoInMano
 extends Node
 ## Accetta e piccone in mano mentre si raccoglie, come in Frostborn: colpendo un albero il personaggio mette via
-## le armi, prende l'accetta del suo livello (di ferro, temprata, runica) e dà un colpo d'accetta; con rocce e vene
+## le armi, prende l'accetta che ha nello zaino (di pietra, di ferro, temprata, runica) e dà un colpo d'accetta; con rocce e vene
 ## prende il piccone. Le librerie non hanno un colpo di piccone: il taglio orizzontale va bene per tutti e due. Dopo un po' che non raccoglie, o appena attacca un nemico, rimette le armi.
 ##
 ## I modelli sono in `assets/models/armi/<oggetto del banco>.tscn` (es. `accetta_temprata.tscn`), creati da
@@ -30,6 +30,8 @@ var _attesa: float = 0.0
 func _init(modello: ModelloPersonaggio) -> void:
 	name = "AttrezzoInMano"
 	_modello = modello
+	# L'attrezzo che si rompe sparisce dalla mano; il colpo dopo prende quello di scorta, se c'è.
+	Raccolta.attrezzo_rotto.connect(func(_oggetto: ItemData) -> void: riponi())
 
 
 func _process(delta: float) -> void:
@@ -48,7 +50,7 @@ func colpo(nodo: NodoRaccolta, momento: float) -> Dictionary:
 	var attrezzo: StringName = StringName(Raccolta.dati_tipo(nodo.tipo).get("attrezzo", "mano"))
 	if not COLPI.has(attrezzo):
 		return {}
-	var scena: PackedScene = _scena(attrezzo, Raccolta.livello(attrezzo))
+	var scena: PackedScene = _scena(attrezzo)
 	if scena == null:
 		return {}
 	_prendi(scena)
@@ -72,16 +74,13 @@ func in_mano() -> bool:
 	return _in_mano != null
 
 
-## Scena dell'attrezzo a un livello: l'oggetto del banco che dà quel livello (data/raccolta/nodi.json).
-func _scena(attrezzo: StringName, livello: int) -> PackedScene:
-	if livello <= 0:
+## Scena dell'attrezzo che si sta usando: l'oggetto dello zaino che si consuma (Raccolta.oggetto_in_uso).
+func _scena(attrezzo: StringName) -> PackedScene:
+	var id: StringName = Raccolta.oggetto_in_uso(attrezzo)
+	if id == &"":
 		return null
-	var oggetti: Dictionary = Raccolta.dati_attrezzo(attrezzo).get("oggetti", {})
-	for id: String in oggetti:
-		if int(oggetti[id]) == livello:
-			var percorso: String = CARTELLA + id + ".tscn"
-			return load(percorso) as PackedScene if ResourceLoader.exists(percorso) else null
-	return null
+	var percorso: String = CARTELLA + String(id) + ".tscn"
+	return load(percorso) as PackedScene if ResourceLoader.exists(percorso) else null
 
 
 func _prendi(scena: PackedScene) -> void:
