@@ -2,7 +2,7 @@
 
 [ext_resource type="ArrayMesh" path="res://assets/models/armi/freccia.res" id="1_q04v2"]
 
-[node name="Freccia" type="Node3D" unique_id=700738144]
+[node name="Freccia" type="Node3D" unique_id=1415376580]
 
-[node name="Mesh" type="MeshInstance3D" parent="." unique_id=489960279]
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1429341296]
 mesh = ExtResource("1_q04v2")

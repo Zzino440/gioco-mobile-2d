@@ -1,8 +1,10 @@
 [gd_resource type="StandardMaterial3D" format=3]
 
+[ext_resource type="Texture2D" path="res://assets/models/oggetti/T_Trim_Props_BaseColor.png" id="1_prkx3"]
+
 [resource]
 resource_name = "Armi"
-specular_mode = 2
 vertex_color_use_as_albedo = true
 vertex_color_is_srgb = true
-roughness = 0.75
+albedo_texture = ExtResource("1_prkx3")
+roughness = 0.62
