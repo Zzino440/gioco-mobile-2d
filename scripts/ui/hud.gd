@@ -279,7 +279,8 @@ func _scala_base(pulsante: TouchScreenButton) -> float:
 
 ## Ingrandisce o rimpicciolisce il pulsante attorno al suo centro e lo riporta alla misura giusta.
 func _pulsa(pulsante: TouchScreenButton, fattore: float, andata: float) -> void:
-	var vecchio: Variant = pulsante.get_meta(&"tween_pulsa", null)
+	# get_meta con predefinito null stampa un errore se la chiave manca: prima has_meta.
+	var vecchio: Variant = pulsante.get_meta(&"tween_pulsa") if pulsante.has_meta(&"tween_pulsa") else null
 	if vecchio is Tween and (vecchio as Tween).is_valid():
 		(vecchio as Tween).kill()
 	var lato: Vector2 = pulsante.texture_normal.get_size()
