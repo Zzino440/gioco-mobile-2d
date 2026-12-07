@@ -39,10 +39,9 @@
      "attributes": {
       "POSITION": 0,
       "NORMAL": 1,
-      "TEXCOORD_0": 2,
-      "COLOR_0": 3
+      "TEXCOORD_0": 2
      },
-     "indices": 4,
+     "indices": 3,
      "material": 0
     }
    ]
@@ -65,73 +64,61 @@
   {
    "bufferView": 0,
    "componentType": 5126,
-   "count": 699,
+   "count": 1002,
    "max": [
-    1.1282119750976562,
-    1.2251816987991333,
-    0.9792525768280029
+    1.088646650314331,
+    1.0508899688720703,
+    0.9250856637954712
    ],
    "min": [
-    -1.1401104927062988,
-    0,
-    -0.8091063499450684
+    -1.1462980508804321,
+    -0.03456123173236847,
+    -0.7318434715270996
    ],
    "type": "VEC3"
   },
   {
    "bufferView": 1,
    "componentType": 5126,
-   "count": 699,
+   "count": 1002,
    "type": "VEC3"
   },
   {
    "bufferView": 2,
    "componentType": 5126,
-   "count": 699,
+   "count": 1002,
    "type": "VEC2"
   },
   {
    "bufferView": 3,
-   "componentType": 5126,
-   "count": 699,
-   "type": "VEC3"
-  },
-  {
-   "bufferView": 4,
    "componentType": 5123,
-   "count": 2208,
+   "count": 3300,
    "type": "SCALAR"
   }
  ],
  "bufferViews": [
   {
    "buffer": 0,
-   "byteLength": 8388,
+   "byteLength": 12024,
    "byteOffset": 0,
    "target": 34962
   },
   {
    "buffer": 0,
-   "byteLength": 8388,
-   "byteOffset": 8388,
+   "byteLength": 12024,
+   "byteOffset": 12024,
    "target": 34962
   },
   {
    "buffer": 0,
-   "byteLength": 5592,
-   "byteOffset": 16776,
+   "byteLength": 8016,
+   "byteOffset": 24048,
    "target": 34962
   },
   {
    "buffer": 0,
-   "byteLength": 8388,
-   "byteOffset": 22368,
-   "target": 34962
-  },
-  {
-   "buffer": 0,
-   "byteLength": 4416,
-   "byteOffset": 30756,
+   "byteLength": 6600,
+   "byteOffset": 32064,
    "target": 34963
   }
  ],
@@ -143,7 +130,7 @@
  ],
  "buffers": [
   {
-   "byteLength": 35172,
+   "byteLength": 38664,
    "uri": "roccia_scavo.bin"
   }
  ]
