@@ -23,11 +23,16 @@ const MAX_CODA: int = 3
 const DURATA_NOTIFICA: float = 2.6
 ## Appena si entra in gioco (nuova partita, caricamento) gli oggetti iniziali non fanno notifica.
 const SILENZIO_INIZIALE: float = 1.0
-const COLORE_TESTO: Color = Color(0.96, 0.93, 0.85)
+const COLORE_TESTO: Color = Color(0.93, 0.96, 0.97)
+const COLORE_ACCENTO: Color = Color(0.37, 0.84, 0.9)
+## Cornici in stile "ghiaccio" generate da tools/genera_ui.py.
+const TEXTURE_BANNER: Texture2D = preload("res://assets/ui/cornici/banner.png")
+const TEXTURE_STRISCIA: Texture2D = preload("res://assets/ui/cornici/striscia.png")
 const COLORE_ORO: Color = Color(0.98, 0.84, 0.52)
 const COLORE_PERICOLO: Color = Color(1.0, 0.55, 0.45)
 
-var _stile: StyleBoxFlat
+var _stile: StyleBoxTexture
+var _stile_striscia: StyleBoxTexture
 var _banner: PanelContainer
 var _banner_testo: Label
 var _banner_sotto: Label
@@ -51,15 +56,26 @@ func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_to_group(GRUPPO_UI_SPEDIZIONE)
-	_stile = StyleBoxFlat.new()
-	_stile.bg_color = Color(0.04, 0.05, 0.08, 0.84)
-	_stile.border_color = Color(0.78, 0.62, 0.34, 0.9)
-	_stile.set_border_width_all(2)
-	_stile.set_corner_radius_all(12)
-	_stile.content_margin_left = 22
-	_stile.content_margin_right = 22
-	_stile.content_margin_top = 8
-	_stile.content_margin_bottom = 10
+	# Banner e barra di estrazione: fascia scura che sfuma ai lati, due righe azzurre sopra e sotto.
+	_stile = StyleBoxTexture.new()
+	_stile.texture = TEXTURE_BANNER
+	_stile.texture_margin_left = 120
+	_stile.texture_margin_right = 120
+	_stile.texture_margin_top = 8
+	_stile.texture_margin_bottom = 8
+	_stile.content_margin_left = 40
+	_stile.content_margin_right = 40
+	_stile.content_margin_top = 12
+	_stile.content_margin_bottom = 14
+	# Notifiche degli oggetti: striscia scura con la barretta azzurra a sinistra, che sfuma a destra.
+	_stile_striscia = StyleBoxTexture.new()
+	_stile_striscia.texture = TEXTURE_STRISCIA
+	_stile_striscia.texture_margin_left = 8
+	_stile_striscia.texture_margin_right = 96
+	_stile_striscia.content_margin_left = 16
+	_stile_striscia.content_margin_right = 56
+	_stile_striscia.content_margin_top = 6
+	_stile_striscia.content_margin_bottom = 6
 	_costruisci_banner()
 	_costruisci_barca()
 	_colonna = VBoxContainer.new()
@@ -298,7 +314,7 @@ func _notifica(oggetto: ItemData, quantita: int) -> void:
 		vecchia.queue_free()
 	var pannello: PanelContainer = PanelContainer.new()
 	pannello.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	pannello.add_theme_stylebox_override(&"panel", _stile)
+	pannello.add_theme_stylebox_override(&"panel", _stile_striscia)
 	pannello.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	pannello.set_meta(&"oggetto", oggetto)
 	pannello.set_meta(&"quantita", quantita)

@@ -80,7 +80,7 @@ func _draw() -> void:
 		return
 	# Bordo: pillola scura con un filo chiaro appena visibile.
 	_stile.set_corner_radius_all(floori(size.y * 0.5))
-	_stile.bg_color = Color(0.03, 0.04, 0.06, 0.85)
+	_stile.bg_color = Color(0.03, 0.04, 0.06, 0.55)
 	_stile.border_color = Color(1, 1, 1, 0.16)
 	_stile.set_border_width_all(1)
 	draw_style_box(_stile, Rect2(Vector2.ZERO, size))

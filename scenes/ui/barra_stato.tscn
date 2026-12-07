@@ -1,4 +1,4 @@
-[gd_scene load_steps=14 format=3]
+[gd_scene load_steps=15 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/barra_stato.gd" id="1_hud"]
 [ext_resource type="Theme" path="res://assets/ui/tema_invernale.tres" id="2_tema"]
@@ -7,24 +7,22 @@
 [ext_resource type="Script" path="res://scripts/ui/componenti/pulsante_icona.gd" id="5_pulsante"]
 [ext_resource type="Texture2D" path="res://assets/ui/cornici/medaglione.png" id="6_medaglione"]
 [ext_resource type="Texture2D" path="res://assets/ui/icone/elmo.svg" id="7_ritratto"]
-[ext_resource type="Texture2D" path="res://assets/ui/icone/zaino.svg" id="8_zaino"]
-[ext_resource type="Texture2D" path="res://assets/ui/icone/menu.svg" id="9_menu"]
+[ext_resource type="Texture2D" path="res://assets/ui/icone/linea_zaino.svg" id="8_zaino"]
+[ext_resource type="Texture2D" path="res://assets/ui/icone/linea_menu.svg" id="9_menu"]
 [ext_resource type="Texture2D" path="res://assets/ui/icone/cuore.svg" id="10_cuore"]
 [ext_resource type="Texture2D" path="res://assets/ui/cornici/riquadro.png" id="11_riquadro"]
 [ext_resource type="Texture2D" path="res://assets/ui/cornici/riquadro_premuto.png" id="12_riquadro_premuto"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_obiettivo"]
+[ext_resource type="Texture2D" path="res://assets/ui/cornici/striscia.png" id="13_striscia"]
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxFlat_obiettivo"]
 content_margin_left = 16.0
 content_margin_top = 8.0
-content_margin_right = 16.0
+content_margin_right = 48.0
 content_margin_bottom = 10.0
-bg_color = Color(0.047, 0.063, 0.094, 0.72)
-border_width_left = 3
-border_color = Color(0.94, 0.78, 0.45, 0.95)
-corner_radius_top_left = 6
-corner_radius_top_right = 12
-corner_radius_bottom_right = 12
-corner_radius_bottom_left = 6
+texture = ExtResource("13_striscia")
+texture_margin_left = 8.0
+texture_margin_right = 96.0
 
 [node name="BarraStato" type="Control"]
 layout_mode = 3
@@ -46,7 +44,7 @@ offset_top = 146.0
 offset_right = 504.0
 offset_bottom = 146.0
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.96, 0.93, 0.85, 1)
+theme_override_colors/font_color = Color(0.93, 0.96, 0.97, 1)
 theme_override_constants/outline_size = 0
 theme_override_font_sizes/font_size = 22
 theme_override_styles/normal = SubResource("StyleBoxFlat_obiettivo")
@@ -68,6 +66,7 @@ mouse_filter = 2
 theme_override_constants/separation = 12
 
 [node name="Ritratto" type="TextureRect" parent="Margini/BarraSuperiore"]
+visible = false
 custom_minimum_size = Vector2(96, 96)
 layout_mode = 2
 size_flags_vertical = 0
@@ -110,7 +109,7 @@ mouse_filter = 2
 theme_override_constants/separation = 6
 
 [node name="Cuore" type="TextureRect" parent="Margini/BarraSuperiore/Barre/RigaVita"]
-custom_minimum_size = Vector2(34, 34)
+custom_minimum_size = Vector2(26, 26)
 layout_mode = 2
 mouse_filter = 2
 texture = ExtResource("10_cuore")
@@ -119,14 +118,14 @@ stretch_mode = 5
 
 [node name="BarraVita" type="Control" parent="Margini/BarraSuperiore/Barre/RigaVita"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(300, 28)
+custom_minimum_size = Vector2(300, 22)
 layout_mode = 2
 mouse_filter = 2
 script = ExtResource("3_barra")
 
 [node name="BarraVigore" type="Control" parent="Margini/BarraSuperiore/Barre"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(240, 14)
+custom_minimum_size = Vector2(240, 10)
 layout_mode = 2
 size_flags_horizontal = 0
 mouse_filter = 2
@@ -147,17 +146,17 @@ theme_override_constants/separation = 6
 
 [node name="Zaino" type="TextureButton" parent="Margini/BarraSuperiore/Pulsanti"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(88, 88)
+custom_minimum_size = Vector2(80, 80)
 layout_mode = 2
 texture_normal = ExtResource("11_riquadro")
 texture_pressed = ExtResource("12_riquadro_premuto")
 script = ExtResource("5_pulsante")
 icona = ExtResource("8_zaino")
-scala_icona = 0.56
+scala_icona = 0.5
 
 [node name="Pausa" type="TextureButton" parent="Margini/BarraSuperiore/Pulsanti"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(88, 88)
+custom_minimum_size = Vector2(80, 80)
 layout_mode = 2
 texture_normal = ExtResource("11_riquadro")
 texture_pressed = ExtResource("12_riquadro_premuto")
