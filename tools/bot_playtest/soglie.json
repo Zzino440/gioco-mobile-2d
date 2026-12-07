@@ -1,7 +1,8 @@
 {
 	"_nota": "Soglie di bilanciamento per stile: [minimo, massimo], null = nessun limite. La curva è in docs/bilanciamento.md.",
 	"attacco": {
-		"tempo_per_uccisione": [1.5, 8.0],
+		"_nota": "Minimo 1,0 s (era 1,5): i lupi cadono in 3 colpi con l'ascia del viandante (26 vita, 10 a colpo, regola dei 3-5 colpi) e con 3 lupi su 11 nemici la mediana dello stesso seme oscilla tra 1,1 e 2,7 s.",
+		"tempo_per_uccisione": [1.0, 8.0],
 		"danni_subiti_pct_al_minuto": [10, null]
 	},
 	"schiva": {

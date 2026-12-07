@@ -227,6 +227,9 @@ func _testo_ricompense(premi: Dictionary) -> String:
 		var oggetto: ItemData = ItemDatabase.get_item(StringName(str(voce[0])))
 		if oggetto != null:
 			parti.append("%d %s" % [int(voce[1]), oggetto.display_name] if int(voce[1]) > 1 else oggetto.display_name)
+	for id: Variant in premi.get("ricette", []):
+		var creato: ItemData = ItemDatabase.get_item(StringName(str(id)))
+		parti.append("ricetta: %s" % (creato.display_name if creato != null else str(id)))
 	if int(premi.get("reputazione", 0)) > 0:
 		parti.append("+%d fiducia" % int(premi["reputazione"]))
 	return ", ".join(parti) if not parti.is_empty() else "la sua gratitudine"

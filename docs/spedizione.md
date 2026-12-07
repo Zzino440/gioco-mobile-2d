@@ -287,13 +287,24 @@ Incarichi.principale(id)             # fa parte della catena principale ("princi
 Incarichi.prossimo_principale()      # il prossimo della catena da prendere; dopo il tutorial si prende da solo
 Incarichi.accetta(id)                # false se non disponibile o se sono già 3
 Incarichi.abbandona(id)
-Incarichi.consegna(id)               # ritorna { reputazione, oggetti, abitante }
+Incarichi.consegna(id)               # ritorna { reputazione, oggetti, abitante, ricette: [id aperti adesso] }
+Incarichi.insegna(&"corazza_di_pelle") # l'incarico che insegna la ricetta (&"" = aperta dall'inizio)
+Incarichi.ricette_da_imparare()      # [{ ricetta, incarico, titolo }...] ancora chiuse, nell'ordine della catena
 Incarichi.livello(&"hjalda")         # 1-5
 Incarichi.punti_al_prossimo_livello(&"hjalda")
 ```
 
 Segnali: `incarico_accettato`, `incarico_abbandonato`, `incarico_aggiornato`, `incarico_pronto`,
 `incarico_completato(id, ricompense)`, `reputazione_cambiata(abitante, punti, livello)`, `livello_raggiunto(abitante, livello, sblocchi)`.
+
+**Ricette a sblocco.** Un incarico della catena può insegnare ricette: `"ricette": ["scudo_di_betulla"]` tra le
+`ricompense`. Alla consegna si alza il flag `ricetta:<id>`, che è il `required_flag` della ricetta
+(`data/recipes/<id>.tres`): finché manca, `Crafting.available_recipes()` non la mostra. Al caricamento i flag
+degli incarichi già consegnati si rialzano da soli. Oggi: legna e pietra → scudo di betulla; pelli → bende e
+corazza di pelle; sarcofago → elmo di ferro; corno → ascia di ferro; Guardiano → le tre rune. Aperte dall'inizio:
+attrezzi, lingotto, pozione. `test_incarichi` controlla che ogni ricetta chiusa abbia un incarico principale che
+la insegna e che un incarico non chieda mai di creare qualcosa di ancora chiuso. Per il banco (ricette in
+grigio con "si impara con: …") ci sono `insegna()` e `ricette_da_imparare()`.
 
 Nei dialoghi: lo stato è nel flag `incarico:<id>` (`"attivo"`, `"pronto"`, `"fatto"`; assente se non preso) e
 le azioni `{ "event": "incarico_accetta", "data": "<id>" }` e `{ "event": "incarico_consegna", "data": "<id>" }`

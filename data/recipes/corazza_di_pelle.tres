@@ -10,3 +10,4 @@ result_amount = 1
 ingredients = {&"pelle_di_lupo": 2, &"osso_di_draugr": 6}
 category = "Armature"
 order = 0
+required_flag = "ricetta:corazza_di_pelle"

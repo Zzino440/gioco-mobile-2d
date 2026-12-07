@@ -10,3 +10,4 @@ result_amount = 1
 ingredients = {&"legno": 4, &"lingotto_di_ferro": 1, &"osso_di_draugr": 2}
 category = "Armi"
 order = 1
+required_flag = "ricetta:scudo_di_betulla"

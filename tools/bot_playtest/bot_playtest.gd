@@ -70,6 +70,7 @@ var _aggiunti: Dictionary = {}
 var _obiettivo_precedente: Node3D
 var _ultimo_interagito: Node3D
 var _tentativi_mucchio: int = 0
+var _bacheca: Node3D
 
 
 func _ready() -> void:
@@ -132,6 +133,8 @@ func _gioca(stile: String) -> Dictionary:
 	seed(_seme)
 	GameState.new_game()
 	_crea_primi_attrezzi()
+	# Il bot gioca come chi ha finito il tutorial: la catena di incarichi parte da sola.
+	GameState.set_flag("tutorial_fatto")
 	var scena: String = SCENA_GIOCO
 	_zona_lontana = false
 	if _zona != &"":
@@ -242,6 +245,7 @@ func _azzera() -> void:
 "abilita_usate": 0,
 		"nodi_abbattuti": 0, "contenitori_aperti": 0, "distanza": 0.0, "vita_minima_pct": 100.0, "volte_bloccato": 0, "schermate_aperte": 0, "bottini_presi": 0, "bottini_lasciati": 0,
 		"tempo_primo_crafting": null, "prima_ricetta": ""}
+	_m["incarichi_alla_partenza"] = Incarichi.completati.size()
 	_primo_colpo.clear()
 	_tempi_uccisione.clear()
 	_celle_viste.clear()
@@ -395,6 +399,8 @@ func _physics_process(delta: float) -> void:
 		_bevi_se_serve()
 		if _schiva_se_serve():
 			return
+	if distanza_nemico >= DISTANZA_DIFESA and _consegna_incarichi():
+		return
 	match _stile:
 		"attacco", "schiva":
 			# Prima finisce chi ha addosso, poi fruga il bottino, poi cerca il prossimo nemico.
@@ -469,6 +475,37 @@ func _interagisci_se_vicino() -> void:
 			_ultimo_interagito = n
 			_premi(&"interagisci")
 			return
+
+
+## Segue la catena: quando un incarico è pronto torna alla bacheca del campo e la tocca (la schermata la usa
+## _usa_la_schermata_incarichi). Così le ricette che si imparano con gli incarichi si aprono anche per il bot.
+func _consegna_incarichi() -> bool:
+	if _zona_lontana or not InputMap.has_action(&"interagisci"):
+		return false
+	var pronto: bool = false
+	for id: StringName in Incarichi.in_corso():
+		if Incarichi.stato(id) == Incarichi.Stato.PRONTO:
+			pronto = true
+			break
+	if not pronto:
+		return false
+	if not is_instance_valid(_bacheca):
+		_bacheca = null
+		for nodo: Node in get_tree().get_nodes_in_group(&"interagibili"):
+			if nodo is BachecaIncarichi:
+				_bacheca = nodo as Node3D
+				break
+		if _bacheca == null:
+			return false
+	_ignorati.erase(_bacheca.get_instance_id())
+	var raggio: float = float(_bacheca.get(&"raggio_interazione")) if "raggio_interazione" in _bacheca else 2.5
+	if _distanza(_bacheca) > raggio * 0.7:
+		_vai_verso(_bacheca.global_position, _bacheca)
+	elif _t >= _prossima_interazione:
+		_prossima_interazione = _t + 0.6
+		_ultimo_interagito = _bacheca
+		_premi(&"interagisci")
+	return true
 
 
 ## Una schermata ha fermato il gioco (es. il banco aperto toccando l'incudine): il bot la guarda e la chiude,
@@ -737,6 +774,10 @@ func _controlla_ricette() -> void:
 	if _m.tempo_primo_crafting != null:
 		return
 	for ricetta: Dictionary in _ricette:
+		# Una ricetta che si impara con un incarico conta solo dopo la consegna, come al banco.
+		var dati_ricetta: RecipeData = Crafting.get_recipe(StringName(str(ricetta.id)))
+		if dati_ricetta != null and not dati_ricetta.required_flag.is_empty() and not GameState.has_flag(dati_ricetta.required_flag):
+			continue
 		var basta: bool = true
 		for id: Variant in ricetta.ingredienti:
 			if GameState.inventory.count(StringName(str(id))) < int(ricetta.ingredienti[id]):
@@ -785,6 +826,7 @@ func _riassunto() -> Dictionary:
 		"contenitori_aperti": _m.contenitori_aperti,
 		"tempo_primo_crafting": _m.tempo_primo_crafting,
 		"prima_ricetta": _m.prima_ricetta,
+		"incarichi_consegnati": Incarichi.completati.size() - int(_m.get("incarichi_alla_partenza", 0)),
 		"esplorazione_pct": minf(snappedf(100.0 * _celle_viste.size() / maxi(_celle_totali, 1), 1.0), 100.0) if _celle_totali > 0 else null,
 		"distanza": snappedf(_m.distanza, 1.0),
 		"volte_bloccato": _m.volte_bloccato,
@@ -819,15 +861,15 @@ func _scrivi_report(risultati: Array[Dictionary]) -> int:
 	var righe: PackedStringArray = PackedStringArray()
 	righe.append("## Bot playtest, versione %s%s" % [versione, (", zona %s" % _zona) if _zona != &"" else ""])
 	righe.append("")
-	righe.append("| Stile | Uccisioni | Tempo per uccisione | Colpi subiti | Danni al minuto (% vita) | Morti | Risorse al minuto | Primo crafting | Zona vista | Incastrato |")
-	righe.append("|---|---|---|---|---|---|---|---|---|---|")
+	righe.append("| Stile | Uccisioni | Tempo per uccisione | Colpi subiti | Danni al minuto (% vita) | Morti | Risorse al minuto | Primo crafting | Incarichi | Zona vista | Incastrato |")
+	righe.append("|---|---|---|---|---|---|---|---|---|---|---|")
 	for r: Dictionary in risultati:
 		if r.has("errore"):
-			righe.append("| %s | errore: %s | | | | | | | | |" % [r.stile, r.errore])
+			righe.append("| %s | errore: %s | | | | | | | | | |" % [r.stile, r.errore])
 			continue
-		righe.append("| %s | %d | %s | %d | %s | %d | %s | %s | %s | %d |" % [r.stile, r.uccisioni, _o(r.tempo_per_uccisione, " s"), r.colpi_subiti,
+		righe.append("| %s | %d | %s | %d | %s | %d | %s | %s | %d | %s | %d |" % [r.stile, r.uccisioni, _o(r.tempo_per_uccisione, " s"), r.colpi_subiti,
 			str(r.danni_subiti_pct_al_minuto), r.morti, str(r.risorse_al_minuto),
-			("%s s (%s)" % [str(r.tempo_primo_crafting), r.prima_ricetta]) if r.tempo_primo_crafting != null else "n/d",
+			("%s s (%s)" % [str(r.tempo_primo_crafting), r.prima_ricetta]) if r.tempo_primo_crafting != null else "n/d", int(r.get("incarichi_consegnati", 0)),
 			_o(r.esplorazione_pct, "%"), r.volte_bloccato])
 	righe.append("")
 	if fuori.is_empty():
