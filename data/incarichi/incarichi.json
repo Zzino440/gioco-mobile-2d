@@ -1,8 +1,9 @@
 {
 	"legna_e_ferro": {
 		"abitante": "hjalda",
-		"titolo": "Legna e ferro per la fucina",
-		"descrizione": "La fucina è fredda da giorni. Portami un po' di legna e di ferro e la riaccendiamo.",
+		"principale": true,
+		"titolo": "Legna e pietra per la fucina",
+		"descrizione": "La fucina è fredda e mezza crollata. Con accetta e piccone portami legna e pietra: la rimettiamo in piedi.",
 		"obiettivi": [
 			{
 				"tipo": "consegna",
@@ -11,7 +12,7 @@
 			},
 			{
 				"tipo": "consegna",
-				"oggetto": "ferro_grezzo",
+				"oggetto": "pietra",
 				"quantita": 4
 			}
 		],
@@ -25,13 +26,68 @@
 			]
 		}
 	},
+	"pelli_per_l_inverno": {
+		"abitante": "sigrun",
+		"principale": true,
+		"titolo": "Pelli per l'inverno",
+		"descrizione": "Le notti si allungano. A sud-est della valle gira un branco di lupi: portami le loro pelli per le coperte del campo.",
+		"obiettivi": [
+			{
+				"tipo": "consegna",
+				"oggetto": "pelle_di_lupo",
+				"quantita": 4
+			}
+		],
+		"ricompense": {
+			"reputazione": 2,
+			"oggetti": [
+				[
+					"bende",
+					2
+				]
+			]
+		},
+		"richiede": {
+			"incarichi": [
+				"legna_e_ferro"
+			]
+		}
+	},
+	"la_prima_corazza": {
+		"abitante": "sigrun",
+		"principale": true,
+		"titolo": "La prima corazza",
+		"descrizione": "Con due pelli e qualche osso di draugr al banco da lavoro esce una corazza. Fattela e mettitela addosso prima di andare al tumulo.",
+		"richiede": {
+			"incarichi": [
+				"pelli_per_l_inverno"
+			]
+		},
+		"obiettivi": [
+			{
+				"tipo": "indossa",
+				"oggetto": "corazza_di_pelle",
+				"quantita": 1
+			}
+		],
+		"ricompense": {
+			"reputazione": 2,
+			"oggetti": [
+				[
+					"pozione_cura",
+					2
+				]
+			]
+		}
+	},
 	"cosa_dorme_nel_sarcofago": {
 		"abitante": "hjalda",
+		"principale": true,
 		"titolo": "Cosa dorme nel sarcofago",
 		"descrizione": "Tra gli abeti a ovest c'è un sarcofago. Aprilo e portami le ossa: voglio capire come si lavorano.",
 		"richiede": {
 			"incarichi": [
-				"legna_e_ferro"
+				"la_prima_corazza"
 			]
 		},
 		"obiettivi": [
@@ -56,6 +112,60 @@
 			]
 		}
 	},
+	"il_richiamo_del_corno": {
+		"abitante": "sigrun",
+		"principale": true,
+		"titolo": "Il richiamo del corno",
+		"descrizione": "Alla pietra runica in fondo alla valle si chiama la barca col corno. Il suono attira i draugr: resisti e torna intero.",
+		"obiettivi": [
+			{
+				"tipo": "rientra",
+				"col_corno": true,
+				"quantita": 1
+			}
+		],
+		"ricompense": {
+			"reputazione": 2,
+			"oggetti": [
+				[
+					"sacca_di_pelle",
+					1
+				]
+			]
+		},
+		"richiede": {
+			"incarichi": [
+				"cosa_dorme_nel_sarcofago"
+			]
+		}
+	},
+	"il_guardiano_del_tumulo": {
+		"abitante": "hjalda",
+		"principale": true,
+		"titolo": "Il guardiano del tumulo",
+		"descrizione": "Accanto al sarcofago c'è uno scrigno segnato dalle rune. La chiave la porta addosso il guardiano del tumulo: è grosso e lento, schiva i suoi colpi.",
+		"richiede": {
+			"incarichi": [
+				"il_richiamo_del_corno"
+			]
+		},
+		"obiettivi": [
+			{
+				"tipo": "apri",
+				"contenitore": "scrigno_runico",
+				"quantita": 1
+			}
+		],
+		"ricompense": {
+			"reputazione": 3,
+			"oggetti": [
+				[
+					"lingotto_di_ferro",
+					3
+				]
+			]
+		}
+	},
 	"il_forziere_dello_jarl": {
 		"abitante": "hjalda",
 		"titolo": "Il forziere dello jarl",
@@ -76,74 +186,6 @@
 				[
 					"frammento_runico",
 					1
-				]
-			]
-		}
-	},
-	"pelli_per_l_inverno": {
-		"abitante": "sigrun",
-		"titolo": "Pelli per l'inverno",
-		"descrizione": "Le notti si allungano. Mi servono pelli di lupo per le coperte del campo.",
-		"obiettivi": [
-			{
-				"tipo": "consegna",
-				"oggetto": "pelle_di_lupo",
-				"quantita": 4
-			}
-		],
-		"ricompense": {
-			"reputazione": 2,
-			"oggetti": [
-				[
-					"pozione_cura",
-					2
-				]
-			]
-		}
-	},
-	"il_richiamo_del_corno": {
-		"abitante": "sigrun",
-		"titolo": "Il richiamo del corno",
-		"descrizione": "Alla pietra runica in fondo alla valle si chiama la barca col corno. Il suono attira i draugr: resisti e torna intero.",
-		"obiettivi": [
-			{
-				"tipo": "rientra",
-				"col_corno": true,
-				"quantita": 1
-			}
-		],
-		"ricompense": {
-			"reputazione": 2,
-			"oggetti": [
-				[
-					"sacca_di_pelle",
-					1
-				]
-			]
-		}
-	},
-	"il_guardiano_del_tumulo": {
-		"abitante": "hjalda",
-		"titolo": "Il guardiano del tumulo",
-		"descrizione": "Accanto al sarcofago c'è uno scrigno segnato dalle rune. La chiave la porta addosso il guardiano del tumulo: è grosso e lento, schiva i suoi colpi.",
-		"richiede": {
-			"incarichi": [
-				"cosa_dorme_nel_sarcofago"
-			]
-		},
-		"obiettivi": [
-			{
-				"tipo": "apri",
-				"contenitore": "scrigno_runico",
-				"quantita": 1
-			}
-		],
-		"ricompense": {
-			"reputazione": 3,
-			"oggetti": [
-				[
-					"lingotto_di_ferro",
-					3
 				]
 			]
 		}

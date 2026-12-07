@@ -208,8 +208,13 @@ func _scheda(id: StringName, stato: Incarichi.Stato) -> Control:
 			pulsante.theme_type_variation = &"PulsanteOro"
 			pulsante.pressed.connect(_su_consegna.bind(id))
 		_:
-			pulsante.text = "Lascia"
-			pulsante.pressed.connect(_su_lascia.bind(id))
+			if Incarichi.principale(id):
+				# La catena principale non si lascia: si riprenderebbe da sola.
+				pulsante.text = "In corso"
+				pulsante.disabled = true
+			else:
+				pulsante.text = "Lascia"
+				pulsante.pressed.connect(_su_lascia.bind(id))
 	riga.add_child(pulsante)
 	if _primo_pulsante == null:
 		_primo_pulsante = pulsante

@@ -32,6 +32,7 @@ enum Stato { BLOCCATO, DISPONIBILE, ATTIVO, PRONTO, FATTO }
 const FILE_INCARICHI: String = "res://data/incarichi/incarichi.json"
 const FILE_ABITANTI: String = "res://data/incarichi/abitanti.json"
 const PREFISSO_FLAG: String = "incarico:"
+const FLAG_TUTORIAL: String = "tutorial_fatto"
 
 ## Incarichi presi: id -> lista con l'avanzamento di ogni obiettivo (per "apri" e "rientra").
 var attivi: Dictionary = {}
@@ -43,6 +44,9 @@ var reputazione: Dictionary = {}
 var _incarichi: Dictionary = {}
 var _abitanti: Dictionary = {}
 var _pronti: Dictionary = {}
+## Testo dell'incarico seguito già mandato all'interfaccia.
+var _testo_a_schermo: String = ""
+var _seguito_in_attesa: bool = false
 
 
 func _ready() -> void:
@@ -55,6 +59,15 @@ func _ready() -> void:
 	GameState.new_game_started.connect(nuova_partita)
 	DialogueManager.dialogue_event.connect(_su_evento_dialogo)
 	SaveManager.register_provider("incarichi", get_save_data, load_save_data)
+	# L'incarico seguito si rilegge a ogni cambiamento che può toccarne il testo.
+	for segnale: Signal in [incarico_accettato, incarico_abbandonato, incarico_aggiornato, incarico_pronto]:
+		segnale.connect(_chiedi_seguito.unbind(1))
+	incarico_completato.connect(_chiedi_seguito.unbind(2))
+	Spedizione.equipaggiamento_cambiato.connect(func(_slot: StringName) -> void: _controlla_pronti())
+	Spedizione.equipaggiamento_cambiato.connect(_chiedi_seguito.unbind(1))
+	Spedizione.magazzino.changed.connect(_chiedi_seguito)
+	GameState.inventory.changed.connect(_chiedi_seguito)
+	GameState.flag_changed.connect(_su_flag)
 
 
 func nuova_partita() -> void:
@@ -62,6 +75,8 @@ func nuova_partita() -> void:
 	completati.clear()
 	reputazione.clear()
 	_pronti.clear()
+	_testo_a_schermo = ""
+	_chiedi_seguito()
 
 
 # ---------------------------------------------------------------- lettura
@@ -148,11 +163,125 @@ func punti_al_prossimo_livello(abitante: StringName) -> int:
 	return 0
 
 
+# ---------------------------------------------------------------- incarico seguito
+
+## L'incarico mostrato a schermo: il primo pronto da consegnare, altrimenti il primo in corso
+## (nell'ordine del file, che è l'ordine della catena). &"" se non ce ne sono.
+func seguito() -> StringName:
+	var scelto: StringName = &""
+	var voto: int = 0
+	for id: String in _incarichi:
+		if not attivi.has(id):
+			continue
+		# Pronto batte in corso, a parità la catena principale batte i secondari, poi l'ordine del file.
+		var punti_voto: int = (2 if _obiettivi_a_posto(id) else 0) + (1 if principale(StringName(id)) else 0) + 1
+		if punti_voto > voto:
+			voto = punti_voto
+			scelto = StringName(id)
+	return scelto
+
+
+## true per gli incarichi della catena principale ("principale": true nel file): si prendono da soli,
+## uno alla volta, e non contano nel limite degli incarichi attivi.
+func principale(id: StringName) -> bool:
+	return bool(dati(id).get("principale", false))
+
+
+## Il prossimo incarico della catena che si può prendere, &"" se uno è già in corso o la catena è finita.
+func prossimo_principale() -> StringName:
+	for id: String in _incarichi:
+		if not principale(StringName(id)):
+			continue
+		if attivi.has(id):
+			return &""
+		if stato(StringName(id)) == Stato.DISPONIBILE:
+			return StringName(id)
+	return &""
+
+
+func _secondari_attivi() -> int:
+	var quanti: int = 0
+	for id: String in attivi:
+		if not principale(StringName(id)):
+			quanti += 1
+	return quanti
+
+
+## Cosa fare adesso, in una riga: l'obiettivo dell'incarico seguito con il conteggio, "consegna alla bacheca"
+## quando è pronto, oppure l'invito ad andare alla bacheca a prenderne uno. "" se non c'è niente da proporre.
+func testo_seguito() -> String:
+	var id: StringName = seguito()
+	if id == &"":
+		for libero: String in _incarichi:
+			if stato(StringName(libero)) == Stato.DISPONIBILE:
+				return "Vai alla bacheca del campo: %s ha un incarico per te" % _nome_abitante(str(_incarichi[libero].get("abitante", "")))
+		return ""
+	var titolo: String = str(dati(id).get("titolo", String(id)))
+	if stato(id) == Stato.PRONTO:
+		return "%s: consegna alla bacheca del campo" % titolo
+	for voce: Dictionary in avanzamento(id):
+		if int(voce["fatti"]) < int(voce["richiesti"]):
+			return "%s: %s %d/%d" % [titolo, str(voce["testo"]).replace(": ", " "), int(voce["fatti"]), int(voce["richiesti"])]
+	return titolo
+
+
+func _annuncia_consegna(incarico: Dictionary, ricompense: Dictionary) -> void:
+	var interfaccia: Node = get_node_or_null(^"/root/Interfaccia")
+	if interfaccia == null or not interfaccia.has_method(&"avviso"):
+		return
+	var premi: PackedStringArray = PackedStringArray()
+	for voce: Array in ricompense.get("oggetti", []):
+		var premio: ItemData = ItemDatabase.get_item(StringName(str(voce[0])))
+		if premio != null:
+			premi.append(("%d %s" % [int(voce[1]), premio.display_name]) if int(voce[1]) > 1 else premio.display_name)
+	interfaccia.call(&"avviso", "Incarico completato", 5.0, "%s%s" % [str(incarico.get("titolo", "")), (" · premio: %s" % ", ".join(premi)) if not premi.is_empty() else ""])
+
+
+func _nome_abitante(abitante: String) -> String:
+	return str(_abitanti.get(abitante, {}).get("nome", "qualcuno")) if abitante != "" else "qualcuno"
+
+
+func _su_flag(nome: String, _valore: Variant) -> void:
+	if nome == FLAG_TUTORIAL:
+		_chiedi_seguito()
+
+
+## Più cambiamenti nello stesso fotogramma (zaino, magazzino, segnali) diventano un solo aggiornamento,
+## fatto dopo che chi ha causato il cambiamento ha finito (il tutorial chiude il suo riquadro per ultimo).
+func _chiedi_seguito() -> void:
+	if _seguito_in_attesa:
+		return
+	_seguito_in_attesa = true
+	_mostra_seguito.call_deferred()
+
+
+func _mostra_seguito() -> void:
+	_seguito_in_attesa = false
+	var interfaccia: Node = get_node_or_null(^"/root/Interfaccia")
+	if interfaccia == null or not interfaccia.has_method(&"mostra_obiettivo"):
+		return
+	# Finché c'è il tutorial il riquadro è suo.
+	if not bool(GameState.get_flag(FLAG_TUTORIAL, false)):
+		_testo_a_schermo = ""
+		return
+	# La catena principale si prende da sola: finito un incarico, il prossimo è già l'obiettivo.
+	var prossimo: StringName = prossimo_principale()
+	if prossimo != &"" and accetta(prossimo):
+		print("[gioco] nuovo incarico principale: %s" % prossimo)
+		if interfaccia.has_method(&"avviso"):
+			interfaccia.call(&"avviso", "Nuovo incarico", 5.0, "%s · %s" % [str(dati(prossimo).get("titolo", "")), _nome_abitante(str(dati(prossimo).get("abitante", "")))])
+	var testo: String = testo_seguito()
+	if testo == _testo_a_schermo and str(interfaccia.get(&"obiettivo")) == testo:
+		return
+	_testo_a_schermo = testo
+	interfaccia.call(&"mostra_obiettivo", testo, false)
+
+
 # ---------------------------------------------------------------- comandi
 
 ## Prende un incarico. false se non è disponibile o se ce ne sono già troppi attivi.
 func accetta(id: StringName) -> bool:
-	if stato(id) != Stato.DISPONIBILE or attivi.size() >= massimo_attivi():
+	if stato(id) != Stato.DISPONIBILE or (not principale(id) and _secondari_attivi() >= massimo_attivi()):
 		return false
 	var avanzamenti: Array = []
 	avanzamenti.resize((dati(id).get("obiettivi", []) as Array).size())
@@ -210,6 +339,7 @@ func consegna(id: StringName) -> Dictionary:
 		GameState.set_flag(str(premi["flag"]))
 	incarico_completato.emit(id, ricompense)
 	print("[gioco] incarico consegnato: %s" % nome)
+	_annuncia_consegna(incarico, ricompense)
 	if ricompense["reputazione"] > 0 and abitante != &"":
 		aggiungi_reputazione(abitante, ricompense["reputazione"])
 	_controlla_pronti()
@@ -264,6 +394,7 @@ func load_save_data(data: Dictionary) -> void:
 	for abitante: String in punti_salvati:
 		reputazione[abitante] = int(punti_salvati[abitante])
 	_controlla_pronti(false)
+	_chiedi_seguito()
 
 
 # ---------------------------------------------------------------- interni
@@ -295,6 +426,12 @@ func _fatti(nome: String, indice: int, obiettivo: Dictionary) -> int:
 	if str(obiettivo.get("tipo", "")) == "consegna":
 		var id: StringName = StringName(str(obiettivo.get("oggetto", "")))
 		return Spedizione.zaino.count(id) + Spedizione.magazzino.count(id)
+	if str(obiettivo.get("tipo", "")) == "indossa":
+		for slot: StringName in Spedizione.equip:
+			var pezzo: ItemData = Spedizione.equip[slot]
+			if pezzo != null and String(pezzo.id) == str(obiettivo.get("oggetto", "")):
+				return 1
+		return 0
 	var avanzamenti: Array = attivi.get(nome, [])
 	return int(avanzamenti[indice]) if indice < avanzamenti.size() else 0
 
@@ -304,6 +441,9 @@ func _testo_obiettivo(obiettivo: Dictionary) -> String:
 		"consegna":
 			var oggetto: ItemData = ItemDatabase.get_item(StringName(str(obiettivo.get("oggetto", ""))))
 			return "Porta: %s" % (oggetto.display_name if oggetto != null else str(obiettivo.get("oggetto")))
+		"indossa":
+			var pezzo: ItemData = ItemDatabase.get_item(StringName(str(obiettivo.get("oggetto", ""))))
+			return "Crea e indossa: %s" % (pezzo.display_name if pezzo != null else str(obiettivo.get("oggetto")))
 		"apri":
 			return "Apri: %s" % TabelleBottino.nome(StringName(str(obiettivo.get("contenitore", ""))))
 		"rientra":
