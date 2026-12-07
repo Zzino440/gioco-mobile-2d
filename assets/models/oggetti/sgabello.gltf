@@ -1,7 +1,10 @@
 {
 	"asset": {
 		"version": "2.0",
-		"generator": "tools/natura/genera_natura.py"
+		"generator": "tools/natura/genera_natura.py",
+		"extras": {
+			"impronta_bin": "42842f0be5d8"
+		}
 	},
 	"scene": 0,
 	"scenes": [

@@ -13,6 +13,7 @@ una mesh per file, base a quota zero, solo texture di colore, niente neve dipint
 sulle facce rivolte in alto); il materiale delle fronde contiene "Lea" ed è a ritaglio, quello
 dell'erba si chiama esattamente "Grass".
 """
+import hashlib
 import json
 import math
 import random
@@ -535,6 +536,10 @@ def esporta(nome: str, forma: Forma, materiale: str, texture: str, ritaglio: boo
 			m.pop("alphaMode", None)
 		m["doubleSided"] = ritaglio
 	dati["asset"] = {"version": "2.0", "generator": "tools/natura/genera_natura.py"}
+	# Godot reimporta un glTF solo se cambia il file .gltf: l'impronta del .bin lo fa cambiare insieme alla geometria
+	# (senza, la cache di import della CI teneva la mesh vecchia quando cambiavano solo UV o vertici).
+	if cartella != CARTELLA:
+		dati["asset"]["extras"] = {"impronta_bin": hashlib.sha1(percorso.with_suffix(".bin").read_bytes()).hexdigest()[:12]}
 	percorso.write_text(json.dumps(dati, indent="\t") + "\n")
 	triangoli = sum(len(f) - 2 for f in forma.facce)
 	xs = np.array(forma.vertici)

@@ -31,6 +31,7 @@
 - Stendardi e bacheca erano mensole da muro posate a terra, mezze sepolte nella neve: ora lo stendardo è un palo con il drappo rosso a coda di rondine e la bacheca è un tavolato su due pali con tettuccio e pergamene appese.
 - Il carro accanto al lago ha l'ostacolo al centro del pianale (prima era a un'estremità): la posizione in `accampamento.gd` è spostata di 0,9 m lungo il carro, l'ingombro è lo stesso.
 - Tolti dalla repo Banner_1, Banner_2, Stall_Empty, Stall_Cart_Empty, Prop_WoodenFence_Single, Prop_WoodenFence_Extension1, Prop_Wagon e il calderone, che nessuna scena usava. Dei pacchetti Quaternius nell'accampamento restano le case e il manichino.
+- Build: i glTF generati portano l'impronta del loro `.bin`. Godot reimporta un modello solo se cambia il file `.gltf`: senza l'impronta la cache di import della CI teneva la mesh vecchia quando cambiavano solo le UV (il sacco usciva rosso perché l'atlante era cambiato sotto le sue UV vecchie).
 - Nessun numero di gioco cambia.
 
 ### Test eseguiti
