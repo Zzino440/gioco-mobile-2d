@@ -41,20 +41,7 @@
 - Bot playtest 180 s, prima → dopo. Valle: attacco 12 → 11 uccisioni, 1 → 1 morti; schiva 0 → 0 morti; raccoglitore 21,0 → 20,7 risorse/min; esploratore 21,3 → 21,3 risorse/min. Gola: raccoglitore 13,7 → 27,3 risorse/min (ora spacca le vene di ferro col piccone temprato, soglia massima 30), morti 0 per tutti gli stili. Soglie tutte rispettate.
 - Foto in gioco (Media e Alta): roccia prima/dopo, colpo senza e con piccone, banco sugli attrezzi.
 
-## [0.34.0] 2026-12-06 — "Ora puoi creare" al ritorno
-
-**Autore**: Lorenzo Belli con Claude Code
-
-### Cosa è cambiato
-- Ciclo di gioco: tornando all'accampamento, dopo il banner del bottino ne arriva un secondo, **"Ora puoi creare"**, con le ricette diventate possibili grazie a quello che si è portato a casa (al massimo tre nomi, poi "e altre N") e l'invito ad andare al banco da lavoro. Si annunciano solo le ricette che alla partenza non erano possibili, contando zaino e magazzino insieme.
-- Codice: `Spedizione.ricette_possibili()`, campo `ricette_nuove` nel riepilogo del segnale `rientrata` (`docs/spedizione.md`). Se la partita viene caricata a metà spedizione non si annuncia niente. Nessun elemento grafico nuovo: usa il banner che c'era già.
-
-### Test eseguiti
-- 11 test headless verdi; `test_spedizione` (269 controlli) copre la ricetta nuova, quella già possibile alla partenza e la partita caricata a metà.
-- Banner controllato in una schermata in locale ("Bende, Corazza di pelle · vai al banco da lavoro").
-- Bot playtest 180 s, seme 0, valle e Gola: soglie rispettate. I numeri di gioco non cambiano (nessun dato toccato); nella valle il bot ha ricevuto l'annuncio 7 volte in 12 minuti simulati.
-
-## [0.33.1] 2026-12-07 — Abeti nostri al posto dei pini, alberi più piccoli
+## [0.34.1] 2026-12-07 — Abeti nostri al posto dei pini, alberi più piccoli
 
 **Autore**: Lorenzo Belli con Claude Code
 
@@ -71,6 +58,19 @@
 - Gli 11 test headless di `tests/` verdi.
 - Bot playtest 180 s, valle e `--zona=gola_di_frassino`, prima e dopo: soglie tutte rispettate. "Zona vista" dell'esploratore oscilla (71-90% sul branch, 86-95% su main con ripetizioni): rumore del bot, posizioni e ostacoli sono identici.
 - Foto prima/dopo in gioco con grafica Media e Alta (nodi di raccolta, abete antico, bosco a ovest, accampamento).
+
+## [0.34.0] 2026-12-06 — "Ora puoi creare" al ritorno
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- Ciclo di gioco: tornando all'accampamento, dopo il banner del bottino ne arriva un secondo, **"Ora puoi creare"**, con le ricette diventate possibili grazie a quello che si è portato a casa (al massimo tre nomi, poi "e altre N") e l'invito ad andare al banco da lavoro. Si annunciano solo le ricette che alla partenza non erano possibili, contando zaino e magazzino insieme.
+- Codice: `Spedizione.ricette_possibili()`, campo `ricette_nuove` nel riepilogo del segnale `rientrata` (`docs/spedizione.md`). Se la partita viene caricata a metà spedizione non si annuncia niente. Nessun elemento grafico nuovo: usa il banner che c'era già.
+
+### Test eseguiti
+- 11 test headless verdi; `test_spedizione` (269 controlli) copre la ricetta nuova, quella già possibile alla partenza e la partita caricata a metà.
+- Banner controllato in una schermata in locale ("Bende, Corazza di pelle · vai al banco da lavoro").
+- Bot playtest 180 s, seme 0, valle e Gola: soglie rispettate. I numeri di gioco non cambiano (nessun dato toccato); nella valle il bot ha ricevuto l'annuncio 7 volte in 12 minuti simulati.
 
 ## [0.33.0] 2026-12-06 — Lupi
 
