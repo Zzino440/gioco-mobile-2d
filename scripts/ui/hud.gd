@@ -1,7 +1,8 @@
 extends CanvasLayer
 ## Comandi a schermo: joystick a sinistra, gruppo di pulsanti d'azione a destra.
-## Attacco (grande), schivata, pozione rapida e "interagisci", che compare solo
+## Attacco (grande), schivata, abilità e "interagisci", che compare solo
 ## quando il giocatore è vicino a qualcosa del gruppo "interagibili".
+## In basso al centro la barra rapida dei consumabili (pozione, bende, idromele) come in Frostborn.
 ## Le posizioni si ricalcolano dall'area visibile reale (i telefoni allungati sono più larghi di 1280).
 ##
 ## Per rendere interagibile un nodo 3D (NPC, forziere, banco da lavoro):
@@ -19,7 +20,11 @@ const SCALA_ATTACCO: float = 0.8
 const SCALA_PICCOLI: float = 0.82
 ## Posizione degli altri pulsanti rispetto al centro del pulsante d'attacco.
 const OFFSET_SCHIVATA := Vector2(-150, 42)
-const OFFSET_POZIONE := Vector2(-256, 62)
+## Barra rapida in basso al centro: oggetti nell'ordine, la pozione sempre (grigia se finita), gli altri se ci sono.
+const BARRA_RAPIDA: Array[StringName] = [&"pozione_cura", &"bende", &"idromele"]
+## Distanza tra i centri delle caselle della barra rapida e del centro dal bordo in basso.
+const PASSO_RAPIDA: float = 104.0
+const ALTO_RAPIDA: float = 66.0
 const OFFSET_INTERAGISCI := Vector2(-60, -262)
 ## Tasti delle abilità (autoload Abilita): azione di input, nodo, posizione. La prima a ventaglio tra schivata e
 ## pozione, la seconda più a sinistra, accanto alla schivata.
@@ -57,6 +62,8 @@ var _tempo: float = 0.0
 ## Secondi che mancano, scritti al centro dei tasti abilità mentre si ricaricano.
 var _abilita_secondi: Array[Label] = []
 var _icona_attacco: Sprite2D
+## Caselle della barra rapida, una per voce di BARRA_RAPIDA (la prima è PotionButton della scena).
+var _rapida: Array[TouchScreenButton] = []
 
 
 func _ready() -> void:
@@ -69,11 +76,12 @@ func _ready() -> void:
 	else:
 		potion_button.pressed.connect(_usa_pozione)
 	interact_button.visible = false
+	_crea_barra_rapida()
 	attack_button.scale = Vector2.ONE * SCALA_ATTACCO
-	for p: TouchScreenButton in [dodge_button, potion_button, abilita_pulsante(0), abilita_pulsante(1)]:
+	for p: TouchScreenButton in [dodge_button, abilita_pulsante(0), abilita_pulsante(1)] + _rapida:
 		if p != null:
 			p.scale = Vector2.ONE * SCALA_PICCOLI
-	for p: TouchScreenButton in [attack_button, dodge_button, potion_button, interact_button, abilita_pulsante(0), abilita_pulsante(1)]:
+	for p: TouchScreenButton in [attack_button, dodge_button, interact_button, abilita_pulsante(0), abilita_pulsante(1)] + _rapida:
 		if p != null:
 			_collega_tocco(p)
 	_icona_attacco = attack_button.get_node(^"Icona") as Sprite2D
@@ -251,7 +259,7 @@ func _layout() -> void:
 	var centro := Vector2(size.x - MARGIN.x, size.y - MARGIN.y)
 	_centra(attack_button, centro)
 	_centra(dodge_button, centro + OFFSET_SCHIVATA)
-	_centra(potion_button, centro + OFFSET_POZIONE)
+	_disponi_rapida(size)
 	for i: int in TASTI_ABILITA.size():
 		_centra(get_node(TASTI_ABILITA[i][1]) as TouchScreenButton, centro + (TASTI_ABILITA[i][2] as Vector2))
 	_centra(interact_button, centro + OFFSET_INTERAGISCI)
@@ -309,15 +317,63 @@ func _centra(pulsante: TouchScreenButton, centro: Vector2) -> void:
 	pulsante.position = centro - pulsante.texture_normal.get_size() * pulsante.scale / 2.0
 
 
+## La barra rapida: PotionButton della scena più una copia per ogni altro consumabile di BARRA_RAPIDA.
+func _crea_barra_rapida() -> void:
+	potion_button.set_meta(&"oggetto", BARRA_RAPIDA[0])
+	_rapida.append(potion_button)
+	for i: int in range(1, BARRA_RAPIDA.size()):
+		var copia: TouchScreenButton = potion_button.duplicate() as TouchScreenButton
+		copia.name = "Rapida%d" % i
+		copia.action = &""
+		copia.set_meta(&"oggetto", BARRA_RAPIDA[i])
+		var dati: ItemData = ItemDatabase.get_item(BARRA_RAPIDA[i])
+		if dati != null and dati.icon != null:
+			var icona: Sprite2D = copia.get_node(^"Icona") as Sprite2D
+			icona.texture = dati.icon
+			icona.scale = Vector2.ONE * (64.0 / maxf(dati.icon.get_width(), 1.0))
+		add_child(copia)
+		move_child(copia, potion_button.get_index() + i)
+		var id: StringName = BARRA_RAPIDA[i]
+		copia.pressed.connect(func() -> void: _usa_consumabile(id))
+		_rapida.append(copia)
+
+
+## Le caselle visibili stanno in fila, centrate in basso; la pozione c'è sempre, le altre solo se ne hai.
+func _disponi_rapida(area: Vector2) -> void:
+	var visibili: Array[TouchScreenButton] = []
+	for p: TouchScreenButton in _rapida:
+		if p.visible:
+			visibili.append(p)
+	var x: float = area.x * 0.5 - (visibili.size() - 1) * PASSO_RAPIDA * 0.5
+	for p: TouchScreenButton in visibili:
+		_centra(p, Vector2(x, area.y - ALTO_RAPIDA))
+		x += PASSO_RAPIDA
+
+
 func _aggiorna_pozioni() -> void:
-	var n: int = GameState.inventory.count(&"pozione_cura")
-	potion_count.text = str(n)
-	potion_button.modulate = Color.WHITE if n > 0 else Color(0.6, 0.6, 0.65, 0.7)
+	var cambiate: bool = false
+	for i: int in _rapida.size():
+		var p: TouchScreenButton = _rapida[i]
+		var n: int = GameState.inventory.count(BARRA_RAPIDA[i])
+		(p.get_node(^"Quantita") as Label).text = str(n)
+		p.modulate = Color.WHITE if n > 0 else Color(0.6, 0.6, 0.65, 0.7)
+		var mostra: bool = i == 0 or n > 0
+		if p.visible != mostra:
+			p.visible = mostra
+			cambiate = true
+	if cambiate:
+		_disponi_rapida(get_viewport().get_visible_rect().size)
 
 
 func _usa_pozione() -> void:
+	_usa_consumabile(&"pozione_cura")
+
+
+func _usa_consumabile(id: StringName) -> void:
 	var giocatore: Node = get_tree().get_first_node_in_group(&"player")
-	if GameState.inventory.use_item(&"pozione_cura", giocatore):
+	if giocatore != null and giocatore.has_method(&"usa_consumabile"):
+		giocatore.call(&"usa_consumabile", id)
+	elif GameState.inventory.use_item(id, giocatore):
 		Impostazioni.vibra(20)
 
 

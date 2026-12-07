@@ -22,6 +22,25 @@
 
 ## Storia
 
+## [0.44.0] 2026-12-07 — Barra rapida dei consumabili in basso al centro
+
+**Autore**: Claude (thread interfaccia)
+
+### Cosa è cambiato
+- Interfaccia, stile Frostborn: i consumabili di cura escono dal gruppo dei comandi a destra e vanno in una barra
+  rapida in basso al centro. La pozione c'è sempre (grigia se finita), bende e idromele compaiono solo quando ne
+  hai nello zaino; ogni casella mostra quante ne restano e si usa con un tocco. Il gruppo a destra resta con
+  attacco, schivata e abilità.
+- Giocatore: `usa_consumabile(id)` usa un consumabile di cura qualsiasi (`usa_pozione()` lo chiama con la
+  pozione, il tasto Q e il bot non cambiano).
+
+### Test eseguiti
+- `tests/test_combattimento.tscn` 74/0 (4 controlli nuovi sulla barra rapida), `tests/test_interfaccia.tscn` 48/0,
+  `tests/test_abilita.tscn` 48/0, `tests/test_tutorial.tscn` 29/0.
+- `tests/misura_prestazioni.tscn`: interfaccia 46 draw call (budget 50), nessun budget superato.
+- Bot playtest stile schiva, 180 s: 12 uccisioni, 0 morti, soglie rispettate (usa ancora la pozione col tasto).
+- Screenshot con xvfb a 1280x720 e 1600x720 con pozione, bende e idromele nella barra.
+
 ## [0.43.0] 2026-12-07 — Interfaccia in stile Frostborn: caratteri, caselle, cornici e comandi in gioco
 
 **Autore**: Claude (thread interfaccia)
