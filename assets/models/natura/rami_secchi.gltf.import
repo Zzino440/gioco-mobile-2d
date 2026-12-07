@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://bn32c0ksodpk7"
-path="res://.godot/imported/cespuglio_2.gltf-f3cdea1c90cb9babf948bf9fea4e2325.scn"
+uid="uid://co7a03kpcdfkg"
+path="res://.godot/imported/rami_secchi.gltf-c820cb402806ba8f9c3ac8dce5620268.scn"
 
 [deps]
 
-source_file="res://assets/models/natura/cespuglio_2.gltf"
-dest_files=["res://.godot/imported/cespuglio_2.gltf-f3cdea1c90cb9babf948bf9fea4e2325.scn"]
+source_file="res://assets/models/natura/rami_secchi.gltf"
+dest_files=["res://.godot/imported/rami_secchi.gltf-c820cb402806ba8f9c3ac8dce5620268.scn"]
 
 [params]
 

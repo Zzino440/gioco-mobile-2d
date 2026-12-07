@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://dmrlabixhdlqm"
-path="res://.godot/imported/cespuglio_1.gltf-aa4b0c021139c4774eabef05218c92b6.scn"
+uid="uid://tmq3k2q81ibt"
+path="res://.godot/imported/mucchio_sassi.gltf-2562d1d1c0ef8060af55fdd0d39f34b3.scn"
 
 [deps]
 
-source_file="res://assets/models/natura/cespuglio_1.gltf"
-dest_files=["res://.godot/imported/cespuglio_1.gltf-aa4b0c021139c4774eabef05218c92b6.scn"]
+source_file="res://assets/models/natura/mucchio_sassi.gltf"
+dest_files=["res://.godot/imported/mucchio_sassi.gltf-2562d1d1c0ef8060af55fdd0d39f34b3.scn"]
 
 [params]
 

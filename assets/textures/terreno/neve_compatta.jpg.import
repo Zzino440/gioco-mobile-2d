@@ -2,9 +2,9 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cwbi78xtgu3nm"
-path.s3tc="res://.godot/imported/cespuglio_foglie.png-15b2f1ef772c5115340ef20c8bd30513.s3tc.ctex"
-path.etc2="res://.godot/imported/cespuglio_foglie.png-15b2f1ef772c5115340ef20c8bd30513.etc2.ctex"
+uid="uid://c030di0xgei0n"
+path.s3tc="res://.godot/imported/neve_compatta.jpg-496f8cabb66eae894b6ceac3356135e8.s3tc.ctex"
+path.etc2="res://.godot/imported/neve_compatta.jpg-496f8cabb66eae894b6ceac3356135e8.etc2.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
@@ -12,8 +12,8 @@ metadata={
 
 [deps]
 
-source_file="res://assets/models/natura/cespuglio_foglie.png"
-dest_files=["res://.godot/imported/cespuglio_foglie.png-15b2f1ef772c5115340ef20c8bd30513.s3tc.ctex", "res://.godot/imported/cespuglio_foglie.png-15b2f1ef772c5115340ef20c8bd30513.etc2.ctex"]
+source_file="res://assets/textures/terreno/neve_compatta.jpg"
+dest_files=["res://.godot/imported/neve_compatta.jpg-496f8cabb66eae894b6ceac3356135e8.s3tc.ctex", "res://.godot/imported/neve_compatta.jpg-496f8cabb66eae894b6ceac3356135e8.etc2.ctex"]
 
 [params]
 
