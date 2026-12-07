@@ -35,7 +35,8 @@ for (const p of phones) {
 	const log = [];
 	page.on("console", (m) => {
 		const text = m.text();
-		if (m.type() === "error") errors.push(`[${p.name}] ${text}`);
+		// La demo apre la porta senza un tocco vero: il browser rifiuta la vibrazione e lo scrive, non è un errore del gioco.
+		if (m.type() === "error" && !text.includes("navigator.vibrate")) errors.push(`[${p.name}] ${text}`);
 		if (!text.startsWith("[demo]") && !text.startsWith("[gioco]")) return;
 		console.log(`[${p.name}] ${text}`);
 		log.push(text);
