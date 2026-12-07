@@ -486,13 +486,13 @@ def erba(seme: int, fili: int, altezza: float, raggio: float, piega: float) -> F
 
 # ---------------------------------------------------------------- Blender: materiali ed esportazione
 
-def _materiale(nome: str, texture: str, ritaglio: bool) -> bpy.types.Material:
+def _materiale(nome: str, texture: str, ritaglio: bool, cartella: Path = CARTELLA) -> bpy.types.Material:
 	materiale = bpy.data.materials.new(nome)
 	materiale.use_nodes = True
 	nodi = materiale.node_tree
 	bsdf = nodi.nodes["Principled BSDF"]
 	immagine = nodi.nodes.new("ShaderNodeTexImage")
-	immagine.image = bpy.data.images.load(str(CARTELLA / texture))
+	immagine.image = bpy.data.images.load(str(cartella / texture))
 	nodi.links.new(immagine.outputs["Color"], bsdf.inputs["Base Color"])
 	bsdf.inputs["Roughness"].default_value = 0.9
 	if ritaglio:
@@ -504,8 +504,8 @@ def _materiale(nome: str, texture: str, ritaglio: bool) -> bpy.types.Material:
 	return materiale
 
 
-def esporta(nome: str, forma: Forma, materiale: str, texture: str, ritaglio: bool = False, spigoli: float = 180.0) -> None:
-	"""Scrive assets/models/natura/<nome>.gltf (+ .bin) con una sola mesh e un solo materiale."""
+def esporta(nome: str, forma: Forma, materiale: str, texture: str, ritaglio: bool = False, spigoli: float = 180.0, cartella: Path = CARTELLA) -> None:
+	"""Scrive <cartella>/<nome>.gltf (+ .bin) con una sola mesh e un solo materiale."""
 	bpy.ops.wm.read_factory_settings(use_empty=True)
 	mesh = bpy.data.meshes.new(nome)
 	mesh.from_pydata(forma.vertici, [], forma.facce)
@@ -515,7 +515,7 @@ def esporta(nome: str, forma: Forma, materiale: str, texture: str, ritaglio: boo
 		for uv in uv_faccia:
 			strato.data[i].uv = uv
 			i += 1
-	mesh.materials.append(_materiale(materiale, texture, ritaglio))
+	mesh.materials.append(_materiale(materiale, texture, ritaglio, cartella))
 	mesh.polygons.foreach_set("use_smooth", [True] * len(mesh.polygons))
 	mesh.update()
 	if spigoli < 180.0:
@@ -524,7 +524,7 @@ def esporta(nome: str, forma: Forma, materiale: str, texture: str, ritaglio: boo
 		mesh.normals_split_custom_set_from_vertices([forma.normali.get(i, (0.0, 0.0, 1.0)) for i in range(len(forma.vertici))])
 	oggetto = bpy.data.objects.new(nome, mesh)
 	bpy.context.scene.collection.objects.link(oggetto)
-	percorso = CARTELLA / (nome + ".gltf")
+	percorso = cartella / (nome + ".gltf")
 	bpy.ops.export_scene.gltf(filepath=str(percorso), export_format="GLTF_SEPARATE", export_keep_originals=True, export_yup=True, export_apply=True, export_tangents=False, export_animations=False, export_cameras=False, export_lights=False)
 	dati = json.loads(percorso.read_text())
 	for m in dati["materials"]:
@@ -538,7 +538,7 @@ def esporta(nome: str, forma: Forma, materiale: str, texture: str, ritaglio: boo
 	percorso.write_text(json.dumps(dati, indent="\t") + "\n")
 	triangoli = sum(len(f) - 2 for f in forma.facce)
 	xs = np.array(forma.vertici)
-	print("%-18s %5d triangoli  %.2f x %.2f m, alto %.2f m  (%.1f KB)" % (nome, triangoli, np.ptp(xs[:, 0]), np.ptp(xs[:, 1]), xs[:, 2].max(), (CARTELLA / (nome + ".bin")).stat().st_size / 1024))
+	print("%-18s %5d triangoli  %.2f x %.2f m, alto %.2f m  (%.1f KB)" % (nome, triangoli, np.ptp(xs[:, 0]), np.ptp(xs[:, 1]), xs[:, 2].max(), (cartella / (nome + ".bin")).stat().st_size / 1024))
 
 
 # nome: (funzione che costruisce la forma, materiale, texture, ritaglio, angolo degli spigoli vivi)

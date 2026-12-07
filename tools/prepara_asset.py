@@ -30,17 +30,17 @@ MODELLI = RADICE / "assets" / "models"
 # (tools/natura/genera_natura.py, tools/abete/varianti_abete.py).
 NATURA = []
 OGGETTI = ["Sword_Bronze", "Axe_Bronze", "Shield_Wooden",
-           "Barrel", "Crate_Wooden", "WeaponStand", "Banner_1", "Bag", "Bench", "Cauldron",
-           "Dummy", "Stall_Empty", "Stall_Cart_Empty", "Anvil_Log", "Bucket_Wooden_1", "Stool"]
+           "Banner_1", "Cauldron",
+           "Dummy", "Stall_Empty", "Stall_Cart_Empty"]
 # Medieval Village MegaKit: pezzi delle case dell'accampamento (muri a graticcio, tetto, porta, comignolo, steccati).
 VILLAGGIO = ["Wall_Plaster_Straight", "Wall_Plaster_Door_Flat", "Wall_Plaster_Window_Wide_Flat", "Wall_UnevenBrick_Straight",
              "Door_1_Flat", "Window_Wide_Flat1", "WindowShutters_Wide_Flat_Open", "Corner_Exterior_Wood",
              "Roof_RoundTiles_4x4", "Roof_RoundTiles_4x8", "Prop_Chimney2", "Prop_WoodenFence_Single",
-             "Prop_WoodenFence_Extension1", "Prop_Wagon", "Prop_Crate"]
+             "Prop_WoodenFence_Extension1", "Prop_Wagon"]
 # Fantasy Props MegaKit: altri oggetti dell'accampamento, oltre a quelli in OGGETTI.
 # Stylized Nature MegaKit: piante in più per la valle.
 NATURA_CAMPO = []
-OGGETTI_CAMPO = ["Workbench", "Torch_Metal", "Banner_2", "Table_Large"]
+OGGETTI_CAMPO = ["Banner_2"]
 ARMI = ["Sword_Bronze", "Axe_Bronze", "Shield_Wooden"]
 # Texture dei personaggi: nome del file -> lato in pixel.
 TEXTURE_PERSONAGGI = {
