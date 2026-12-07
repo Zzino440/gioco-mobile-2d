@@ -22,6 +22,26 @@
 
 ## Storia
 
+## [0.40.1] 2026-12-07 — Banco: ricette da imparare e dove si trova; armi a due mani nello zaino
+
+**Autore**: Claude (thread interfaccia)
+
+### Cosa è cambiato
+- Banco da lavoro: le ricette che un incarico non ancora finito insegnerà si vedono in grigio in fondo alla
+  categoria, con "Si impara con: <incarico>" (`Incarichi.ricette_da_imparare()`). Scelta, la scheda dice
+  con quale incarico si impara e non c'è il pulsante Crea.
+- Banco da lavoro: sotto ogni ingrediente che manca c'è da dove arriva (`DoveSiTrova.testo`), per esempio
+  "Abete (serve Accetta di ferro), Cassa di legno".
+- Zaino: nel confronto di un'arma a due mani compare "A due mani: toglie lo scudo" se si indossa uno scudo
+  (e "Toglie l'arma a due mani" sullo scudo, nel caso opposto).
+
+### Test eseguiti
+- `tests/test_interfaccia.tscn`: 44 controlli, 0 falliti (nuovi: ricetta chiusa con l'incarico, niente Crea,
+  riga "dove si trova", avviso due mani solo per le armi a due mani).
+- `tests/test_sistemi.tscn` 215/0.
+- Screenshot con xvfb a 1280x720: banco Armi con le ricette chiuse, Pozioni con l'ingrediente che manca,
+  zaino con il confronto dell'ascia da guerra.
+
 ## [0.40.0] 2026-12-07 — Ascia da guerra a due mani
 
 **Autore**: Lorenzo Belli con Claude Code

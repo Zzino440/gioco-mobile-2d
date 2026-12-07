@@ -44,6 +44,8 @@ const NOMI_SLOT: Dictionary = {
 const COLORE_OK: Color = Color(0.62, 0.86, 0.5)
 const COLORE_MANCA: Color = Color(0.95, 0.42, 0.36)
 const COLORE_ORO: Color = Color(0.94, 0.8, 0.52)
+## Ricetta ancora da imparare e indicazione "dove si trova": grigio chiaro, si legge ma non chiama l'occhio.
+const COLORE_CHIUSA: Color = Color(0.6, 0.62, 0.66)
 
 var scheda: Scheda = Scheda.ZAINO
 ## Selezione nello zaino: indice dello slot (>= 0) oppure slot dell'equipaggiamento.
@@ -84,6 +86,8 @@ var _ric_testo: Label
 var _ric_ingredienti: VBoxContainer
 var _ric_crea: Button
 var _ric_messaggio: Label
+## Ricette ancora da imparare della categoria mostrata: ricetta -> titolo dell'incarico che la insegna.
+var _ricette_chiuse: Dictionary = {}
 var _pagina_magazzino: Control
 var _griglia_mag_zaino: GridContainer
 var _griglia_mag: GridContainer
@@ -872,7 +876,7 @@ func _aggiorna_dettaglio() -> void:
 func _testo_confronto(item: ItemData) -> String:
 	var attuale: ItemData = _pezzo(item.equip_slot)
 	if attuale == null:
-		return "[color=#%s]Posto libero: indossalo subito[/color]" % COLORE_OK.to_html(false)
+		return "[color=#%s]Posto libero: indossalo subito[/color]%s" % [COLORE_OK.to_html(false), _avviso_due_mani(item)]
 	var parti: PackedStringArray = PackedStringArray()
 	for voce: Array in [["Attacco", item.attack_bonus - attuale.attack_bonus], ["Difesa", item.defense_bonus - attuale.defense_bonus]]:
 		var diff: int = voce[1]
@@ -881,7 +885,17 @@ func _testo_confronto(item: ItemData) -> String:
 		elif diff < 0:
 			parti.append("%s [color=#%s]%d[/color]" % [voce[0], COLORE_MANCA.to_html(false), diff])
 	var esito: String = "   ".join(parti) if not parti.is_empty() else "uguale"
-	return "[color=#b8bec8]Rispetto a %s:[/color] %s" % [attuale.display_name, esito]
+	return "[color=#b8bec8]Rispetto a %s:[/color] %s%s" % [attuale.display_name, esito, _avviso_due_mani(item)]
+
+
+## "A due mani: toglie lo scudo" se indossare l'arma manda via lo scudo (Spedizione libera da sola l'altro slot).
+func _avviso_due_mani(item: ItemData) -> String:
+	if item.equip_slot == &"arma" and item.get(&"due_mani") == true and _pezzo(&"scudo") != null:
+		return "\n[color=#%s]A due mani: toglie lo scudo[/color]" % COLORE_ORO.to_html(false)
+	var arma: ItemData = _pezzo(&"arma")
+	if item.equip_slot == &"scudo" and arma != null and arma.get(&"due_mani") == true:
+		return "\n[color=#%s]Toglie l'arma a due mani[/color]" % COLORE_ORO.to_html(false)
+	return ""
 
 
 func _aggiorna_banco() -> void:
@@ -895,8 +909,9 @@ func _aggiorna_banco() -> void:
 		figlio.queue_free()
 	var ricette: Array[RecipeData] = Crafting.available_recipes(_categoria)
 	var scorta: Inventory = Crafting.scorta_campo()
-	if _ricetta_scelta == null or not ricette.has(_ricetta_scelta):
-		_ricetta_scelta = ricette[0] if not ricette.is_empty() else null
+	_ricette_chiuse = _da_imparare(ricette)
+	if _ricetta_scelta == null or not (ricette.has(_ricetta_scelta) or _ricette_chiuse.has(_ricetta_scelta)):
+		_ricetta_scelta = ricette[0] if not ricette.is_empty() else (_ricette_chiuse.keys()[0] if not _ricette_chiuse.is_empty() else null)
 	for ricetta: RecipeData in ricette:
 		var item: ItemData = ricetta.result_item()
 		if item == null:
@@ -929,7 +944,49 @@ func _aggiorna_banco() -> void:
 			segno.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			b.add_child(segno)
 		_lista_ricette.add_child(b)
+	for ricetta: RecipeData in _ricette_chiuse:
+		_lista_ricette.add_child(_riga_chiusa(ricetta, str(_ricette_chiuse[ricetta])))
 	_aggiorna_ricetta()
+
+
+## Le ricette della categoria che un incarico non ancora finito insegnerà (Incarichi.ricette_da_imparare),
+## nell'ordine della catena: si vedono in grigio, così si sa cosa c'è da conquistare.
+func _da_imparare(aperte: Array[RecipeData]) -> Dictionary:
+	var chiuse: Dictionary = {}
+	var incarichi: Node = get_node_or_null(^"/root/Incarichi")
+	if incarichi == null or not incarichi.has_method(&"ricette_da_imparare"):
+		return chiuse
+	for voce: Dictionary in incarichi.call(&"ricette_da_imparare"):
+		var ricetta: RecipeData = Crafting.get_recipe(StringName(str(voce.get("ricetta", ""))))
+		if ricetta == null or ricetta.category != _categoria or aperte.has(ricetta) or chiuse.has(ricetta) or ricetta.result_item() == null:
+			continue
+		chiuse[ricetta] = str(voce.get("titolo", ""))
+	return chiuse
+
+
+func _riga_chiusa(ricetta: RecipeData, titolo: String) -> Button:
+	var item: ItemData = ricetta.result_item()
+	var b: Button = Button.new()
+	b.theme_type_variation = &"Slot"
+	b.toggle_mode = true
+	b.custom_minimum_size = Vector2(0, 84)
+	b.icon = item.icon
+	b.expand_icon = true
+	b.add_theme_constant_override(&"icon_max_width", 56)
+	b.add_theme_constant_override(&"h_separation", 16)
+	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	b.vertical_icon_alignment = VERTICAL_ALIGNMENT_CENTER
+	b.add_theme_font_size_override(&"font_size", 24)
+	b.text = "%s\nSi impara con: %s" % [item.display_name, titolo]
+	b.add_theme_color_override(&"font_color", COLORE_CHIUSA)
+	b.add_theme_color_override(&"font_pressed_color", COLORE_CHIUSA)
+	b.add_theme_color_override(&"font_hover_color", COLORE_CHIUSA)
+	b.add_theme_color_override(&"icon_normal_color", Color(1, 1, 1, 0.35))
+	b.add_theme_color_override(&"icon_pressed_color", Color(1, 1, 1, 0.35))
+	b.add_theme_color_override(&"icon_hover_color", Color(1, 1, 1, 0.35))
+	b.set_pressed_no_signal(ricetta == _ricetta_scelta)
+	b.pressed.connect(_scegli_ricetta.bind(ricetta))
+	return b
 
 
 func _aggiorna_ricetta() -> void:
@@ -946,7 +1003,9 @@ func _aggiorna_ricetta() -> void:
 		return
 	_ric_icona.texture = item.icon
 	_ric_nome.text = item.display_name + (" ×%d" % ricetta.result_amount if ricetta.result_amount > 1 else "")
-	_ric_testo.text = item.description
+	var chiusa: bool = _ricette_chiuse.has(ricetta)
+	_ric_testo.text = ("Si impara con l'incarico \"%s\"." % str(_ricette_chiuse[ricetta])) if chiusa else item.description
+	_ric_crea.visible = not chiusa
 	var scorta: Inventory = Crafting.scorta_campo()
 	_ric_ingredienti.add_child(_etichetta("Servono (zaino + magazzino)" if scorta != null else "Servono (nello zaino)", &"Sottotitolo", 22))
 	for id: Variant in ricetta.ingredients:
@@ -968,7 +1027,19 @@ func _aggiorna_ricetta() -> void:
 		conto.add_theme_color_override(&"font_color", COLORE_OK if ho >= serve else COLORE_MANCA)
 		r.add_child(conto)
 		_ric_ingredienti.add_child(r)
-	_ric_crea.disabled = not Crafting.can_craft(ricetta, GameState.inventory, scorta)
+		# Per quello che manca: dove lo si trova (dai file dati), sotto il nome.
+		if ho < serve:
+			var dove: String = DoveSiTrova.testo(StringName(str(id)))
+			if dove != "":
+				var riga: Label = _etichetta(dove, &"", 20)
+				riga.add_theme_color_override(&"font_color", COLORE_CHIUSA)
+				riga.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+				riga.custom_minimum_size.x = 0
+				var margine: MarginContainer = MarginContainer.new()
+				margine.add_theme_constant_override(&"margin_left", 50)
+				margine.add_child(riga)
+				_ric_ingredienti.add_child(margine)
+	_ric_crea.disabled = chiusa or not Crafting.can_craft(ricetta, GameState.inventory, scorta)
 
 
 # ---------------------------------------------------------------- azioni
@@ -1026,7 +1097,7 @@ func _scegli_ricetta(ricetta: RecipeData) -> void:
 
 func _crea() -> void:
 	var ricetta: RecipeData = _ricetta_scelta
-	if ricetta == null:
+	if ricetta == null or _ricette_chiuse.has(ricetta):
 		return
 	var scorta: Inventory = Crafting.scorta_campo()
 	var zaino_prima: int = GameState.inventory.count(ricetta.result)

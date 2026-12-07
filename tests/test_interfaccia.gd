@@ -22,6 +22,8 @@ func _ready() -> void:
 	await _test_banner_e_obiettivo()
 	await _test_magazzino()
 	await _test_mappa()
+	await _test_banco_da_imparare()
+	await _test_due_mani()
 	GameState.new_game()
 	print("\n%d controlli, %d falliti" % [_checks, _failures])
 	get_tree().quit(1 if _failures > 0 else 0)
@@ -167,6 +169,49 @@ func _test_magazzino() -> void:
 	await get_tree().process_frame
 	check(not zaino.visible or zaino.scheda != SchermataZaino.Scheda.MAGAZZINO, "in spedizione la scheda Magazzino non si apre")
 	Interfaccia.riprendi()
+
+
+func _test_banco_da_imparare() -> void:
+	GameState.new_game()
+	var zaino: SchermataZaino = Interfaccia.zaino
+	Interfaccia.apri_banco()
+	await get_tree().process_frame
+	zaino._scegli_categoria("Armi")
+	await get_tree().process_frame
+	var chiusa: Button = null
+	for b: Node in zaino._lista_ricette.get_children():
+		if b is Button and (b as Button).text.contains("Si impara con: Il guardiano del tumulo"):
+			chiusa = b
+	check(chiusa != null, "al banco l'ascia da guerra si vede in grigio con \"si impara con\" e l'incarico")
+	if chiusa != null:
+		chiusa.pressed.emit()
+		await get_tree().process_frame
+		check(not zaino._ric_crea.visible and zaino._ric_testo.text.contains("Il guardiano del tumulo"), "scelta, dice con quale incarico si impara e non si può creare")
+	# Ingrediente che manca: sotto c'è dove lo si trova.
+	zaino._scegli_categoria("Pozioni")
+	zaino._scegli_ricetta(Crafting.get_recipe(&"pozione_cura"))
+	await get_tree().process_frame
+	var dove: String = DoveSiTrova.testo(&"erbe")
+	var trovata: bool = false
+	for figlio: Node in zaino._ric_ingredienti.get_children():
+		var l: Label = figlio.get_child(0) as Label if figlio is MarginContainer else null
+		if l != null and l.text == dove:
+			trovata = true
+	check(dove != "" and trovata, "per l'ingrediente che manca il banco dice dove si trova (%s)" % dove)
+	Interfaccia.riprendi()
+
+
+func _test_due_mani() -> void:
+	GameState.new_game()
+	var zaino: SchermataZaino = Interfaccia.zaino
+	var scudo: ItemData = ItemDatabase.get_item(&"scudo_di_betulla")
+	var ascia: ItemData = ItemDatabase.get_item(&"ascia_da_guerra")
+	GameState.inventory.add_item(scudo, 1)
+	Spedizione.equipaggia(scudo)
+	GameState.inventory.add_item(ascia, 1)
+	check(zaino._testo_confronto(ascia).contains("A due mani: toglie lo scudo"), "il confronto di un'arma a due mani avvisa che toglie lo scudo")
+	check(not zaino._testo_confronto(ItemDatabase.get_item(&"ascia_di_ferro")).contains("due mani"), "un'arma a una mano non lo dice")
+	GameState.new_game()
 
 
 func _test_banner_e_obiettivo() -> void:
