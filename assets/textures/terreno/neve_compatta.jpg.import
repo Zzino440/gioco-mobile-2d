@@ -2,9 +2,9 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://yufe6yj7hmrp"
-path.s3tc="res://.godot/imported/snow_02_diff_1k.jpg-f3b963576eed6d828b7c958b011a2949.s3tc.ctex"
-path.etc2="res://.godot/imported/snow_02_diff_1k.jpg-f3b963576eed6d828b7c958b011a2949.etc2.ctex"
+uid="uid://c030di0xgei0n"
+path.s3tc="res://.godot/imported/neve_compatta.jpg-496f8cabb66eae894b6ceac3356135e8.s3tc.ctex"
+path.etc2="res://.godot/imported/neve_compatta.jpg-496f8cabb66eae894b6ceac3356135e8.etc2.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
@@ -12,8 +12,8 @@ metadata={
 
 [deps]
 
-source_file="res://assets/textures/terreno/snow_02_diff_1k.jpg"
-dest_files=["res://.godot/imported/snow_02_diff_1k.jpg-f3b963576eed6d828b7c958b011a2949.s3tc.ctex", "res://.godot/imported/snow_02_diff_1k.jpg-f3b963576eed6d828b7c958b011a2949.etc2.ctex"]
+source_file="res://assets/textures/terreno/neve_compatta.jpg"
+dest_files=["res://.godot/imported/neve_compatta.jpg-496f8cabb66eae894b6ceac3356135e8.s3tc.ctex", "res://.godot/imported/neve_compatta.jpg-496f8cabb66eae894b6ceac3356135e8.etc2.ctex"]
 
 [params]
 

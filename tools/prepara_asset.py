@@ -49,7 +49,8 @@ TEXTURE_PERSONAGGI = {
     "T_Regular_Male_Dark_BaseColor.png": 512, "T_Superhero_Male_Dark.png": 1024,
     "T_Hair_1_BaseColor.png": 512, "T_Eye_Brown.png": 256,
 }
-TEXTURE_TERRENO = {"snow_02_diff_1k.jpg": 1024, "snow_field_aerial_col_1k.jpg": 1024, "rock_face_04_diff_1k.jpg": 1024}
+# Le texture del terreno non vengono più da Poly Haven: le disegna tools/terreno/genera_terreno.py.
+TEXTURE_TERRENO = {}
 LATO_AMBIENTE = 512
 # Texture dell'ambiente che restano più grandi: le fronde dei pini si vedono da vicino.
 GRANDI = {"Leaf_Pine_C.png": 1024}

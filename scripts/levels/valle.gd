@@ -269,9 +269,9 @@ func _crea_terreno() -> void:
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, dati)
 	var materiale: ShaderMaterial = ShaderMaterial.new()
 	materiale.shader = SHADER_TERRENO
-	materiale.set_shader_parameter(&"neve_pulita", load(TEXTURE_TERRENO + "snow_02_diff_1k.jpg"))
-	materiale.set_shader_parameter(&"neve_sporca", load(TEXTURE_TERRENO + "snow_field_aerial_col_1k.jpg"))
-	materiale.set_shader_parameter(&"roccia_foto", load(TEXTURE_TERRENO + "rock_face_04_diff_1k.jpg"))
+	materiale.set_shader_parameter(&"neve_pulita", load(TEXTURE_TERRENO + "neve_compatta.jpg"))
+	materiale.set_shader_parameter(&"neve_sporca", load(TEXTURE_TERRENO + "neve_rada.jpg"))
+	materiale.set_shader_parameter(&"roccia_foto", load(TEXTURE_TERRENO + "roccia_parete.jpg"))
 	materiale.set_shader_parameter(&"sentieri", _mappa_sentieri())
 	materiale.set_shader_parameter(&"lato_terreno", CELLE * CELLA)
 	mesh.surface_set_material(0, materiale)

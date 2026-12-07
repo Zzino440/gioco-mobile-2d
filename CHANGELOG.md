@@ -22,6 +22,23 @@
 
 ## Storia
 
+## [0.44.1] 2026-12-07 — Terreno fatto in casa
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- Grafica: le tre texture del terreno non sono più foto di Poly Haven. `tools/terreno/genera_terreno.py` (numpy e Pillow, stesso seme = stessi file) disegna `neve_compatta.jpg` (cumuli morbidi, increspature del vento, grana fine), `neve_rada.jpg` (chiazze di terra gelata ed erba secca sotto la neve sottile) e `roccia_parete.jpg` (roccia spaccata a lastre, con fratture scure e spigoli consumati). 1024 px, ripetute senza giunte, stesse impostazioni di import (VRAM compressa, mipmap).
+- La neve non ha più i segni scuri a ricciolo della foto di prima; sulle pareti la roccia si legge a lastre invece che a strisce.
+- Lo shader del terreno e `valle.gd` cambiano solo nei tre nomi di file. Peso della cartella: da 896 KB a 560 KB.
+- Due modelli nuovi per i nodi da raccogliere a mani nude, non ancora usati dal gioco: `natura/rami_secchi.gltf` (219 triangoli) e `natura/mucchio_sassi.gltf` (193 triangoli, un pezzo unico), dallo stesso `tools/natura/genera_natura.py` e con le texture già presenti.
+- Nessun numero di gioco cambia.
+
+### Test eseguiti
+- Test headless (13 scene): tutti a 0 falliti.
+- Budget (`tests/misura_prestazioni.tscn`): Alta 211 draw call e 227,7k triangoli, Media 79 e 86,8k, Bassa 71 e 69,8k, interfaccia 44: uguali a prima, nessun avviso.
+- Schermate in gioco prima e dopo in quattro punti della valle e sui pendii (telecamera libera), guardate in locale.
+- Bot playtest non rilanciato: cambiano solo tre immagini, niente disposizione, ostacoli o numeri.
+
 ## [0.43.1] 2026-12-07 — Natura fatta in casa
 
 **Autore**: Lorenzo Belli con Claude Code
