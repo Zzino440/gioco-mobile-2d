@@ -24,6 +24,7 @@ func _ready() -> void:
 	await _test_mappa()
 	await _test_banco_da_imparare()
 	await _test_due_mani()
+	await _test_durata()
 	GameState.new_game()
 	print("\n%d controlli, %d falliti" % [_checks, _failures])
 	get_tree().quit(1 if _failures > 0 else 0)
@@ -211,6 +212,46 @@ func _test_due_mani() -> void:
 	GameState.inventory.add_item(ascia, 1)
 	check(zaino._testo_confronto(ascia).contains("A due mani: toglie lo scudo"), "il confronto di un'arma a due mani avvisa che toglie lo scudo")
 	check(not zaino._testo_confronto(ItemDatabase.get_item(&"ascia_di_ferro")).contains("due mani"), "un'arma a una mano non lo dice")
+	GameState.new_game()
+
+
+func _test_durata() -> void:
+	GameState.new_game()
+	var zaino: SchermataZaino = Interfaccia.zaino
+	var accetta: ItemData = ItemDatabase.get_item(&"accetta_di_ferro")
+	check(accetta != null and accetta.durabilita > 0, "l'accetta di ferro si consuma (durabilità %d)" % (accetta.durabilita if accetta else 0))
+	if accetta == null:
+		return
+	GameState.inventory.add_item(accetta, 1)
+	GameState.inventory.add_item(accetta, 1)
+	GameState.consuma_durabilita(&"accetta_di_ferro", accetta.durabilita / 2 + 1)
+	Interfaccia.apri_zaino()
+	await get_tree().process_frame
+	var prima: int = -1
+	for i: int in GameState.inventory.slots.size():
+		if GameState.inventory.slots[i]["item"] == accetta:
+			prima = i
+			break
+	var casella: Button = zaino._griglia.get_child(prima) as Button
+	var barra: Control = casella.get_node_or_null(^"Durata") as Control
+	check(barra != null and barra.visible, "la casella dell'accetta ha la barretta della durabilità")
+	var pieno: ColorRect = barra.get_node(^"Pieno") as ColorRect if barra != null else null
+	check(pieno != null and pieno.anchor_right < 0.5 and pieno.color.r > 0.9, "consumata più di metà, la barretta è sotto la metà e gialla (%s)" % [pieno.anchor_right if pieno else -1.0])
+	var seconda: Button = zaino._griglia.get_child(prima + 1) as Button
+	var piena: ColorRect = seconda.get_node_or_null(^"Durata/Pieno") as ColorRect
+	check(piena != null and is_equal_approx(piena.anchor_right, 1.0), "la seconda accetta è nuova: barretta piena")
+	zaino._scegli_slot(prima)
+	await get_tree().process_frame
+	check(zaino._det_extra.text.contains("Durata %d / %d" % [GameState.durabilita_rimasta(&"accetta_di_ferro"), accetta.durabilita]), "la scheda dell'oggetto dice la durata (%s)" % zaino._det_extra.text)
+	var legno: Button = null
+	GameState.inventory.add_item_by_id(&"legno", 2)
+	await get_tree().process_frame
+	for i: int in GameState.inventory.slots.size():
+		if (GameState.inventory.slots[i]["item"] as ItemData).id == &"legno":
+			legno = zaino._griglia.get_child(i) as Button
+	var barra_legno: Control = legno.get_node_or_null(^"Durata") as Control if legno != null else null
+	check(barra_legno == null or not barra_legno.visible, "il legno non ha la barretta")
+	zaino.chiudi()
 	GameState.new_game()
 
 
