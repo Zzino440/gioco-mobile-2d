@@ -131,6 +131,7 @@ func _gioca(stile: String) -> Dictionary:
 	_stile = stile
 	seed(_seme)
 	GameState.new_game()
+	_crea_primi_attrezzi()
 	var scena: String = SCENA_GIOCO
 	_zona_lontana = false
 	if _zona != &"":
@@ -165,6 +166,19 @@ func _gioca(stile: String) -> Dictionary:
 	_gioco.queue_free()
 	await get_tree().create_timer(0.3).timeout
 	return risultato
+
+
+## Come il primo passo del tutorial: con il ferro e il legno di partenza il bot crea al banco l'accetta e il
+## piccone di ferro (si parte senza attrezzi). Solo quelli: le pozioni di partenza cambierebbero lo stile "schiva".
+func _crea_primi_attrezzi() -> void:
+	for id: StringName in [&"accetta_di_ferro", &"piccone_di_ferro"]:
+		var ricetta: RecipeData = Crafting.get_recipe(id)
+		if ricetta == null:
+			push_error("bot: manca la ricetta '%s'" % id)
+			continue
+		for ingrediente: StringName in ricetta.ingredients:
+			GameState.inventory.add_item_by_id(ingrediente, int(ricetta.ingredients[ingrediente]))
+		Crafting.craft(ricetta, GameState.inventory)
 
 
 ## Chi parte per una zona lontana ci arriva con quello che la scheda della zona consiglia: il corredo che si

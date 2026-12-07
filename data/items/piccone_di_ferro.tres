@@ -7,12 +7,12 @@
 script = ExtResource("1_item")
 id = &"piccone_di_ferro"
 display_name = "Piccone di ferro"
-description = "Spacca anche le vene stellari delle zone pericolose. Una volta creato resta tuo per sempre."
+description = "Il primo piccone: spacca le rocce di pietra e le vene di rame. Una volta creato resta tuo per sempre."
 category = 2
 max_stack = 1
-value = 30
-rarita = 2
+value = 10
+rarita = 0
 usable = false
 effect = &""
-effect_value = 0.0
+effect_value = 10.0
 icon = ExtResource("2_icona")

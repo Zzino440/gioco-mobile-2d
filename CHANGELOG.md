@@ -22,6 +22,25 @@
 
 ## Storia
 
+## [0.35.0] 2026-12-07 — Rocce di pietra nuove e attrezzi da costruire
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- Grafica: le rocce di pietra da minare (nodo "Roccia", valle e Gola) usano il nuovo modello originale `roccia_scavo` (PR 72, 1.399 triangoli, una superficie): un masso grigio con scheggiature, crepe e licheni. Misura in stile Frostborn, più basso del giocatore e visto intero dall'alto (lato lungo 2,5 m, alto circa 1,1 m); tinta e neve proprie perché la texture è più chiara di quelle Quaternius.
+- Gameplay: **si parte senza attrezzi**. Prima accetta e piccone arrivavano gratis (livello 1 di base), quindi si abbatteva e si minava senza averli mai costruiti. Ora a mani nude si raccolgono solo le erbe; colpendo un albero o una roccia compare "Serve: Accetta di ferro" / "Serve: Piccone di ferro".
+- Nuova scala degli attrezzi (scelta di Lorenzo): **di ferro** (2 ferro grezzo, 2 legno: abeti, rocce, rame), **temprati** (6 rame, 1 lingotto, 3 legno: vene di ferro, abete antico), **runici** (3 lingotti, 6 pietra, 1 frammento runico, 4 legno: vena stellare). Al posto di pietra/rame/ferro; gli oggetti di rame sono diventati i temprati e quelli di ferro i runici.
+- Nuova partita: nello zaino anche 4 ferro grezzo e 4 legno, i materiali della prima accetta e del primo piccone. Il tutorial ha un passo in più, "Al banco da lavoro crea l'accetta e il piccone di ferro" (evento `attrezzo_creato`), prima della raccolta. Senza accetta o piccone il banco si apre sulla scheda Attrezzi.
+- Salvataggi vecchi: chi non aveva ancora migliorato un attrezzo resta senza e deve costruirlo (ferro e legno si trovano in casse e draugr); chi aveva quelli di rame ha ora quelli temprati.
+- Bot playtest: crea accetta e piccone di ferro all'inizio, come il tutorial; nella Gola arriva anche con gli attrezzi temprati.
+- Versione MINOR: cambia una meccanica (attrezzi da costruire).
+
+### Test eseguiti
+- 12 test headless di `tests/` verdi (`test_raccolta` e `test_tutorial` aggiornati: niente attrezzi all'inizio, ricette di partenza, passo degli attrezzi).
+- `tests/misura_prestazioni.tscn`: Alta 209 draw / 219,7k triangoli (prima 209 / 218,6k), Media 78 / 69,2k (79 / 69,2k), Bassa 72 / 64,5k (uguale). Budget superati: 0.
+- Bot playtest 180 s, prima → dopo. Valle: attacco 12 → 11 uccisioni, 1 → 1 morti; schiva 0 → 0 morti; raccoglitore 21,0 → 20,7 risorse/min; esploratore 21,3 → 21,3 risorse/min. Gola: raccoglitore 13,7 → 27,3 risorse/min (ora spacca le vene di ferro col piccone temprato, soglia massima 30), morti 0 per tutti gli stili. Soglie tutte rispettate.
+- Foto in gioco (Media e Alta): roccia prima/dopo, colpo senza e con piccone, banco sugli attrezzi.
+
 ## [0.33.1] 2026-12-07 — Abeti nostri al posto dei pini, alberi più piccoli
 
 **Autore**: Lorenzo Belli con Claude Code

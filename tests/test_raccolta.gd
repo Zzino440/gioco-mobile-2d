@@ -57,10 +57,17 @@ func _test_dati() -> void:
 
 func _test_livelli_e_danno() -> void:
 	print("Livelli degli attrezzi e danno")
-	check(Raccolta.livello(&"ascia") == 1 and Raccolta.livello(&"piccone") == 1, "si parte con accetta e piccone di pietra")
-	check(Raccolta.puo_raccogliere(&"pino") and Raccolta.puo_raccogliere(&"vena_di_rame"), "pino e rame subito")
+	check(Raccolta.livello(&"ascia") == 0 and Raccolta.livello(&"piccone") == 0, "si parte senza accetta e senza piccone")
+	check(not Raccolta.puo_raccogliere(&"pino") and not Raccolta.puo_raccogliere(&"roccia"), "a mani nude niente alberi né rocce")
+	check(Raccolta.puo_raccogliere(&"cespuglio_di_erbe"), "le erbe sì")
+	check(Raccolta.attrezzo_mancante(&"roccia") == "Piccone di ferro", "la roccia chiede il piccone di ferro")
+	check(Raccolta.attrezzo_mancante(&"pino") == "Accetta di ferro", "l'albero chiede l'accetta di ferro")
+	check(Raccolta.danno_colpo(&"roccia", true) == 0, "senza piccone nessun danno")
+	Raccolta.migliora_attrezzo(&"ascia", 1)
+	Raccolta.migliora_attrezzo(&"piccone", 1)
+	check(Raccolta.puo_raccogliere(&"pino") and Raccolta.puo_raccogliere(&"roccia") and Raccolta.puo_raccogliere(&"vena_di_rame"), "con gli attrezzi di ferro: alberi, rocce e rame")
 	check(not Raccolta.puo_raccogliere(&"vena_di_ferro"), "il ferro vuole un piccone migliore")
-	check(Raccolta.attrezzo_mancante(&"vena_di_ferro") == "Piccone di rame", "dice quale attrezzo serve")
+	check(Raccolta.attrezzo_mancante(&"vena_di_ferro") == "Piccone temprato", "dice quale attrezzo serve")
 	check(Raccolta.danno_colpo(&"pino", false) == 1 and Raccolta.danno_colpo(&"pino", true) == 2, "colpo normale 1, critico 2")
 	check(Raccolta.danno_colpo(&"vena_di_ferro", true) == 0, "senza attrezzo giusto nessun danno")
 	check(Raccolta.calcola_resa(&"pino", false, false)[0][1] >= 3, "resa generosa (almeno 3 legni)")
@@ -68,18 +75,26 @@ func _test_livelli_e_danno() -> void:
 
 func _test_attrezzi_creati() -> void:
 	print("Attrezzi creati al banco")
-	GameState.inventory.add_item_by_id(&"piccone_di_rame")
+	GameState.inventory.add_item_by_id(&"piccone_temprato")
 	await get_tree().process_frame
-	check(Raccolta.livello(&"piccone") == 2, "il piccone di rame alza il livello")
-	check(GameState.inventory.count(&"piccone_di_rame") == 0, "e non occupa lo zaino")
+	check(Raccolta.livello(&"piccone") == 2, "il piccone temprato alza il livello")
+	check(GameState.inventory.count(&"piccone_temprato") == 0, "e non occupa lo zaino")
 	check(Raccolta.puo_raccogliere(&"vena_di_ferro"), "ora il ferro si spacca")
 	check(Raccolta.danno_colpo(&"roccia", false) == 2, "e le rocce cedono con meno colpi")
-	GameState.inventory.add_item_by_id(&"piccone_di_rame")
+	GameState.inventory.add_item_by_id(&"piccone_temprato")
+	GameState.inventory.add_item_by_id(&"piccone_di_ferro")
 	await get_tree().process_frame
-	check(Raccolta.livello(&"piccone") == 2 and GameState.inventory.count(&"piccone_di_rame") == 0, "un doppione non abbassa né duplica")
+	check(Raccolta.livello(&"piccone") == 2 and GameState.inventory.count(&"piccone_temprato") == 0, "un doppione non abbassa né duplica")
+	check(GameState.inventory.count(&"piccone_di_ferro") == 0, "un piccone peggiore sparisce senza abbassare il livello")
 	check(GameState.get_flag("livello_piccone") == 2, "il livello è un flag (va nel salvataggio)")
 	GameState.new_game()
-	check(Raccolta.livello(&"piccone") == 1, "nuova partita: attrezzi di pietra")
+	check(Raccolta.livello(&"piccone") == 0 and Raccolta.livello(&"ascia") == 0, "nuova partita: niente attrezzi")
+	GameState.give_starting_items()
+	for id: StringName in [&"accetta_di_ferro", &"piccone_di_ferro"]:
+		check(Crafting.craft(Crafting.get_recipe(id), GameState.inventory), "%s: si crea con i materiali di partenza" % id)
+	await get_tree().process_frame
+	check(Raccolta.livello(&"ascia") == 1 and Raccolta.livello(&"piccone") == 1, "creati diventano livello 1")
+	GameState.new_game()
 
 
 func _test_resa() -> void:
@@ -114,16 +129,18 @@ func _test_ricette() -> void:
 	GameState.new_game()
 	var attrezzi: Array[RecipeData] = Crafting.available_recipes("Attrezzi")
 	var ids: Array = attrezzi.map(func(r: RecipeData) -> String: return String(r.result))
-	check(ids.has("piccone_di_rame") and ids.has("accetta_di_rame"), "si vedono gli attrezzi di rame")
-	check(not ids.has("piccone_di_ferro"), "quelli di ferro solo dopo il rame")
-	var ricetta: RecipeData = Crafting.get_recipe(&"piccone_di_rame")
+	check(ids.has("piccone_di_ferro") and ids.has("accetta_di_ferro"), "all'inizio si vedono accetta e piccone di ferro")
+	check(not ids.has("piccone_temprato") and not ids.has("piccone_runico"), "i temprati solo dopo quelli di ferro")
+	Raccolta.migliora_attrezzo(&"piccone", 1)
+	var ricetta: RecipeData = Crafting.get_recipe(&"piccone_temprato")
 	GameState.inventory.add_item_by_id(&"rame_grezzo", 6)
+	GameState.inventory.add_item_by_id(&"lingotto_di_ferro", 1)
 	GameState.inventory.add_item_by_id(&"legno", 3)
-	check(Crafting.craft(ricetta, GameState.inventory), "il piccone di rame si crea")
+	check(Crafting.craft(ricetta, GameState.inventory), "il piccone temprato si crea")
 	await get_tree().process_frame
-	check(Raccolta.livello(&"piccone") == 2 and GameState.inventory.count(&"piccone_di_rame") == 0, "creato diventa livello 2")
+	check(Raccolta.livello(&"piccone") == 2 and GameState.inventory.count(&"piccone_temprato") == 0, "creato diventa livello 2")
 	ids = Crafting.available_recipes("Attrezzi").map(func(r: RecipeData) -> String: return String(r.result))
-	check(not ids.has("piccone_di_rame") and ids.has("piccone_di_ferro"), "ora si vede il piccone di ferro, non più quello di rame")
+	check(not ids.has("piccone_temprato") and ids.has("piccone_runico"), "ora si vede il piccone runico, non più il temprato")
 	for r: RecipeData in Crafting.all_recipes():
 		if r.category == "Attrezzi":
 			check(Raccolta.attrezzo_di(r.result).size() == 2, "%s: è un attrezzo di nodi.json" % r.id)
@@ -136,6 +153,7 @@ func _test_nodo_in_scena() -> void:
 	print("Nodo in scena")
 	var nodo: NodoRaccolta = SCENA_NODO.instantiate() as NodoRaccolta
 	nodo.tipo = &"pino"
+	Raccolta.migliora_attrezzo(&"ascia", 1)
 	add_child(nodo)
 	await get_tree().process_frame
 	check(nodo.is_in_group(&"interagibili") and nodo.testo_interazione == "Abbatti", "nell'Hud con 'Abbatti'")
@@ -171,9 +189,9 @@ func _test_nodo_in_scena() -> void:
 	ferro.position = Vector3(20, 0, 0)
 	add_child(ferro)
 	await get_tree().process_frame
-	check(ferro.testo_interazione == "Serve: Piccone di rame", "la vena di ferro dice cosa serve")
+	check(ferro.testo_interazione == "Serve: Piccone temprato", "la vena di ferro dice cosa serve")
 	var bloccato: Dictionary = ferro.ricevi_colpo(null)
-	check(bloccato.bloccato and ferro.vita() == 4, "senza piccone di rame non si scalfisce")
+	check(bloccato.bloccato and ferro.vita() == 4, "senza piccone temprato non si scalfisce")
 	nodo.queue_free()
 	ferro.queue_free()
 	await get_tree().create_timer(1.0).timeout # i pezzi lanciati con il timer partono e il nodo è libero
