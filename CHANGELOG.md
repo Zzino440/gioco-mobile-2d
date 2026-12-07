@@ -22,6 +22,31 @@
 
 ## Storia
 
+## [0.43.0] 2026-12-07 — Accetta e piccone in mano quando si raccoglie
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- Gameplay e grafica: colpendo un albero il personaggio mette via spada e scudo (o l'arma a due mani), prende **l'accetta** e dà un colpo d'accetta orizzontale; con rocce e vene prende **il piccone**. Si vede l'attrezzo del proprio livello: di ferro, temprato (acciaio azzurrino, fascia rossa) o runico (filo e fascia azzurri). Dopo 1,8 s senza raccogliere, o appena si attacca un nemico, tornano le armi. Senza l'attrezzo giusto il colpo resta quello di sempre e il nodo dice "Serve: …" (come prima).
+- Il colpo d'attrezzo arriva nello stesso istante del colpo normale: finestra del critico e resa non cambiano. Con un'arma a due mani addosso si raccoglie con i tempi del colpo normale, senza il fendente.
+- Effetti: a ogni colpo di raccolta schegge piene che schizzano verso il giocatore (legno o pietra, colore della scaglia) e, sulla pietra, scintille calde (`Effetti.schegge`, `Effetti.scintille`). Restano i suoni di colpo e crollo che c'erano già.
+- Modelli nostri (`tools/crea_armi.gd`, `assets/models/armi/<oggetto>.tscn`, nomi uguali agli oggetti del banco): accetta 136 triangoli, piccone 168, una superficie ciascuno col materiale condiviso delle armi. Le librerie non hanno un colpo di piccone: si usa `TreeChopping_Loop` per tutti e due.
+- Codice: `scripts/raccolta/attrezzo_in_mano.gd` (figlio del giocatore); in `player.gd` `attack()` lo chiede quando il bersaglio è un nodo di raccolta.
+
+### Test eseguiti
+- Tutti i test headless di `tests/`: verdi.
+- Foto in gioco (renderer Compatibility) di un abete e di una roccia: attrezzo in mano, colpo verso il nodo, scintille sulla pietra, armi di nuovo in mano dopo.
+- Bot playtest 180 s, prima (main 0.40.1) e dopo, tutte le soglie rispettate:
+
+| Stile | Uccisioni | Tempo per uccisione | Colpi subiti | Morti | Risorse al minuto | Zona vista | Incastrato |
+|---|---|---|---|---|---|---|---|
+| attacco (prima / dopo) | 12 / 15 | 2.42 / 1.9 s | 14 / 20 | 2 / 3 | 11.3 / 9.0 | 66 / 60% | 24 / 27 |
+| schiva | 11 / 11 | 4.12 / 4.12 s | 2 / 1 | 0 / 0 | 7.7 / 10.3 | 90 / 86% | 22 / 17 |
+| raccoglitore | 11 / 10 | 2.06 / 4.23 s | 0 / 2 | 0 / 0 | 25.7 / 21.3 | 79 / 84% | 18 / 16 |
+| esploratore | 18 / 17 | 11.27 / 7.53 s | 2 / 0 | 0 / 0 | 16.0 / 21.3 | 82 / 92% | 15 / 12 |
+
+  Il bot non è deterministico: raccoglitore con semi 1-3, risorse al minuto prima 23.3 / 27.3 / 23.0, dopo 23.7 / 26.0 / 26.3.
+
 ## [0.41.0] 2026-12-07 — Bosco dei Lupi e Pietraia del Tumulo sulla mappa del mondo
 
 **Autore**: Claude (thread gameplay)

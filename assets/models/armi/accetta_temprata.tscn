@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/models/armi/accetta_temprata.res" id="1_2ywaj"]
+
+[node name="AccettaTemprata" type="Node3D" unique_id=1077675614]
+
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=2138178497]
+transform = Transform3D(-5.4639237e-08, -1.25, 0, 1.25, -5.4639237e-08, 0, 0, 0, 1.25, 0, 0.09, 0.03)
+mesh = ExtResource("1_2ywaj")

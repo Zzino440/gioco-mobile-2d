@@ -95,6 +95,8 @@ girato per le pose con lo scudo). Si mettono in mano con `ModelloPersonaggio.att
 Pose utili: arco `Pistol_Aim_Neutral` (mira) e `Pistol_Shoot` (tiro); scudo `Idle_Shield_Loop`, `Shield_OneShot`,
 `Shield_Dash`; ascia a due mani `Sword_Heavy_Combo`, `TreeChopping_Loop`. Solo le animazioni rifatte:
 `godot --headless -s tools/crea_personaggi.gd -- <pacchetti> --solo-animazioni`.
+Accetta e piccone (`accetta_di_ferro.tscn` … `piccone_runico.tscn`, un file per livello col nome dell'oggetto del banco)
+li mette in mano `scripts/raccolta/attrezzo_in_mano.gd` quando il giocatore colpisce un nodo di raccolta.
 
 ### Combattimento
 - `scripts/components/personaggio.gd` è la base comune: chi colpisce chiama `take_damage(danno, da_dove, critico)`,

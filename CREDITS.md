@@ -51,7 +51,7 @@ o disegnati per il progetto: non hanno licenze di terzi.
 
 - Cornici, pannelli, pulsanti, slot e anelli dell'interfaccia (`assets/ui/cornici/`): disegnati da `tools/genera_ui.py`.
 - Icone di comandi e oggetti (`assets/ui/icone/*.svg`): disegnate da `tools/genera_icone.py`.
-- Arco, freccia e ascia a due mani (`assets/models/armi/`): geometria scritta in `tools/crea_armi.gd`.
+- Arco, freccia, ascia a due mani, accette e picconi (`assets/models/armi/`): geometria scritta in `tools/crea_armi.gd`.
   `assets/models/armi/scudo.tscn` è solo lo scudo di legno del Fantasy Props MegaKit (vedi sopra) girato in un altro modo.
 
 ## Animazioni pronte da usare
