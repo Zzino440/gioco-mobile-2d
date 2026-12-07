@@ -47,6 +47,51 @@
 | esploratore | 18 / 17 | 11.27 / 7.53 s | 2 / 0 | 0 / 0 | 16.0 / 21.3 | 82 / 92% | 15 / 12 |
 
   Il bot non è deterministico: raccoglitore con semi 1-3, risorse al minuto prima 23.3 / 27.3 / 23.0, dopo 23.7 / 26.0 / 26.3.
+## [0.42.0] 2026-12-07 — Bosco dei Lupi e Pietraia del Tumulo giocabili
+
+**Autore**: Claude (thread gameplay)
+
+### Cosa è cambiato
+- **Bosco dei Lupi** (zona verde): 12 abeti, 2 abeti antichi, 5 cespugli di erbe, 9 lupi in tre branchi e uno
+  solitario, un sacco, una cassa, due pietre del corno e un segreto ("Tana abbandonata"). Niente pietra né
+  metalli. Si apre finiti i primi passi nella valle (flag `tutorial_fatto`).
+- **Pietraia del Tumulo** (zona verde): 7 rocce, 4 vene di rame, 2 vene di ferro (servono gli attrezzi
+  temprati), 2 cespugli di erbe, 3 draugr minori, 3 draugr e un arciere, un sacco, una cassa, due pietre del
+  corno e un segreto ("Scorta del cavatore"). Niente legna. Si apre con l'incarico "La prima corazza".
+- Il Guardiano, il sarcofago e il forziere dello jarl restano per ora nella valle: passano nella pietraia quando
+  la valle verrà alleggerita, così non ci sono mai due boss uguali.
+- La valle e la Gola di Frassino non cambiano. L'aspetto delle due zone (mix di alberi, massi) lo cura il thread
+  dei modelli: qui c'è il paesaggio di base del generatore.
+- Bot: `--zona=bosco` e `--zona=pietraia`, con corredo e soglie in `tools/bot_playtest/soglie.json`, e un passo
+  ciascuna in `bot-playtest.yml`. Nel bosco all'attacco bastano 5 punti percentuali di danni al minuto (nella
+  valle 10): è la zona tranquilla delle risorse, con soli lupi.
+- Demo per provarle subito dal telefono: `?scena=demo_bosco` e `?scena=demo_pietraia` (stesso script della demo
+  della gola, ora con la zona come parametro).
+
+### Test eseguiti
+- `tests/test_zone_iniziali.tscn` (43 controlli): sblocchi, arrivo in spedizione, tutti i punti raggiungibili,
+  all'asciutto e non addosso ad altro, segreti elencati nei dati, risorse e nemici giusti per zona.
+- `test_gola` (48), `test_spedizione` (295), `test_interfaccia` (48), `test_tutorial` (29) verdi.
+- Foto locali di branchi, stagno, rocce, vene e draugr nelle due zone.
+- Bot, 3 semi per zona, tutte le soglie rispettate. Prima le zone erano vuote; dopo (seme 0):
+
+Bosco dei Lupi
+
+| Stile | Uccisioni | Tempo per uccisione | Colpi subiti | Danni al minuto (% vita) | Morti | Risorse al minuto | Primo crafting | Incarichi | Zona vista | Incastrato |
+|---|---|---|---|---|---|---|---|---|---|---|
+| attacco | 9 | 1.58 s | 4 | 13.3 | 0 | 5.7 | 25.2 s (pozione_cura) | 0 | 98.0% | 6 |
+| schiva | 9 | 5.52 s | 0 | 0.0 | 0 | 7.0 | 26.2 s (pozione_cura) | 0 | 98.0% | 2 |
+| raccoglitore | 9 | 7.02 s | 2 | 6.7 | 0 | 27.3 | 66.7 s (pozione_cura) | 0 | 98.0% | 5 |
+| esploratore | 13 | 2.12 s | 1 | 3.3 | 0 | 8.0 | 43.5 s (pozione_cura) | 0 | 100.0% | 4 |
+
+Pietraia del Tumulo
+
+| Stile | Uccisioni | Tempo per uccisione | Colpi subiti | Danni al minuto (% vita) | Morti | Risorse al minuto | Primo crafting | Incarichi | Zona vista | Incastrato |
+|---|---|---|---|---|---|---|---|---|---|---|
+| attacco | 7 | 1.32 s | 9 | 26.7 | 0 | 5.3 | n/d | 0 | 100.0% | 9 |
+| schiva | 7 | 2.91 s | 4 | 10.7 | 0 | 5.7 | n/d | 0 | 100.0% | 3 |
+| raccoglitore | 7 | 4.99 s | 3 | 8.0 | 0 | 25.7 | 16.1 s (pozione_cura) | 0 | 100.0% | 3 |
+| esploratore | 14 | 10.27 s | 3 | 8.0 | 0 | 7.3 | 39.4 s (pozione_cura) | 0 | 100.0% | 6 |
 
 ## [0.41.0] 2026-12-07 — Bosco dei Lupi e Pietraia del Tumulo sulla mappa del mondo
 

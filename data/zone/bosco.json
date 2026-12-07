@@ -9,16 +9,18 @@
 		"erbe",
 		"pelle_di_lupo"
 	],
-	"segreti": [],
+	"segreti": [
+		"bosco_tana_abbandonata"
+	],
 	"scena": "res://scenes/zone/bosco.tscn",
 	"mappa": [
 		0.36,
 		0.42
 	],
 	"sblocco": {
-		"flag": "strada:bosco"
+		"flag": "tutorial_fatto"
 	},
-	"come_sbloccare": "La strada per il bosco non è ancora battuta",
+	"come_sbloccare": "Finisci i primi passi nella valle: poi la strada per il bosco è aperta",
 	"nemici": {
 		"ricomparsa_secondi": 300,
 		"distanza_minima": 25
