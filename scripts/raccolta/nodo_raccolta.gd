@@ -132,6 +132,13 @@ func ricevi_colpo(giocatore: Node3D) -> Dictionary:
 	esito.critico = critico
 	var colore: Color = _colore(&"colore_scaglie", Color(0.6, 0.6, 0.6))
 	Effetti.sbuffo(get_parent(), sopra, Color(colore, 0.95), 18 if critico else 10, 4.5 if critico else 3.2)
+	# Schegge verso chi colpisce; sulla pietra l'attrezzo fa anche scintille.
+	var verso: Vector3 = (giocatore.global_position - global_position) if giocatore != null else Vector3.BACK
+	verso.y = 0.0
+	var faccia: Vector3 = sopra + verso.normalized() * _raggio() * 0.8
+	Effetti.schegge(get_parent(), faccia, colore, verso, 14 if critico else 8)
+	if str(_dati.get("suono", "legno")) == "pietra":
+		Effetti.scintille(get_parent(), faccia, critico)
 	if critico:
 		Effetti.sbuffo(get_parent(), sopra, Color(COLORE_ORO, 0.95), 10, 3.5)
 		Combattimento.scritta(get_parent(), sopra + Vector3.UP * 0.8, "Critico!", Combattimento.COLORE_CRITICO)

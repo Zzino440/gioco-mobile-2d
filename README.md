@@ -88,13 +88,15 @@ vestito, mani, testa e occhi in una superficie con una texture sola (`texture/at
 vertici), così ogni personaggio costa 2-3 chiamate di disegno invece di 5. Le texture originali dei pezzi uniti
 non restano nella repo: le ricopia `prepara_asset.py`.
 
-Armi nostre in `assets/models/armi/` (fatte da `tools/crea_armi.gd`, una superficie e pochi triangoli ciascuna):
+Armi nostre in `assets/models/armi/` (fatte da `tools/crea_armi.gd`, una superficie ciascuna con la texture `T_Trim_Props` dei Quaternius e le tinte nei vertici):
 `arco.tscn`, `freccia.tscn` (punta verso -Z, per i proiettili), `ascia_due_mani.tscn` e `scudo.tscn` (lo scudo di legno
 girato per le pose con lo scudo). Si mettono in mano con `ModelloPersonaggio.attacca("hand_l"/"hand_r", scena)` o con
 `arma_sinistra`/`arma_destra` dei nemici, nascondendo con `nascondi` l'arma già montata nel modello.
 Pose utili: arco `Pistol_Aim_Neutral` (mira) e `Pistol_Shoot` (tiro); scudo `Idle_Shield_Loop`, `Shield_OneShot`,
 `Shield_Dash`; ascia a due mani `Sword_Heavy_Combo`, `TreeChopping_Loop`. Solo le animazioni rifatte:
 `godot --headless -s tools/crea_personaggi.gd -- <pacchetti> --solo-animazioni`.
+Accetta e piccone (`accetta_di_pietra.tscn` … `piccone_runico.tscn`, un file per livello col nome dell'oggetto del banco)
+li mette in mano `scripts/raccolta/attrezzo_in_mano.gd` quando il giocatore colpisce un nodo di raccolta.
 
 ### Combattimento
 - `scripts/components/personaggio.gd` è la base comune: chi colpisce chiama `take_damage(danno, da_dove, critico)`,

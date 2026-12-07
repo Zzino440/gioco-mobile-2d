@@ -105,6 +105,10 @@ var _scia: CPUParticles3D
 var _fendente: MeshInstance3D
 var _a_due_mani: bool = false
 var _arma_due_mani: Node3D
+## Accetta e piccone in mano quando si colpisce un albero o una roccia (vedi AttrezzoInMano).
+var _attrezzo: AttrezzoInMano
+## Il colpo in corso è di raccolta: tempi del colpo normale anche con un'arma a due mani, niente fendente.
+var _colpo_raccolta: bool = false
 
 @onready var camera: TelecameraGioco = $Telecamera
 
@@ -119,6 +123,8 @@ func _ready() -> void:
 	_scia = Effetti.scia_di_neve()
 	add_child(_scia)
 	_crea_fendente()
+	_attrezzo = AttrezzoInMano.new(modello)
+	add_child(_attrezzo)
 	Spedizione.equipaggiamento_cambiato.connect(func(_slot: StringName) -> void: _aggiorna_arma())
 	_aggiorna_arma()
 	# Se si arriva da "Continua", il SaveManager rimette posizione e vita salvate.
@@ -173,10 +179,10 @@ func _physics_process(delta: float) -> void:
 		Stato.ATTACCO:
 			# Durante il colpo ci si muove appena.
 			_muovi(spinta * move_speed * 0.2, delta)
-			if not _colpo_fatto and _tempo_stato >= (due_mani_momento if _a_due_mani else momento_colpo):
+			if not _colpo_fatto and _tempo_stato >= _momento_del_colpo():
 				_colpo_fatto = true
 				_colpisci()
-			if _tempo_stato >= (due_mani_durata if _a_due_mani else durata_attacco):
+			if _tempo_stato >= (due_mani_durata if _a_due_mani and not _colpo_raccolta else durata_attacco):
 				_cambia_stato(Stato.LIBERO)
 		Stato.SCHIVATA:
 			# Parte veloce e rallenta verso la fine della rotolata.
@@ -226,7 +232,17 @@ func attack() -> void:
 	_dall_ultimo_attacco = 0.0
 	_attacco_pesante = _prossimo_attacco == animazioni_attacco.size() - 1 and animazioni_attacco.size() > 1
 	_cambia_stato(Stato.ATTACCO)
-	_mira_al_nemico_vicino()
+	var bersaglio: Node3D = _mira_al_nemico_vicino()
+	# Contro un albero o una roccia si prende l'attrezzo e si dà il suo colpo (se l'attrezzo c'è).
+	var colpo_attrezzo: Dictionary = _attrezzo.colpo(bersaglio as NodoRaccolta, momento_colpo) if bersaglio is NodoRaccolta else {}
+	_colpo_raccolta = not colpo_attrezzo.is_empty()
+	if _colpo_raccolta:
+		_cooldown_left = attack_cooldown
+		_attacco_pesante = false
+		modello.riproduci(colpo_attrezzo["animazione"], 0.08, colpo_attrezzo["velocita"], true)
+		attacked.emit()
+		return
+	_attrezzo.riponi()
 	if _a_due_mani:
 		# Un solo fendente largo: niente serie, ma ogni colpo vale come pesante per interrompere.
 		_attacco_pesante = false
@@ -300,7 +316,13 @@ func a_due_mani() -> bool:
 	return _a_due_mani
 
 
-func _mira_al_nemico_vicino() -> void:
+## Momento del colpo in corso: quello dell'arma a due mani solo per i suoi fendenti.
+func _momento_del_colpo() -> float:
+	return due_mani_momento if _a_due_mani and not _colpo_raccolta else momento_colpo
+
+
+## Si gira verso il nemico più vicino o, se non ce ne sono, verso il nodo di raccolta più vicino; lo ritorna.
+func _mira_al_nemico_vicino() -> Node3D:
 	var migliore: Node3D = null
 	var distanza_migliore: float = auto_aim_range
 	for nemico: Node in get_tree().get_nodes_in_group(&"enemies") + get_tree().get_nodes_in_group(&"bersagli"):
@@ -315,6 +337,7 @@ func _mira_al_nemico_vicino() -> void:
 		migliore = NodoRaccolta.piu_vicino(get_tree(), global_position, auto_aim_range * 0.6)
 	if migliore != null:
 		_guarda_verso(migliore.global_position)
+	return migliore
 
 
 # ---------------------------------------------------------------- abilità
