@@ -144,7 +144,7 @@ MucchioBottino.crea(genitore, posizione, contenuto, "Resti di Draugr")
 | `partita(zona)` | Si lascia l'accampamento |
 | `corno_suonato(zona)` / `corno_interrotto(zona)` | Inizio e interruzione dell'estrazione |
 | `estrazione_in_corso(rimasti, totale, vicino)` | A ogni fotogramma dell'estrazione: secondi mancanti, durata, se si è vicini all'uscita |
-| `rientrata(riepilogo)` | Ritorno riuscito: `{ zona, bottino: [[id, q]...], valore, durata, col_corno, depositati }`, dal più prezioso |
+| `rientrata(riepilogo)` | Ritorno riuscito: `{ zona, bottino: [[id, q]...], valore, durata, col_corno, depositati, ricette_nuove: [id...] }`, dal più prezioso |
 | `caduta(esito)` | Il giocatore è caduto: `{ protetta, perso: [[id, q]...], salvato: [[id, q]...], sacco }` |
 | `sacco_cambiato` | Il sacco a terra è nato, cambiato o sparito |
 | `equipaggiamento_cambiato(slot)` | Un pezzo è stato messo, tolto o perso (`&""` = tutti) |
