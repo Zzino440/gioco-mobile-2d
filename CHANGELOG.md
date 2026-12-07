@@ -22,6 +22,88 @@
 
 ## Storia
 
+## [0.45.0] 2026-12-07 — Attrezzi che si consumano: prima di pietra, poi di ferro
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- Gameplay, decisione di Lorenzo (durabilità come in Frostborn): accetta e piccone non sono più livelli permanenti ma **oggetti dello zaino che si consumano**. Ogni colpo andato a segno su un albero, una roccia o una vena toglie un punto; a zero l'attrezzo si rompe ("Accetta di pietra: rotto!", banner "Rifallo al banco da lavoro" se era l'ultimo) e va ricostruito. A 5 colpi dalla fine compare "quasi rotto". Conta l'attrezzo migliore che si ha nello zaino; una copia di scorta prende il posto di quella rotta.
+- Si parte **senza attrezzi e senza materiali regalati** (restano le 2 pozioni): fuori dal campo, nel Bosco e nella Pietraia si raccolgono **a mani nude rami secchi e sassi** (un colpo, 2 pezzi), e con quelli si fanno al banco i primi attrezzi **di pietra** (accetta: 3 legno + 2 pietra; piccone: 2 legno + 3 pietra; 30 colpi). Senza accetta non si toccano gli alberi, senza piccone né rocce né vene.
+- Scala nuova: 1 pietra (30 colpi: abeti, rocce, rame, ferro), 2 ferro (2 lingotti + 2 legno, 70 colpi: abete antico), 3 temprati (120), 4 runici (200: vena stellare). La vena di ferro si apre col piccone di pietra ma chiede 5 colpi.
+- Tutorial a 8 passi: nuovo passo "Fuori dal campo raccogli a mano 3 rami secchi e 3 sassi" prima di "crea gli attrezzi di pietra".
+- Mappe: rami secchi e sassi nella valle (4 + 3), nel Bosco (6 + 2) e nella Pietraia (2 + 6). I sassi usano il modello nostro `natura/sasso_3.gltf`; i modelli definitivi (`rami_secchi.gltf`, `mucchio_sassi.gltf`) sono già scritti in `nodi.json` e si vedranno appena arrivano con la PR degli asset.
+- In mano si vede l'attrezzo che si sta davvero usando (`AttrezzoInMano` legge `Raccolta.oggetto_in_uso`), e sparisce quando si rompe.
+- "Dove si trova": la pietra indica i Sassi finché non si ha un piccone.
+- Vecchi salvataggi: i livelli permanenti diventano l'attrezzo corrispondente nello zaino.
+- Codice: `ItemData.durabilita`; `GameState.usura`, `durabilita_rimasta(id)`, `consuma_durabilita(id)`, segnali `durabilita_cambiata` e `oggetto_rotto` (contratto per la barra della durabilità dell'interfaccia); `Raccolta.oggetto_in_uso()`, `consuma_attrezzo()`, segnali `attrezzi_cambiati` e `attrezzo_rotto`. Guida in `docs/raccolta.md`.
+- Bot: si costruisce gli attrezzi di pietra all'inizio e li rifà quando si rompono (colonna "Attrezzi rotti (rifatti)"). Soglia del raccoglitore a 40 risorse al minuto (era 30) nella valle, nel Bosco e nella Pietraia: rami e sassi a mani nude alzano il ritmo a 32-37; nella valle torna a 30 quando verrà alleggerita.
+
+### Test eseguiti
+- Tutti i test headless di `tests/`: verdi (raccolta 208, tutorial 34, incarichi 138, spedizione 301, sistemi 227, bilanciamento 270, zone iniziali 43 e gli altri).
+- Foto in gioco dei rami e dei sassi nella valle (renderer Compatibility).
+- Bot playtest 180 s nelle quattro zone, prima (main 0.44.0) e dopo, semi 0, 1 e 2: tutte le soglie rispettate dopo il cambio della soglia del raccoglitore.
+
+### valle
+prima (main 0.44.0, seme 0)
+| Stile | Uccisioni | Tempo per uccisione | Colpi subiti | Danni al minuto (% vita) | Morti | Risorse al minuto | Primo crafting | Incarichi | Zona vista | Incastrato |
+|---|---|---|---|---|---|---|---|---|---|---|
+| attacco | 14 | 1.86 s | 19 | 111.7 | 3 | 8.3 | n/d | 0 | 70.0% | 20 |
+| schiva | 12 | 6.37 s | 1 | 3.3 | 0 | 8.3 | n/d | 0 | 85.0% | 23 |
+| raccoglitore | 10 | 5.28 s | 0 | 0.0 | 0 | 24.0 | 9.1 s (pozione_cura) | 1 | 82.0% | 18 |
+| esploratore | 14 | 5.8 s | 1 | 3.3 | 0 | 11.3 | 39.5 s (accetta_di_ferro) | 0 | 77.0% | 27 |
+dopo (seme 0)
+| Stile | Uccisioni | Tempo per uccisione | Colpi subiti | Danni al minuto (% vita) | Morti | Risorse al minuto | Primo crafting | Incarichi | Attrezzi rotti (rifatti) | Zona vista | Incastrato |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| attacco | 11 | 1.11 s | 14 | 98.3 | 2 | 11.3 | n/d | 0 | 0 (0) | 88.0% | 24 |
+| schiva | 11 | 8.49 s | 0 | 0.0 | 0 | 9.7 | 6.1 s (lingotto_di_ferro) | 0 | 0 (0) | 88.0% | 20 |
+| raccoglitore | 11 | 9.39 s | 2 | 6.7 | 0 | 32.3 | 2.0 s (pozione_cura) | 1 | 0 (0) | 68.0% | 15 |
+| esploratore | 18 | 3.88 s | 0 | 0.0 | 0 | 15.0 | 33.4 s (pozione_cura) | 0 | 0 (0) | 85.0% | 14 |
+### gola_di_frassino
+prima (main 0.44.0, seme 0)
+| Stile | Uccisioni | Tempo per uccisione | Colpi subiti | Danni al minuto (% vita) | Morti | Risorse al minuto | Primo crafting | Incarichi | Zona vista | Incastrato |
+|---|---|---|---|---|---|---|---|---|---|---|
+| attacco | 9 | 5.39 s | 12 | 54.0 | 1 | 9.0 | 47.5 s (pozione_cura) | 0 | 98.0% | 5 |
+| schiva | 9 | 6.46 s | 3 | 11.0 | 0 | 6.0 | n/d | 0 | 98.0% | 1 |
+| raccoglitore | 9 | 15.67 s | 11 | 40.3 | 0 | 24.7 | 26.2 s (accetta_di_ferro) | 0 | 100.0% | 3 |
+| esploratore | 18 | 8.25 s | 8 | 29.3 | 0 | 12.7 | 87.0 s (pozione_cura) | 0 | 100.0% | 1 |
+dopo (seme 0)
+| Stile | Uccisioni | Tempo per uccisione | Colpi subiti | Danni al minuto (% vita) | Morti | Risorse al minuto | Primo crafting | Incarichi | Attrezzi rotti (rifatti) | Zona vista | Incastrato |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| attacco | 9 | 3.44 s | 18 | 94.7 | 2 | 11.0 | n/d | 0 | 0 (0) | 98.0% | 10 |
+| schiva | 9 | 3.58 s | 3 | 11.0 | 0 | 5.3 | n/d | 0 | 0 (0) | 100.0% | 1 |
+| raccoglitore | 9 | 7.93 s | 5 | 18.3 | 0 | 25.3 | 3.0 s (accetta_di_pietra) | 0 | 0 (0) | 100.0% | 4 |
+| esploratore | 16 | 4.95 s | 4 | 14.7 | 0 | 15.0 | 50.5 s (accetta_di_pietra) | 0 | 0 (0) | 98.0% | 4 |
+### bosco
+prima (main 0.44.0, seme 0)
+| Stile | Uccisioni | Tempo per uccisione | Colpi subiti | Danni al minuto (% vita) | Morti | Risorse al minuto | Primo crafting | Incarichi | Zona vista | Incastrato |
+|---|---|---|---|---|---|---|---|---|---|---|
+| attacco | 9 | 1.36 s | 3 | 10.0 | 0 | 3.7 | 22.2 s (pozione_cura) | 0 | 98.0% | 6 |
+| schiva | 9 | 2.04 s | 1 | 3.3 | 0 | 5.0 | 75.0 s (pozione_cura) | 0 | 98.0% | 2 |
+| raccoglitore | 9 | 19.25 s | 1 | 3.3 | 0 | 27.3 | 34.3 s (pozione_cura) | 0 | 80.0% | 5 |
+| esploratore | 11 | 21.79 s | 0 | 0.0 | 0 | 9.0 | 27.2 s (pozione_cura) | 0 | 100.0% | 1 |
+dopo (seme 0)
+| Stile | Uccisioni | Tempo per uccisione | Colpi subiti | Danni al minuto (% vita) | Morti | Risorse al minuto | Primo crafting | Incarichi | Attrezzi rotti (rifatti) | Zona vista | Incastrato |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| attacco | 9 | 1.58 s | 5 | 16.7 | 0 | 4.7 | 39.5 s (pozione_cura) | 0 | 0 (0) | 98.0% | 6 |
+| schiva | 9 | 4.49 s | 1 | 3.3 | 0 | 4.0 | 51.6 s (pozione_cura) | 0 | 0 (0) | 98.0% | 2 |
+| raccoglitore | 9 | 3.76 s | 0 | 0.0 | 0 | 33.0 | 29.3 s (pozione_cura) | 0 | 0 (0) | 100.0% | 3 |
+| esploratore | 16 | 13.2 s | 0 | 0.0 | 0 | 8.7 | 51.6 s (pozione_cura) | 0 | 0 (0) | 100.0% | 2 |
+### pietraia
+prima (main 0.44.0, seme 0)
+| Stile | Uccisioni | Tempo per uccisione | Colpi subiti | Danni al minuto (% vita) | Morti | Risorse al minuto | Primo crafting | Incarichi | Zona vista | Incastrato |
+|---|---|---|---|---|---|---|---|---|---|---|
+| attacco | 7 | 1.73 s | 9 | 29.3 | 0 | 8.7 | n/d | 0 | 100.0% | 11 |
+| schiva | 7 | 2.36 s | 3 | 8.0 | 0 | 6.0 | n/d | 0 | 100.0% | 4 |
+| raccoglitore | 7 | 2.51 s | 4 | 10.7 | 0 | 25.0 | 11.1 s (pozione_cura) | 0 | 100.0% | 3 |
+| esploratore | 13 | 23.33 s | 2 | 5.3 | 0 | 8.0 | 75.8 s (pozione_cura) | 0 | 100.0% | 7 |
+dopo (seme 0)
+| Stile | Uccisioni | Tempo per uccisione | Colpi subiti | Danni al minuto (% vita) | Morti | Risorse al minuto | Primo crafting | Incarichi | Attrezzi rotti (rifatti) | Zona vista | Incastrato |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| attacco | 7 | 1.73 s | 8 | 25.3 | 0 | 7.3 | n/d | 0 | 0 (0) | 100.0% | 10 |
+| schiva | 7 | 3.21 s | 2 | 5.3 | 0 | 5.3 | 93.2 s (accetta_di_pietra) | 0 | 0 (0) | 100.0% | 4 |
+| raccoglitore | 7 | 6.24 s | 5 | 13.3 | 0 | 36.0 | 23.2 s (pozione_cura) | 0 | 1 (1) | 100.0% | 5 |
+| esploratore | 10 | 7.41 s | 8 | 21.3 | 0 | 7.3 | 55.6 s (piccone_di_pietra) | 0 | 0 (0) | 100.0% | 9 |
+
 ## [0.44.0] 2026-12-07 — Accetta e piccone in mano quando si raccoglie
 
 **Autore**: Lorenzo Belli con Claude Code

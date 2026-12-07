@@ -307,7 +307,7 @@ la insegna e che un incarico non chieda mai di creare qualcosa di ancora chiuso.
 grigio con "si impara con: …") ci sono `insegna()` e `ricette_da_imparare()`.
 
 **Dove si trova.** `DoveSiTrova` (`scripts/systems/dove_si_trova.gd`) ricava dai file dati da dove arriva un
-oggetto: nodi di raccolta (con l'attrezzo che manca, "Roccia (serve Piccone di ferro)"), bottino di nemici e
+oggetto: nodi di raccolta (con l'attrezzo che manca, "Vena di rame (serve Piccone di pietra)"; prima le fonti che si possono già prendere, come "Sassi"), bottino di nemici e
 contenitori (dal più probabile; un boss conta solo per quello che lascia sempre), oppure gli ingredienti se si
 crea al banco. `DoveSiTrova.testo(id)` è la riga breve, `DoveSiTrova.fonti(id)` l'elenco completo. Gli obiettivi
 "consegna" e "indossa" la portano in `avanzamento()[i].dove`: compare sotto l'obiettivo a schermo e nella

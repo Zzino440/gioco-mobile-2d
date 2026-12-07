@@ -23,7 +23,7 @@ func _ready() -> void:
 		return
 
 	print("Dati")
-	check(tutorial.passi.size() == 7, "sette passi")
+	check(tutorial.passi.size() == 8, "otto passi")
 	var eventi_noti: Array = ["cammina", "vicino_a", "colpi_a_bersaglio", "schivata", "attrezzo_creato", "nodo_raccolto", "bottino_preso", "rientro"]
 	for p: Dictionary in tutorial.passi:
 		check(eventi_noti.has(str(p.get("evento", ""))) and str(p.get("testo", "")).length() > 8 and str(p.get("testo", "")).length() <= 70, "passo '%s': evento noto e testo breve" % p.get("id", "?"))
@@ -47,15 +47,25 @@ func _ready() -> void:
 	Raccolta.nodo_raccolto.emit(&"pino", [])
 	check(tutorial.indice == 2, "un evento di un altro passo non fa avanzare")
 	giocatore.emit_signal(&"schivata")
-	check(tutorial.indice == 3, "schivata: si passa agli attrezzi")
-	Raccolta.attrezzo_migliorato.emit(&"ascia", 1)
-	check(tutorial.indice == 3 and Interfaccia.obiettivo.contains("(1/2)"), "l'accetta creata: conta 1/2")
-	Raccolta.attrezzo_migliorato.emit(&"piccone", 1)
-	check(tutorial.indice == 4, "accetta e piccone creati: si passa alla raccolta")
+	check(tutorial.indice == 3, "schivata: si passa ai materiali da prendere a mani nude")
 	Raccolta.nodo_raccolto.emit(&"pino", [])
-	check(tutorial.indice == 5, "albero abbattuto: si passa al bottino")
+	check(tutorial.indice == 3 and not Interfaccia.obiettivo.contains("(1/6)"), "un albero non conta: servono rami e sassi")
+	for i: int in 3:
+		Raccolta.nodo_raccolto.emit(&"rami_secchi", [])
+	check(tutorial.indice == 3 and Interfaccia.obiettivo.contains("(3/6)"), "tre mucchi di rami: conta 3/6")
+	for i: int in 3:
+		Raccolta.nodo_raccolto.emit(&"sassi", [])
+	check(tutorial.indice == 4, "rami e sassi presi: si passa agli attrezzi")
+	Raccolta.attrezzo_migliorato.emit(&"ascia", 1)
+	check(tutorial.indice == 4 and Interfaccia.obiettivo.contains("(1/2)"), "l'accetta creata: conta 1/2")
+	Raccolta.attrezzo_migliorato.emit(&"piccone", 1)
+	check(tutorial.indice == 5, "accetta e piccone creati: si passa alla raccolta")
+	Raccolta.nodo_raccolto.emit(&"rami_secchi", [])
+	check(tutorial.indice == 5, "altri rami non bastano: ora serve un albero o una roccia")
+	Raccolta.nodo_raccolto.emit(&"pino", [])
+	check(tutorial.indice == 6, "albero abbattuto: si passa al bottino")
 	GameState.inventory.add_item_by_id(&"legno", 3)
-	check(tutorial.indice == 6, "legno nello zaino: si passa al rientro")
+	check(tutorial.indice == 7, "legno nello zaino: si passa al rientro")
 	Spedizione.rientrata.emit({})
 	check(not tutorial.attivo() and bool(GameState.get_flag(Tutorial.FLAG_FATTO, false)), "rientro: tutorial finito e segnato nei flag")
 	check(Interfaccia.obiettivo.is_empty(), "la riga dell'obiettivo si libera")

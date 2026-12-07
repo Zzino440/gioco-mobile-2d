@@ -9,4 +9,4 @@ result = &"accetta_temprata"
 result_amount = 1
 ingredients = {&"rame_grezzo": 6, &"lingotto_di_ferro": 1, &"legno": 3}
 category = "Attrezzi"
-order = 0
+order = 4

@@ -9,4 +9,4 @@ result = &"piccone_runico"
 result_amount = 1
 ingredients = {&"lingotto_di_ferro": 3, &"pietra": 6, &"frammento_runico": 1, &"legno": 4}
 category = "Attrezzi"
-order = 3
+order = 7
