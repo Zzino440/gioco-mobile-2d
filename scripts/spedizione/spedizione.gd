@@ -19,7 +19,7 @@ signal corno_suonato(zona: StringName)
 signal corno_interrotto(zona: StringName)
 ## Durante l'estrazione, a ogni fotogramma: secondi che mancano, durata totale, e se si è abbastanza vicini all'uscita.
 signal estrazione_in_corso(rimasti: float, totale: float, vicino: bool)
-## Ritorno riuscito (col corno o a piedi). riepilogo = { zona, bottino: [[id, quantità]...], valore, durata, col_corno, depositati }
+## Ritorno riuscito (col corno o a piedi). riepilogo = { zona, bottino: [[id, quantità]...], valore, durata, col_corno, depositati, ricette_nuove: [id...] }
 signal rientrata(riepilogo: Dictionary)
 ## Il giocatore è caduto. esito = { protetta, perso: [[id, q]...], salvato: [[id, q]...], sacco: bool }
 signal caduta(esito: Dictionary)
@@ -55,6 +55,9 @@ var equip_protetti: Array[StringName] = []
 ## Sacco lasciato dove si è caduti: {} oppure
 ## { "zona": String, "pos": [x, y, z], "oggetti": [[id, q]...], "equip": { slot: id } }.
 var sacco: Dictionary = {}
+## Ricette già possibili alla partenza: al ritorno si annunciano solo quelle nuove.
+var _ricette_alla_partenza: Array[StringName] = []
+var _ricette_segnate: bool = false
 ## Oggetti raccolti nella spedizione in corso: id -> quantità (per il riepilogo al ritorno).
 var bottino_spedizione: Dictionary = {}
 ## Secondi passati nella spedizione in corso.
@@ -149,6 +152,48 @@ func in_spedizione() -> bool:
 	return fase != Fase.ACCAMPAMENTO
 
 
+# ---------------------------------------------------------------- "ora puoi creare"
+
+## Ricette che si possono creare adesso con zaino e magazzino insieme (id delle ricette).
+func ricette_possibili() -> Array[StringName]:
+	var possibili: Array[StringName] = []
+	for ricetta: RecipeData in Crafting.available_recipes():
+		if Crafting.can_craft(ricetta, zaino, magazzino):
+			possibili.append(ricetta.id)
+	return possibili
+
+
+## Le ricette diventate possibili con il bottino di questa spedizione. Vuoto se la partenza non è
+## stata vista (partita caricata a metà spedizione): meglio tacere che annunciare tutto il banco.
+func _ricette_nuove() -> Array:
+	if not _ricette_segnate:
+		return []
+	_ricette_segnate = false
+	var nuove: Array = []
+	for id: StringName in ricette_possibili():
+		if not _ricette_alla_partenza.has(id):
+			nuove.append(String(id))
+	return nuove
+
+
+## Banner "Ora puoi creare" dopo quello del bottino: il ritorno deve far venire voglia di andare al banco.
+func _annuncia_ricette(nuove: Array) -> void:
+	if nuove.is_empty():
+		return
+	var nomi: PackedStringArray = PackedStringArray()
+	for id: String in nuove.slice(0, 3):
+		var ricetta: RecipeData = Crafting.get_recipe(StringName(id))
+		var oggetto: ItemData = ricetta.result_item() if ricetta != null else null
+		nomi.append(oggetto.display_name if oggetto != null else id)
+	var elenco: String = ", ".join(nomi)
+	if nuove.size() > 3:
+		elenco += " e altre %d" % (nuove.size() - 3)
+	print("[gioco] ora puoi creare: %s" % ", ".join(nuove))
+	var interfaccia: Node = get_node_or_null(^"/root/Interfaccia")
+	if interfaccia != null and interfaccia.has_method(&"avviso"):
+		interfaccia.call(&"avviso", "Ora puoi creare", 6.0, "%s · vai al banco da lavoro" % elenco)
+
+
 # ---------------------------------------------------------------- partenza, corno, ritorno
 
 ## Si lascia l'accampamento verso una zona. false se si è già fuori o la zona non esiste.
@@ -158,6 +203,8 @@ func parti(id_zona: StringName) -> bool:
 	zona = id_zona
 	_riempi_contenitori_maturi()
 	bottino_spedizione.clear()
+	_ricette_alla_partenza = ricette_possibili()
+	_ricette_segnate = true
 	durata_spedizione = 0.0
 	conteggi["partenze"] = int(conteggi.get("partenze", 0)) + 1
 	_cambia_fase(Fase.IN_SPEDIZIONE)
@@ -218,10 +265,12 @@ func _rientra(col_corno: bool) -> Dictionary:
 	# Il deposito è permesso solo all'accampamento: prima si cambia fase, poi si svuota lo zaino.
 	fase = Fase.ACCAMPAMENTO
 	riepilogo["depositati"] = deposita_bottino()
+	riepilogo["ricette_nuove"] = _ricette_nuove()
 	conteggi["rientri"] = int(conteggi.get("rientri", 0)) + 1
 	bottino_spedizione.clear()
 	fase_cambiata.emit(fase)
 	rientrata.emit(riepilogo)
+	_annuncia_ricette(riepilogo["ricette_nuove"])
 	print("[gioco] ritorno all'accampamento con %d tipi di oggetti" % (riepilogo["bottino"] as Array).size())
 	return riepilogo
 

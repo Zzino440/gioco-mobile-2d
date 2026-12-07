@@ -32,6 +32,7 @@ func _ready() -> void:
 	_test_contenitori()
 	_test_smontaggio()
 	_test_salvataggio()
+	_test_ricette_nuove()
 	_test_generatore_zone()
 	SaveManager.delete_save(TEST_SLOT)
 	GameState.new_game()
@@ -446,6 +447,30 @@ func _test_smontaggio() -> void:
 	GameState.new_game()
 	Spedizione.magazzino.add_item(elmo, 1)
 	check(Spedizione.smonta(elmo, 1, Spedizione.magazzino).size() == 1 and Spedizione.magazzino.count(&"ferro_grezzo") == 3, "smontare dal magazzino")
+
+
+func _test_ricette_nuove() -> void:
+	print("Ora puoi creare: ricette aperte dal bottino")
+	GameState.new_game()
+	Spedizione.nuova_partita()
+	check(not Spedizione.ricette_possibili().has(&"bende"), "a mani vuote le bende non si possono creare")
+	Spedizione.parti(ZONA_SICURA)
+	GameState.inventory.add_item_by_id(&"pelle_di_lupo", 1)
+	GameState.inventory.add_item_by_id(&"erbe", 1)
+	var riepilogo: Dictionary = Spedizione.rientra_a_piedi()
+	check((riepilogo.get("ricette_nuove", []) as Array).has("bende"), "tornati con pelle ed erbe: il riepilogo dice che ora si creano le bende (%s)" % [riepilogo.get("ricette_nuove")])
+	check(Spedizione.ricette_possibili().has(&"bende"), "contano zaino e magazzino insieme")
+	Spedizione.parti(ZONA_SICURA)
+	GameState.inventory.add_item_by_id(&"erbe", 1)
+	riepilogo = Spedizione.rientra_a_piedi()
+	check(not (riepilogo.get("ricette_nuove", []) as Array).has("bende"), "una ricetta già possibile alla partenza non si annuncia di nuovo")
+	Spedizione.parti(ZONA_SICURA)
+	Spedizione.set(&"_ricette_segnate", false)
+	GameState.inventory.add_item_by_id(&"ferro_grezzo", 20)
+	riepilogo = Spedizione.rientra_a_piedi()
+	check((riepilogo.get("ricette_nuove", []) as Array).is_empty(), "partita caricata a metà spedizione: nessun annuncio a caso")
+	GameState.new_game()
+	Spedizione.nuova_partita()
 
 
 func _test_salvataggio() -> void:
