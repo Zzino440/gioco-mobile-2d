@@ -5,7 +5,8 @@ extends RefCounted
 ##
 ##     DoveSiTrova.fonti(&"pelle_di_lupo")   # [{ tipo, id, nome, peso, serve }...] dalla più sicura
 ##     DoveSiTrova.testo(&"pelle_di_lupo")   # "Lupo, Cassa di legno"
-##     DoveSiTrova.testo(&"pietra")          # "Roccia (serve Piccone di ferro)" finché il piccone manca
+##     DoveSiTrova.testo(&"pietra")          # "Sassi" finché il piccone manca, poi "Roccia, Sassi"
+##     DoveSiTrova.testo(&"rame_grezzo")     # "Vena di rame (serve Piccone di pietra)" finché il piccone manca
 ##     DoveSiTrova.testo(&"corazza_di_pelle") # "Banco da lavoro: 2 Pelle di lupo, 6 Osso di draugr"
 
 const FILE_NEMICI: String = "res://data/bottino/nemici.json"
@@ -33,7 +34,8 @@ static func fonti(id: StringName) -> Array[Dictionary]:
 				var livello: int = int(dati.get("livello", 1))
 				var manca: bool = int(raccolta.call(&"livello", attrezzo)) < livello
 				trovate.append({"tipo": "nodo", "id": str(tipo), "nome": str(dati.get("nome", tipo)),
-					"peso": (100.0 if principale else 9.0) - livello,
+					# Prima quello che si può prendere adesso; a parità, alberi e rocce prima di rami e sassi.
+					"peso": (100.0 if principale else 9.0) - livello - (50.0 if manca else 0.0) - (3.0 if attrezzo == &"mano" else 0.0),
 					"serve": str(raccolta.call(&"nome_attrezzo", attrezzo, livello)) if manca else ""})
 	for voce: Dictionary in _da_tabelle(FILE_NEMICI, "nemico", id):
 		trovate.append(voce)

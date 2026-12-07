@@ -4,8 +4,10 @@ extends Node
 ## Tutto quello che cambia da un nodo all'altro è nei dati (data/raccolta/nodi.json): attrezzo che serve,
 ## livello minimo, colpi, resa, vena luminosa, scaglie, suono. Le scene mettono solo `NodoRaccolta` con un `tipo`.
 ##
-## Si parte senza attrezzi (livello 0): accetta e piccone si costruiscono al banco (di ferro, poi temprati,
-## poi runici). Solo le erbe si raccolgono a mani nude.
+## Si parte senza attrezzi (livello 0): rami, sassi ed erbe si raccolgono a mani nude, e con quelli si
+## costruiscono al banco accetta e piccone di pietra; poi di ferro, temprati, runici.
+## Gli attrezzi sono oggetti veri dello zaino e si consumano: ogni colpo su un albero o una roccia toglie un
+## punto di durabilità (ItemData.durabilita) all'attrezzo in uso; a zero si rompe e va ricostruito.
 ##
 ## Regole (vedi docs/raccolta.md):
 ## - pochi colpi: il danno di un colpo è 1, +1 per ogni livello dell'attrezzo sopra quello richiesto;
@@ -14,17 +16,20 @@ extends Node
 ## - vene luminose: a ogni spedizione alcune vene brillano e rendono di più;
 ## - i nodi abbattuti ricrescono alla partenza o al ritorno successivo, ma solo dopo `ricrescita_secondi`
 ##   di gioco: entrare e uscire dall'accampamento non fa ricrescere subito gli alberi appena tagliati.
-## I livelli degli attrezzi sono flag di GameState ("livello_ascia", "livello_piccone"): finiscono nel
-## salvataggio e i dialoghi li possono leggere. Un attrezzo creato al banco (un oggetto in
-## `attrezzi.<nome>.oggetti`) appena entra nello zaino diventa un livello permanente: non occupa posto
-## e non si perde cadendo.
+## Il livello di un attrezzo è quello del migliore che si ha nello zaino (`livello()`, `oggetto_in_uso()`):
+## quelli lasciati in magazzino non contano. I vecchi salvataggi con i livelli permanenti (flag
+## "livello_ascia", "livello_piccone") ricevono l'attrezzo corrispondente al primo caricamento.
 
 ## Un colpo è arrivato su un nodo. esito = { tipo, danno, critico, bloccato, abbattuto }
 signal colpo(esito: Dictionary)
 ## Un nodo è stato abbattuto. resa = [[id, quantità]...]
 signal nodo_raccolto(tipo: StringName, resa: Array)
-## Un attrezzo è salito di livello.
+## Il miglior attrezzo nello zaino è salito di livello (creato, trovato, ripreso dal magazzino).
 signal attrezzo_migliorato(attrezzo: StringName, livello: int)
+## Gli attrezzi nello zaino sono cambiati (uno in più, uno in meno, uno rotto): i nodi rileggono cosa serve.
+signal attrezzi_cambiati
+## Un attrezzo si è rotto per l'uso.
+signal attrezzo_rotto(oggetto: ItemData)
 ## I nodi sono ricresciuti (nuova spedizione): le scene si rimettono a posto.
 signal ricresciuti
 
@@ -38,6 +43,8 @@ var seme_spedizione: int = 0
 var _dati: Dictionary = {}
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var _ultima_ricrescita: float = 0.0
+## Ultimo livello visto per attrezzo: serve a capire quando sale.
+var _livelli_visti: Dictionary = {}
 
 
 func _ready() -> void:
@@ -45,8 +52,11 @@ func _ready() -> void:
 	_dati = _leggi_json(FILE_NODI)
 	_rng.randomize()
 	seme_spedizione = _rng.randi()
-	GameState.inventory.item_added.connect(_su_oggetto_aggiunto)
+	GameState.inventory.changed.connect(_su_zaino_cambiato)
+	GameState.oggetto_rotto.connect(_su_oggetto_rotto)
 	GameState.new_game_started.connect(ricresci)
+	GameState.new_game_started.connect(func() -> void: _livelli_visti.clear())
+	SaveManager.game_loaded.connect(func(_slot: int) -> void: _migra_livelli_permanenti())
 	var spedizione: Node = get_node_or_null(^"/root/Spedizione")
 	if spedizione != null:
 		spedizione.connect(&"partita", func(_z: StringName) -> void: ricresci_maturi())
@@ -86,23 +96,47 @@ func nome_attrezzo(attrezzo: StringName, livello: int) -> String:
 
 # ---------------------------------------------------------------- attrezzi
 
+## Livello del miglior attrezzo di quel tipo nello zaino (0 = nessuno). Le mani valgono sempre 1.
 func livello(attrezzo: StringName) -> int:
 	if attrezzo == &"mano":
 		return 1
-	return int(GameState.get_flag("livello_%s" % attrezzo, int(regola("livello_iniziale", 0))))
+	var migliore: int = 0
+	var oggetti: Dictionary = dati_attrezzo(attrezzo).get("oggetti", {})
+	for id: String in oggetti:
+		if int(oggetti[id]) > migliore and GameState.inventory.has_item(StringName(id)):
+			migliore = int(oggetti[id])
+	return migliore
 
 
-## Alza il livello di un attrezzo (mai lo abbassa). Ritorna true se è salito.
+## Id dell'oggetto con cui si lavora (il migliore di quel tipo nello zaino), &"" se non se ne ha.
+func oggetto_in_uso(attrezzo: StringName) -> StringName:
+	var quale: int = livello(attrezzo)
+	var oggetti: Dictionary = dati_attrezzo(attrezzo).get("oggetti", {})
+	for id: String in oggetti:
+		if int(oggetti[id]) == quale and attrezzo != &"mano":
+			return StringName(id)
+	return &""
+
+
+## Id dell'oggetto di un attrezzo a un livello ("piccone", 2 -> piccone_di_ferro), &"" se non c'è.
+func oggetto_del_livello(attrezzo: StringName, quale: int) -> StringName:
+	var oggetti: Dictionary = dati_attrezzo(attrezzo).get("oggetti", {})
+	for id: String in oggetti:
+		if int(oggetti[id]) == quale:
+			return StringName(id)
+	return &""
+
+
+## Mette nello zaino l'attrezzo di quel livello, se non se ne ha già uno pari o migliore (test, demo, bot).
+## Ritorna true se il livello è salito.
 func migliora_attrezzo(attrezzo: StringName, nuovo_livello: int) -> bool:
 	if nuovo_livello <= livello(attrezzo):
 		return false
-	GameState.set_flag("livello_%s" % attrezzo, nuovo_livello)
-	attrezzo_migliorato.emit(attrezzo, nuovo_livello)
-	print("[gioco] attrezzo migliorato: %s" % nome_attrezzo(attrezzo, nuovo_livello))
-	return true
+	var id: StringName = oggetto_del_livello(attrezzo, nuovo_livello)
+	return id != &"" and GameState.inventory.add_item_by_id(id, 1) == 0
 
 
-## Livello che dà un oggetto attrezzo (es. piccone_temprato -> [piccone, 2]), [] se non è un attrezzo.
+## Livello che dà un oggetto attrezzo (es. piccone_temprato -> [piccone, 3]), [] se non è un attrezzo.
 func attrezzo_di(id_oggetto: StringName) -> Array:
 	for attrezzo: String in (_dati.get("attrezzi", {}) as Dictionary):
 		var oggetti: Dictionary = dati_attrezzo(StringName(attrezzo)).get("oggetti", {})
@@ -111,11 +145,16 @@ func attrezzo_di(id_oggetto: StringName) -> Array:
 	return []
 
 
-## Per il banco: la ricetta di un attrezzo si mostra solo se è il prossimo livello (niente doppioni,
-## un passo alla volta). Le ricette che non fanno attrezzi sono sempre utili.
-func ricetta_utile(id_risultato: StringName) -> bool:
-	var attrezzo: Array = attrezzo_di(id_risultato)
-	return attrezzo.is_empty() or int(attrezzo[1]) == livello(attrezzo[0]) + 1
+## Per il banco: gli attrezzi si rompono e si rifanno, quindi le loro ricette restano sempre in elenco.
+func ricetta_utile(_id_risultato: StringName) -> bool:
+	return true
+
+
+## Un colpo andato a segno su un nodo consuma l'attrezzo in uso. Ritorna true se l'attrezzo si è rotto.
+func consuma_attrezzo(tipo: StringName) -> bool:
+	var attrezzo: StringName = StringName(dati_tipo(tipo).get("attrezzo", "mano"))
+	var id: StringName = oggetto_in_uso(attrezzo)
+	return id != &"" and GameState.consuma_durabilita(id)
 
 
 func puo_raccogliere(tipo: StringName) -> bool:
@@ -233,22 +272,47 @@ func imposta_seme(seme: int) -> void:
 
 # ---------------------------------------------------------------- interni
 
-## Un attrezzo appena creato (o trovato) diventa un livello permanente e lascia lo zaino.
-func _su_oggetto_aggiunto(oggetto: ItemData, _quantita: int) -> void:
-	if oggetto == null:
+## Lo zaino è cambiato: se il miglior attrezzo è salito di livello lo si annuncia; in ogni caso i nodi rileggono.
+func _su_zaino_cambiato() -> void:
+	var cambiati: bool = false
+	for nome: String in (_dati.get("attrezzi", {}) as Dictionary):
+		var attrezzo: StringName = StringName(nome)
+		if attrezzo == &"mano":
+			continue
+		var adesso: int = livello(attrezzo)
+		var prima: int = int(_livelli_visti.get(attrezzo, 0))
+		if adesso == prima:
+			continue
+		_livelli_visti[attrezzo] = adesso
+		cambiati = true
+		if adesso > prima:
+			attrezzo_migliorato.emit(attrezzo, adesso)
+			print("[gioco] attrezzo nello zaino: %s" % nome_attrezzo(attrezzo, adesso))
+	if cambiati:
+		attrezzi_cambiati.emit()
+
+
+## La copia in uso di un attrezzo si è rotta: esce dallo zaino. Se ce n'è un'altra uguale si continua con quella.
+func _su_oggetto_rotto(oggetto: ItemData) -> void:
+	if oggetto == null or attrezzo_di(oggetto.id).is_empty():
 		return
-	var attrezzo: Array = attrezzo_di(oggetto.id)
-	if not attrezzo.is_empty():
-		# Dopo il segnale: chi sta aggiungendo (banco, bottino) finisce prima il suo lavoro.
-		_converti.call_deferred(oggetto, attrezzo[0], attrezzo[1])
+	GameState.inventory.remove_item(oggetto, 1)
+	print("[gioco] attrezzo rotto: %s" % oggetto.display_name)
+	attrezzo_rotto.emit(oggetto)
+	attrezzi_cambiati.emit()
 
 
-func _converti(oggetto: ItemData, attrezzo: StringName, nuovo_livello: int) -> void:
-	# Prima il livello, poi via dallo zaino: chi ridisegna il banco su "zaino cambiato" vede già il livello nuovo.
-	migliora_attrezzo(attrezzo, nuovo_livello)
-	var quanti: int = GameState.inventory.count(oggetto.id)
-	if quanti > 0:
-		GameState.inventory.remove_item_by_id(oggetto.id, quanti)
+## Vecchi salvataggi: i livelli permanenti (0.35-0.42) diventano l'attrezzo corrispondente nello zaino.
+## Allora la scala era 1 ferro, 2 temprato, 3 runico: oggi c'è la pietra sotto, quindi il livello sale di uno.
+func _migra_livelli_permanenti() -> void:
+	for nome: String in (_dati.get("attrezzi", {}) as Dictionary):
+		var chiave: String = "livello_%s" % nome
+		var vecchio: int = int(GameState.get_flag(chiave, 0))
+		if vecchio <= 0:
+			continue
+		GameState.clear_flag(chiave)
+		migliora_attrezzo(StringName(nome), vecchio + 1)
+	_su_zaino_cambiato()
 
 
 func _somma(quantita: Dictionary, ordine: Array, id: String, q: int) -> void:

@@ -84,3 +84,38 @@ tipo = &"cespuglio_di_erbe"
 [node name="ErbeLago" parent="." instance=ExtResource("2_nodo")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, -13.5)
 tipo = &"cespuglio_di_erbe"
+
+[node name="RamiOvest" parent="." instance=ExtResource("2_nodo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.8, 0, 2.2)
+tipo = &"rami_secchi"
+giro = 20.0
+
+[node name="RamiSud" parent="." instance=ExtResource("2_nodo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.4, 0, 13.0)
+tipo = &"rami_secchi"
+giro = 87.0
+
+[node name="RamiOvestLago" parent="." instance=ExtResource("2_nodo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.0, 0, -5.4)
+tipo = &"rami_secchi"
+giro = 154.0
+
+[node name="RamiNord" parent="." instance=ExtResource("2_nodo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.0, 0, -17.2)
+tipo = &"rami_secchi"
+giro = 221.0
+
+[node name="SassiNordOvest" parent="." instance=ExtResource("2_nodo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.5, 0, -13.5)
+tipo = &"sassi"
+giro = 288.0
+
+[node name="SassiSud" parent="." instance=ExtResource("2_nodo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.7, 0, 15.4)
+tipo = &"sassi"
+giro = 355.0
+
+[node name="SassiEst" parent="." instance=ExtResource("2_nodo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.4, 0, 7.6)
+tipo = &"sassi"
+giro = 62.0

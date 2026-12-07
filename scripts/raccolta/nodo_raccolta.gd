@@ -10,7 +10,7 @@ extends Node3D
 ## il nodo ricresce alla spedizione successiva.
 ##
 ## Il modello è il primo dei `modelli` del tipo che esiste nel progetto; se non ce n'è nessuno
-## si costruisce una forma semplice (albero, roccia, vena, cespuglio) così il nodo si vede sempre.
+## si costruisce una forma semplice (albero, roccia, vena, cespuglio, ramo, sasso) così il nodo si vede sempre.
 
 const GRUPPO: StringName = &"nodi_raccolta"
 const MODELLI: String = "res://assets/models/"
@@ -74,7 +74,7 @@ func _ready() -> void:
 	_audio.bus = &"Master"
 	add_child(_audio)
 	Raccolta.ricresciuti.connect(_rimetti)
-	Raccolta.attrezzo_migliorato.connect(func(_a: StringName, _l: int) -> void: _aggiorna_testo())
+	Raccolta.attrezzi_cambiati.connect(_aggiorna_testo)
 	_rimetti()
 
 
@@ -124,6 +124,7 @@ func ricevi_colpo(giocatore: Node3D) -> Dictionary:
 	var critico: bool = _colpito and _in_finestra_critico()
 	var danno: int = Raccolta.danno_colpo(tipo, critico)
 	_vita -= danno
+	Raccolta.consuma_attrezzo(tipo)
 	_colpito = true
 	_dall_ultimo_colpo = 0.0
 	set_process(true)
@@ -254,7 +255,7 @@ func _abbatti(giocatore: Node3D) -> void:
 			var scala_albero: Vector3 = _modello.scale
 			tween.tween_method(func(t: float) -> void: _modello.basis = (Basis(asse, -t * t * 1.45) * Basis(Vector3.UP, deg_to_rad(giro))).scaled(scala_albero), 0.0, 1.0, 0.7)
 			tween.tween_property(_modello, "position:y", -2.5, 0.6).set_delay(0.3)
-		"cespuglio":
+		"cespuglio", "ramo", "sasso":
 			tween.tween_property(_modello, "scale", Vector3(1.3, 0.05, 1.3) * float(_dati.get("scala", 1.0)), 0.25)
 		_:
 			tween.tween_property(_modello, "scale", Vector3(1.25, 0.15, 1.25) * float(_dati.get("scala", 1.0)), 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
@@ -397,6 +398,21 @@ func _forma_semplice(forma: String) -> void:
 					fiore.rings = 3
 					var a: float = TAU * i / 6.0 + 0.4
 					parti.append([fiore, Transform3D(Basis(), Vector3(cos(a) * 0.32, 0.5, sin(a) * 0.32)), Color(0.8, 0.92, 1.0)])
+			"ramo":
+				# Tre rami secchi incrociati a terra.
+				for i: int in 3:
+					var giro_ramo: Basis = Basis(Vector3.UP, i * 1.1 + 0.3) * Basis(Vector3.FORWARD, PI / 2.0 - 0.12 * i)
+					parti.append([_cilindro(0.035, 0.06, 1.1 - i * 0.2), Transform3D(giro_ramo, Vector3(0.1 * i - 0.1, 0.07 + 0.05 * i, 0.08 * i)), Color(0.42, 0.3, 0.2).lerp(Color(0.6, 0.5, 0.4), i * 0.25)])
+			"sasso":
+				# Un mucchietto di sassi grandi quanto un pugno.
+				var posti: Array[Vector3] = [Vector3(0, 0.1, 0), Vector3(0.24, 0.08, 0.1), Vector3(-0.16, 0.07, 0.2), Vector3(0.05, 0.22, 0.08)]
+				for i: int in posti.size():
+					var ciottolo: SphereMesh = SphereMesh.new()
+					ciottolo.radius = 0.17 - i * 0.02
+					ciottolo.height = ciottolo.radius * 1.4
+					ciottolo.radial_segments = 6
+					ciottolo.rings = 3
+					parti.append([ciottolo, Transform3D(Basis(Vector3.UP, i * 0.9), posti[i]), Color(0.52, 0.53, 0.58).lerp(Color(0.72, 0.73, 0.78), i * 0.2)])
 			_:
 				var sasso: SphereMesh = SphereMesh.new()
 				sasso.radius = 0.9
@@ -410,7 +426,7 @@ func _forma_semplice(forma: String) -> void:
 		_mesh_unite[chiave] = _unisci(parti, materiale)
 	var istanza: MeshInstance3D = MeshInstance3D.new()
 	istanza.mesh = _mesh_unite[chiave]
-	if forma == "cespuglio":
+	if _bassa():
 		# Alto mezzo metro: senza ombra. La varietà la dà la rotazione di _rimetti().
 		istanza.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_modello.add_child(istanza)
@@ -509,7 +525,7 @@ func _crea_punto_debole() -> void:
 
 
 func _crea_ostacolo() -> void:
-	if str(_dati.get("forma", "")) == "cespuglio":
+	if _bassa():
 		return
 	_ostacolo = StaticBody3D.new()
 	var forma: CylinderShape3D = CylinderShape3D.new()
@@ -537,7 +553,12 @@ func _raggio() -> float:
 
 
 func _altezza_colpo() -> float:
-	return 0.5 if str(_dati.get("forma", "")) == "cespuglio" else 1.0
+	return 0.5 if _bassa() else 1.0
+
+
+## Cose basse che si raccolgono a mani nude (cespugli, rami, sassi): non bloccano il passo e non fanno ombra.
+func _bassa() -> bool:
+	return str(_dati.get("forma", "")) in ["cespuglio", "ramo", "sasso"]
 
 
 func _colore(chiave: StringName, predefinito: Color) -> Color:
