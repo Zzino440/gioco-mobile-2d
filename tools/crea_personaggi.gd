@@ -3,6 +3,7 @@ extends SceneTree
 ##
 ## Uso, dalla cartella del progetto, dopo `python3 tools/prepara_asset.py <pacchetti>` e `godot --headless --import`:
 ##   godot --headless -s tools/crea_personaggi.gd -- <cartella con i pacchetti scompattati>
+## Con `--solo-animazioni` dopo la cartella rifà solo `animazioni.res` (bastano le due Animation Library).
 ##
 ## Per ogni personaggio di `PERSONAGGI` unisce su un solo scheletro i vestiti (Modular Character Outfits),
 ## la testa (ritagliata dal corpo base: sotto i vestiti il corpo non serve), capelli, barba e le armi in mano,
@@ -25,6 +26,10 @@ const ANIMAZIONI: PackedStringArray = [
 	"Sword_Block", "Sword_Dash", "Idle_Shield_Loop", "Shield_OneShot", "Shield_Dash", "Idle_Shield_Break",
 	"Hit_Knockback", "LayToIdle", "Zombie_Idle_Loop", "Zombie_Walk_Fwd_Loop", "Zombie_Scratch", "Consume",
 	"Chest_Open", "OverhandThrow", "Melee_Hook", "Idle_FoldArms_Loop",
+	# Arco (non ci sono animazioni d'arco nei pacchetti: mira e tiro della pistola con l'arco nella sinistra)
+	"Pistol_Aim_Neutral", "Pistol_Shoot", "Spell_Simple_Shoot",
+	# Ascia a due mani
+	"TreeChopping_Loop",
 ]
 ## Ossa che contano per ritagliare la testa dal corpo base.
 const OSSA_TESTA: PackedStringArray = ["Head", "neck_01"]
@@ -70,6 +75,9 @@ func _init() -> void:
 	_origine = argomenti[0]
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(USCITA + "mesh"))
 	_crea_animazioni()
+	if argomenti.has("--solo-animazioni"):
+		quit()
+		return
 	for nome: String in PERSONAGGI:
 		_crea_personaggio(nome, PERSONAGGI[nome])
 	quit()

@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/models/armi/ascia_due_mani.res" id="1_kfsi2"]
+
+[node name="AsciaDueMani" type="Node3D" unique_id=1483446255]
+
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1525701894]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0.09, 0.03)
+mesh = ExtResource("1_kfsi2")

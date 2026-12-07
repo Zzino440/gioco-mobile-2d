@@ -62,7 +62,7 @@ enum Stato { VAGA, ALLERTA, INSEGUE, CARICA, ATTACCA, COLPITO, RITORNA, MORTO, R
 @export var bottino: PackedStringArray = PackedStringArray(["ferro_grezzo", "pozione_cura"])
 @export var probabilita_bottino: PackedFloat32Array = PackedFloat32Array([0.7, 0.3])
 @export_group("Aspetto")
-## Oggetti da mettere in mano (scene .gltf).
+## Oggetti da mettere in mano (scene .gltf o le armi di `assets/models/armi/`), agganciati alle ossa hand_r / hand_l.
 @export var arma_destra: PackedScene
 @export var arma_sinistra: PackedScene
 @export var animazione_attesa: StringName = &"Idle"
@@ -130,8 +130,8 @@ func _ready() -> void:
 	_meta_vaga = global_position
 	_angolo_accerchiamento = randf_range(-PI, PI)
 	_tra_percorsi = randf() * OGNI_PERCORSO
-	modello.attacca("handslot.r", arma_destra)
-	modello.attacca("handslot.l", arma_sinistra)
+	modello.attacca("hand_r", arma_destra)
+	modello.attacca("hand_l", arma_sinistra)
 	# Ognuno parte girato in modo diverso.
 	direzione = Vector3.BACK.rotated(Vector3.UP, randf() * TAU)
 	modello.rotation.y = atan2(direzione.x, direzione.z)

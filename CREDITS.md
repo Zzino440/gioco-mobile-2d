@@ -51,10 +51,12 @@ o disegnati per il progetto: non hanno licenze di terzi.
 
 - Cornici, pannelli, pulsanti, slot e anelli dell'interfaccia (`assets/ui/cornici/`): disegnati da `tools/genera_ui.py`.
 - Icone di comandi e oggetti (`assets/ui/icone/*.svg`): disegnate da `tools/genera_icone.py`.
+- Arco, freccia e ascia a due mani (`assets/models/armi/`): geometria scritta in `tools/crea_armi.gd`.
+  `assets/models/armi/scudo.tscn` è solo lo scudo di legno del Fantasy Props MegaKit (vedi sopra) girato in un altro modo.
 
 ## Animazioni pronte da usare
 
-Tutti i personaggi hanno lo stesso scheletro e le stesse 36 animazioni (i nomi sono quelli da passare a `modello.riproduci()`;
+Tutti i personaggi hanno lo stesso scheletro e le stesse 40 animazioni (i nomi sono quelli da passare a `modello.riproduci()`;
 si possono vedere su <https://quaternius.com/animviewer.html>):
 
 - attesa e movimento: `Idle_Loop`, `Sword_Idle`, `Idle_Shield_Loop`, `Idle_FoldArms_Loop`, `Idle_Talking_Loop`, `Sitting_Idle_Loop`, `Walk_Loop`, `Jog_Fwd_Loop`, `Sprint_Loop`;
@@ -62,7 +64,9 @@ si possono vedere su <https://quaternius.com/animviewer.html>):
 - difesa e schivata: `Sword_Block`, `Idle_Shield_Break`, `Roll`;
 - colpo subito e morte: `Hit_Chest`, `Hit_Head`, `Hit_Knockback`, `Death01`, `LayToIdle` (rialzarsi da terra);
 - oggetti: `Interact`, `PickUp_Table`, `Consume`, `Chest_Open`;
-- non morti: `Zombie_Idle_Loop`, `Zombie_Walk_Fwd_Loop`, `Zombie_Scratch`.
+- non morti: `Zombie_Idle_Loop`, `Zombie_Walk_Fwd_Loop`, `Zombie_Scratch`;
+- arco (le librerie non hanno animazioni d'arco: si usano mira e tiro della pistola, con `arco.tscn` nella mano sinistra): `Pistol_Aim_Neutral`, `Pistol_Shoot`, `Spell_Simple_Shoot`;
+- ascia a due mani: `TreeChopping_Loop` (oltre agli attacchi di spada pesanti).
 
 Le due librerie ne contengono altre (nuoto, salto, incantesimi, lavori nei campi...): per aggiungerne una basta metterne il nome
-in `ANIMAZIONI` dentro `tools/crea_personaggi.gd` e rilanciarlo.
+in `ANIMAZIONI` dentro `tools/crea_personaggi.gd` e rilanciarlo (con `--solo-animazioni` rifà solo la libreria).

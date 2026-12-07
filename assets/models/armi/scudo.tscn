@@ -1,0 +1,8 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/oggetti/Shield_Wooden.gltf" id="1_mjpvj"]
+
+[node name="Scudo" type="Node3D" unique_id=1280756076]
+
+[node name="Mesh" type="Node3D" parent="." unique_id=681614342 instance=ExtResource("1_mjpvj")]
+transform = Transform3D(-5.0268095e-08, 0, -1.15, 0, 1.15, 0, 1.15, 0, -5.0268095e-08, 0, 0.06, 0)
