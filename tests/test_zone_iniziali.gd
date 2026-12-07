@@ -170,3 +170,12 @@ func _test_pietraia(scena: Node, g: Player) -> void:
 		tipi[nemico.tipo()] = int(tipi.get(nemico.tipo(), 0)) + 1
 	check(int(tipi.get(&"draugr_minore", 0)) >= 2 and int(tipi.get(&"draugr", 0)) >= 2 and int(tipi.get(&"draugr_arciere", 0)) == 1 and not tipi.has(&"lupo"), "draugr e un solo arciere, niente lupi: %s" % str(tipi))
 	check(vicino > 9.0, "nessun nemico addosso al punto d'arrivo (il più vicino è a %.1f m)" % vicino)
+	# Il tumulo che dà il nome alla zona si vede, e non copre scrigni e segreti.
+	var terreno: Valle = scena.get_tree().get_first_node_in_group(&"terreno") as Valle
+	check(terreno.tumulo != Vector3.ZERO and terreno.pietre_erette.size() >= 3 and terreno.get_node_or_null("Megaliti") is MeshInstance3D, "tumulo e pietre erette sono in scena")
+	var coperti: Array[String] = []
+	for punto: Node in scena.get_tree().get_nodes_in_group(&"punti_liberi"):
+		var p: Vector3 = (punto as Node3D).global_position
+		if Vector2(p.x - terreno.tumulo.x, p.z - terreno.tumulo.y).length() < Accampamento.RAGGIO_TUMULO + 0.3:
+			coperti.append(str(punto.name))
+	check(coperti.is_empty(), "nessuno scrigno o segreto finisce sotto il tumulo %s" % str(coperti))

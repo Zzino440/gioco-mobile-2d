@@ -376,8 +376,9 @@ def roccia(seme: int, pezzi: list, tagli: int = 12, triangoli: int = 0) -> Forma
 	tutti = np.zeros((0, 3))
 	tutte = []
 	fondo = 0.0
-	for suddivisioni, misure, posizione, giro in pezzi:
-		vertici, facce = _blocco(rng, suddivisioni, misure, tagli)
+	for suddivisioni, misure, posizione, giro, *suoi in pezzi:
+		# un pezzo può avere un numero di tagli suo (quinto valore): 0 = resta tondo, come un cumulo di terra
+		vertici, facce = _blocco(rng, suddivisioni, misure, suoi[0] if suoi else tagli)
 		c, s = math.cos(giro), math.sin(giro)
 		vertici = vertici @ np.array([[c, s, 0], [-s, c, 0], [0, 0, 1]]) + np.array(posizione)
 		tutte += [tuple(i + len(tutti) for i in f) for f in facce]
@@ -565,6 +566,12 @@ MODELLI = {
 	# Piccole cose da raccogliere a mani nude (nodi "rami_secchi" e "sassi"): basse, senza ostacolo.
 	"rami_secchi": (lambda: rami_secchi(601), "Bark_Spoglio", TEX_CORTECCIA, False, 180),
 	"mucchio_sassi": (lambda: roccia(602, [(2, (0.3, 0.26, 0.22), (0.0, 0.0, 0.03), 0.0), (2, (0.24, 0.2, 0.18), (0.26, 0.06, 0.02), 1.0), (2, (0.22, 0.24, 0.17), (-0.1, 0.25, 0.02), 2.2), (2, (0.2, 0.17, 0.15), (-0.24, -0.1, 0.02), 0.6), (2, (0.19, 0.16, 0.16), (0.09, -0.24, 0.02), 1.7), (2, (0.2, 0.18, 0.17), (0.05, 0.04, 0.2), 2.9)], 7, triangoli=260), "Pietra", TEX_PIETRA, False, 28),
+	# Pietre erette (menhir) e tumulo della Pietraia: stessa pietra dei massi. Il tumulo è un cumulo basso con il
+	# cordolo di macigni e la porta di lastre (due stipiti e l'architrave) verso -Y, fuso in un pezzo solo.
+	"pietra_eretta_1": (lambda: roccia(701, [(3, (0.46, 0.3, 1.45), (0.0, 0.0, 1.05), 0.2)], 9), "Pietra", TEX_PIETRA, False, 28),
+	"pietra_eretta_2": (lambda: roccia(702, [(3, (0.56, 0.34, 1.1), (0.0, 0.0, 0.8), 1.1)], 9), "Pietra", TEX_PIETRA, False, 28),
+	"pietra_eretta_3": (lambda: roccia(703, [(3, (0.4, 0.27, 1.75), (0.0, 0.0, 1.3), 2.3)], 9), "Pietra", TEX_PIETRA, False, 28),
+	"tumulo": (lambda: roccia(704, [(3, (3.6, 3.6, 3.0), (0.0, 0.0, -1.2), 0.0, 0), (2, (0.42, 0.36, 1.25), (-0.95, -2.75, 0.85), 0.2), (2, (0.42, 0.36, 1.25), (0.95, -2.75, 0.85), -0.3), (2, (1.6, 0.55, 0.4), (0.0, -2.75, 1.75), 0.05), (2, (0.6, 0.3, 0.95), (0.0, -2.55, 0.7), 0.0), (2, (0.55, 0.42, 0.5), (2.34, -1.96, 0.12), 0.87), (2, (0.55, 0.42, 0.5), (3.04, -0.27, 0.12), 1.48), (2, (0.55, 0.42, 0.5), (2.64, 1.52, 0.12), 2.09), (2, (0.55, 0.42, 0.5), (1.43, 2.69, 0.12), 2.65), (2, (0.55, 0.42, 0.5), (-0.27, 3.04, 0.12), 3.23), (2, (0.55, 0.42, 0.5), (-1.88, 2.40, 0.12), 3.80), (2, (0.55, 0.42, 0.5), (-2.87, 1.04, 0.12), 4.36), (2, (0.55, 0.42, 0.5), (-2.95, -0.79, 0.12), 4.97), (2, (0.55, 0.42, 0.5), (-1.96, -2.34, 0.12), 5.58)], 6, triangoli=1100), "Pietra", TEX_PIETRA, False, 28),
 	# Cespugli bassi a cupola (~2 m di diametro: il gioco li usa a 0,55-1).
 	# Ciuffi d'erba secca (il gioco li usa a 0,5-0,9).
 	"erba_alta": (lambda: erba(501, 38, 1.5, 0.45, 0.45), "Grass", TEX_ERBA, False, 180),
