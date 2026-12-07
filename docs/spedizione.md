@@ -280,7 +280,7 @@ Autoload **`Incarichi`** (`scripts/spedizione/incarichi.gd`), dati in `data/inca
 Incarichi.disponibili(&"hjalda")     # incarichi che si possono prendere ora
 Incarichi.in_corso()                 # presi, in corso o pronti
 Incarichi.stato(id)                  # Stato.BLOCCATO, DISPONIBILE, ATTIVO, PRONTO, FATTO
-Incarichi.avanzamento(id)            # [{ testo, fatti, richiesti }...]
+Incarichi.avanzamento(id)            # [{ testo, fatti, richiesti, dove }...] ("dove": "Dove: Lupo, Cassa di legno" o "")
 Incarichi.seguito()                  # l'incarico mostrato a schermo: pronto batte in corso, la catena batte i secondari
 Incarichi.testo_seguito()            # "Titolo: Porta Legno 2/6", "Titolo: consegna alla bacheca del campo"
 Incarichi.principale(id)             # fa parte della catena principale ("principale": true; l'ordine del file è l'ordine della catena)
@@ -305,6 +305,13 @@ corazza di pelle; sarcofago → elmo di ferro; corno → ascia di ferro; Guardia
 attrezzi, lingotto, pozione. `test_incarichi` controlla che ogni ricetta chiusa abbia un incarico principale che
 la insegna e che un incarico non chieda mai di creare qualcosa di ancora chiuso. Per il banco (ricette in
 grigio con "si impara con: …") ci sono `insegna()` e `ricette_da_imparare()`.
+
+**Dove si trova.** `DoveSiTrova` (`scripts/systems/dove_si_trova.gd`) ricava dai file dati da dove arriva un
+oggetto: nodi di raccolta (con l'attrezzo che manca, "Roccia (serve Piccone di ferro)"), bottino di nemici e
+contenitori (dal più probabile; un boss conta solo per quello che lascia sempre), oppure gli ingredienti se si
+crea al banco. `DoveSiTrova.testo(id)` è la riga breve, `DoveSiTrova.fonti(id)` l'elenco completo. Gli obiettivi
+"consegna" e "indossa" la portano in `avanzamento()[i].dove`: compare sotto l'obiettivo a schermo e nella
+bacheca. Serve anche al banco per l'ingrediente che manca (interfaccia).
 
 Nei dialoghi: lo stato è nel flag `incarico:<id>` (`"attivo"`, `"pronto"`, `"fatto"`; assente se non preso) e
 le azioni `{ "event": "incarico_accetta", "data": "<id>" }` e `{ "event": "incarico_consegna", "data": "<id>" }`

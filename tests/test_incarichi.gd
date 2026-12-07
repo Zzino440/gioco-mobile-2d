@@ -24,6 +24,7 @@ func _ready() -> void:
 	_test_dialoghi()
 	await _test_seguito()
 	_test_ricette()
+	_test_dove()
 	_test_salvataggio()
 	SaveManager.delete_save(TEST_SLOT)
 	GameState.new_game()
@@ -259,6 +260,35 @@ func _test_ricette() -> void:
 	check(GameState.has_flag("ricetta:scudo_di_betulla"), "caricando, le ricette degli incarichi già consegnati tornano aperte")
 
 
+## "Dove si trova": l'indicazione viene dai file dati e compare negli obiettivi.
+func _test_dove() -> void:
+	print("Dove si trova")
+	GameState.new_game()
+	Spedizione.nuova_partita()
+	Incarichi.nuova_partita()
+	check(DoveSiTrova.testo(&"pelle_di_lupo").begins_with("Lupo"), "le pelli: prima di tutto dai lupi (%s)" % DoveSiTrova.testo(&"pelle_di_lupo"))
+	check(DoveSiTrova.testo(&"osso_di_draugr").begins_with("Draugr"), "le ossa: dai draugr, non dal boss che si batte una volta (%s)" % DoveSiTrova.testo(&"osso_di_draugr"))
+	check(DoveSiTrova.testo(&"chiave_della_cripta").contains("Guardiano del tumulo"), "la chiave: dal Guardiano, che la lascia sempre (%s)" % DoveSiTrova.testo(&"chiave_della_cripta"))
+	check(DoveSiTrova.testo(&"pietra") == "Roccia (serve Piccone di ferro)", "senza piccone la pietra dice quale attrezzo serve (%s)" % DoveSiTrova.testo(&"pietra"))
+	Raccolta.migliora_attrezzo(&"piccone", 1)
+	check(DoveSiTrova.testo(&"pietra") == "Roccia", "col piccone di ferro resta solo il posto (%s)" % DoveSiTrova.testo(&"pietra"))
+	check(DoveSiTrova.testo(&"corazza_di_pelle") == "Banco da lavoro: 2 Pelle di lupo, 6 Osso di draugr", "quello che si crea dice gli ingredienti (%s)" % DoveSiTrova.testo(&"corazza_di_pelle"))
+	check(DoveSiTrova.testo(&"oggetto_inventato").is_empty(), "un oggetto senza fonti non inventa niente")
+	# Ogni cosa che un incarico chiede di portare o indossare ha la sua indicazione.
+	for id: StringName in Incarichi.tutti():
+		for obiettivo: Dictionary in Incarichi.dati(id).get("obiettivi", []):
+			if str(obiettivo.get("tipo", "")) in ["consegna", "indossa"]:
+				check(not DoveSiTrova.testo(StringName(str(obiettivo["oggetto"]))).is_empty(), "%s: si sa dove trovare %s" % [id, obiettivo["oggetto"]])
+	Incarichi.accetta(&"legna_e_ferro")
+	var righe: Array = Incarichi.avanzamento(&"legna_e_ferro")
+	check(str(righe[0]["dove"]).begins_with("Dove: Abete") and str(righe[1]["dove"]) == "Dove: Roccia", "avanzamento(): ogni obiettivo ha il suo \"dove\" (%s | %s)" % [righe[0]["dove"], righe[1]["dove"]])
+	check(Incarichi.testo_seguito().contains("\nDove: Abete"), "a schermo, sotto l'obiettivo, c'è dove andare (%s)" % Incarichi.testo_seguito().replace("\n", " / "))
+	GameState.inventory.add_item_by_id(&"legno", 6)
+	check(Incarichi.testo_seguito().contains("Pietra") and Incarichi.testo_seguito().contains("\nDove: Roccia"), "finita la legna l'indicazione passa alla pietra")
+	GameState.inventory.add_item_by_id(&"pietra", 4)
+	check(not Incarichi.testo_seguito().contains("Dove:"), "pronto da consegnare: niente \"dove\", si torna alla bacheca")
+
+
 func _test_seguito() -> void:
 	print("Incarico seguito: cosa fare adesso")
 	GameState.new_game()
@@ -266,9 +296,9 @@ func _test_seguito() -> void:
 	Incarichi.nuova_partita()
 	check(Incarichi.seguito() == &"" and Incarichi.testo_seguito() == "Vai alla bacheca del campo: Hjalda ha un incarico per te", "senza incarichi presi il gioco manda da chi ne ha uno (%s)" % Incarichi.testo_seguito())
 	Incarichi.accetta(&"legna_e_ferro")
-	check(Incarichi.seguito() == &"legna_e_ferro" and Incarichi.testo_seguito() == "Legna e pietra per la fucina: Porta Legno 0/6", "incarico preso: primo obiettivo con il conteggio (%s)" % Incarichi.testo_seguito())
+	check(Incarichi.seguito() == &"legna_e_ferro" and Incarichi.testo_seguito().begins_with("Legna e pietra per la fucina: Porta Legno 0/6"), "incarico preso: primo obiettivo con il conteggio (%s)" % Incarichi.testo_seguito())
 	GameState.inventory.add_item_by_id(&"legno", 6)
-	check(Incarichi.testo_seguito() == "Legna e pietra per la fucina: Porta Pietra 0/4", "finito un obiettivo si passa al successivo (%s)" % Incarichi.testo_seguito())
+	check(Incarichi.testo_seguito().begins_with("Legna e pietra per la fucina: Porta Pietra 0/4"), "finito un obiettivo si passa al successivo (%s)" % Incarichi.testo_seguito())
 	Incarichi.reputazione["hjalda"] = 2
 	Incarichi.accetta(&"il_forziere_dello_jarl")
 	check(Incarichi.seguito() == &"legna_e_ferro", "con un secondario preso si segue comunque la catena")

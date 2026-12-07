@@ -144,7 +144,7 @@ func avanzamento(id: StringName) -> Array:
 	for i: int in obiettivi.size():
 		var obiettivo: Dictionary = obiettivi[i]
 		var richiesti: int = int(obiettivo.get("quantita", 1))
-		elenco.append({"testo": _testo_obiettivo(obiettivo), "fatti": mini(_fatti(nome, i, obiettivo), richiesti), "richiesti": richiesti})
+		elenco.append({"testo": _testo_obiettivo(obiettivo), "fatti": mini(_fatti(nome, i, obiettivo), richiesti), "richiesti": richiesti, "dove": _dove(obiettivo)})
 	return elenco
 
 
@@ -223,8 +223,19 @@ func testo_seguito() -> String:
 		return "%s: consegna alla bacheca del campo" % titolo
 	for voce: Dictionary in avanzamento(id):
 		if int(voce["fatti"]) < int(voce["richiesti"]):
-			return "%s: %s %d/%d" % [titolo, str(voce["testo"]).replace(": ", " "), int(voce["fatti"]), int(voce["richiesti"])]
+			var riga: String = "%s: %s %d/%d" % [titolo, str(voce["testo"]).replace(": ", " "), int(voce["fatti"]), int(voce["richiesti"])]
+			return riga if str(voce["dove"]).is_empty() else "%s\n%s" % [riga, voce["dove"]]
 	return titolo
+
+
+## "Dove si trova" di un obiettivo: da dove arriva l'oggetto da portare, o cosa serve al banco per crearlo.
+func _dove(obiettivo: Dictionary) -> String:
+	if not (str(obiettivo.get("tipo", "")) in ["consegna", "indossa"]):
+		return ""
+	var dove: String = DoveSiTrova.testo(StringName(str(obiettivo.get("oggetto", ""))))
+	if dove.is_empty() or dove.begins_with("Banco"):
+		return dove
+	return "Dove: %s" % dove
 
 
 func _annuncia_consegna(incarico: Dictionary, ricompense: Dictionary) -> void:

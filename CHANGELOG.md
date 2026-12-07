@@ -22,6 +22,21 @@
 
 ## Storia
 
+## [0.39.0] 2026-12-07 — Dove si trova
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- Progressione guidata, passo 4 del piano: sotto l'obiettivo a schermo e nella bacheca ogni cosa da portare dice **dove si trova**. Esempi: "Dove: Lupo, Sacco del viandante" per le pelli, "Dove: Abete (serve Accetta di ferro), Cassa di legno" per la legna finché l'accetta manca, "Banco da lavoro: 2 Pelle di lupo, 6 Osso di draugr" per la corazza da indossare. Quando l'incarico è pronto l'indicazione sparisce e resta "consegna alla bacheca del campo".
+- Le indicazioni non sono scritte a mano: `DoveSiTrova` (`scripts/systems/dove_si_trova.gd`) le ricava da nodi di raccolta, bottino di nemici e contenitori e ricette, quindi restano giuste quando cambiano le tabelle. Mostra al massimo due fonti, la più sicura per prima; un boss conta solo per quello che lascia sempre (la chiave della cripta).
+- `Incarichi.avanzamento()` ha il campo `dove` per ogni obiettivo. `DoveSiTrova.testo(id)` è pronto anche per il banco (ingrediente mancante), che resta lavoro dell'interfaccia.
+- Nessun numero di gioco cambia: solo testi.
+
+### Test eseguiti
+- Test headless: incarichi 132 (16 nuovi: fonti di pelli, ossa, chiave, pietra con e senza piccone, oggetti creati al banco, ogni oggetto chiesto da un incarico ha la sua indicazione, testo a schermo che segue l'obiettivo), interfaccia 39, tutorial 29, spedizione 276, sistemi 206: tutti a 0 falliti.
+- Schermate in gioco guardate in locale: riquadro dell'obiettivo su due righe e bacheca con la riga "Dove" sotto ogni obiettivo.
+- Bot playtest non rilanciato: non cambiano combattimento, bottino, raccolta, ricette né numeri.
+
 ## [0.38.0] 2026-12-07 — Draugr arciere nella Gola
 
 **Autore**: Lorenzo Belli con Claude Code
