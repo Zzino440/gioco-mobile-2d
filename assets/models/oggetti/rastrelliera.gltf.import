@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://rnskkdhfo23t"
-path="res://.godot/imported/Torch_Metal.gltf-3b795bb65a947124dc4e1e79b6eece37.scn"
+uid="uid://di727odmgyprx"
+path="res://.godot/imported/rastrelliera.gltf-0d992ffd79eb966c413028f567343fe7.scn"
 
 [deps]
 
-source_file="res://assets/models/oggetti/Torch_Metal.gltf"
-dest_files=["res://.godot/imported/Torch_Metal.gltf-3b795bb65a947124dc4e1e79b6eece37.scn"]
+source_file="res://assets/models/oggetti/rastrelliera.gltf"
+dest_files=["res://.godot/imported/rastrelliera.gltf-0d992ffd79eb966c413028f567343fe7.scn"]
 
 [params]
 

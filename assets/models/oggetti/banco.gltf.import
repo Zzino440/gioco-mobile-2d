@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://wcnhmx1uy11d"
-path="res://.godot/imported/WeaponStand.gltf-0976aa7d19f0b3c287a3c99dd394939d.scn"
+uid="uid://hct2flmoe4b7"
+path="res://.godot/imported/banco.gltf-c7390269b88ad419cd215279b01de343.scn"
 
 [deps]
 
-source_file="res://assets/models/oggetti/WeaponStand.gltf"
-dest_files=["res://.godot/imported/WeaponStand.gltf-0976aa7d19f0b3c287a3c99dd394939d.scn"]
+source_file="res://assets/models/oggetti/banco.gltf"
+dest_files=["res://.godot/imported/banco.gltf-c7390269b88ad419cd215279b01de343.scn"]
 
 [params]
 

@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://b3sb7416g507u"
-path="res://.godot/imported/Workbench.gltf-dbbce18f5ebea2936321e1e6ad15f10f.scn"
+uid="uid://ckygxfrf4386f"
+path="res://.godot/imported/torcia.gltf-3ed878bad2d4bea9b2ba575080959d41.scn"
 
 [deps]
 
-source_file="res://assets/models/oggetti/Workbench.gltf"
-dest_files=["res://.godot/imported/Workbench.gltf-dbbce18f5ebea2936321e1e6ad15f10f.scn"]
+source_file="res://assets/models/oggetti/torcia.gltf"
+dest_files=["res://.godot/imported/torcia.gltf-3ed878bad2d4bea9b2ba575080959d41.scn"]
 
 [params]
 

@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://b0rp38g1p8hjw"
-path="res://.godot/imported/Anvil_Log.gltf-af42d2de2d89975abeff8efb0b4e802a.scn"
+uid="uid://he5ayuom1iat"
+path="res://.godot/imported/incudine.gltf-281487a3bc4c269712dc778a37beb771.scn"
 
 [deps]
 
-source_file="res://assets/models/oggetti/Anvil_Log.gltf"
-dest_files=["res://.godot/imported/Anvil_Log.gltf-af42d2de2d89975abeff8efb0b4e802a.scn"]
+source_file="res://assets/models/oggetti/incudine.gltf"
+dest_files=["res://.godot/imported/incudine.gltf-281487a3bc4c269712dc778a37beb771.scn"]
 
 [params]
 

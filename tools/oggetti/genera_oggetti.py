@@ -449,6 +449,126 @@ def tavolo() -> Forma:
 	return forma
 
 
+def _trave(forma: Forma, da: tuple, a: tuple, mezza_a: float, mezza_b: float = 0.0, teste: bool = True) -> None:
+	"""Trave squadrata tra due punti qualsiasi (gambe, traversi, pioli)."""
+	p0, p1 = np.array(da, dtype=float), np.array(a, dtype=float)
+	asse = p1 - p0
+	lunga = float(np.linalg.norm(asse))
+	giro = math.atan2(asse[1], asse[0]) if math.hypot(asse[0], asse[1]) > 1e-6 else 0.0
+	piega = math.atan2(math.hypot(asse[0], asse[1]), asse[2])
+	blocco(forma, tuple((p0 + p1) / 2), (mezza_a, mezza_b or mezza_a, lunga / 2), ASSI, giro, piega, senza=() if teste else ("su", "giu"), larga_u=1.0 / 6.0)
+
+
+def _ferro_uv(u0: float, v0: float, u1: float, v1: float) -> list:
+	"""Un pezzo liscio del ferro, lontano dalle borchie."""
+	return [_uv(FERRO, 0.02 + 0.08 * u0, 0.62 + 0.3 * v0), _uv(FERRO, 0.02 + 0.08 * u1, 0.62 + 0.3 * v0), _uv(FERRO, 0.02 + 0.08 * u1, 0.62 + 0.3 * v1), _uv(FERRO, 0.02 + 0.08 * u0, 0.62 + 0.3 * v1)]
+
+
+def incudine() -> Forma:
+	"""Incudine su un ceppo: il ceppo è un tronco segato con una fascia di ferro, l'incudine un pezzo solo
+	(piede, vita stretta, piano e corno). 0,85 x 0,75 x 0,95 m."""
+	forma = Forma()
+	LATI = 12
+	rng = random.Random(4)
+	# ceppo: tronco appena irregolare, più largo alla base
+	quote = [0.0, 0.12, 0.5, 0.55]
+	raggi = [0.37, 0.34, 0.32, 0.305]
+	storto = [1.0 + rng.uniform(-0.05, 0.05) for _ in range(LATI)]
+	anelli = []
+	for z, r in zip(quote, raggi):
+		anelli.append([forma.vertice((r * storto[k] * math.cos(k / LATI * math.tau), r * storto[k] * math.sin(k / LATI * math.tau), z)) for k in range(LATI)])
+	for i in range(3):
+		_fascia(forma, anelli[i], anelli[i + 1], ASSI, quote[i] / 0.55, quote[i + 1] / 0.55, 2.0)
+	_disco(forma, anelli[-1], 0.55, 0.3, COPERCHIO, quanto=0.42)
+	a = _anello(forma, 0.36, 0.335, LATI)
+	b = _anello(forma, 0.44, 0.33, LATI)
+	_fascia(forma, a, b, FERRO, 0.1, 0.9, 2.0)
+	# incudine: sezioni rettangolari impilate (quota, x dietro, x davanti, mezza larghezza)
+	sezioni = [(0.55, -0.2, 0.2, 0.125), (0.61, -0.2, 0.2, 0.125), (0.67, -0.1, 0.1, 0.065), (0.79, -0.1, 0.1, 0.065), (0.85, -0.27, 0.2, 0.09), (0.94, -0.29, 0.2, 0.095)]
+	righe = []
+	for z, x0, x1, hy in sezioni:
+		righe.append([forma.vertice(q) for q in ((x0, -hy, z), (x1, -hy, z), (x1, hy, z), (x0, hy, z))])
+	for i in range(len(sezioni) - 1):
+		for k in range(4):
+			if i == len(sezioni) - 2 and k == 1:
+				continue  # da questa faccia parte il corno
+			k2 = (k + 1) % 4
+			forma.faccia((righe[i][k], righe[i][k2], righe[i + 1][k2], righe[i + 1][k]), _ferro_uv(k / 4, i / 5, (k + 1) / 4, (i + 1) / 5))
+	forma.faccia(righe[-1], _ferro_uv(0, 0.2, 1, 0.8))
+	# corno: a punta, in continuità col piano
+	punta = forma.vertice((0.5, 0.0, 0.925))
+	base = [righe[-2][1], righe[-2][2], righe[-1][2], righe[-1][1]]
+	for k in range(4):
+		k2 = (k + 1) % 4
+		forma.faccia((base[k], base[k2], punta), _ferro_uv(0, 0, 1, 1)[:3])
+	return forma
+
+
+def torcia() -> Forma:
+	"""Torcia da campo: palo piantato a terra, coppa di ferro battuto e testa di stracci bruciati. Alta 1,45 m."""
+	forma = Forma()
+	LATI = 8
+	quote = [0.0, 0.5, 1.22]
+	raggi = [0.05, 0.04, 0.036]
+	anelli = [[forma.vertice((r * math.cos(k / LATI * math.tau) + 0.02 * (z / 1.2) ** 2, r * math.sin(k / LATI * math.tau), z)) for k in range(LATI)] for z, r in zip(quote, raggi)]
+	for i in range(2):
+		_fascia(forma, anelli[i], anelli[i + 1], ASSI, quote[i] / 1.3, quote[i + 1] / 1.3, 1.0 / 3.0)
+	c = (0.02, 0.0)
+	coppa = [(1.16, 0.045), (1.2, 0.07), (1.3, 0.1), (1.33, 0.105)]
+	giri = [_anello(forma, z, r, LATI, c) for z, r in coppa]
+	for i in range(3):
+		_fascia(forma, giri[i], giri[i + 1], FERRO, i / 3, (i + 1) / 3, 2.0)
+	# sotto della coppa e testa bruciata che spunta
+	sotto = forma.vertice((c[0], c[1], 1.15))
+	for k in range(LATI):
+		forma.faccia((giri[0][(k + 1) % LATI], giri[0][k], sotto), _ferro_uv(0, 0, 1, 1)[:3])
+	dentro = _anello(forma, 1.33, 0.085, LATI, c)
+	_fascia(forma, giri[-1], dentro, FERRO, 0.8, 1.0, 2.0)
+	testa = _anello(forma, 1.4, 0.06, LATI, c)
+	for k in range(LATI):
+		k2 = (k + 1) % LATI
+		forma.faccia((dentro[k], dentro[k2], testa[k2], testa[k]), [_uv(FERRO, 0.02, 0.3), _uv(FERRO, 0.08, 0.3), _uv(FERRO, 0.08, 0.5), _uv(FERRO, 0.02, 0.5)])
+	cima = forma.vertice((c[0], c[1], 1.45))
+	for k in range(LATI):
+		forma.faccia((testa[k], testa[(k + 1) % LATI], cima), [_uv(FERRO, 0.02, 0.3), _uv(FERRO, 0.08, 0.3), _uv(FERRO, 0.05, 0.5)])
+	return forma
+
+
+def banco() -> Forma:
+	"""Banco da lavoro: piano spesso di quattro assi, gambe robuste, ripiano basso e una morsa di ferro. 2,0 x 1,0 x 0,9 m."""
+	forma = Forma()
+	alto, spesso = 0.9, 0.09
+	_piano(forma, 2.0, 1.0, alto, spesso, 4)
+	for sx in (-1, 1):
+		for sy in (-1, 1):
+			_trave(forma, (sx * 0.85, sy * 0.4, 0.0), (sx * 0.85, sy * 0.4, alto - spesso), 0.055, teste=False)
+		_trave(forma, (sx * 0.85, -0.4, 0.3), (sx * 0.85, 0.4, 0.3), 0.04, 0.03, teste=False)
+	_piano(forma, 1.74, 0.78, 0.36, 0.04, 3)
+	_trave(forma, (-0.85, 0.4, alto - spesso - 0.07), (0.85, 0.4, alto - spesso - 0.07), 0.05, 0.02, teste=False)
+	_trave(forma, (-0.85, -0.4, alto - spesso - 0.07), (0.85, -0.4, alto - spesso - 0.07), 0.05, 0.02, teste=False)
+	# morsa: due ganasce di ferro sul bordo del piano
+	blocco(forma, (0.6, -0.36, alto + 0.07), (0.1, 0.03, 0.07), FERRO, senza=("giu",), larga_u=0.1)
+	blocco(forma, (0.6, -0.445, alto + 0.06), (0.085, 0.025, 0.06), FERRO, senza=("giu",), larga_u=0.1)
+	blocco(forma, (0.6, -0.4, alto + 0.03), (0.03, 0.06, 0.03), FERRO, senza=("giu", "y+", "y-"), larga_u=0.1)
+	return forma
+
+
+def rastrelliera() -> Forma:
+	"""Rastrelliera per le armi: due cavalletti ad A, il corrente in alto e due traversi con le tacche. 1,4 x 0,9 x 1,1 m."""
+	forma = Forma()
+	alto, mezza_l, apre = 1.1, 0.62, 0.42
+	for sx in (-1, 1):
+		x = sx * mezza_l
+		for sy in (-1, 1):
+			_trave(forma, (x, sy * apre, 0.0), (x, sy * 0.03, alto), 0.04, teste=True)
+		_trave(forma, (x, -apre * 0.62, 0.42), (x, apre * 0.62, 0.42), 0.03, 0.025, teste=False)
+	_trave(forma, (-mezza_l - 0.08, 0.0, alto - 0.03), (mezza_l + 0.08, 0.0, alto - 0.03), 0.045)
+	for sy in (-1, 1):
+		_trave(forma, (-mezza_l, sy * apre * 0.62, 0.42), (mezza_l, sy * apre * 0.62, 0.42), 0.035, 0.028, teste=False)
+		_trave(forma, (-mezza_l, sy * apre * 0.88, 0.14), (mezza_l, sy * apre * 0.88, 0.14), 0.03, 0.025, teste=False)
+	return forma
+
+
 MODELLI = {
 	"cassa": (cassa, 40.0),
 	"barile": (barile, 35.0),
@@ -457,6 +577,10 @@ MODELLI = {
 	"sgabello": (sgabello, 40.0),
 	"panca": (panca, 40.0),
 	"tavolo": (tavolo, 40.0),
+	"incudine": (incudine, 40.0),
+	"torcia": (torcia, 40.0),
+	"banco": (banco, 40.0),
+	"rastrelliera": (rastrelliera, 40.0),
 }
 
 
