@@ -10,7 +10,7 @@ extends Node3D
 ## Costo grafico: tre sassi senza ombra, disegnati solo da vicino (`VISTA`).
 
 const GRUPPO: StringName = &"segreti"
-const SASSO: PackedScene = preload("res://assets/models/natura/Pebble_Round_1.gltf")
+const SASSO: PackedScene = preload("res://assets/models/natura/sasso_1.gltf")
 ## Oltre questa distanza l'ometto non viene disegnato.
 const VISTA: float = 26.0
 const TROVATO: int = 1

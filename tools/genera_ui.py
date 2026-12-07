@@ -261,7 +261,7 @@ VETRO_PREMUTO = (34, 30, 22, 200)
 
 
 def disco_moderno(nome: str, lato: int, filo: float, premuto: bool = False, buco: bool = False,
-                  fondo=VETRO, colore_filo=ORO) -> None:
+                  fondo=VETRO, colore_filo=ORO, filo_premuto=ORO_CHIARO) -> None:
     """Pulsante rotondo: disco di vetro scuro con un filo d'oro sottile e un'ombra morbida."""
     sc = 4
     L = lato * sc
@@ -278,7 +278,7 @@ def disco_moderno(nome: str, lato: int, filo: float, premuto: bool = False, buco
     ImageDraw.Draw(luce).ellipse([c - r * 0.8, c - r * 0.95, c + r * 0.8, c + r * 0.15], fill=(255, 255, 255, 14))
     img.alpha_composite(luce.filter(ImageFilter.GaussianBlur(6 * sc)))
     d = ImageDraw.Draw(img)
-    filo_col = ORO_CHIARO if premuto else colore_filo
+    filo_col = filo_premuto if premuto else colore_filo
     d.ellipse([c - r, c - r, c + r, c + r], outline=filo_col, width=int(filo * sc))
     if buco:
         foro = Image.new("L", (L, L), 255)
@@ -303,7 +303,7 @@ def riquadro_moderno(nome: str, lato: int = 96, premuto: bool = False) -> None:
     _riduci(img, lato, nome)
 
 
-def pillola(nome: str, w: int = 256, h: int = 72, premuto: bool = False) -> None:
+def pillola(nome: str, w: int = 256, h: int = 72, premuto: bool = False, ghiaccio: bool = False) -> None:
     """Pulsante contestuale a pillola ("Forgia", "Saccheggia"): oro pieno, si nota subito."""
     sc = 4
     W, H = w * sc, h * sc
@@ -312,8 +312,11 @@ def pillola(nome: str, w: int = 256, h: int = 72, premuto: bool = False) -> None
     ombra = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     ImageDraw.Draw(ombra).rounded_rectangle([m, m + 2 * sc, W - m, H - m + 2 * sc], (H - 2 * m) // 2, fill=(0, 0, 0, 110))
     img.alpha_composite(ombra.filter(ImageFilter.GaussianBlur(3 * sc)))
-    corpo = sfumatura(W, H, (246, 214, 140, 255) if not premuto else (200, 160, 90, 255),
-                      (206, 160, 86, 255) if not premuto else (170, 128, 64, 255))
+    if ghiaccio:
+        corpo = sfumatura(W, H, (14, 24, 32, 235) if not premuto else (30, 70, 82, 245), (7, 12, 18, 235) if not premuto else (20, 50, 60, 245))
+    else:
+        corpo = sfumatura(W, H, (246, 214, 140, 255) if not premuto else (200, 160, 90, 255),
+                          (206, 160, 86, 255) if not premuto else (170, 128, 64, 255))
     maschera = Image.new("L", (W, H), 0)
     ImageDraw.Draw(maschera).rounded_rectangle([m, m, W - m, H - m], (H - 2 * m) // 2, fill=255)
     img.paste(corpo, (0, 0), maschera)
@@ -321,11 +324,15 @@ def pillola(nome: str, w: int = 256, h: int = 72, premuto: bool = False) -> None
     d = ImageDraw.Draw(img)
     rc = (H - 2 * m) / 2 - 5 * sc
     cx, cy = m + (H - 2 * m) / 2, H / 2
-    d.ellipse([cx - rc, cy - rc, cx + rc, cy + rc], fill=(14, 18, 26, 235))
+    if ghiaccio:
+        d.rounded_rectangle([m, m, W - m, H - m], (H - 2 * m) // 2, outline=ACCENTO, width=int(2 * sc))
+        d.ellipse([cx - rc, cy - rc, cx + rc, cy + rc], fill=(95, 214, 230, 60), outline=ACCENTO, width=int(1.5 * sc))
+    else:
+        d.ellipse([cx - rc, cy - rc, cx + rc, cy + rc], fill=(14, 18, 26, 235))
     img.resize((w, h), Image.LANCZOS).save(os.path.join(CARTELLA, nome))
 
 
-def joystick_moderno(lato: int = 224) -> None:
+def joystick_moderno(lato: int = 224, interno=(240, 214, 150, 60)) -> None:
     sc = 4
     L = lato * sc
     c = L / 2
@@ -334,7 +341,7 @@ def joystick_moderno(lato: int = 224) -> None:
     r = (lato / 2 - 4) * sc
     d.ellipse([c - r, c - r, c + r, c + r], fill=(10, 14, 22, 70), outline=(255, 255, 255, 80), width=int(2.5 * sc))
     ro = r - 10 * sc
-    d.ellipse([c - ro, c - ro, c + ro, c + ro], outline=(240, 214, 150, 60), width=int(1.5 * sc))
+    d.ellipse([c - ro, c - ro, c + ro, c + ro], outline=interno, width=int(1.5 * sc))
     _riduci(img, lato, "joystick_anello.png")
     lato_l = 96
     L = lato_l * sc
@@ -457,18 +464,188 @@ def separatore_moderno(nome: str, w: int = 256, h: int = 24) -> None:
 def _riduci_rett(img: Image.Image, w: int, h: int, nome: str) -> None:
     img.resize((w, h), Image.LANCZOS).save(os.path.join(CARTELLA, nome))
 
+
+# ---------------------------------------------------------------- stile "ghiaccio" (dal 0.43)
+# Ispirato all'impostazione delle schermate di Frostborn (pannelli quasi neri, linee sottili, angoli a squadra,
+# caselle quadrate, scelta in azzurro ghiaccio) ma disegnato da zero qui: nessuna immagine presa dal gioco.
+ACCENTO = (95, 214, 230, 255)
+ACCENTO_TENUE = (95, 214, 230, 90)
+LINEA = (238, 244, 246, 40)
+
+
+def _squadra(d: ImageDraw.ImageDraw, x: float, y: float, lato: float, vx: int, vy: int, colore, spessore: float, dente: float) -> None:
+    """Angolo a squadra con un piccolo rombo all'interno (ornamento originale)."""
+    d.line([(x, y + vy * lato), (x, y), (x + vx * lato, y)], fill=colore, width=int(spessore), joint="curve")
+    rombo(d, x + vx * dente * 2.2, y + vy * dente * 2.2, dente, colore)
+
+
+def pannello_ghiaccio(nome: str, lato: int = 192, fondo=(7, 12, 18, 200), filo=(95, 214, 230, 70), angoli: bool = True) -> None:
+    """Pannello quasi nero, filo sottile e, se `angoli`, squadre azzurre agli angoli."""
+    sc = 4
+    L = lato * sc
+    m = 8 * sc
+    img = Image.new("RGBA", (L, L), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.rectangle([m, m, L - m, L - m], fill=fondo, outline=filo, width=int(1.2 * sc))
+    if angoli:
+        q = 30 * sc
+        for vx, vy, x, y in ((1, 1, m - 2 * sc, m - 2 * sc), (-1, 1, L - m + 2 * sc, m - 2 * sc),
+                             (1, -1, m - 2 * sc, L - m + 2 * sc), (-1, -1, L - m + 2 * sc, L - m + 2 * sc)):
+            _squadra(d, x, y, q, vx, vy, ACCENTO, 2 * sc, 3 * sc)
+    _riduci_rett(img, lato, lato, nome)
+
+
+def pulsante_ghiaccio(nome: str, fondo, filo, premuto: bool = False, w: int = 128, h: int = 96) -> None:
+    """Pulsante a punte smussate (esagono allungato): pieno per l'azione principale, scuro per gli altri."""
+    sc = 4
+    W, H = w * sc, h * sc
+    dy = 2 * sc if premuto else 0
+    img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    x0, x1, y0, y1 = 4 * sc, W - 4 * sc, 6 * sc + dy, H - 12 * sc + dy
+    p = 14 * sc
+    forma = [(x0 + p, y0), (x1 - p, y0), (x1, (y0 + y1) / 2), (x1 - p, y1), (x0 + p, y1), (x0, (y0 + y1) / 2)]
+    if len(fondo) == 2:
+        corpo = sfumatura(W, H, fondo[0], fondo[1])
+        maschera = Image.new("L", (W, H), 0)
+        ImageDraw.Draw(maschera).polygon(forma, fill=255)
+        img.paste(corpo, (0, 0), maschera)
+        d = ImageDraw.Draw(img)
+    else:
+        d.polygon(forma, fill=fondo)
+    d.polygon(forma, outline=filo, width=int(1.5 * sc))
+    _riduci_rett(img, w, h, nome)
+
+
+def slot_ghiaccio(nome: str, scelto: bool = False, lato: int = 96) -> None:
+    """Casella quadrata scura con filo chiaro; scelta = velo e filo azzurro con alone."""
+    sc = 4
+    L = lato * sc
+    m = 5 * sc
+    img = Image.new("RGBA", (L, L), (0, 0, 0, 0))
+    if scelto:
+        alone = Image.new("RGBA", (L, L), (0, 0, 0, 0))
+        ImageDraw.Draw(alone).rectangle([m, m, L - m, L - m], outline=(95, 214, 230, 170), width=5 * sc)
+        img.alpha_composite(alone.filter(ImageFilter.GaussianBlur(3 * sc)))
+    d = ImageDraw.Draw(img)
+    fondo = (40, 92, 106, 235) if scelto else (20, 30, 40, 225)
+    d.rectangle([m, m, L - m, L - m], fill=fondo, outline=ACCENTO if scelto else LINEA, width=int((2 if scelto else 1.2) * sc))
+    _riduci_rett(img, lato, lato, nome)
+
+
+def scheda_ghiaccio(nome: str, attiva: bool, w: int = 128, h: int = 80) -> None:
+    """Scheda in alto: niente fondo; quella attiva ha una riga azzurra sotto con una punta."""
+    sc = 4
+    W, H = w * sc, h * sc
+    img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    if attiva:
+        d.rectangle([4 * sc, 4 * sc, W - 4 * sc, H - 8 * sc], fill=(95, 214, 230, 26))
+        d.line([(10 * sc, H - 7 * sc), (W - 10 * sc, H - 7 * sc)], fill=ACCENTO, width=int(2 * sc))
+        c = W / 2
+        d.polygon([(c - 7 * sc, H - 7 * sc), (c + 7 * sc, H - 7 * sc), (c, H - 14 * sc)], fill=ACCENTO)
+    else:
+        d.line([(10 * sc, H - 7 * sc), (W - 10 * sc, H - 7 * sc)], fill=LINEA, width=int(1 * sc))
+    _riduci_rett(img, w, h, nome)
+
+
+def separatore_ghiaccio(nome: str, w: int = 256, h: int = 24) -> None:
+    img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    c = h // 2
+    for x in range(w):
+        t = 1 - x / w
+        d.point((x, c), fill=(ACCENTO[0], ACCENTO[1], ACCENTO[2], int(200 * t)))
+    rombo(d, 6, c, 3.5, ACCENTO)
+    img.save(os.path.join(CARTELLA, nome))
+
+
+def hud_ghiaccio() -> None:
+    """Comandi in gioco nello stile ghiaccio: dischi scuri e sottili, l'attacco con l'anello azzurro."""
+    # Vetro più trasparente (Lorenzo, 07/12: "stile più trasparente"), come i comandi di Frostborn.
+    fondo = (7, 12, 18, 135)
+    bianco = (238, 244, 246, 90)
+    chiaro = (170, 240, 250, 255)
+    disco_moderno("azione_grande.png", 200, 3.5, fondo=fondo, colore_filo=ACCENTO, filo_premuto=chiaro)
+    disco_moderno("azione_grande_premuto.png", 200, 5, premuto=True, fondo=fondo, colore_filo=ACCENTO, filo_premuto=chiaro)
+    disco_moderno("azione.png", 128, 2, fondo=fondo, colore_filo=bianco, filo_premuto=chiaro)
+    disco_moderno("azione_premuto.png", 128, 3, premuto=True, fondo=fondo, colore_filo=bianco, filo_premuto=chiaro)
+    pillola("pillola.png", ghiaccio=True)
+    pillola("pillola_premuto.png", premuto=True, ghiaccio=True)
+    joystick_moderno(interno=(95, 214, 230, 70))
+
+
+def striscia_ghiaccio(nome: str = "striscia.png", w: int = 256, h: int = 64) -> None:
+    """Notifica a striscia: scuro a sinistra che sfuma nel nulla, con un filo azzurro sul bordo sinistro."""
+    a = numpy.zeros((h, w, 4), dtype=numpy.uint8)
+    x = numpy.linspace(0.0, 1.0, w)
+    alfa = numpy.clip(1.0 - x, 0.0, 1.0) ** 1.4 * 215
+    a[:, :, 0], a[:, :, 1], a[:, :, 2] = 7, 12, 18
+    a[:, :, 3] = alfa[None, :].astype(numpy.uint8)
+    a[:, 0:3, :3] = ACCENTO[:3]
+    a[:, 0:3, 3] = 230
+    Image.fromarray(a, "RGBA").save(os.path.join(CARTELLA, nome))
+
+
+def banner_ghiaccio(nome: str = "banner.png", w: int = 512, h: int = 96) -> None:
+    """Fascia per gli annunci al centro: scura nel mezzo, sfuma ai lati; righe azzurre sopra e sotto."""
+    a = numpy.zeros((h, w, 4), dtype=numpy.uint8)
+    x = numpy.linspace(-1.0, 1.0, w)
+    lati = numpy.clip(1.0 - numpy.abs(x), 0.0, 1.0)
+    alfa = numpy.clip(lati * 2.2, 0.0, 1.0) * 220
+    a[:, :, 0], a[:, :, 1], a[:, :, 2] = 7, 12, 18
+    a[:, :, 3] = alfa[None, :].astype(numpy.uint8)
+    riga = (numpy.clip(lati * 1.6, 0.0, 1.0) * 230).astype(numpy.uint8)
+    for y in (2, 3, h - 4, h - 3):
+        a[y, :, :3] = ACCENTO[:3]
+        a[y, :, 3] = riga
+    Image.fromarray(a, "RGBA").save(os.path.join(CARTELLA, nome))
+
+
+def hud_alto_ghiaccio() -> None:
+    """HUD in alto nello stile ghiaccio: pulsanti tondi di vetro senza cornice, minimappa con anello sottile."""
+    fondo = (7, 12, 18, 125)
+    filo = (238, 244, 246, 60)
+    chiaro = (170, 240, 250, 255)
+    disco_moderno("riquadro.png", 96, 1.5, fondo=fondo, colore_filo=filo, filo_premuto=chiaro)
+    disco_moderno("riquadro_premuto.png", 96, 2.5, premuto=True, fondo=fondo, colore_filo=filo, filo_premuto=chiaro)
+    disco_moderno("mappa.png", 256, 2, buco=True, fondo=fondo, colore_filo=(95, 214, 230, 170))
+    sc = 4
+    lato = 256
+    L = lato * sc
+    c = L / 2
+    r = L / 2 * 0.9
+    img = Image.new("RGBA", (L, L), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.ellipse([c - r, c - r, c + r, c + r], fill=(7, 12, 18, 140))
+    for k in (1, 2):
+        rk = r * k / 3
+        d.ellipse([c - rk, c - rk, c + rk, c + rk], outline=(95, 214, 230, 30), width=2 * sc)
+    _riduci(img, lato, "mappa_fondo.png")
+
+
+def schermate_ghiaccio() -> None:
+    """Cornici delle schermate (zaino, banco, menu, bottino, mappa) nello stile ghiaccio, stessi nomi e margini."""
+    pannello_ghiaccio("pannello.png")
+    pannello_ghiaccio("pannello_semplice.png", fondo=(14, 22, 30, 215), filo=LINEA, angoli=False)
+    pulsante_ghiaccio("pulsante.png", (20, 30, 40, 235), (238, 244, 246, 70))
+    pulsante_ghiaccio("pulsante_premuto.png", (34, 72, 84, 240), ACCENTO, premuto=True)
+    pulsante_ghiaccio("pulsante_spento.png", (24, 28, 32, 200), (238, 244, 246, 28))
+    pulsante_ghiaccio("pulsante_oro.png", ((150, 236, 246, 255), (56, 188, 208, 255)), (200, 248, 252, 255))
+    pulsante_ghiaccio("pulsante_oro_premuto.png", ((70, 190, 208, 255), (44, 150, 168, 255)), (200, 248, 252, 255), premuto=True)
+    slot_ghiaccio("slot.png")
+    slot_ghiaccio("slot_scelto.png", scelto=True)
+    scheda_ghiaccio("scheda.png", False)
+    scheda_ghiaccio("scheda_attiva.png", True)
+    separatore_ghiaccio("separatore.png")
+    striscia_ghiaccio()
+    banner_ghiaccio()
+
+
 def main() -> None:
     os.makedirs(CARTELLA, exist_ok=True)
-    # Schermate (zaino, menu, bottino): nordico moderno come l'HUD.
-    pannello_moderno("pannello.png")
-    pannello_moderno("pannello_semplice.png", fondo=(20, 26, 36, 226), filo=(255, 255, 255, 40))
-    pulsante_moderno("pulsante.png", (44, 54, 70, 245), (26, 33, 46, 245), (198, 160, 96, 140))
-    pulsante_moderno("pulsante_premuto.png", (24, 30, 42, 250), (34, 42, 56, 250), ORO_CHIARO, premuto=True)
-    pulsante_moderno("pulsante_spento.png", (30, 33, 38, 220), (22, 24, 28, 220), (255, 255, 255, 30))
-    pulsante_moderno("pulsante_oro.png", (244, 210, 136, 255), (200, 152, 80, 255), (255, 236, 190, 255))
-    pulsante_moderno("pulsante_oro_premuto.png", (196, 150, 82, 255), (170, 126, 64, 255), (255, 236, 190, 255), premuto=True)
-    slot_moderno("slot.png")
-    slot_moderno("slot_scelto.png", scelto=True)
+    # Schermate: stile ghiaccio (dal 0.43). Le funzioni *_moderno restano per riferimento.
+    schermate_ghiaccio()
     # HUD nordico moderno (vetro scuro e filo d'oro sottile).
     disco_moderno("azione_grande.png", 200, 4)
     disco_moderno("azione_grande_premuto.png", 200, 4, premuto=True)
@@ -481,12 +658,10 @@ def main() -> None:
     pillola("pillola.png")
     pillola("pillola_premuto.png", premuto=True)
     # barra.png non serve più: BarraRisorsa disegna la barra con uno StyleBoxFlat.
-    scheda_moderna("scheda.png", False)
-    scheda_moderna("scheda_attiva.png", True)
-    separatore_moderno("separatore.png")
-    joystick_moderno()
+    hud_ghiaccio()
     minimappa()
     mappa_moderna()
+    hud_alto_ghiaccio()
 
 
 if __name__ == "__main__":

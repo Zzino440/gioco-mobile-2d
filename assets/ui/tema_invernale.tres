@@ -1,7 +1,7 @@
 [gd_resource type="Theme" load_steps=39 format=3]
 
-[ext_resource type="FontFile" path="res://assets/fonts/AlegreyaSans-Bold.ttf" id="1_testo"]
-[ext_resource type="FontFile" path="res://assets/fonts/Cinzel.ttf" id="2_titoli"]
+[ext_resource type="FontFile" path="res://assets/fonts/BarlowCondensed-SemiBold.ttf" id="1_testo"]
+[ext_resource type="FontFile" path="res://assets/fonts/Oswald.ttf" id="2_titoli"]
 [ext_resource type="Texture2D" path="res://assets/ui/cornici/pannello.png" id="3_pannello"]
 [ext_resource type="Texture2D" path="res://assets/ui/cornici/pannello_semplice.png" id="4_semplice"]
 [ext_resource type="Texture2D" path="res://assets/ui/cornici/pulsante.png" id="5_pulsante"]
@@ -18,8 +18,9 @@
 [sub_resource type="FontVariation" id="FontVariation_titoli"]
 base_font = ExtResource("2_titoli")
 variation_opentype = {
-2003265652: 700
+2003265652: 500
 }
+spacing_glyph = 1
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_pannello"]
 content_margin_left = 44.0
@@ -193,7 +194,7 @@ corner_radius_bottom_left = 6
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_slider_pieno"]
 content_margin_top = 8.0
 content_margin_bottom = 8.0
-bg_color = Color(0.78, 0.63, 0.38, 1)
+bg_color = Color(0.37, 0.84, 0.9, 1)
 corner_radius_top_left = 6
 corner_radius_top_right = 6
 corner_radius_bottom_right = 6
@@ -201,7 +202,7 @@ corner_radius_bottom_left = 6
 
 [sub_resource type="Gradient" id="Gradient_manopola"]
 offsets = PackedFloat32Array(0, 0.5, 0.62, 0.72)
-colors = PackedColorArray(1, 0.9, 0.62, 1, 0.78, 0.6, 0.32, 1, 0.1, 0.12, 0.15, 1, 0.1, 0.12, 0.15, 0)
+colors = PackedColorArray(0.85, 0.98, 1, 1, 0.37, 0.84, 0.9, 1, 0.1, 0.12, 0.15, 1, 0.1, 0.12, 0.15, 0)
 
 [sub_resource type="GradientTexture2D" id="GradientTexture2D_manopola"]
 gradient = SubResource("Gradient_manopola")
@@ -219,9 +220,9 @@ corner_radius_bottom_right = 4
 corner_radius_bottom_left = 4
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_barra_piena"]
-bg_color = Color(0.78, 0.63, 0.38, 1)
+bg_color = Color(0.37, 0.84, 0.9, 1)
 border_width_bottom = 3
-border_color = Color(0.45, 0.33, 0.17, 1)
+border_color = Color(0.16, 0.45, 0.52, 1)
 corner_radius_top_left = 4
 corner_radius_top_right = 4
 corner_radius_bottom_right = 4
@@ -239,7 +240,7 @@ corner_radius_bottom_left = 4
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_scroll_manopola"]
 content_margin_left = 6.0
 content_margin_right = 6.0
-bg_color = Color(0.62, 0.5, 0.3, 1)
+bg_color = Color(0.3, 0.62, 0.68, 1)
 corner_radius_top_left = 4
 corner_radius_top_right = 4
 corner_radius_bottom_right = 4
@@ -248,13 +249,13 @@ corner_radius_bottom_left = 4
 [resource]
 default_font = ExtResource("1_testo")
 default_font_size = 28
-Button/colors/font_color = Color(0.93, 0.9, 0.82, 1)
+Button/colors/font_color = Color(0.93, 0.96, 0.97, 1)
 Button/colors/font_disabled_color = Color(0.5, 0.52, 0.55, 1)
-Button/colors/font_focus_color = Color(1, 0.97, 0.9, 1)
-Button/colors/font_hover_color = Color(1, 0.97, 0.9, 1)
-Button/colors/font_hover_pressed_color = Color(0.98, 0.86, 0.6, 1)
+Button/colors/font_focus_color = Color(1, 1, 1, 1)
+Button/colors/font_hover_color = Color(1, 1, 1, 1)
+Button/colors/font_hover_pressed_color = Color(0.6, 0.9, 0.95, 1)
 Button/colors/font_outline_color = Color(0.03, 0.04, 0.06, 1)
-Button/colors/font_pressed_color = Color(0.98, 0.86, 0.6, 1)
+Button/colors/font_pressed_color = Color(0.6, 0.9, 0.95, 1)
 Button/constants/h_separation = 14
 Button/constants/icon_max_width = 48
 Button/constants/outline_size = 6
@@ -266,13 +267,13 @@ Button/styles/hover_pressed = SubResource("StyleBoxTexture_premuto")
 Button/styles/normal = SubResource("StyleBoxTexture_pulsante")
 Button/styles/pressed = SubResource("StyleBoxTexture_premuto")
 HSeparator/styles/separator = SubResource("StyleBoxTexture_separatore")
-HSeparator/constants/separation = 24
+HSeparator/constants/separation = 14
 HSlider/icons/grabber = SubResource("GradientTexture2D_manopola")
 HSlider/icons/grabber_highlight = SubResource("GradientTexture2D_manopola")
 HSlider/styles/grabber_area = SubResource("StyleBoxFlat_slider_pieno")
 HSlider/styles/grabber_area_highlight = SubResource("StyleBoxFlat_slider_pieno")
 HSlider/styles/slider = SubResource("StyleBoxFlat_slider")
-Label/colors/font_color = Color(0.93, 0.9, 0.82, 1)
+Label/colors/font_color = Color(0.93, 0.96, 0.97, 1)
 Label/colors/font_outline_color = Color(0.02, 0.03, 0.05, 1)
 Label/colors/font_shadow_color = Color(0, 0, 0, 0.55)
 Label/constants/outline_size = 4
@@ -284,24 +285,24 @@ PannelloSemplice/styles/panel = SubResource("StyleBoxTexture_semplice")
 ProgressBar/styles/background = SubResource("StyleBoxFlat_barra_fondo")
 ProgressBar/styles/fill = SubResource("StyleBoxFlat_barra_piena")
 PulsanteOro/base_type = &"Button"
-PulsanteOro/colors/font_color = Color(0.13, 0.08, 0.03, 1)
-PulsanteOro/colors/font_focus_color = Color(0.13, 0.08, 0.03, 1)
-PulsanteOro/colors/font_hover_color = Color(0.08, 0.05, 0.02, 1)
-PulsanteOro/colors/font_outline_color = Color(1, 0.88, 0.62, 0.6)
-PulsanteOro/colors/font_pressed_color = Color(1, 0.92, 0.72, 1)
+PulsanteOro/colors/font_color = Color(0.02, 0.13, 0.16, 1)
+PulsanteOro/colors/font_focus_color = Color(0.02, 0.13, 0.16, 1)
+PulsanteOro/colors/font_hover_color = Color(0.01, 0.09, 0.11, 1)
+PulsanteOro/colors/font_outline_color = Color(0.8, 0.97, 1, 0.5)
+PulsanteOro/colors/font_pressed_color = Color(0.02, 0.13, 0.16, 1)
 PulsanteOro/constants/outline_size = 2
 PulsanteOro/styles/hover = SubResource("StyleBoxTexture_oro_su")
 PulsanteOro/styles/normal = SubResource("StyleBoxTexture_oro")
 PulsanteOro/styles/pressed = SubResource("StyleBoxTexture_oro_premuto")
-RichTextLabel/colors/default_color = Color(0.93, 0.9, 0.82, 1)
+RichTextLabel/colors/default_color = Color(0.93, 0.96, 0.97, 1)
 RichTextLabel/colors/font_outline_color = Color(0.02, 0.03, 0.05, 1)
 RichTextLabel/constants/outline_size = 4
 RichTextLabel/fonts/normal_font = ExtResource("1_testo")
 Scheda/base_type = &"Button"
-Scheda/colors/font_color = Color(0.66, 0.68, 0.7, 1)
-Scheda/colors/font_hover_color = Color(0.9, 0.88, 0.82, 1)
-Scheda/colors/font_pressed_color = Color(0.98, 0.86, 0.6, 1)
-Scheda/colors/font_hover_pressed_color = Color(0.98, 0.86, 0.6, 1)
+Scheda/colors/font_color = Color(0.58, 0.65, 0.7, 1)
+Scheda/colors/font_hover_color = Color(0.93, 0.96, 0.97, 1)
+Scheda/colors/font_pressed_color = Color(0.37, 0.84, 0.9, 1)
+Scheda/colors/font_hover_pressed_color = Color(0.37, 0.84, 0.9, 1)
 Scheda/font_sizes/font_size = 28
 Scheda/styles/hover = SubResource("StyleBoxTexture_scheda")
 Scheda/styles/hover_pressed = SubResource("StyleBoxTexture_scheda_attiva")
@@ -316,14 +317,14 @@ Slot/styles/hover_pressed = SubResource("StyleBoxTexture_slot_scelto")
 Slot/styles/normal = SubResource("StyleBoxTexture_slot")
 Slot/styles/pressed = SubResource("StyleBoxTexture_slot_scelto")
 Titolo/base_type = &"Label"
-Titolo/colors/font_color = Color(0.94, 0.8, 0.52, 1)
-Titolo/colors/font_outline_color = Color(0.06, 0.04, 0.02, 1)
-Titolo/constants/outline_size = 8
+Titolo/colors/font_color = Color(0.95, 0.97, 0.98, 1)
+Titolo/colors/font_outline_color = Color(0.02, 0.04, 0.06, 1)
+Titolo/constants/outline_size = 4
 Titolo/constants/shadow_offset_y = 4
 Titolo/font_sizes/font_size = 44
 Titolo/fonts/font = SubResource("FontVariation_titoli")
 Sottotitolo/base_type = &"Label"
-Sottotitolo/colors/font_color = Color(0.7, 0.78, 0.84, 1)
+Sottotitolo/colors/font_color = Color(0.58, 0.65, 0.7, 1)
 Sottotitolo/font_sizes/font_size = 24
 VScrollBar/styles/grabber = SubResource("StyleBoxFlat_scroll_manopola")
 VScrollBar/styles/grabber_highlight = SubResource("StyleBoxFlat_scroll_manopola")

@@ -70,7 +70,7 @@ Una voce in `nodi.json` → `nodi`:
 	"resa": [["rame_grezzo", 2, 3], ["pietra", 1, 1]],
 	"luminosa": { "probabilita": 0.25, "moltiplica": 2, "extra": [["frammento_runico", 1, 1, 0.35]] },
 	"suono": "pietra", "colore_scaglie": [0.95, 0.55, 0.3], "colore_vena": [0.85, 0.45, 0.2],
-	"forma": "vena", "neve": { "quantita": 0.2, "tinta": [0.5, 0.53, 0.6] }, "modelli": ["natura/Rock_Medium_2.gltf"], "scala": 0.9, "raggio": 1.0
+	"forma": "vena", "neve": { "quantita": 0.2, "tinta": [0.5, 0.53, 0.6] }, "modelli": ["natura/masso_2.gltf"], "scala": 0.9, "raggio": 1.0
 }
 ```
 

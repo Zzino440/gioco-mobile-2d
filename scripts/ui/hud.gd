@@ -11,22 +11,28 @@ extends CanvasLayer
 ##     func interagisci(giocatore: Node3D) -> void: ...
 
 ## Distanza del centro del pulsante d'attacco dai bordi (la usano anche le prove automatiche).
-const MARGIN := Vector2(190, 170)
+## Stile Frostborn (dal 0.43): gruppo compatto nell'angolo, attacco più piccolo con l'arma indossata.
+const MARGIN := Vector2(158, 146)
+## Il pulsante d'attacco è disegnato a 200 px: lo si mostra a 160.
+const SCALA_ATTACCO: float = 0.8
+## I pulsanti piccoli (128 px) a 104.
+const SCALA_PICCOLI: float = 0.82
 ## Posizione degli altri pulsanti rispetto al centro del pulsante d'attacco.
-const OFFSET_SCHIVATA := Vector2(-180, 40)
-const OFFSET_POZIONE := Vector2(-140, -130)
-const OFFSET_INTERAGISCI := Vector2(-20, -230)
+const OFFSET_SCHIVATA := Vector2(-150, 42)
+const OFFSET_POZIONE := Vector2(-256, 62)
+const OFFSET_INTERAGISCI := Vector2(-60, -262)
 ## Tasti delle abilità (autoload Abilita): azione di input, nodo, posizione. La prima a ventaglio tra schivata e
 ## pozione, la seconda più a sinistra, accanto alla schivata.
 const TASTI_ABILITA: Array = [
-	[&"abilita_1", ^"AbilitaButton", Vector2(-262, -52)],
-	[&"abilita_2", ^"Abilita2Button", Vector2(-306, 64)],
+	[&"abilita_1", ^"AbilitaButton", Vector2(-138, -98)],
+	[&"abilita_2", ^"Abilita2Button", Vector2(-30, -160)],
 ]
 const RAGGIO_INTERAZIONE_PREDEFINITO: float = 2.5
 ## Altezza del segno sopra l'oggetto con cui si può interagire, in metri.
 const ALTEZZA_SEGNO: float = 2.3
 const SEGNO_DISCO: Texture2D = preload("res://assets/ui/cornici/azione.png")
 const SEGNO_ICONA: Texture2D = preload("res://assets/ui/icone/mano.svg")
+const ICONA_SPADA: Texture2D = preload("res://assets/ui/icone/spada.svg")
 
 @onready var joystick: TouchJoystick = $TouchJoystick
 @onready var attack_button: TouchScreenButton = $AttackButton
@@ -48,6 +54,9 @@ var _abilita_spicchi: Array[Node2D] = []
 var _abilita_valori: PackedFloat32Array = PackedFloat32Array()
 var _controllo_abilita: float = 0.0
 var _tempo: float = 0.0
+## Secondi che mancano, scritti al centro dei tasti abilità mentre si ricaricano.
+var _abilita_secondi: Array[Label] = []
+var _icona_attacco: Sprite2D
 
 
 func _ready() -> void:
@@ -60,6 +69,17 @@ func _ready() -> void:
 	else:
 		potion_button.pressed.connect(_usa_pozione)
 	interact_button.visible = false
+	attack_button.scale = Vector2.ONE * SCALA_ATTACCO
+	for p: TouchScreenButton in [dodge_button, potion_button, abilita_pulsante(0), abilita_pulsante(1)]:
+		if p != null:
+			p.scale = Vector2.ONE * SCALA_PICCOLI
+	for p: TouchScreenButton in [attack_button, dodge_button, potion_button, interact_button, abilita_pulsante(0), abilita_pulsante(1)]:
+		if p != null:
+			_collega_tocco(p)
+	_icona_attacco = attack_button.get_node(^"Icona") as Sprite2D
+	Spedizione.equipaggiamento_cambiato.connect(func(_slot: StringName) -> void: _aggiorna_arma())
+	_aggiorna_arma()
+	_layout()
 	_crea_segno()
 	_ricarica = Node2D.new()
 	_ricarica.position = dodge_button.texture_normal.get_size() / 2.0
@@ -71,6 +91,15 @@ func _ready() -> void:
 		spicchio.position = pulsante.texture_normal.get_size() / 2.0
 		spicchio.draw.connect(func() -> void: _disegna_spicchio(spicchio, pulsante, _abilita_valori[i]))
 		pulsante.add_child(spicchio)
+		var secondi: Label = Label.new()
+		secondi.label_settings = potion_count.label_settings
+		secondi.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		secondi.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		secondi.size = pulsante.texture_normal.get_size()
+		secondi.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		secondi.visible = false
+		pulsante.add_child(secondi)
+		_abilita_secondi.append(secondi)
 		pulsante.visible = false
 		_abilita_pulsanti.append(pulsante)
 		_abilita_spicchi.append(spicchio)
@@ -191,6 +220,11 @@ func _aggiorna_abilita(delta: float) -> void:
 				_balzo(pulsante)
 			_abilita_valori[i] = valore
 			_abilita_spicchi[i].queue_redraw()
+		var resta: int = ceili(valore * float((abilita.call(&"dati", id) as Dictionary).get("ricarica", 0.0)))
+		var testo: String = str(resta) if valore > 0.0 and resta > 0 else ""
+		if _abilita_secondi[i].text != testo:
+			_abilita_secondi[i].text = testo
+			_abilita_secondi[i].visible = testo != ""
 
 
 ## Ricarica che il tasto dell'abilità mostra ora (da 1 a 0), per i test.
@@ -207,10 +241,7 @@ func _aggiorna_abilita_subito() -> void:
 
 
 func _balzo(pulsante: TouchScreenButton) -> void:
-	var base: Vector2 = pulsante.scale
-	var t: Tween = create_tween()
-	t.tween_property(pulsante, "scale", base * 1.15, 0.08)
-	t.tween_property(pulsante, "scale", base, 0.18).set_trans(Tween.TRANS_BACK)
+	_pulsa(pulsante, 1.15, 0.08)
 
 
 func _layout() -> void:
@@ -229,6 +260,49 @@ func _layout() -> void:
 	PuntiProva.segnala("schivata", dodge_button)
 	PuntiProva.segnala("pozione", potion_button)
 	PuntiProva.segnala("joystick", joystick)
+
+
+func abilita_pulsante(i: int) -> TouchScreenButton:
+	return get_node_or_null(TASTI_ABILITA[i][1]) as TouchScreenButton if i < TASTI_ABILITA.size() else null
+
+
+## Al tocco il pulsante si stringe un attimo e torna: si sente che ha preso il comando.
+func _collega_tocco(pulsante: TouchScreenButton) -> void:
+	pulsante.pressed.connect(func() -> void: _pulsa(pulsante, 0.9, 0.06))
+
+
+func _scala_base(pulsante: TouchScreenButton) -> float:
+	if pulsante == attack_button:
+		return SCALA_ATTACCO
+	return 1.0 if pulsante == interact_button else SCALA_PICCOLI
+
+
+## Ingrandisce o rimpicciolisce il pulsante attorno al suo centro e lo riporta alla misura giusta.
+func _pulsa(pulsante: TouchScreenButton, fattore: float, andata: float) -> void:
+	# get_meta con predefinito null stampa un errore se la chiave manca: prima has_meta.
+	var vecchio: Variant = pulsante.get_meta(&"tween_pulsa") if pulsante.has_meta(&"tween_pulsa") else null
+	if vecchio is Tween and (vecchio as Tween).is_valid():
+		(vecchio as Tween).kill()
+	var lato: Vector2 = pulsante.texture_normal.get_size()
+	var base: Vector2 = Vector2.ONE * _scala_base(pulsante)
+	var centro: Vector2 = pulsante.position + lato * pulsante.scale / 2.0
+	var t: Tween = create_tween()
+	pulsante.set_meta(&"tween_pulsa", t)
+	t.tween_method(func(k: float) -> void:
+		pulsante.scale = base * k
+		pulsante.position = centro - lato * base * k / 2.0, pulsante.scale.x / base.x, fattore, andata)
+	t.tween_method(func(k: float) -> void:
+		pulsante.scale = base * k
+		pulsante.position = centro - lato * base * k / 2.0, fattore, 1.0, 0.16).set_trans(Tween.TRANS_BACK)
+
+
+## Come in Frostborn il pulsante d'attacco mostra l'arma che si ha in mano (a mani nude, la spada di sempre).
+func _aggiorna_arma() -> void:
+	var arma: ItemData = Spedizione.pezzo_in(&"arma") if Spedizione.has_method(&"pezzo_in") else null
+	var icona: Texture2D = arma.icon if arma != null and arma.icon != null else ICONA_SPADA
+	if _icona_attacco != null and _icona_attacco.texture != icona:
+		_icona_attacco.texture = icona
+		_icona_attacco.scale = Vector2.ONE * (104.0 / maxf(icona.get_width(), 1.0))
 
 
 func _centra(pulsante: TouchScreenButton, centro: Vector2) -> void:
@@ -269,6 +343,16 @@ func _cerca_interagibile() -> void:
 		var testo: String = str(migliore.get(&"testo_interazione")) if &"testo_interazione" in migliore else "Usa"
 		if interact_label.text != testo:
 			interact_label.text = testo
+			_adatta_testo_interazione()
+
+
+## Le scritte lunghe ("Serve: Accetta di ferro") si rimpiccioliscono per restare dentro la pillola.
+func _adatta_testo_interazione() -> void:
+	var font: Font = interact_label.get_theme_font(&"font")
+	var dimensione: int = 28
+	while dimensione > 18 and font.get_string_size(interact_label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, dimensione).x > interact_label.size.x:
+		dimensione -= 2
+	interact_label.add_theme_font_size_override(&"font_size", dimensione)
 
 
 func _interagisci() -> void:

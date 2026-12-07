@@ -15,7 +15,7 @@ const FONDO: Texture2D = preload("res://assets/ui/cornici/mappa_fondo.png")
 const PUNTO: Texture2D = preload("res://assets/ui/cornici/mappa_punto.png")
 const FRECCIA: Texture2D = preload("res://assets/ui/cornici/mappa_freccia.png")
 const COLORE_NEMICO: Color = Color(0.92, 0.3, 0.26)
-const COLORE_PUNTO: Color = Color(0.96, 0.8, 0.45)
+const COLORE_PUNTO: Color = Color(0.9, 0.95, 0.97)
 const COLORE_DISCO: Color = Color(0.08, 0.07, 0.06, 0.92)
 const LATO_ICONA: float = 30.0
 ## Ogni quanto si ridisegna: la mappa non serve a 60 fotogrammi e ogni disegno costa.
@@ -33,8 +33,8 @@ func _ready() -> void:
 	_nord.text = "N"
 	_nord.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_nord.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_nord.add_theme_color_override(&"font_color", Color(0.98, 0.84, 0.52))
-	_nord.add_theme_color_override(&"font_outline_color", Color(0.05, 0.04, 0.02))
+	_nord.add_theme_color_override(&"font_color", Color(0.37, 0.84, 0.9))
+	_nord.add_theme_color_override(&"font_outline_color", Color(0.02, 0.04, 0.06))
 	_nord.add_theme_constant_override(&"outline_size", 6)
 	add_child(_nord)
 	resized.connect(_posiziona_nord)

@@ -11,7 +11,6 @@ Quando si aggiunge un asset, aggiungere una riga a questa tabella nello stesso c
 | Testa, occhi, capelli e barba dei personaggi | `assets/models/personaggi/` (montati in `guerriero.scn`, `draugr.scn`, `draugr_minore.scn`) | Universal Base Characters (Standard) | Quaternius | CC0 1.0 | <https://quaternius.com/packs/universalbasecharacters.html> |
 | Vestiti dei personaggi (esploratore e popolano) | come sopra | Modular Character Outfits - Fantasy (Standard) | Quaternius | CC0 1.0 | <https://quaternius.com/packs/modularcharacteroutfitsfantasy.html> |
 | Animazioni dei personaggi | `assets/models/personaggi/animazioni.res` | Universal Animation Library e Universal Animation Library 2 (Standard) | Quaternius | CC0 1.0 | <https://quaternius.com/packs/universalanimationlibrary.html>, <https://quaternius.com/packs/universalanimationlibrary2.html> |
-| Alberi spogli, rocce, sassi, ciuffi d'erba, cespugli (foglie ritinte di verde) | `assets/models/natura/` | Stylized Nature MegaKit (Standard) | Quaternius | CC0 1.0 | <https://quaternius.com/packs/stylizednaturemegakit.html> |
 | Spada, ascia, scudo e oggetti dell'accampamento | `assets/models/oggetti/` | Fantasy Props MegaKit (Standard) | Quaternius | CC0 1.0 | <https://quaternius.com/packs/fantasypropsmegakit.html> |
 | Case dell'accampamento (muri, porte, finestre, tetti, comignoli), steccati, carro, casse | `assets/models/villaggio/` | Medieval Village MegaKit (Standard) | Quaternius | CC0 1.0 | <https://quaternius.itch.io/medieval-village-megakit> |
 | Braciere di pietre del falò | `assets/models/oggetti/stone_fire_pit.*` | Stone Fire Pit | Poly Haven | CC0 1.0 | <https://polyhaven.com/a/stone_fire_pit> |
@@ -38,8 +37,8 @@ Neve, tinte e brina sono applicate dal gioco (`assets/shaders/neve_sopra.gdshade
 
 | Cosa | File nel progetto | Autore | Licenza | Fonte |
 |---|---|---|---|---|
-| Cinzel (titoli dell'interfaccia) | `assets/fonts/Cinzel.ttf` | The Cinzel Project Authors (Natanael Gama) | SIL Open Font License 1.1 (`assets/fonts/OFL_Cinzel.txt`) | <https://github.com/google/fonts/tree/main/ofl/cinzel> |
-| Alegreya Sans Bold (testi, pulsanti, numeri) | `assets/fonts/AlegreyaSans-Bold.ttf` | The Alegreya Sans Project Authors (Huerta Tipográfica) | SIL Open Font License 1.1 (`assets/fonts/OFL_AlegreyaSans.txt`) | <https://github.com/google/fonts/tree/main/ofl/alegreyasans> |
+| Oswald (titoli dell'interfaccia) | `assets/fonts/Oswald.ttf` | The Oswald Project Authors (Vernon Adams) | SIL Open Font License 1.1 (`assets/fonts/OFL_Oswald.txt`) | <https://github.com/google/fonts/tree/main/ofl/oswald> |
+| Barlow Condensed SemiBold (testi, pulsanti, numeri) | `assets/fonts/BarlowCondensed-SemiBold.ttf` | The Barlow Project Authors (Jeremy Tribby) | SIL Open Font License 1.1 (`assets/fonts/OFL_BarlowCondensed.txt`) | <https://github.com/google/fonts/tree/main/ofl/barlowcondensed> |
 
 Scaricati il 5 dicembre 2026 dalla repository di Google Fonts. **OFL 1.1**: uso libero anche commerciale e dentro
 un gioco venduto; il font non si può vendere da solo e il file della licenza resta accanto al font (già fatto).
@@ -51,6 +50,9 @@ o disegnati per il progetto: non hanno licenze di terzi.
 
 - Cornici, pannelli, pulsanti, slot e anelli dell'interfaccia (`assets/ui/cornici/`): disegnati da `tools/genera_ui.py`.
 - Icone di comandi e oggetti (`assets/ui/icone/*.svg`): disegnate da `tools/genera_icone.py`.
+- Natura della valle (`assets/models/natura/`): alberi spogli, massi, sassi, cespugli e ciuffi d'erba secca, con le loro
+  texture, sono costruiti da `tools/natura/genera_natura.py` (Blender come modulo Python, numpy e Pillow); gli abeti da
+  `tools/abete/varianti_abete.py`; la roccia da scavo è della PR 72. Nessun file dello Stylized Nature MegaKit resta nel gioco.
 - Arco, freccia, ascia a due mani, accette e picconi (`assets/models/armi/`): geometria scritta in `tools/crea_armi.gd`.
   `assets/models/armi/scudo.tscn` è solo lo scudo di legno del Fantasy Props MegaKit (vedi sopra) girato in un altro modo.
 

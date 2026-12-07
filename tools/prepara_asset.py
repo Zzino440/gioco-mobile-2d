@@ -26,11 +26,9 @@ from PIL import Image
 RADICE = Path(__file__).resolve().parent.parent
 MODELLI = RADICE / "assets" / "models"
 
-NATURA = ["Pine_1", "Pine_2", "Pine_3", "Pine_4", "Pine_5",
-          "DeadTree_1", "DeadTree_2", "DeadTree_3", "DeadTree_4", "DeadTree_5",
-          "Rock_Medium_1", "Rock_Medium_2", "Rock_Medium_3",
-          "Pebble_Round_1", "Pebble_Round_3", "Pebble_Square_1", "Pebble_Square_4",
-          "Grass_Wispy_Short", "Grass_Wispy_Tall", "Grass_Common_Short"]
+# La natura (alberi, rocce, sassi, erba, cespugli) non viene più dai pacchetti: è fatta in casa
+# (tools/natura/genera_natura.py, tools/abete/varianti_abete.py).
+NATURA = []
 OGGETTI = ["Sword_Bronze", "Axe_Bronze", "Shield_Wooden",
            "Barrel", "Crate_Wooden", "WeaponStand", "Banner_1", "Bag", "Bench", "Cauldron",
            "Dummy", "Stall_Empty", "Stall_Cart_Empty", "Anvil_Log", "Bucket_Wooden_1", "Stool"]
@@ -41,7 +39,7 @@ VILLAGGIO = ["Wall_Plaster_Straight", "Wall_Plaster_Door_Flat", "Wall_Plaster_Wi
              "Prop_WoodenFence_Extension1", "Prop_Wagon", "Prop_Crate"]
 # Fantasy Props MegaKit: altri oggetti dell'accampamento, oltre a quelli in OGGETTI.
 # Stylized Nature MegaKit: piante in più per la valle.
-NATURA_CAMPO = ["Bush_Common"]
+NATURA_CAMPO = []
 OGGETTI_CAMPO = ["Workbench", "Torch_Metal", "Banner_2", "Table_Large"]
 ARMI = ["Sword_Bronze", "Axe_Bronze", "Shield_Wooden"]
 # Texture dei personaggi: nome del file -> lato in pixel.
