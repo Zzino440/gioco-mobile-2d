@@ -201,6 +201,9 @@ jobs:
       - name: Test della Gola di Frassino (seconda zona, viaggio e ritorno)
         run: godot --headless res://tests/test_gola.tscn
 
+      - name: Test del draugr arciere (tiro da lontano, freccia che si evita)
+        run: godot --headless res://tests/test_arciere.tscn
+
       - name: Test delle abilità (sblocco, ricarica, carica con lo scudo)
         run: godot --headless res://tests/test_abilita.tscn
 

@@ -154,6 +154,11 @@ Seconda zona, rischio 2: i nemici hanno vita x1,6 e danno x1,5 (un draugr ha 80 
 ferro, quattro con la runica) e chi cade perde davvero lo zaino. Si entra con l'equipaggiamento di ferro della valle.
 
 - 9 nemici in tre gruppi (imbocco, strettoia, fortino in fondo), nessuno entro 8 m dall'arrivo.
+- Due dei nove sono **draugr arcieri** (`scenes/enemies/draugr_arciere.tscn`, uno alla strettoia e uno nel fortino):
+  si fermano a 9 m (`gittata`), prendono la mira per 0,9 s con un lampo e scagliano una freccia
+  (`scripts/enemies/freccia.gd`, 13 m/s) dritta verso dove sei: un passo di lato o una rotolata la evita. Poca vita
+  (30, cioè 48 nella Gola: quattro colpi col ferro), danno come un draugr minore, lenti a inseguire: vanno raggiunti
+  per primi. Un nemico diventa tiratore con `gittata` > 0 e un `proiettile`; niente zona rossa a terra.
 - 5 contenitori, dal sacco all'ingresso al forziere dello jarl nel fortino; lo scrigno runico sull'altare vuole la
   chiave della cripta (dal Guardiano del tumulo o dal sarcofago).
 - 4 vene di ferro su 12 nodi di raccolta: qui il ferro si trova più in fretta che nella valle, in cambio del rischio.

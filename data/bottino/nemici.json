@@ -203,5 +203,47 @@
 			}
 		],
 		"raro_garantito_dopo": 3
+	},
+	"draugr_arciere": {
+		"nome": "Draugr arciere",
+		"tiri": [
+			1,
+			1
+		],
+		"garantiti": [],
+		"voci": [
+			{
+				"oggetto": "osso_di_draugr",
+				"peso": 40,
+				"quantita": [
+					1,
+					1
+				]
+			},
+			{
+				"oggetto": "legno",
+				"peso": 25,
+				"quantita": [
+					1,
+					2
+				]
+			},
+			{
+				"oggetto": "pozione_cura",
+				"peso": 5,
+				"quantita": [
+					1,
+					1
+				]
+			},
+			{
+				"oggetto": "",
+				"peso": 30,
+				"quantita": [
+					1,
+					1
+				]
+			}
+		]
 	}
 }
