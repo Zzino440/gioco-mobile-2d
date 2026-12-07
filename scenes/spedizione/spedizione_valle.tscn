@@ -17,16 +17,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 0, 4.5)
 [node name="SaccoSud" parent="." instance=ExtResource("2_contenitore")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0, 12)
 
-[node name="Sarcofago" parent="." instance=ExtResource("2_contenitore")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22, 0, -12)
-tipo = &"sarcofago"
-rischio = 2
-
-[node name="ForziereDelloJarl" parent="." instance=ExtResource("2_contenitore")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27, 0, 7)
-tipo = &"forziere_dello_jarl"
-rischio = 2
-
 [node name="CassaNord" parent="." instance=ExtResource("2_contenitore")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 0, 0)
 tipo = &"cassa_di_legno"
@@ -35,23 +25,11 @@ tipo = &"cassa_di_legno"
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17, 0, 6)
 tipo = &"cassa_di_legno"
 
-[node name="ScrignoRunico" parent="." instance=ExtResource("2_contenitore")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25.5, 0, -9)
-tipo = &"scrigno_runico"
-rischio = 2
-
 [node name="PietraDelCorno" parent="." instance=ExtResource("3_uscita")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19, 0, 12)
 
 [node name="PietraDelCornoOvest" parent="." instance=ExtResource("3_uscita")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26, 0, 12)
-
-[node name="SegretoDelTumulo" type="Node3D" parent="." groups=["punti_liberi"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -29, 0, -17)
-script = ExtResource("4_segreto")
-id = &"valle_offerta_del_tumulo"
-nome = "Offerta dimenticata"
-oggetti = [["frammento_runico", 2], ["lingotto_di_ferro", 2], ["pozione_cura", 1]]
 
 [node name="SegretoDelLago" type="Node3D" parent="." groups=["punti_liberi"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 0, -20.5)

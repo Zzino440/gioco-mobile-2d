@@ -16,6 +16,11 @@ func _ready() -> void:
 	var main: Node = (load("res://scenes/main.tscn") as PackedScene).instantiate()
 	add_child(main)
 	await _attendi(0.3)
+	# La valle di casa ha solo draugr minori: il draugr comune delle prove lo si aggiunge qui.
+	var draugr_di_prova: Node3D = (load("res://scenes/enemies/draugr.tscn") as PackedScene).instantiate() as Node3D
+	draugr_di_prova.position = Vector3(-20, 0, 15)
+	main.get_node("SnowyValley").add_child(draugr_di_prova)
+	await _attendi(0.1)
 	var g: Player = get_tree().get_first_node_in_group(&"player") as Player
 	var nemico: Enemy = null
 	for candidato: Node in get_tree().get_nodes_in_group(&"enemies"):

@@ -1,11 +1,8 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://scripts/levels/valle.gd" id="1_script"]
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="2_player"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/draugr.tscn" id="3_draugr"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/draugr_minore.tscn" id="4_minore"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/guardiano_del_tumulo.tscn" id="30_guardiano"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/lupo.tscn" id="31_lupo"]
 [ext_resource type="Script" path="res://scripts/enemies/navigazione_nemici.gd" id="20_navigazione"]
 [ext_resource type="PackedScene" path="res://scenes/combattimento/manichino.tscn" id="21_manichino"]
 [ext_resource type="CompressedTexture3D" path="res://assets/textures/lut_valle.png" id="22_lut"]
@@ -56,18 +53,6 @@ directional_shadow_fade_start = 0.85
 
 [node name="Player" parent="." instance=ExtResource("2_player")]
 
-[node name="GuardianoDelTumulo" parent="." instance=ExtResource("30_guardiano")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25, 0, -12)
-
-[node name="Draugr2" parent="." instance=ExtResource("3_draugr")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27.5, 0, -8.5)
-
-[node name="Draugr3" parent="." instance=ExtResource("3_draugr")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 0, 16)
-
-[node name="Draugr4" parent="." instance=ExtResource("3_draugr")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.5, 0, 12.5)
-
 [node name="DraugrMinore1" parent="." instance=ExtResource("4_minore")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21, 0, 6)
 
@@ -76,18 +61,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.5, 0, 9)
 
 [node name="DraugrMinore3" parent="." instance=ExtResource("4_minore")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21, 0, 3)
-
-[node name="DraugrMinore4" parent="." instance=ExtResource("4_minore")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -23, 0, -0.5)
-
-[node name="Lupo1" parent="." instance=ExtResource("31_lupo")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0, 19)
-
-[node name="Lupo2" parent="." instance=ExtResource("31_lupo")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.5, 0, 20.5)
-
-[node name="Lupo3" parent="." instance=ExtResource("31_lupo")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, 21)
 
 [node name="NavigazioneNemici" type="Node" parent="."]
 script = ExtResource("20_navigazione")

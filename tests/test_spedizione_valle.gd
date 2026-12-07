@@ -123,6 +123,16 @@ func _test_partenza_e_contenitore(g: Player, zona: SpedizioneZona) -> void:
 	await _attendi(0.1)
 	check(get_tree().get_nodes_in_group(MucchioBottino.GRUPPO_MUCCHI).is_empty(), "un contenitore aperto non dà altro")
 	# Contenitori diversi si riconoscono, e lo scrigno runico vuole la chiave.
+	# Scrigno e sarcofago stanno nella Pietraia: qui se ne mettono due di prova.
+	var scena_contenitore: PackedScene = load("res://scenes/spedizione/contenitore_bottino.tscn") as PackedScene
+	for dati: Array in [["ScrignoRunico", &"scrigno_runico", Vector3(-25.5, 0, -9)], ["Sarcofago", &"sarcofago", Vector3(-22, 0, -12)]]:
+		var prova: ContenitoreBottino = scena_contenitore.instantiate() as ContenitoreBottino
+		prova.name = dati[0]
+		prova.tipo = dati[1]
+		prova.rischio = 2
+		prova.position = dati[2]
+		zona.add_child(prova)
+	await _attendi(0.1)
 	var scrigno: ContenitoreBottino = zona.get_node("ScrignoRunico") as ContenitoreBottino
 	var cassa: ContenitoreBottino = zona.get_node("CassaNord") as ContenitoreBottino
 	var corpo_scrigno: BoxMesh = (scrigno.get_node("Modello/Corpo") as MeshInstance3D).mesh as BoxMesh
@@ -202,7 +212,7 @@ func _test_ritorno_a_piedi(g: Player, zona: SpedizioneZona) -> void:
 func _test_segreti_e_seconda_uscita(g: Player, zona: SpedizioneZona) -> void:
 	print("Segreti e seconda uscita")
 	var segreti: Array[Node] = get_tree().get_nodes_in_group(Segreto.GRUPPO)
-	check(segreti.size() == 2 and Segreto.conta(get_tree()) == Vector2i(0, 2), "nella valle ci sono due segreti, nessuno ancora trovato")
+	check(segreti.size() == 1 and Segreto.conta(get_tree()) == Vector2i(0, 1), "nella valle c'è un segreto, non ancora trovato")
 	var chiavi: Dictionary = {}
 	for nodo: Node in segreti:
 		var s: Segreto = nodo as Segreto
@@ -219,7 +229,7 @@ func _test_segreti_e_seconda_uscita(g: Player, zona: SpedizioneZona) -> void:
 		in_scena.append(String((nodo as Segreto).id))
 	elencati.sort()
 	in_scena.sort()
-	check(elencati == in_scena and Mondo.segreti(zona.zona) == Vector2i(0, 2), "i segreti della scena sono quelli elencati nei dati della zona (per la mappa del mondo)")
+	check(elencati == in_scena and Mondo.segreti(zona.zona) == Vector2i(0, 1), "i segreti della scena sono quelli elencati nei dati della zona (per la mappa del mondo)")
 	var segreto: Segreto = zona.get_node("SegretoDelLago") as Segreto
 	var mucchi_prima: int = get_tree().get_nodes_in_group(MucchioBottino.GRUPPO_MUCCHI).size()
 	g.global_position = segreto.global_position + Vector3(segreto.raggio + 3.0, 0, 0)
@@ -227,12 +237,12 @@ func _test_segreti_e_seconda_uscita(g: Player, zona: SpedizioneZona) -> void:
 	check(Spedizione.in_spedizione() and segreto.stato() == 0 and get_tree().get_nodes_in_group(MucchioBottino.GRUPPO_MUCCHI).size() == mucchi_prima, "da qualche metro il segreto non si scopre")
 	var pelli: int = GameState.inventory.count(&"pelle_di_lupo")
 	await _vicino_a(g, segreto, Vector3(-1.5, 0, 0))
-	check(segreto.stato() == Segreto.TROVATO and Segreto.conta(get_tree()) == Vector2i(1, 2), "arrivandoci vicino lo si scopre (1 di 2)")
+	check(segreto.stato() == Segreto.TROVATO and Segreto.conta(get_tree()) == Vector2i(1, 1), "arrivandoci vicino lo si scopre (1 di 1)")
 	check(is_instance_valid(segreto._mucchio) and segreto._mucchio.nome == segreto.nome and GameState.inventory.count(&"pelle_di_lupo") == pelli, "compare un mucchio da saccheggiare, niente entra nello zaino da solo")
 	# Bottino lasciato a terra e partita ricaricata: il mucchio torna, senza contare due volte.
 	segreto._mucchio.free()
 	await _attendi(0.2)
-	check(is_instance_valid(segreto._mucchio) and Segreto.conta(get_tree()) == Vector2i(1, 2), "se il bottino non è stato preso lo si ritrova")
+	check(is_instance_valid(segreto._mucchio) and Segreto.conta(get_tree()) == Vector2i(1, 1), "se il bottino non è stato preso lo si ritrova")
 	segreto._mucchio.prendi_tutto()
 	await _attendi(0.2)
 	check(segreto.stato() == Segreto.PRESO and GameState.inventory.count(&"pelle_di_lupo") == pelli + 2, "preso il bottino il segreto è chiuso")

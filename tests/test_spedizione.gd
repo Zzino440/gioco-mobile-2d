@@ -76,9 +76,9 @@ func _test_mondo() -> void:
 	check(Mondo.scheda(&"zona_inventata").is_empty() and not Mondo.sbloccata(&"zona_inventata"), "una zona che non esiste non ha scheda e non è aperta")
 	var valle: Dictionary = Mondo.scheda(ZONA_SICURA)
 	check(valle["sbloccata"] and valle["giocabile"] and valle["colore"] == "verde" and str(valle["come_sbloccare"]).is_empty(), "la valle è verde, aperta e giocabile dall'inizio")
-	check(valle["segreti_totali"] == 2 and valle["segreti_trovati"] == 0, "la valle ha due segreti, nessuno trovato")
+	check(valle["segreti_totali"] == 1 and valle["segreti_trovati"] == 0, "la valle ha un segreto, non trovato")
 	GameState.set_flag("segreto:valle_scorta_del_pescatore", Segreto.TROVATO)
-	check(Mondo.segreti(ZONA_SICURA) == Vector2i(1, 2), "un segreto trovato si conta anche dalla mappa")
+	check(Mondo.segreti(ZONA_SICURA) == Vector2i(1, 1), "un segreto trovato si conta anche dalla mappa")
 	var gola: Dictionary = Mondo.scheda(ZONA_VERA)
 	check(not gola["sbloccata"] and not gola["giocabile"] and gola["colore"] == "arancione" and not str(gola["come_sbloccare"]).is_empty(), "la gola è arancione, chiusa, e dice come aprirla")
 	var aperte: Array[StringName] = []
