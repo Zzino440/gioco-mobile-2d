@@ -22,6 +22,22 @@
 
 ## Storia
 
+## [0.36.1] 2026-12-07 — Modelli per arcieri, scudi e ascia a due mani
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- Grafica (solo asset, per la tappa "Combattimento vario"): in `assets/models/armi/` arrivano **arco**, **freccia** e **ascia danese a due mani**, modelli nostri scritti in `tools/crea_armi.gd` (nei pacchetti consentiti non c'erano): 220, 32 e 196 triangoli, una superficie e un materiale condiviso a colori nei vertici, quindi una chiamata di disegno ciascuno. C'è anche `scudo.tscn`, lo scudo di legno girato per le pose di guardia (quello montato nei personaggi in `Idle_Shield_Loop` sta piatto come un vassoio).
+- Animazioni: la libreria comune passa da 36 a 40. Le librerie Quaternius non hanno animazioni d'arco: l'arciere usa mira e tiro della pistola (`Pistol_Aim_Neutral`, `Pistol_Shoot`, più `Spell_Simple_Shoot`) con l'arco nella mano sinistra, che dall'alto si leggono come un tiro con l'arco; per l'ascia a due mani c'è anche `TreeChopping_Loop`. `tools/crea_personaggi.gd` ha l'opzione `--solo-animazioni` per rifare solo la libreria (le 36 di prima restano identiche).
+- Correzione: `arma_destra` / `arma_sinistra` dei nemici si agganciavano a ossa che il nostro scheletro non ha (`handslot.r/l`) e non apparivano; ora vanno su `hand_r` / `hand_l`. Nessuna scena li usava ancora.
+- Come usarli (README, "Personaggi e modelli"): draugr arciere = `draugr_minore.scn` con `nascondi` sulla spada e `arma_sinistra = arco.tscn`; draugr con scudo = `draugr.scn` con `nascondi` sullo scudo montato e `arma_sinistra = scudo.tscn`.
+
+### Test eseguiti
+- Tutti i test headless di `tests/`: verdi.
+- Confronto della libreria di animazioni prima/dopo: 36 animazioni uguali (durata, tracce, ciclo), 4 nuove.
+- Foto da quattro lati e dall'alto di arciere, draugr con scudo e ascia nelle pose di mira, tiro, cammino, guardia e attacco pesante (renderer Compatibility).
+- Bot playtest non necessario: nessun nemico, numero o zona cambiati.
+
 ## [0.36.0] 2026-12-07 — Catena di incarichi sempre a schermo
 
 **Autore**: Lorenzo Belli con Claude Code

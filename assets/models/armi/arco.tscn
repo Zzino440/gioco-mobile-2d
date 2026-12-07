@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/models/armi/arco.res" id="1_tgdud"]
+
+[node name="Arco" type="Node3D" unique_id=940013928]
+
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=588468534]
+transform = Transform3D(0.8660254, 0.5, -2.1855694e-08, 0, -4.371139e-08, -1, -0.5, 0.8660254, -3.7855173e-08, 0, 0.09, 0.03)
+mesh = ExtResource("1_tgdud")
