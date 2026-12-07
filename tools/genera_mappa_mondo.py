@@ -7,6 +7,8 @@ leggendo Mondo.scheda(id)["mappa"] (x, y da 0 a 1). Il seme fisso rende il risul
 
 Uso: python3 tools/genera_mappa_mondo.py
 """
+import glob
+import json
 import math
 import os
 
@@ -17,8 +19,29 @@ LARGHEZZA, ALTEZZA = 1280, 720
 SEME = 7
 USCITA = os.path.join(os.path.dirname(__file__), "..", "assets", "ui", "mappa_mondo.png")
 
+CARTELLA_ZONE = os.path.join(os.path.dirname(__file__), "..", "data", "zone")
+ORDINE = os.path.join(os.path.dirname(__file__), "..", "data", "spedizione", "mondo.json")
+# Colori delle regioni per rischio (1 verde, 2 arancione, 3 rossa): una velatura leggera e il bordo.
+COLORI_RISCHIO = {1: (110, 200, 120), 2: (240, 160, 70), 3: (230, 80, 70)}
+
+
+def leggi_zone() -> list:
+	"""Le zone della mappa del mondo, nell'ordine di data/spedizione/mondo.json: (id, x, y, rischio)."""
+	ordine = json.load(open(ORDINE))["zone"]
+	zone = []
+	for id_zona in ordine:
+		percorso = os.path.join(CARTELLA_ZONE, id_zona + ".json")
+		if not os.path.exists(percorso):
+			continue
+		dati = json.load(open(percorso))
+		x, y = dati["mappa"]
+		zone.append((id_zona, float(x), float(y), int(dati.get("rischio", 1))))
+	return zone
+
+
+ZONE = leggi_zone()
 # Posti da tenere sulla terra (x, y da 0 a 1): le zone di oggi e lo spazio per le prossime.
-TERRA = [(0.40, 0.62), (0.68, 0.36), (0.25, 0.40), (0.55, 0.22), (0.78, 0.62), (0.52, 0.48)]
+TERRA = [(x, y) for (_, x, y, _) in ZONE] + [(0.78, 0.62), (0.52, 0.48), (0.25, 0.40)]
 
 rng = np.random.default_rng(SEME)
 
@@ -54,7 +77,7 @@ def main() -> None:
 
 	# Rilievo separato dalla forma: catene di monti dove il rumore è alto, ma le zone stanno in valli basse.
 	lontano_zone = np.ones_like(u)
-	for (px, py) in TERRA[:2]:
+	for (px, py) in TERRA[:len(ZONE)]:
 		d = np.sqrt(((u - px) * 1.6) ** 2 + (v - py) ** 2)
 		lontano_zone = np.minimum(lontano_zone, np.clip((d - 0.05) / 0.12, 0, 1))
 	monti = np.clip((rumore(4, 5) - 0.5) * 3.2, 0, 1) * lontano_zone * np.clip(quota * 6, 0, 1)
@@ -87,8 +110,31 @@ def main() -> None:
 	colore = colore * luce[..., None]
 	img = np.where(terra[..., None], colore, img)
 	img = np.where(lago[..., None], np.array([128, 162, 180]) / 255.0 * (0.9 + dettaglio[..., None] * 0.2), img)
+	# Velatura fredda (stile illustrato, ombre azzurre) e grana di carta.
+	grana = rumore(60, 2)
+	img = img * np.array([0.94, 0.98, 1.04]) + (grana[..., None] - 0.5) * 0.05
+	# Regioni delle zone: ogni punto di terra vicino a una zona prende la sua velatura (colore del rischio).
+	regione = np.full(u.shape, -1)
+	migliore = np.full(u.shape, 9.0)
+	for k, (_, px, py, _) in enumerate(ZONE):
+		d = np.sqrt(((u - px) * 1.6) ** 2 + (v - py) ** 2) + (dettaglio - 0.5) * 0.05
+		piu_vicina = d < migliore
+		regione = np.where(piu_vicina, k, regione)
+		migliore = np.where(piu_vicina, d, migliore)
+	dentro = terra & (migliore < 0.2)
+	regione = np.where(dentro, regione, -1)
+	for k, (_, _, _, rischio) in enumerate(ZONE):
+		colore_r = np.array(COLORI_RISCHIO.get(rischio, COLORI_RISCHIO[1])) / 255.0
+		zona = (regione == k)[..., None]
+		img = np.where(zona, img * 0.86 + colore_r * 0.14, img)
 	img = np.clip(img, 0, 1)
 	figura = Image.fromarray((img * 255).astype(np.uint8))
+	# Confini delle regioni: riga chiara tratteggiata dove cambia regione (o finisce).
+	r_img = Image.fromarray((regione + 1).astype(np.uint8))
+	confine = (np.asarray(r_img.filter(ImageFilter.MaxFilter(3))) != np.asarray(r_img.filter(ImageFilter.MinFilter(3)))) & terra
+	tratto = ((xs // 6 + ys // 6) % 2 == 0)
+	confine_img = Image.fromarray(((confine & tratto) * 200).astype(np.uint8)).filter(ImageFilter.GaussianBlur(0.6))
+	figura = Image.composite(Image.new("RGB", figura.size, (226, 236, 240)), figura, confine_img)
 
 	# Costa: riga scura e una sottile schiuma chiara appena fuori.
 	maschera = Image.fromarray((terra * 255).astype(np.uint8))
@@ -127,6 +173,19 @@ def main() -> None:
 		if quota[y, x] < -0.12:
 			disegno.arc([x - 7, y - 3, x + 7, y + 3], 200, 340, fill=(64, 92, 106), width=1)
 
+	# Sentieri tra le zone: ogni zona si collega alla più vicina tra quelle che vengono prima nell'ordine.
+	for k in range(1, len(ZONE)):
+		_, x1, y1, _ = ZONE[k]
+		_, x0, y0, _ = min(ZONE[:k], key=lambda z: (z[1] - x1) ** 2 + (z[2] - y1) ** 2)
+		a = np.array([x0 * LARGHEZZA, y0 * ALTEZZA])
+		b = np.array([x1 * LARGHEZZA, y1 * ALTEZZA])
+		normale = np.array([-(b - a)[1], (b - a)[0]]) / max(np.linalg.norm(b - a), 1.0)
+		curva = a + (b - a) * 0.5 + normale * np.linalg.norm(b - a) * 0.12
+		punti = [(1 - t) ** 2 * a + 2 * (1 - t) * t * curva + t ** 2 * b for t in np.linspace(0.16, 0.84, 22)]
+		for p0, p1 in zip(punti[0::2], punti[1::2]):
+			disegno.line([tuple(p0), tuple(p1)], fill=(52, 40, 30), width=4)
+			disegno.line([tuple(p0), tuple(p1)], fill=(232, 214, 176), width=2)
+
 	# Rosa dei venti in basso a sinistra.
 	cx, cy, r = 210, ALTEZZA - 90, 40
 	for angolo, lungo in [(0, 1.0), (90, 0.7), (180, 0.7), (270, 0.7), (45, 0.45), (135, 0.45), (225, 0.45), (315, 0.45)]:
@@ -134,9 +193,9 @@ def main() -> None:
 		px, py = cx + math.cos(a) * r * lungo, cy + math.sin(a) * r * lungo
 		lx, ly = cx + math.cos(a + math.pi / 2) * 7, cy + math.sin(a + math.pi / 2) * 7
 		rx, ry = cx + math.cos(a - math.pi / 2) * 7, cy + math.sin(a - math.pi / 2) * 7
-		disegno.polygon([(px, py), (lx, ly), (cx, cy)], fill=(224, 196, 128))
-		disegno.polygon([(px, py), (rx, ry), (cx, cy)], fill=(150, 116, 60))
-	disegno.ellipse([cx - r - 6, cy - r - 6, cx + r + 6, cy + r + 6], outline=(190, 160, 100), width=2)
+		disegno.polygon([(px, py), (lx, ly), (cx, cy)], fill=(226, 238, 242))
+		disegno.polygon([(px, py), (rx, ry), (cx, cy)], fill=(95, 170, 186))
+	disegno.ellipse([cx - r - 6, cy - r - 6, cx + r + 6, cy + r + 6], outline=(95, 214, 230), width=2)
 
 	# Vignetta: bordi più scuri, come una vecchia carta.
 	dist = np.sqrt(((u - 0.5) * 1.15) ** 2 + ((v - 0.5) * 1.4) ** 2)
