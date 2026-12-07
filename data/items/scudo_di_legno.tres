@@ -15,6 +15,7 @@ value = 18
 usable = false
 effect = &""
 effect_value = 0.0
+durabilita = 35
 equip_slot = &"scudo"
 smontaggio = {
 "ferro_grezzo": 1,

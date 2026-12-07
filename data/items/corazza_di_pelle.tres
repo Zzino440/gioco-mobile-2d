@@ -15,6 +15,7 @@ value = 45
 usable = false
 effect = &""
 effect_value = 0.0
+durabilita = 60
 equip_slot = &"corazza"
 attack_bonus = 0
 defense_bonus = 15

@@ -184,3 +184,28 @@ subisce quasi niente, come nella valle. La differenza con la valle la fa la post
 
 - Rame dopo i due attrezzi temprati e pietra oltre quelli runici: servono altri usi (edifici dell'accampamento).
 - Quarta arma (acciaio stellare) per le zone rosse, e nemici diversi dai draugr (lupi per le pelli).
+
+## Usura di armi e armature
+
+Come gli attrezzi (vedi `docs/raccolta.md`), anche armi e armature si consumano e alla fine si rompono
+(`ItemData.durabilita`, 0 = non si consuma mai). L'usura è una sola per tipo di oggetto: quella della copia in uso.
+
+- **Arma**: un punto per ogni colpo andato a segno, uno solo anche se il colpo prende più nemici
+  (`Spedizione.consuma_equip(&"arma")` da `Player._colpisci`). Un colpo a vuoto o su un albero non la consuma.
+- **Scudo, elmo, corazza**: un punto ciascuno per ogni colpo che toglie vita (`Spedizione.consuma_difese()` da
+  `Player.take_damage`). Un colpo schivato non consuma niente.
+- Quando un pezzo si rompe (`Spedizione.equip_rotto(slot, oggetto, rimpiazzato)`): se nello zaino c'è una copia uguale
+  la si indossa da sola; se no lo slot resta vuoto, e per l'arma torna in mano l'ascia del viandante. Il corredo base,
+  gli amuleti, le rune e la sacca non si consumano.
+
+| Pezzo | Durabilità | Quanto dura |
+|---|---|---|
+| Ascia di ferro | 120 colpi | circa 30 nemici della valle |
+| Ascia da guerra | 110 colpi | meno colpi, ma ognuno ne prende di più |
+| Ascia runica | 220 colpi | |
+| Scudo di legno / di betulla | 35 / 45 colpi subiti | |
+| Corazza di pelle | 60 colpi subiti | |
+| Elmo di ferro | 70 colpi subiti | |
+
+Regola: un'arma deve durare più spedizioni (il bot fa circa 60 colpi a segno in 3 minuti di soli combattimenti), ma
+non per sempre: i materiali che si riportano a casa hanno sempre un uso.

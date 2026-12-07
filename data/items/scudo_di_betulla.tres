@@ -15,6 +15,7 @@ value = 35
 usable = false
 effect = &""
 effect_value = 0.0
+durabilita = 45
 equip_slot = &"scudo"
 attack_bonus = 0
 defense_bonus = 10
