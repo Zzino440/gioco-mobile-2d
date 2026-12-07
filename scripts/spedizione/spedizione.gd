@@ -71,6 +71,10 @@ var conteggi: Dictionary = {}
 
 ## Contenitori già aperti nella spedizione in corso (chiave scelta da chi li apre): si riempiono a ogni partenza.
 var contenitori_aperti: Dictionary = {}
+## Nemici a terra, chiave (scena del livello + nome) -> momento della sconfitta (GameState.play_time): chi
+## ricarica la scena (porta di un sotto-dungeon, viaggio) non li ritrova in piedi prima del loro tempo.
+## Vive solo in memoria: dopo un caricamento i nemici ci sono tutti.
+var nemici_a_terra: Dictionary = {}
 ## Aperture di fila senza niente di raro, per tipo di contenitore: alza la probabilità alla prossima.
 var sfortuna: Dictionary = {}
 
@@ -114,6 +118,7 @@ func nuova_partita() -> void:
 	durata_spedizione = 0.0
 	conteggi = {"partenze": 0, "rientri": 0, "cadute": 0}
 	contenitori_aperti.clear()
+	nemici_a_terra.clear()
 	sfortuna.clear()
 	sacca_sicura.clear()
 	_aggiorna_posti_sicuri()
@@ -336,6 +341,21 @@ func bottino_nemico(tabella: StringName) -> Array:
 	if TabelleBottino.ha_rari(tabella, rischio):
 		sfortuna[nome_tabella] = 0 if esito["raro"] else int(sfortuna.get(nome_tabella, 0)) + 1
 	return esito["oggetti"]
+
+
+## Un nemico che ricompare è stato sconfitto: se la scena viene ricaricata resta a terra per `attesa` secondi.
+func segna_nemico_a_terra(chiave: String) -> void:
+	if not chiave.is_empty():
+		nemici_a_terra[chiave] = GameState.play_time
+
+
+func nemico_a_terra(chiave: String, attesa: float) -> bool:
+	if not nemici_a_terra.has(chiave):
+		return false
+	if GameState.play_time - float(nemici_a_terra[chiave]) >= attesa:
+		nemici_a_terra.erase(chiave)
+		return false
+	return true
 
 
 func contenitore_gia_aperto(chiave: String) -> bool:
@@ -761,6 +781,7 @@ func load_save_data(data: Dictionary) -> void:
 	for chiave: String in contati:
 		conteggi[chiave] = int(contati[chiave])
 	contenitori_aperti.clear()
+	nemici_a_terra.clear()
 	# Fino alla 0.14 era un elenco di chiavi; ora è chiave -> momento dell'apertura (GameState.play_time).
 	var aperti: Variant = data.get("contenitori_aperti", {})
 	if aperti is Dictionary:

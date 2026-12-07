@@ -204,6 +204,9 @@ jobs:
       - name: Test delle zone delle risorse (Bosco dei Lupi e Pietraia del Tumulo)
         run: godot --headless res://tests/test_zone_iniziali.tscn
 
+      - name: Test delle porte tra scene e della Catacomba del Tumulo (sotto-dungeon)
+        run: godot --headless res://tests/test_catacomba.tscn
+
       - name: Test del draugr arciere (tiro da lontano, freccia che si evita)
         run: godot --headless res://tests/test_arciere.tscn
 
@@ -288,6 +291,7 @@ jobs:
           - { nome: spedizione-16-9, script: demo_spedizione_test.mjs, telefoni: telefono-16-9 }
           - { nome: raccolta, script: demo_raccolta_test.mjs, telefoni: "" }
           - { nome: gola, script: demo_gola_test.mjs, telefoni: "" }
+          - { nome: catacomba, script: demo_catacomba_test.mjs, telefoni: "" }
     env:
       PLAYWRIGHT_VERSION: 1.65.2
     steps:

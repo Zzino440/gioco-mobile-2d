@@ -16,6 +16,11 @@ const SCENA_SACCO: PackedScene = preload("res://scenes/spedizione/sacco_caduto.t
 ## false per le zone lontane, dove si arriva in viaggio: niente accampamento qui, si è sempre in spedizione,
 ## e col corno (o dopo una caduta) si torna alla scena dell'accampamento.
 @export var ha_campo: bool = true
+## true per un sotto-dungeon (cripta, grotta): la scena è un pezzo della stessa zona, raggiunto da una Porta.
+## Chi cade qui dentro lascia il sacco fuori, davanti all'ingresso (`ingresso_fuori`, coordinate della scena
+## di fuori), e il sacco non si disegna qui.
+@export var sotto_dungeon: bool = false
+@export var ingresso_fuori: Vector3 = Vector3.ZERO
 
 var _giocatore: Node3D
 var _sacco: Node3D
@@ -67,7 +72,7 @@ func _distanza_dal_campo() -> float:
 
 
 func _alla_caduta() -> void:
-	Spedizione.cadi(_giocatore.global_position)
+	Spedizione.cadi(ingresso_fuori if sotto_dungeon else _giocatore.global_position)
 
 
 func _al_rientro(_riepilogo: Dictionary) -> void:
@@ -86,7 +91,7 @@ func _al_rientro(_riepilogo: Dictionary) -> void:
 
 
 func _aggiorna_sacco() -> void:
-	var serve: bool = Spedizione.ha_sacco(zona)
+	var serve: bool = Spedizione.ha_sacco(zona) and not sotto_dungeon
 	if not serve:
 		if is_instance_valid(_sacco):
 			_sacco.queue_free()

@@ -209,3 +209,16 @@ Come gli attrezzi (vedi `docs/raccolta.md`), anche armi e armature si consumano 
 
 Regola: un'arma deve durare più spedizioni (il bot fa circa 60 colpi a segno in 3 minuti di soli combattimenti), ma
 non per sempre: i materiali che si riportano a casa hanno sempre un uso.
+
+## La Catacomba del Tumulo (sotto-dungeon in zona verde)
+
+Tre stanze sotto il tumulo della Pietraia, dietro la porta che il Guardiano sorveglia: 3 draugr minori nella
+prima, 3 draugr e un arciere tra la seconda e la terza, sarcofago e scrigno runico in fondo, un sacco e una
+cassa lungo la strada. Il rischio è quello della Pietraia (verde: niente moltiplicatori, la caduta non fa
+perdere lo zaino), ma i nemici sono più fitti che fuori: ci si scende col primo corredo fatto al banco
+(scudo di betulla, corazza di pelle, bende), ed è il corredo con cui la gioca il bot
+(`--zona=catacomba_del_tumulo`). Soglie in `soglie.json`: attacco 1-8 s per uccisione, schiva fino a 14 s
+senza morire, esploratore almeno il 60% delle stanze.
+
+I nemici sconfitti non tornano in piedi uscendo e rientrando dalla porta (né il Guardiano fuori): ricompaiono
+solo dopo la loro `attesa_ripopolamento`, come i contenitori dopo `contenitori_secondi`.
