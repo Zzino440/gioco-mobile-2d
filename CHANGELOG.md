@@ -22,6 +22,40 @@
 
 ## Storia
 
+## [0.40.0] 2026-12-07 — Ascia da guerra a due mani
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- Combattimento vario, secondo passo: la prima **arma a due mani**, l'ascia da guerra. Un fendente lento e largo al secondo che interrompe sempre il nemico che sta caricando; in cambio niente scudo (quindi niente carica con lo scudo) e meno danno al secondo dell'ascia di ferro. Buona contro i gruppi, scomoda per chi vive di schivate.
+- Indossarla rimette lo scudo nello zaino da sola, e indossare uno scudo rimette nello zaino l'ascia da guerra. In mano si vede l'ascia a due mani del thread grafica al posto di spada e scudo.
+- Ricetta al banco (4 lingotti di ferro, 3 legno, 4 ossa di draugr), che si impara consegnando "Il guardiano del tumulo" insieme alle rune.
+- Codice: `ItemData.due_mani`, `Spedizione._slot_incompatibile`, in `player.gd` il gruppo "Arma a due mani" (pausa 1,0 s, raggio 2,2 m, animazione `Sword_Attack`) e `Player.a_due_mani()`. Regole e numeri in `docs/bilanciamento.md`.
+- Numeri scelti col bot: la prima versione (+24 di attacco, un colpo ogni 0,85 s) faceva ripulire la Gola a chi preme solo attacco in 1,2 s a nemico prendendo l'8% di vita al minuto, fuori soglia. Ora +18 e un colpo al secondo.
+
+### Test eseguiti
+- Test headless: combattimento 70 (14 nuovi: scudo e ascia si escludono, modello in mano, colpo più lento che arriva di lato e interrompe la carica, danno al secondo sotto l'ascia di ferro), bilanciamento 264, sistemi 215, spedizione 279, incarichi 136, abilita 48, interfaccia 39: tutti a 0 falliti.
+- Schermata in gioco guardata in locale: ascia in mano, spada e scudo nascosti, fendente.
+- Bot playtest standard (ascia di ferro e scudo), valle e Gola: tutte le soglie rispettate, come prima.
+
+Valle:
+
+| Stile | Uccisioni | Tempo per uccisione | Colpi subiti | Danni al minuto (% vita) | Morti | Risorse al minuto | Primo crafting | Incarichi | Zona vista | Incastrato |
+|---|---|---|---|---|---|---|---|---|---|---|
+| attacco | 12 | 2.13 s | 15 | 98.3 | 2 | 11.7 | 98.1 s (accetta_di_ferro) | 0 | 68.0% | 27 |
+| schiva | 11 | 2.98 s | 1 | 5.0 | 0 | 7.7 | n/d | 0 | 86.0% | 25 |
+| raccoglitore | 11 | 10.11 s | 2 | 11.7 | 0 | 25.7 | 2.0 s (pozione_cura) | 2 | 64.0% | 15 |
+| esploratore | 18 | 6.92 s | 2 | 11.7 | 0 | 24.0 | 51.6 s (accetta_di_ferro) | 0 | 88.0% | 18 |
+Gola di Frassino:
+
+| Stile | Uccisioni | Tempo per uccisione | Colpi subiti | Danni al minuto (% vita) | Morti | Risorse al minuto | Primo crafting | Incarichi | Zona vista | Incastrato |
+|---|---|---|---|---|---|---|---|---|---|---|
+| attacco | 9 | 2.89 s | 12 | 62.7 | 1 | 7.0 | n/d | 0 | 98.0% | 4 |
+| schiva | 9 | 7.6 s | 3 | 11.0 | 0 | 7.3 | n/d | 0 | 98.0% | 3 |
+| raccoglitore | 9 | 3.11 s | 6 | 22.0 | 0 | 27.3 | 16.1 s (pozione_cura) | 0 | 100.0% | 2 |
+| esploratore | 13 | 5.15 s | 5 | 18.3 | 0 | 14.7 | 93.1 s (pozione_cura) | 0 | 100.0% | 2 |
+- Bot di prova nella Gola con l'ascia da guerra al posto di ascia di ferro e scudo (3 semi, solo stili attacco e schiva; il corredo del bot in `soglie.json` resta quello di prima): attacco 3,2-4,7 s per uccisione e 16-28% di vita al minuto, dentro le soglie; schiva 7-12 s e 52-62% di vita al minuto, con un seme su tre appena sopra il massimo di 60. È il prezzo voluto dell'arma lenta per chi schiva molto.
+
 ## [0.39.0] 2026-12-07 — Dove si trova
 
 **Autore**: Lorenzo Belli con Claude Code

@@ -60,6 +60,20 @@ enum Stato { LIBERO, ATTACCO, SCHIVATA, COLPITO, MORTO, CARICA }
 @export var momento_colpo: float = 0.24
 @export var durata_attacco: float = 0.5
 
+@export_group("Arma a due mani")
+## Con un'arma a due mani (ItemData.due_mani) i colpi sono più lenti e più larghi, non c'è il terzo colpo
+## pesante ma ogni colpo interrompe il nemico che carica.
+@export var due_mani_pausa: float = 1.0
+@export var due_mani_momento: float = 0.42
+@export var due_mani_durata: float = 0.9
+@export var due_mani_portata: float = 1.5
+@export var due_mani_raggio: float = 2.2
+@export var due_mani_animazione: StringName = &"Sword_Attack"
+@export var due_mani_velocita: float = 1.9
+@export var due_mani_modello: PackedScene = preload("res://assets/models/armi/ascia_due_mani.tscn")
+## Pezzi del modello nascosti quando si impugna un'arma a due mani (spada e scudo di base).
+@export var due_mani_nascondi: PackedStringArray = PackedStringArray(["Sword_Bronze", "Shield_Wooden"])
+
 const DURATA_STORDIMENTO: float = 0.25
 ## Oltre questa pausa tra due attacchi la serie ricomincia dal primo colpo.
 const PAUSA_SERIE: float = 0.9
@@ -89,6 +103,8 @@ var _punto_rinascita: Vector3
 var _movimento_segnalato: bool = false
 var _scia: CPUParticles3D
 var _fendente: MeshInstance3D
+var _a_due_mani: bool = false
+var _arma_due_mani: Node3D
 
 @onready var camera: TelecameraGioco = $Telecamera
 
@@ -103,6 +119,8 @@ func _ready() -> void:
 	_scia = Effetti.scia_di_neve()
 	add_child(_scia)
 	_crea_fendente()
+	Spedizione.equipaggiamento_cambiato.connect(func(_slot: StringName) -> void: _aggiorna_arma())
+	_aggiorna_arma()
 	# Se si arriva da "Continua", il SaveManager rimette posizione e vita salvate.
 	var salvataggio: Node = get_node_or_null(^"/root/SaveManager")
 	if salvataggio != null and salvataggio.has_method(&"restore"):
@@ -155,10 +173,10 @@ func _physics_process(delta: float) -> void:
 		Stato.ATTACCO:
 			# Durante il colpo ci si muove appena.
 			_muovi(spinta * move_speed * 0.2, delta)
-			if not _colpo_fatto and _tempo_stato >= momento_colpo:
+			if not _colpo_fatto and _tempo_stato >= (due_mani_momento if _a_due_mani else momento_colpo):
 				_colpo_fatto = true
 				_colpisci()
-			if _tempo_stato >= durata_attacco:
+			if _tempo_stato >= (due_mani_durata if _a_due_mani else durata_attacco):
 				_cambia_stato(Stato.LIBERO)
 		Stato.SCHIVATA:
 			# Parte veloce e rallenta verso la fine della rotolata.
@@ -201,7 +219,7 @@ func _cambia_stato(nuovo: Stato) -> void:
 
 func attack() -> void:
 	_attacco_richiesto = false
-	_cooldown_left = attack_cooldown
+	_cooldown_left = due_mani_pausa if _a_due_mani else attack_cooldown
 	_colpo_fatto = false
 	if _dall_ultimo_attacco > PAUSA_SERIE:
 		_prossimo_attacco = 0
@@ -209,7 +227,11 @@ func attack() -> void:
 	_attacco_pesante = _prossimo_attacco == animazioni_attacco.size() - 1 and animazioni_attacco.size() > 1
 	_cambia_stato(Stato.ATTACCO)
 	_mira_al_nemico_vicino()
-	if not animazioni_attacco.is_empty():
+	if _a_due_mani:
+		# Un solo fendente largo: niente serie, ma ogni colpo vale come pesante per interrompere.
+		_attacco_pesante = false
+		modello.riproduci(due_mani_animazione, 0.08, due_mani_velocita, true)
+	elif not animazioni_attacco.is_empty():
 		modello.riproduci(animazioni_attacco[_prossimo_attacco], 0.08, velocita_attacco, true)
 		_prossimo_attacco = (_prossimo_attacco + 1) % animazioni_attacco.size()
 	_mostra_fendente()
@@ -218,7 +240,9 @@ func attack() -> void:
 
 ## Applica il danno ai nemici davanti al personaggio.
 func _colpisci() -> void:
-	var punto: Vector3 = global_position + direzione * attack_reach
+	var portata: float = due_mani_portata if _a_due_mani else attack_reach
+	var raggio: float = due_mani_raggio if _a_due_mani else attack_radius
+	var punto: Vector3 = global_position + direzione * portata
 	var a_segno: bool = false
 	var critico_fatto: bool = false
 	# Il danno viene dall'arma indossata (vedi Bilanciamento): cambiare arma cambia davvero i colpi.
@@ -231,7 +255,7 @@ func _colpisci() -> void:
 			continue
 		var distanza: Vector3 = corpo.global_position - punto
 		distanza.y = 0.0
-		if distanza.length() <= attack_radius:
+		if distanza.length() <= raggio:
 			var danno: float = float(danno_base)
 			if _attacco_pesante:
 				danno *= moltiplicatore_colpo_pesante
@@ -239,19 +263,41 @@ func _colpisci() -> void:
 			var critico: bool = randf() < probabilita_critico + Bilanciamento.critico_equip()
 			if critico:
 				danno *= moltiplicatore_critico
-			corpo.take_damage(maxi(roundi(danno), 1), global_position, critico or _attacco_pesante)
+			corpo.take_damage(maxi(roundi(danno), 1), global_position, critico or _attacco_pesante or _a_due_mani)
 			a_segno = true
 			critico_fatto = critico_fatto or critico
 	# Se non c'era un nemico, il colpo può cadere su un albero, una roccia o una vena (vedi NodoRaccolta).
 	if not a_segno:
-		var nodo: NodoRaccolta = NodoRaccolta.colpito_da(get_tree(), punto, attack_radius)
+		var nodo: NodoRaccolta = NodoRaccolta.colpito_da(get_tree(), punto, raggio)
 		if nodo != null:
 			nodo.ricevi_colpo(self)
 	if a_segno:
-		var forte: bool = _attacco_pesante or critico_fatto
+		var forte: bool = _attacco_pesante or critico_fatto or _a_due_mani
 		camera.scossa(0.32 if forte else 0.16)
 		Combattimento.fermo_immagine(get_tree(), 0.075 if forte else 0.04)
 		Impostazioni.vibra(45 if forte else 25)
+
+
+## L'arma indossata cambia come si colpisce e cosa si vede in mano.
+func _aggiorna_arma() -> void:
+	var arma: ItemData = Spedizione.equip.get(&"arma")
+	var due_mani: bool = arma != null and arma.due_mani
+	if due_mani == _a_due_mani and (not due_mani or is_instance_valid(_arma_due_mani)):
+		return
+	_a_due_mani = due_mani
+	_prossimo_attacco = 0
+	if due_mani and not is_instance_valid(_arma_due_mani):
+		_arma_due_mani = modello.attacca("hand_r", due_mani_modello)
+	if is_instance_valid(_arma_due_mani):
+		_arma_due_mani.visible = due_mani
+	for nome: String in due_mani_nascondi:
+		var pezzo: Node3D = modello.find_child(nome, true, false) as Node3D
+		if pezzo != null:
+			pezzo.visible = not due_mani
+
+
+func a_due_mani() -> bool:
+	return _a_due_mani
 
 
 func _mira_al_nemico_vicino() -> void:
@@ -573,7 +619,7 @@ func _mostra_fendente() -> void:
 	_fendente.rotation.y = angolo + 0.9
 	materiale.albedo_color.a = 0.0
 	var tween: Tween = create_tween()
-	tween.tween_interval(momento_colpo - 0.1)
+	tween.tween_interval((due_mani_momento if _a_due_mani else momento_colpo) - 0.1)
 	tween.tween_property(materiale, "albedo_color:a", 0.9, 0.05)
 	tween.parallel().tween_property(_fendente, "rotation:y", angolo - 0.5, 0.22)
 	tween.tween_property(materiale, "albedo_color:a", 0.0, 0.16)

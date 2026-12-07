@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="RecipeData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/crafting/recipe_data.gd" id="1_ricetta"]
+
+[resource]
+script = ExtResource("1_ricetta")
+id = &"ascia_da_guerra"
+result = &"ascia_da_guerra"
+result_amount = 1
+ingredients = {&"lingotto_di_ferro": 4, &"legno": 3, &"osso_di_draugr": 4}
+category = "Armi"
+order = 2
+required_flag = "ricetta:ascia_da_guerra"
