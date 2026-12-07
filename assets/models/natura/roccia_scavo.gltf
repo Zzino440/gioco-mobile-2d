@@ -21,9 +21,12 @@
  "materials": [
   {
    "name": "roccia_pietra",
+   "normalTexture": {
+    "index": 0
+   },
    "pbrMetallicRoughness": {
     "baseColorTexture": {
-     "index": 0
+     "index": 1
     },
     "metallicFactor": 0,
     "roughnessFactor": 0.8999999761581421
@@ -39,9 +42,10 @@
      "attributes": {
       "POSITION": 0,
       "NORMAL": 1,
-      "TEXCOORD_0": 2
+      "TEXCOORD_0": 2,
+      "TANGENT": 3
      },
-     "indices": 3,
+     "indices": 4,
      "material": 0
     }
    ]
@@ -51,9 +55,18 @@
   {
    "sampler": 0,
    "source": 0
+  },
+  {
+   "sampler": 0,
+   "source": 1
   }
  ],
  "images": [
+  {
+   "mimeType": "image/png",
+   "name": "roccia_scavo_rilievo",
+   "uri": "roccia_scavo_rilievo.png"
+  },
   {
    "mimeType": "image/png",
    "name": "roccia_scavo_pietra",
@@ -64,61 +77,73 @@
   {
    "bufferView": 0,
    "componentType": 5126,
-   "count": 1002,
+   "count": 1212,
    "max": [
-    1.088646650314331,
-    1.0508899688720703,
-    0.9250856637954712
+    1.143158197402954,
+    0.9327795505523682,
+    0.8251312375068665
    ],
    "min": [
-    -1.1462980508804321,
-    -0.03456123173236847,
-    -0.7318434715270996
+    -1.1110308170318604,
+    -0.032082654535770416,
+    -0.7579249739646912
    ],
    "type": "VEC3"
   },
   {
    "bufferView": 1,
    "componentType": 5126,
-   "count": 1002,
+   "count": 1212,
    "type": "VEC3"
   },
   {
    "bufferView": 2,
    "componentType": 5126,
-   "count": 1002,
+   "count": 1212,
    "type": "VEC2"
   },
   {
    "bufferView": 3,
+   "componentType": 5126,
+   "count": 1212,
+   "type": "VEC4"
+  },
+  {
+   "bufferView": 4,
    "componentType": 5123,
-   "count": 3300,
+   "count": 4197,
    "type": "SCALAR"
   }
  ],
  "bufferViews": [
   {
    "buffer": 0,
-   "byteLength": 12024,
+   "byteLength": 14544,
    "byteOffset": 0,
    "target": 34962
   },
   {
    "buffer": 0,
-   "byteLength": 12024,
-   "byteOffset": 12024,
+   "byteLength": 14544,
+   "byteOffset": 14544,
    "target": 34962
   },
   {
    "buffer": 0,
-   "byteLength": 8016,
-   "byteOffset": 24048,
+   "byteLength": 9696,
+   "byteOffset": 29088,
    "target": 34962
   },
   {
    "buffer": 0,
-   "byteLength": 6600,
-   "byteOffset": 32064,
+   "byteLength": 19392,
+   "byteOffset": 38784,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteLength": 8394,
+   "byteOffset": 58176,
    "target": 34963
   }
  ],
@@ -130,7 +155,7 @@
  ],
  "buffers": [
   {
-   "byteLength": 38664,
+   "byteLength": 66572,
    "uri": "roccia_scavo.bin"
   }
  ]
