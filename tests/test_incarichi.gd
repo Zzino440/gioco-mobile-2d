@@ -24,6 +24,7 @@ func _ready() -> void:
 	_test_dialoghi()
 	await _test_seguito()
 	_test_ricette()
+	_test_ponte_verso_la_gola()
 	_test_dove()
 	_test_salvataggio()
 	SaveManager.delete_save(TEST_SLOT)
@@ -261,6 +262,37 @@ func _test_ricette() -> void:
 
 
 ## "Dove si trova": l'indicazione viene dai file dati e compare negli obiettivi.
+func _test_ponte_verso_la_gola() -> void:
+	print("Ferro per la Gola: l'ultimo incarico della catena apre la zona arancione")
+	GameState.new_game()
+	Spedizione.nuova_partita()
+	Incarichi.nuova_partita()
+	GameState.set_flag("tutorial_fatto", true)
+	var principali: Array = Incarichi.tutti().filter(func(id: StringName) -> bool: return Incarichi.principale(id))
+	check(principali.back() == &"ferro_per_la_gola", "è l'ultimo della catena principale (%s)" % [principali.back()])
+	_catena_fino_a(&"ferro_per_la_gola")
+	GameState.set_flag("ricetta:ascia_di_ferro")
+	Mondo.controlla_sblocchi()
+	check(not Mondo.sbloccata(&"gola_di_frassino"), "sconfitto il Guardiano la Gola è ancora chiusa")
+	check(Incarichi.accetta(&"ferro_per_la_gola"), "l'incarico si può prendere dopo il Guardiano")
+	check(Incarichi.stato(&"ferro_per_la_gola") != Incarichi.Stato.PRONTO, "senza ascia di ferro in pugno non è pronto")
+	var ascia: ItemData = _ogg(&"ascia_di_ferro")
+	GameState.inventory.add_item(ascia, 1)
+	Spedizione.equipaggia(ascia)
+	check(Incarichi.stato(&"ferro_per_la_gola") == Incarichi.Stato.PRONTO, "con l'ascia di ferro impugnata è pronto")
+	var premi: Dictionary = Incarichi.consegna(&"ferro_per_la_gola")
+	Mondo.controlla_sblocchi()
+	check(not premi.is_empty() and Mondo.sbloccata(&"gola_di_frassino"), "consegnato: la Gola di Frassino si apre")
+	check(Spedizione.equip.get(&"arma") == ascia, "l'ascia resta in pugno: l'incarico non la porta via")
+	# Salvataggio di prima di questo incarico: la Gola era già aperta col Guardiano, resta aperta.
+	Incarichi.nuova_partita()
+	_catena_fino_a(&"ferro_per_la_gola")
+	check(Mondo.sbloccata(&"gola_di_frassino"), "una zona già aperta resta aperta anche se il requisito è cambiato")
+	GameState.new_game()
+	Incarichi.nuova_partita()
+	check(not Mondo.sbloccata(&"gola_di_frassino"), "in una partita nuova è chiusa")
+
+
 func _test_dove() -> void:
 	print("Dove si trova")
 	GameState.new_game()

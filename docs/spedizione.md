@@ -232,7 +232,8 @@ senza accampamento. Il suo `SpedizioneZona` ha `ha_campo = false`:
 - Prova: `?scena=demo_gola` nella build web apre la Gola già sbloccata (`tools/demo_gola_test.mjs`), `tests/test_gola.tscn`.
 
 Oggi: Valle innevata (verde, aperta, con l'accampamento) e Gola di Frassino (arancione, zona lontana, si apre con
-l'incarico "Il guardiano del tumulo").
+l'incarico "Ferro per la Gola", l'ultimo della catena principale: dopo il Guardiano si forgia e si impugna
+un'ascia di ferro, così nella prima zona a rischio si arriva con l'arma giusta).
 
 ### Porte e sotto-dungeon
 

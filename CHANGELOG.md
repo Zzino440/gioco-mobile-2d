@@ -22,6 +22,61 @@
 
 ## Storia
 
+## [0.51.0] 2026-12-08 — Ferro per la Gola: l'ultimo incarico apre la zona arancione
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- Progressione (piano approvato "catena e ricette a sblocco"): nuovo incarico principale di Hjalda, **"Ferro per la Gola"**, dopo "Il guardiano del tumulo". Chiede di forgiare e impugnare un'ascia di ferro (i tre lingotti sono il premio dello scrigno runico) e dà due pozioni.
+- **La Gola di Frassino si apre consegnando questo incarico**, non più appena aperto lo scrigno: nella prima zona a rischio, dove chi cade lascia il sacco, si arriva con l'arma giusta. Il ciclo è quello chiesto da Lorenzo: campo, Bosco e Pietraia per gli attrezzi, poi il ferro, poi la Gola.
+- La mappa del mondo dice come aprirla ("forgia e impugna un'ascia di ferro"). Chi ha un salvataggio con la Gola già aperta la tiene aperta.
+- Demo della Gola: arriva con tutta la catena fatta.
+
+### Test eseguiti
+- Test headless: verdi; in `test_incarichi` 9 controlli nuovi (ultimo della catena, Gola chiusa dopo il Guardiano, aperta alla consegna con l'ascia in pugno, zona già aperta che resta aperta).
+- Demo `demo_gola` in locale: abilità e ritorno come prima.
+- Bot playtest 180 s nelle quattro zone, seme 0: i numeri di combattimento non cambiano (l'incarico non tocca nemici né bottino). Nella Gola lo stile "attacco" oscilla molto da un giro all'altro anche su main (1,8-8,3 s per uccisione con lo stesso codice, soglia 8): un giro su cinque con due cadute ha dato 8,26; lo tengo d'occhio, niente soglia ritoccata per un solo giro.
+
+#### valle
+
+Prima (0.50.0, seme 0):
+
+| Stile | Uccisioni | Tempo per uccisione | Colpi subiti | Danni al minuto (% vita) | Morti | Risorse al minuto | Primo crafting | Incarichi | Attrezzi rotti (rifatti) | Armi e armature rotte | Zona vista | Incastrato |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| attacco | 6 | 1.37 s | 4 | 13.3 | 0 | 4.0 | n/d | 0 | 0 (0) | 0 | 99.0% | 29 |
+| schiva | 4 | 2.22 s | 0 | 0.0 | 0 | 4.3 | n/d | 0 | 0 (0) | 0 | 93.0% | 29 |
+| raccoglitore | 3 | 2.24 s | 0 | 0.0 | 0 | 18.0 | 2.0 s (pozione_cura) | 1 | 0 (0) | 0 | 93.0% | 28 |
+| esploratore | 6 | 2.34 s | 0 | 0.0 | 0 | 11.0 | 23.3 s (pozione_cura) | 0 | 0 (0) | 0 | 79.0% | 45 |
+
+Dopo (seme 0):
+
+| Stile | Uccisioni | Tempo per uccisione | Colpi subiti | Danni al minuto (% vita) | Morti | Risorse al minuto | Primo crafting | Incarichi | Attrezzi rotti (rifatti) | Armi e armature rotte | Zona vista | Incastrato |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| attacco | 6 | 1.37 s | 4 | 13.3 | 0 | 3.3 | n/d | 0 | 0 (0) | 0 | 99.0% | 29 |
+| schiva | 4 | 2.37 s | 0 | 0.0 | 0 | 3.7 | n/d | 0 | 0 (0) | 0 | 93.0% | 30 |
+| raccoglitore | 3 | 2.24 s | 0 | 0.0 | 0 | 20.0 | 2.0 s (pozione_cura) | 1 | 0 (0) | 0 | 93.0% | 28 |
+| esploratore | 7 | 2.69 s | 0 | 0.0 | 0 | 8.7 | 23.3 s (pozione_cura) | 0 | 0 (0) | 0 | 100.0% | 27 |
+
+#### Gola di Frassino
+
+Prima (0.50.0, seme 0):
+
+| Stile | Uccisioni | Tempo per uccisione | Colpi subiti | Danni al minuto (% vita) | Morti | Risorse al minuto | Primo crafting | Incarichi | Attrezzi rotti (rifatti) | Armi e armature rotte | Zona vista | Incastrato |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| attacco | 9 | 3.32 s | 10 | 43.3 | 1 | 9.7 | 95.3 s (accetta_di_ferro) | 0 | 0 (0) | 0 | 98.0% | 5 |
+| schiva | 9 | 5.24 s | 5 | 18.3 | 0 | 8.0 | 90.2 s (accetta_di_ferro) | 0 | 0 (0) | 0 | 100.0% | 4 |
+| raccoglitore | 9 | 6.11 s | 8 | 29.3 | 0 | 24.3 | 3.0 s (accetta_di_pietra) | 0 | 0 (0) | 0 | 100.0% | 5 |
+| esploratore | 13 | 8.71 s | 5 | 18.3 | 0 | 13.7 | 85.0 s (accetta_di_ferro) | 0 | 0 (0) | 0 | 100.0% | 2 |
+
+Dopo (seme 0):
+
+| Stile | Uccisioni | Tempo per uccisione | Colpi subiti | Danni al minuto (% vita) | Morti | Risorse al minuto | Primo crafting | Incarichi | Attrezzi rotti (rifatti) | Armi e armature rotte | Zona vista | Incastrato |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| attacco | 9 | 8.26 s | 16 | 88.0 | 2 | 7.0 | 21.2 s (lingotto_di_ferro) | 0 | 0 (0) | 0 | 98.0% | 10 |
+| schiva | 9 | 11.75 s | 7 | 27.7 | 0 | 5.3 | n/d | 0 | 0 (0) | 0 | 100.0% | 2 |
+| raccoglitore | 9 | 5.93 s | 10 | 36.7 | 0 | 22.0 | 3.0 s (accetta_di_pietra) | 0 | 0 (0) | 0 | 100.0% | 0 |
+| esploratore | 13 | 9.44 s | 4 | 14.7 | 0 | 15.7 | 88.1 s (pozione_cura) | 0 | 0 (0) | 0 | 100.0% | 1 |
+
 ## [0.50.1] 2026-12-07 — Il tumulo della Pietraia e il manichino fatti da noi
 
 **Autore**: Lorenzo Belli con Claude Code

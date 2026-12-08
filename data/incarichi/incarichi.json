@@ -185,6 +185,33 @@
 			]
 		}
 	},
+	"ferro_per_la_gola": {
+		"abitante": "hjalda",
+		"principale": true,
+		"titolo": "Ferro per la Gola",
+		"descrizione": "Oltre il passo c'è la Gola di Frassino, e lì non è più casa: i draugr picchiano più forte e chi cade lascia a terra il sacco. Con i lingotti dello scrigno forgia un'ascia di ferro al banco da lavoro e impugnala: poi ti segno la strada sulla mappa.",
+		"richiede": {
+			"incarichi": [
+				"il_guardiano_del_tumulo"
+			]
+		},
+		"obiettivi": [
+			{
+				"tipo": "indossa",
+				"oggetto": "ascia_di_ferro",
+				"quantita": 1
+			}
+		],
+		"ricompense": {
+			"reputazione": 2,
+			"oggetti": [
+				[
+					"pozione_cura",
+					2
+				]
+			]
+		}
+	},
 	"il_forziere_dello_jarl": {
 		"abitante": "hjalda",
 		"titolo": "Il forziere dello jarl",
