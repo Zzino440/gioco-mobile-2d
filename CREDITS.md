@@ -11,7 +11,7 @@ Quando si aggiunge un asset, aggiungere una riga a questa tabella nello stesso c
 | Testa, occhi, capelli e barba dei personaggi | `assets/models/personaggi/` (montati in `guerriero.scn`, `draugr.scn`, `draugr_minore.scn`) | Universal Base Characters (Standard) | Quaternius | CC0 1.0 | <https://quaternius.com/packs/universalbasecharacters.html> |
 | Vestiti dei personaggi (esploratore e popolano) | come sopra | Modular Character Outfits - Fantasy (Standard) | Quaternius | CC0 1.0 | <https://quaternius.com/packs/modularcharacteroutfitsfantasy.html> |
 | Animazioni dei personaggi | `assets/models/personaggi/animazioni.res` | Universal Animation Library e Universal Animation Library 2 (Standard) | Quaternius | CC0 1.0 | <https://quaternius.com/packs/universalanimationlibrary.html>, <https://quaternius.com/packs/universalanimationlibrary2.html> |
-| Spada, ascia, scudo e manichino d'allenamento | `assets/models/oggetti/` | Fantasy Props MegaKit (Standard) | Quaternius | CC0 1.0 | <https://quaternius.com/packs/fantasypropsmegakit.html> |
+| Spada, ascia e scudo | `assets/models/oggetti/` | Fantasy Props MegaKit (Standard) | Quaternius | CC0 1.0 | <https://quaternius.com/packs/fantasypropsmegakit.html> |
 
 Scaricati il 5 dicembre 2026 dalle pagine ufficiali degli autori (Quaternius tramite <https://quaternius.itch.io>, versioni gratuite "Standard").
 
@@ -42,10 +42,10 @@ o disegnati per il progetto: non hanno licenze di terzi.
 - Icone di comandi e oggetti (`assets/ui/icone/*.svg`): disegnate da `tools/genera_icone.py`.
 - Texture del terreno (`assets/textures/terreno/`): neve compatta, neve rada e roccia delle pareti sono disegnate da
   `tools/terreno/genera_terreno.py` (numpy e Pillow). Nessuna foto di Poly Haven resta nel terreno.
-- Natura della valle (`assets/models/natura/`): alberi spogli, massi, sassi, cespugli, ciuffi d'erba secca, rami secchi e mucchietto di sassi, con le loro
+- Natura della valle (`assets/models/natura/`): alberi spogli, massi, sassi, cespugli, ciuffi d'erba secca, rami secchi, mucchietto di sassi, pietre erette e tumulo della Pietraia, con le loro
   texture, sono costruiti da `tools/natura/genera_natura.py` (Blender come modulo Python, numpy e Pillow); gli abeti da
   `tools/abete/varianti_abete.py`; la roccia da scavo è della PR 72; il cespuglio (`cespuglio_3`) è un modello nostro fatto in Blender da script (PR 90). Nessun file dello Stylized Nature MegaKit resta nel gioco.
-- Cassa, barile, sacco, secchio, sgabello, panca, tavolo, incudine, torcia, banco da lavoro, rastrelliera, stendardo, bacheca degli incarichi, steccati, carro, bancarella e carretto (`assets/models/oggetti/` con i nomi in italiano, e `oggetti_nostri.png`): costruiti da
+- Cassa, barile, sacco, secchio, sgabello, panca, tavolo, incudine, torcia, banco da lavoro, rastrelliera, stendardo, bacheca degli incarichi, steccati, carro, bancarella, carretto e manichino d'allenamento (`assets/models/oggetti/` con i nomi in italiano, e `oggetti_nostri.png`): costruiti da
   `tools/oggetti/genera_oggetti.py` con un solo atlante di colore disegnato da codice.
 - Case dell'accampamento, vetri delle finestre, cerchio di pietre del falò, muro e trave delle rovine (`assets/models/villaggio/`, con `case_nostre.png`): costruiti da
   `tools/case/genera_case.py` con un solo atlante disegnato da codice. Nessun file del Medieval Village MegaKit né di Poly Haven resta nel gioco.

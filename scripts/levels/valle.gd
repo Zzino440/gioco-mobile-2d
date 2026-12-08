@@ -78,6 +78,10 @@ const LATO_MAPPA_SENTIERI: int = 256
 @export var con_accampamento: bool = true
 ## Sentieri di neve battuta (un tratto = una linea spezzata di punti x, z). Vuoto = quelli della valle, se c'è l'accampamento.
 @export var sentieri: Array[PackedVector2Array] = []
+## Tumulo antico (x, z, giro in gradi: a 0 la porta guarda sud). Tutto zero = la zona non ne ha.
+@export var tumulo: Vector3 = Vector3.ZERO
+## Pietre erette attorno al tumulo (x, z, giro in gradi).
+@export var pietre_erette: PackedVector3Array = PackedVector3Array()
 
 var _altezze: PackedFloat32Array = PackedFloat32Array()
 var _rumore: FastNoiseLite
@@ -113,6 +117,8 @@ func _ready() -> void:
 		_crea_lago()
 	if con_accampamento:
 		_crea_accampamento()
+	if tumulo != Vector3.ZERO or not pietre_erette.is_empty():
+		Accampamento.new(self).costruisci_megaliti(self, tumulo, pietre_erette)
 	_spargi_natura()
 	_nevicata = Effetti.nevicata(Vector3(40.0, 1.0, 30.0), 300)
 	add_child(_nevicata)

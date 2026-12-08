@@ -15,6 +15,8 @@ const CIMA_COMIGNOLO: float = 6.1
 const NEVE_CASE: float = 0.38
 ## Tinta delle case e delle pietre del falò: appena più fredda, per stare con la luce della valle.
 const TINTA_CASE: Color = Color(0.92, 0.9, 0.9)
+## Raggio dell'ostacolo del tumulo (il cumulo è largo 7 m).
+const RAGGIO_TUMULO: float = 3.3
 
 ## Case: centro (x, z), moduli lungo il lato lungo, giro in gradi (0 = colmo da nord a sud, porta a sud:
 ## dall'alto si vedono entrambe le falde del tetto e la casa si legge meglio). Le case stanno a nord e a sud
@@ -63,6 +65,26 @@ func costruisci(genitore: Node3D) -> void:
 		var fumo: CPUParticles3D = Effetti.fumo()
 		fumo.position = punto
 		genitore.add_child(fumo)
+
+
+## Megaliti di una zona (vedi Valle.tumulo e Valle.pietre_erette): il tumulo con la porta di lastre e le pietre
+## erette attorno, in una mesh sola. Stessa pietra e stessa tinta dei massi, così stanno con il resto.
+func costruisci_megaliti(genitore: Node3D, tumulo: Vector3, pietre: PackedVector3Array) -> void:
+	_strati = {}
+	if tumulo != Vector3.ZERO:
+		var suolo: float = _valle.altezza_in(Vector3(tumulo.x, 0.0, tumulo.y))
+		var posa: Transform3D = Transform3D(Basis(Vector3.UP, deg_to_rad(tumulo.z)), Vector3(tumulo.x, suolo - 0.1, tumulo.y))
+		_pezzo("natura/tumulo.gltf", posa, 0.3, Valle.TINTA_PIETRA)
+		_valle.aggiungi_ostacolo(posa.origin, RAGGIO_TUMULO)
+	for i: int in pietre.size():
+		var pietra: Vector3 = pietre[i]
+		var suolo: float = _valle.altezza_in(Vector3(pietra.x, 0.0, pietra.y))
+		# Ogni pietra pende appena da una parte diversa: piantate a mano, secoli fa.
+		var pende: Basis = Basis(Vector3.RIGHT, deg_to_rad(4.0 + 3.0 * (i % 3)))
+		var posa: Transform3D = Transform3D(Basis(Vector3.UP, deg_to_rad(pietra.z)) * pende, Vector3(pietra.x, suolo - 0.05, pietra.y))
+		_pezzo("natura/pietra_eretta_%d.gltf" % (i % 3 + 1), posa, 0.2, Valle.TINTA_PIETRA)
+		_valle.aggiungi_ostacolo(posa.origin, 0.5)
+	genitore.add_child(_unisci(_strati, "Megaliti"))
 
 
 # ---------------------------------------------------------------- pezzi

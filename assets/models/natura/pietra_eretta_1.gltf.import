@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://teiwdg1jrbdx"
-path="res://.godot/imported/Dummy.gltf-5dc96d6f4f1b34e19b3203d4ba84d26b.scn"
+uid="uid://b2qmfi4fjmr4p"
+path="res://.godot/imported/pietra_eretta_1.gltf-8731ba2578574807ce8f16576c0aee3c.scn"
 
 [deps]
 
-source_file="res://assets/models/oggetti/Dummy.gltf"
-dest_files=["res://.godot/imported/Dummy.gltf-5dc96d6f4f1b34e19b3203d4ba84d26b.scn"]
+source_file="res://assets/models/natura/pietra_eretta_1.gltf"
+dest_files=["res://.godot/imported/pietra_eretta_1.gltf-8731ba2578574807ce8f16576c0aee3c.scn"]
 
 [params]
 
