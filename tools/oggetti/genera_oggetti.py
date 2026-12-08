@@ -587,6 +587,66 @@ def rastrelliera() -> Forma:
 	return forma
 
 
+def _tornio(forma: Forma, profilo: list, lati: int, riquadro: tuple, schiaccia: float = 1.0, gobbe: float = 0.0, fase: float = 0.0, giri: float = 1.0) -> list:
+	"""Guscio di rivoluzione da un profilo (raggio, quota), chiuso in cima: sacchi, teste, pali torniti."""
+	anelli = []
+	for r, z in profilo:
+		riga = []
+		for k in range(lati):
+			a = k / lati * math.tau
+			g = 1.0 + gobbe * math.sin(a * 3 + fase + z * 5)
+			riga.append(forma.vertice((r * g * math.cos(a), r * g * math.sin(a) * schiaccia, z)))
+		anelli.append(riga)
+	lunghezze = [0.0]
+	for i in range(1, len(profilo)):
+		lunghezze.append(lunghezze[-1] + math.hypot(profilo[i][0] - profilo[i - 1][0], profilo[i][1] - profilo[i - 1][1]))
+	for i in range(len(profilo) - 1):
+		_fascia(forma, anelli[i], anelli[i + 1], riquadro, lunghezze[i] / lunghezze[-1] * 0.96, lunghezze[i + 1] / lunghezze[-1] * 0.96, giri)
+	cima = forma.vertice((0.0, 0.0, profilo[-1][1] + profilo[-1][0] * 0.4))
+	for k in range(lati):
+		forma.faccia((anelli[-1][k], anelli[-1][(k + 1) % lati], cima), (_uv(riquadro, k / lati, 0.96), _uv(riquadro, (k + 1) / lati, 0.96), _uv(riquadro, (k + 0.5) / lati, 1.0)))
+	return anelli
+
+
+def _legaccio(forma: Forma, z: float, r: float, schiaccia: float = 1.0) -> None:
+	"""Giro di corda attorno a un sacco."""
+	GIRO, SEZIONE = 10, 5
+	corda = []
+	for k in range(GIRO):
+		a = k / GIRO * math.tau
+		corda.append([forma.vertice(((r + 0.02 * math.cos(j / SEZIONE * math.tau)) * math.cos(a), (r + 0.02 * math.cos(j / SEZIONE * math.tau)) * math.sin(a) * schiaccia, z + 0.02 * math.sin(j / SEZIONE * math.tau))) for j in range(SEZIONE)])
+	for k in range(GIRO):
+		k2 = (k + 1) % GIRO
+		for j in range(SEZIONE):
+			j2 = (j + 1) % SEZIONE
+			forma.faccia((corda[k][j], corda[k2][j], corda[k2][j2], corda[k][j2]), (_uv(CORDA, k / GIRO, j / SEZIONE), _uv(CORDA, (k + 1) / GIRO, j / SEZIONE), _uv(CORDA, (k + 1) / GIRO, (j + 1) / SEZIONE), _uv(CORDA, k / GIRO, (j + 1) / SEZIONE)))
+
+
+def manichino() -> Forma:
+	"""Manichino d'allenamento: palo piantato su una croce di travi, busto e testa di sacco imbottito di paglia
+	legati con la corda, un traverso per le braccia. Alto 1,85 m, largo 0,9."""
+	forma = Forma()
+	# piede a croce e palo
+	_trave(forma, (-0.42, 0.0, 0.05), (0.42, 0.0, 0.05), 0.05, 0.06)
+	_trave(forma, (0.0, -0.42, 0.055), (0.0, 0.42, 0.055), 0.05, 0.06)
+	for verso in (-1, 1):
+		_trave(forma, (verso * 0.3, 0.0, 0.08), (verso * 0.04, 0.0, 0.5), 0.03, 0.035, False)
+		_trave(forma, (0.0, verso * 0.3, 0.08), (0.0, verso * 0.04, 0.5), 0.03, 0.035, False)
+	palo = [_anello(forma, z, r, 8) for z, r in ((0.05, 0.065), (0.6, 0.058), (1.0, 0.055))]
+	for i in range(2):
+		_fascia(forma, palo[i], palo[i + 1], ASSI, i * 0.45, (i + 1) * 0.45, 1.0 / 3.0)
+	# traverso delle braccia: un ramo che pende appena, con le teste arrotondate dal sacco
+	_trave(forma, (-0.44, 0.0, 1.36), (0.0, 0.0, 1.4), 0.035, 0.035)
+	_trave(forma, (0.0, 0.0, 1.4), (0.44, 0.0, 1.35), 0.035, 0.035)
+	# busto di sacco: largo alle spalle, schiacciato davanti e dietro
+	_tornio(forma, [(0.11, 0.86), (0.2, 0.9), (0.235, 1.02), (0.225, 1.2), (0.25, 1.36), (0.21, 1.47), (0.1, 1.53)], 12, TELA, 0.72, 0.04, 1.3)
+	_legaccio(forma, 1.08, 0.225, 0.72)
+	_legaccio(forma, 1.535, 0.085, 0.85)
+	# testa: un sacchetto tondo legato al collo
+	_tornio(forma, [(0.07, 1.54), (0.125, 1.6), (0.14, 1.69), (0.12, 1.78), (0.06, 1.83)], 10, TELA, 0.92, 0.03, 0.4)
+	return forma
+
+
 def _telo(forma: Forma, punto, nu: int, nv: int, riquadro: tuple) -> None:
 	"""Telo sottile visto dai due lati: `punto(u, v)` dà la posizione, u e v tra 0 e 1. Le due facce hanno vertici loro."""
 	for verso in (1, -1):
@@ -755,6 +815,7 @@ MODELLI = {
 	"carro": (carro, 40.0),
 	"bancarella": (bancarella, 40.0),
 	"carretto": (lambda: bancarella(True), 40.0),
+	"manichino": (manichino, 50.0),
 }
 
 

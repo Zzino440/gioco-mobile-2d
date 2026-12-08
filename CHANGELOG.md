@@ -22,6 +22,22 @@
 
 ## Storia
 
+## [0.50.1] 2026-12-07 — Il tumulo della Pietraia e il manichino fatti da noi
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- Pietraia del Tumulo: a nord-ovest, dove stanno il Guardiano, lo scrigno runico e l'offerta dimenticata, ora **il tumulo si vede**, con la porta rivolta a sud verso il punto (-21,5; -14) dove il gameplay mette l'ingresso della catacomba. È un cumulo basso coperto di neve con il cordolo di macigni e la porta di lastre (due stipiti, l'architrave e la lastra che la chiude), un pezzo unico da 821 triangoli (`natura/tumulo.gltf`); attorno cinque **pietre erette** (`natura/pietra_eretta_1..3`, circa 310 triangoli l'una). Stessa pietra e stessa tinta dei massi; tutto in una mesh sola (`Megaliti`), con gli ostacoli per giocatore e nemici.
+- `valle.gd`: due proprietà nuove per le zone, `tumulo` (x, z, giro) e `pietre_erette`; le costruisce `Accampamento.costruisci_megaliti`. `tools/natura/genera_natura.py`: un pezzo di roccia può avere un numero di tagli suo (0 = resta tondo, come un cumulo).
+- **Manichino d'allenamento** nostro (`oggetti/manichino.gltf`, 558 triangoli, stesso atlante degli oggetti del campo): palo su una croce di travi, busto e testa di sacco legati con la corda. Tolti `Dummy` del Fantasy Props MegaKit e l'atlante `T_Trim_Cloth` che usava solo lui. Dei pacchetti di terzi nell'ambiente non resta niente: restano spada, ascia, scudo e i personaggi.
+- PATCH: nessuna meccanica nuova; nella Pietraia cambiano solo gli ostacoli attorno al tumulo.
+
+### Test eseguiti
+- 13 scene di test headless verdi; `test_zone_iniziali` ora controlla che tumulo e pietre erette siano in scena e che nessuno scrigno o segreto finisca sotto il tumulo.
+- Budget (`tests/misura_prestazioni.tscn`): Alta 158 draw call / 170,7k triangoli, Media 64 / 68,3k, Bassa 56 / 53,7k, interfaccia 44; nessun budget superato.
+- Bot playtest `--severo`, Pietraia prima e dopo (attacco, schiva, raccoglitore, esploratore): incastrato 7/3/3/3 prima e 8/3/2/7 dopo, zona vista 100% per tutti prima e dopo, morti 1/0/0/0 in entrambi; tutte le soglie rispettate. Valle: tutte le soglie rispettate.
+- Foto prima/dopo nel gioco (tumulo dall'alto e dalla telecamera di gioco, manichino).
+
 ## [0.50.0] 2026-12-07 — Catacomba sotto il tumulo e porte tra scene
 
 **Autore**: Lorenzo Belli con Claude Code

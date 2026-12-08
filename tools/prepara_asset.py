@@ -28,8 +28,7 @@ MODELLI = RADICE / "assets" / "models"
 # La natura (alberi, rocce, sassi, erba, cespugli) non viene più dai pacchetti: è fatta in casa
 # (tools/natura/genera_natura.py, tools/abete/varianti_abete.py).
 NATURA = []
-OGGETTI = ["Sword_Bronze", "Axe_Bronze", "Shield_Wooden",
-           "Dummy"]
+OGGETTI = ["Sword_Bronze", "Axe_Bronze", "Shield_Wooden"]
 # Le case dell'accampamento, il braciere e le rovine non vengono più dai pacchetti: sono fatti in casa
 # (tools/case/genera_case.py).
 VILLAGGIO = []
